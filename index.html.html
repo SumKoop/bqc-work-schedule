@@ -100,6 +100,12 @@
           </select>
         </div>
 
+        <!-- Cloud Sync Status Badge -->
+        <div id="cloudSyncBadge" onclick="openCloudConfigModal()" title="คลิกเพื่อตั้งค่าคลาวด์ Firebase สำหรับแชร์ข้อมูลข้ามเครื่อง" class="cursor-pointer flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 rounded-xl px-3 py-1.5 border border-slate-700 text-xs transition">
+          <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="cloudStatusText" class="text-slate-300 font-semibold">กำลังเชื่อมต่อคลาวด์...</span>
+        </div>
+
         <!-- Current Logged-in User Info -->
         <div id="currentUserBadge" class="flex items-center gap-2 bg-slate-800 rounded-xl px-3 py-1.5 border border-slate-700 text-xs">
           <span id="headerUserAvatar"></span>
@@ -506,10 +512,12 @@
             </div>
 
             <div class="p-3.5 bg-slate-50 rounded-xl border">
-              <p class="font-semibold text-slate-700 mb-1">3. สำรองและกู้คืนฐานข้อมูลระบบ</p>
+              <p class="font-semibold text-slate-700 mb-1">3. สำรองและเชื่อมต่อฐานข้อมูลคลาวด์ (Real-time Sync)</p>
+              <p class="text-xs text-slate-500 mb-2">เมื่ออัปโหลดขึ้น GitHub Pages สามารถตั้งค่า Firebase Config เพื่อให้ทุกคนเห็นข้อมูลเรียลไทม์ร่วมกันได้</p>
               <div class="flex flex-wrap gap-2 mt-2">
+                <button onclick="openCloudConfigModal()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl">ตั้งค่าคลาวด์ (Firebase)</button>
                 <button onclick="backupJson()" class="bg-slate-700 hover:bg-slate-800 text-white text-xs font-semibold px-3.5 py-2 rounded-xl">สำรองข้อมูล (.JSON)</button>
-                <button onclick="openResetConfirmModal()" class="bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-semibold px-3.5 py-2 rounded-xl">รีเซ็ตกลับเป็นค่าเริ่มต้น BQC</button>
+                <button onclick="openResetConfirmModal()" class="role-admin bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-semibold px-3.5 py-2 rounded-xl">รีเซ็ตข้อมูลกลับเป็นค่าเริ่มต้น</button>
               </div>
             </div>
           </div>
@@ -823,7 +831,7 @@
     </div>
   </div>
 
-  <!-- Custom Confirm Modal (No browser confirm/alert) -->
+  <!-- Custom Confirm Modal -->
   <div id="customConfirmModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
       <h3 id="confirmModalTitle" class="font-bold text-slate-800 text-base">ยืนยันการดำเนินการ</h3>
@@ -863,8 +871,32 @@
     </div>
   </div>
 
-<script>
-// ... existing code ... -->
+  <!-- Cloud Config Modal (for GitHub Pages / Custom Firebase) -->
+  <div id="cloudConfigModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 class="font-bold text-slate-800 text-base">☁️ ตั้งค่าการเชื่อมต่อคลาวด์ (Firebase Firestore)</h3>
+        <button onclick="closeModal('cloudConfigModal')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <div class="space-y-2.5 text-xs text-slate-600">
+        <p>หากคุณนำไฟล์นี้ขึ้น <b>GitHub Pages</b> และต้องการให้ทีมงานทุกคนเห็นข้อมูลเรียลไทม์ตรงกัน สามารถวางค่า <b>Firebase Config (JSON)</b> จากโปรเจกต์ Firebase ฟรีของคุณที่นี่ได้เลยครับ (หากไม่ใส่ ระบบจะบันทึกข้อมูลลงเครื่องปัจจุบันให้อัตโนมัติ)</p>
+        <textarea id="firebaseConfigTextarea" rows="6" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}' class="w-full border rounded-xl p-2.5 font-mono text-[11px] bg-slate-50"></textarea>
+      </div>
+      <div class="flex justify-between gap-2 pt-2 border-t">
+        <button onclick="clearCustomCloudConfig()" class="px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-xl">ล้างค่าและใช้โหมดในเครื่อง</button>
+        <div class="flex gap-2">
+          <button onclick="closeModal('cloudConfigModal')" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">ปิด</button>
+          <button onclick="saveCustomCloudConfig()" class="px-4 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl">เชื่อมต่อคลาวด์</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
 // ==================== 1. INITIAL DATA FROM ตารางการทำงาน.xlsx & PDF BQC ====================
 const DEFAULT_EMPLOYEES = [
   { id: "1190067", name: "สิทธิศักดิ์ ชำนาญ", nickname: "ดุ๊ก", team: "ทีม A", position: "Senior Branch Quality Control", timeIn: "09:00", timeOut: "19:00", weeklyOff: "เสาร์", satCount: 2, active: "ปฏิบัติงาน", photo: "", sysRole: "Admin", password: "admin1234" },
@@ -879,50 +911,45 @@ const DEFAULT_EMPLOYEES = [
   { id: "1260493", name: "ศิขรินทร์ พัฒนาวิจารย์", nickname: "เบส", team: "ทีม B", position: "Branch Quality Control", timeIn: "09:30", timeOut: "18:30", weeklyOff: "อาทิตย์", satCount: 2, active: "ปฏิบัติงาน", photo: "", sysRole: "Employee", password: "1260493" },
   { id: "1260491", name: "มงคล คำวงษา", nickname: "เจมส์", team: "สำรอง", position: "Branch Quality Control", timeIn: "09:30", timeOut: "18:30", weeklyOff: "อาทิตย์", satCount: 2, active: "ปฏิบัติงาน", photo: "", sysRole: "Employee", password: "1260491" }
 ];
-// ... existing code ... -->
-// ==================== 2. STATE & PERSISTENT STORAGE ====================
-const STORAGE_KEY = "WFM_BQC_AURORA_DB_V5";
-let state = {
-  currentMonth: "2026-12",
-  currentUser: null, // { id, name, nickname, role: 'Admin' | 'Employee' }
-  adminPassword: "admin1234",
-  minStaffPerDay: 7,
-  otEndRule: "20:30",
-  employees: [],
-  schedules: {},
-  acknowledgements: { "2026-12": {}, "2027-01": {}, "2027-02": {} },
-  feedbacks: [
-    { emp: "ดุ๊ก (Senior BQC)", time: "14/12/2569 15:00", text: "ขอให้ทุกคนตรวจสอบจำนวนกำลังพลในแต่ละวันก่อนลงวันลาพักร้อน และแจ้งในกลุ่ม War Room กลุ่มเขียว (@พี่โก) ล่วงหน้า 15 วัน" }
-  ],
-  auditLogs: []
+
+const SEED_SCHEDULES = {
+  "2026-12": {
+    "1190055": { 1:{s:"OT",ot:1},2:{s:"OT",ot:1},3:{s:"OT",ot:1},4:{s:"OT",ot:1},5:{s:"OT",ot:1},6:{s:"วันหยุด"},7:{s:"หยุดนักขัตฤกษ์"},10:{s:"หยุดนักขัตฤกษ์"},12:{s:"วันหยุด"},14:{s:"OT",ot:1},16:{s:"OT",ot:1},17:{s:"OT",ot:1},18:{s:"OT",ot:1},19:{s:"OT",ot:1},20:{s:"วันหยุด"},26:{s:"วันหยุด"},27:{s:"OT",ot:1},28:{s:"วันหยุดพิเศษ"},29:{s:"พักร้อน"},30:{s:"พักร้อน"},31:{s:"หยุดนักขัตฤกษ์"} },
+    "1190067": { 5:{s:"วันหยุด"},6:{s:"OT",ot:1},7:{s:"ทำงานวันนักขัตฤกษ์",ot:1},8:{s:"OT",ot:1},9:{s:"OT",ot:1},10:{s:"ทำงานวันนักขัตฤกษ์"},11:{s:"OT",ot:1},13:{s:"วันหยุด"},17:{s:"OT",ot:1},19:{s:"วันหยุด"},20:{s:"OT",ot:1},23:{s:"OT",ot:1},25:{s:"OT",ot:1},26:{s:"ไม่ทำ OT",note:"เดินทางไปประเทศกัมพูชา"},27:{s:"วันหยุด"},28:{s:"วันหยุดพิเศษ"},29:{s:"พักร้อน"},30:{s:"พักร้อน"},31:{s:"หยุดนักขัตฤกษ์"} },
+    "1220508": { 5:{s:"วันหยุด"},6:{s:"OT",ot:1},7:{s:"ทำงานวันนักขัตฤกษ์",ot:1},9:{s:"วันหยุดพิเศษ"},10:{s:"หยุดนักขัตฤกษ์"},11:{s:"OT",ot:1},12:{s:"วันหยุด"},13:{s:"OT",ot:1},18:{s:"OT",ot:1},19:{s:"OT",ot:1},20:{s:"วันหยุด"},22:{s:"พักร้อน"},25:{s:"OT",ot:1},26:{s:"OT",ot:1},27:{s:"วันหยุด"},28:{s:"พักร้อน"},29:{s:"พักร้อน"},30:{s:"OT",ot:1},31:{s:"หยุดนักขัตฤกษ์"} },
+    "1230319": { 2:{s:"OT",ot:1},3:{s:"ลาป่วย"},6:{s:"วันหยุด"},7:{s:"หยุดนักขัตฤกษ์"},9:{s:"OT",ot:1},10:{s:"หยุดนักขัตฤกษ์"},11:{s:"วันหยุดพิเศษ"},12:{s:"พักร้อน"},13:{s:"วันหยุด"},16:{s:"OT",ot:1},19:{s:"วันหยุด"},21:{s:"OT",ot:1},23:{s:"OT",ot:1},24:{s:"OT",ot:1},26:{s:"วันหยุด"},27:{s:"OT",ot:1},28:{s:"OT",ot:1},30:{s:"OT",ot:1},31:{s:"ทำงานวันนักขัตฤกษ์",ot:1} },
+    "1250005": { 6:{s:"วันหยุด"},7:{s:"ทำงานวันนักขัตฤกษ์"},10:{s:"ทำงานวันนักขัตฤกษ์"},13:{s:"วันหยุด"},14:{s:"หยุดเดือนเกิด"},15:{s:"วันหยุดพิเศษ"},16:{s:"ลากิจ"},17:{s:"ลากิจ"},18:{s:"ลากิจ"},19:{s:"วันหยุด"},24:{s:"พักร้อน"},25:{s:"พักร้อน"},26:{s:"พักร้อน"},27:{s:"วันหยุด"},31:{s:"ทำงานวันนักขัตฤกษ์"} },
+    "1250524": { 1:{s:"OT",ot:1},2:{s:"วันหยุดพิเศษ"},3:{s:"OT",ot:1},4:{s:"ทำงาน"},5:{s:"วันหยุด"},6:{s:"OT",ot:1},7:{s:"ทำงานวันนักขัตฤกษ์",ot:1},10:{s:"ทำงานวันนักขัตฤกษ์",ot:1},13:{s:"วันหยุด"},15:{s:"OT",ot:1},16:{s:"OT",ot:1},20:{s:"วันหยุด"},22:{s:"OT",ot:1},23:{s:"OT",ot:1},26:{s:"OT",ot:1},27:{s:"วันหยุด"},28:{s:"OT",ot:1},29:{s:"พักร้อน"},30:{s:"ลากิจ"},31:{s:"หยุดนักขัตฤกษ์"} },
+    "1250802": { 1:{s:"OT",ot:1},5:{s:"วันหยุดพิเศษ"},6:{s:"วันหยุด"},7:{s:"หยุดนักขัตฤกษ์"},10:{s:"ทำงานวันนักขัตฤกษ์",ot:1},12:{s:"OT",ot:1},13:{s:"วันหยุด"},14:{s:"OT",ot:1},15:{s:"OT",ot:1},18:{s:"หยุดเดือนเกิด"},19:{s:"OT",ot:1},20:{s:"วันหยุด"},21:{s:"OT",ot:1},22:{s:"OT",ot:1},27:{s:"วันหยุด"},29:{s:"OT",ot:1},31:{s:"ทำงานวันนักขัตฤกษ์",ot:1} },
+    "1260493": { 2:{s:"วันหยุดพิเศษ"},3:{s:"OT",ot:1},5:{s:"OT",ot:1},6:{s:"วันหยุด"},7:{s:"หยุดนักขัตฤกษ์"},8:{s:"OT",ot:1},10:{s:"ทำงานวันนักขัตฤกษ์",ot:1},11:{s:"ลาป่วย"},12:{s:"วันหยุด"},13:{s:"OT",ot:1},14:{s:"OT",ot:1},15:{s:"OT",ot:1},19:{s:"วันหยุด"},20:{s:"OT",ot:1},21:{s:"OT",ot:1},24:{s:"OT",ot:1},26:{s:"OT",ot:1},27:{s:"วันหยุด"},28:{s:"พักร้อน"},29:{s:"พักร้อน"},30:{s:"พักร้อน"},31:{s:"หยุดนักขัตฤกษ์"} },
+    "1260491": { 2:{s:"พักร้อน"},4:{s:"OT",ot:1},5:{s:"OT",ot:1},6:{s:"วันหยุด"},7:{s:"หยุดนักขัตฤกษ์"},10:{s:"หยุดนักขัตฤกษ์"},11:{s:"OT",ot:1},12:{s:"OT",ot:1},13:{s:"วันหยุด"},17:{s:"วันหยุดพิเศษ"},18:{s:"พักร้อน"},19:{s:"วันหยุด"},20:{s:"OT",ot:1},22:{s:"OT",ot:1},25:{s:"OT",ot:1},26:{s:"วันหยุด"},27:{s:"OT",ot:1},29:{s:"OT",ot:1},31:{s:"หยุดนักขัตฤกษ์"} },
+    "1261114": { 2:{s:"OT",ot:1},4:{s:"OT",ot:1},5:{s:"วันหยุด"},7:{s:"หยุดนักขัตฤกษ์"},8:{s:"OT",ot:1},9:{s:"OT",ot:1},10:{s:"หยุดนักขัตฤกษ์"},11:{s:"วันหยุดพิเศษ"},12:{s:"วันหยุด"},13:{s:"OT",ot:1},17:{s:"OT",ot:1},18:{s:"OT",ot:1},20:{s:"วันหยุด"},24:{s:"OT",ot:1},27:{s:"วันหยุด"},28:{s:"OT",ot:1},29:{s:"OT",ot:1},31:{s:"ทำงานวันนักขัตฤกษ์",ot:1} },
+    "1261226": { 5:{s:"วันหยุด"},7:{s:"หยุดนักขัตฤกษ์"},10:{s:"หยุดนักขัตฤกษ์"},13:{s:"วันหยุด"},20:{s:"วันหยุด"},26:{s:"วันหยุด"},30:{s:"วันหยุดพิเศษ"},31:{s:"หยุดนักขัตฤกษ์"} }
+  },
+  "2027-01": {
+    "1190067": { 1:{s:"หยุดนักขัตฤกษ์"},2:{s:"วันหยุด"},3:{s:"พักร้อน"},10:{s:"OT",ot:1},11:{s:"OT",ot:1},12:{s:"OT",ot:1},13:{s:"OT",ot:1},15:{s:"OT",ot:1},17:{s:"วันหยุด"},20:{s:"OT",ot:1},21:{s:"OT",ot:1},22:{s:"OT",ot:1},24:{s:"วันหยุด"},27:{s:"OT",ot:1},29:{s:"OT",ot:1},31:{s:"วันหยุด"} },
+    "1230319": { 1:{s:"ทำงานวันนักขัตฤกษ์",ot:1},2:{s:"วันหยุด"},4:{s:"OT",ot:1},6:{s:"OT",ot:1},8:{s:"OT",ot:1},9:{s:"วันหยุด"},11:{s:"OT",ot:1},13:{s:"OT",ot:1},15:{s:"OT",ot:1},16:{s:"วันหยุด"},19:{s:"OT",ot:1},23:{s:"วันหยุด"},26:{s:"OT",ot:1},31:{s:"วันหยุด"} },
+    "1250802": { 1:{s:"ทำงานวันนักขัตฤกษ์"},2:{s:"วันหยุด"},4:{s:"วันหยุด"},10:{s:"วันหยุด"},17:{s:"วันหยุด"},24:{s:"วันหยุด"},31:{s:"วันหยุด"} },
+    "1261114": { 1:{s:"ทำงานวันนักขัตฤกษ์",ot:1},2:{s:"วันหยุด"},3:{s:"วันหยุด"},5:{s:"OT",ot:1},7:{s:"OT",ot:1},9:{s:"OT",ot:1},10:{s:"วันหยุด"},12:{s:"OT",ot:1},14:{s:"OT",ot:1},17:{s:"วันหยุด"},19:{s:"OT",ot:1},21:{s:"OT",ot:1},24:{s:"วันหยุด"},26:{s:"OT",ot:1},28:{s:"OT",ot:1},31:{s:"วันหยุด"} },
+    "1261226": { 1:{s:"หยุดนักขัตฤกษ์"},2:{s:"วันหยุด"},9:{s:"วันหยุด"},16:{s:"วันหยุด"},23:{s:"วันหยุด"},30:{s:"วันหยุด"} },
+    "1250005": { 1:{s:"ทำงานวันนักขัตฤกษ์"},3:{s:"วันหยุด"},9:{s:"วันหยุด"},16:{s:"วันหยุด"},23:{s:"วันหยุด"},30:{s:"วันหยุด"} },
+    "1190055": { 1:{s:"หยุดนักขัตฤกษ์"},2:{s:"พักร้อน"},3:{s:"วันหยุด"},4:{s:"พักร้อน"},5:{s:"วันหยุดพิเศษ"},10:{s:"วันหยุด"},17:{s:"วันหยุด"},23:{s:"วันหยุด"},30:{s:"วันหยุด"} },
+    "1220508": { 1:{s:"หยุดนักขัตฤกษ์"},3:{s:"วันหยุด"},4:{s:"ลากิจ",note:"ทำเอกสารย้ายทะเบียนบ้าน"},5:{s:"ลากิจ",note:"ทำเอกสารย้ายทะเบียนบ้าน"},6:{s:"ลากิจ",note:"ทำเอกสารย้ายทะเบียนบ้าน"},10:{s:"OT",ot:1},12:{s:"OT",ot:1},14:{s:"OT",ot:1},17:{s:"วันหยุด"},24:{s:"วันหยุด"},31:{s:"วันหยุด"} },
+    "1250524": { 1:{s:"หยุดนักขัตฤกษ์"},3:{s:"วันหยุด"},9:{s:"วันหยุด"},16:{s:"วันหยุด"},23:{s:"วันหยุด"},31:{s:"วันหยุด"} },
+    "1260493": { 1:{s:"หยุดนักขัตฤกษ์"},3:{s:"วันหยุด"},10:{s:"วันหยุด"},17:{s:"วันหยุด"},24:{s:"วันหยุด"},31:{s:"วันหยุด"} },
+    "1260491": { 1:{s:"หยุดนักขัตฤกษ์"},3:{s:"วันหยุด"},5:{s:"OT",ot:1},7:{s:"OT",ot:1},10:{s:"วันหยุด"},13:{s:"OT",ot:1},17:{s:"วันหยุด"},21:{s:"OT",ot:1},24:{s:"วันหยุด"},31:{s:"วันหยุด"} }
+  }
 };
 
-function loadState() {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      state = JSON.parse(saved);
-      if (!state.acknowledgements) state.acknowledgements = {};
-      if (!state.feedbacks) state.feedbacks = [];
-      if (!state.adminPassword) state.adminPassword = "admin1234";
-      state.employees.forEach(e => {
-        if (!e.password) e.password = e.id;
-        if (!e.sysRole) e.sysRole = e.id === "1190067" ? "Admin" : "Employee";
-      });
-      return;
-    }
-  } catch (e) {
-    console.warn("Storage load error:", e);
-  }
-  state.employees = JSON.parse(JSON.stringify(DEFAULT_EMPLOYEES));
-  state.schedules = {};
+function buildDefaultSharedData() {
+  const schedules = {};
   for (const [mKey, empMap] of Object.entries(SEED_SCHEDULES)) {
-    state.schedules[mKey] = {};
+    schedules[mKey] = {};
     for (const [empId, daysObj] of Object.entries(empMap)) {
-      state.schedules[mKey][empId] = {};
+      schedules[mKey][empId] = {};
       for (const [d, cell] of Object.entries(daysObj)) {
         const isOt = !!cell.ot || cell.s === "OT";
-        state.schedules[mKey][empId][d] = {
+        schedules[mKey][empId][d] = {
           s: cell.s,
           ot: isOt,
           otStart: isOt ? "18:30" : "",
@@ -935,16 +962,180 @@ function loadState() {
       }
     }
   }
-  addLog("ระบบเริ่มต้น: โหลดโครงสร้างทีม BQC (ทีม A / ทีม B / สำรอง) และตารางงานเรียบร้อยแล้ว");
-  saveState();
+  return {
+    adminPassword: "admin1234",
+    minStaffPerDay: 7,
+    otEndRule: "20:30",
+    employees: JSON.parse(JSON.stringify(DEFAULT_EMPLOYEES)),
+    schedules,
+    acknowledgements: { "2026-12": {}, "2027-01": {}, "2027-02": {} },
+    feedbacks: [
+      { emp: "ดุ๊ก (Senior BQC)", time: "14/12/2569 15:00", text: "ขอให้ทุกคนตรวจสอบจำนวนกำลังพลในแต่ละวันก่อนลงวันลาพักร้อน และแจ้งในกลุ่ม War Room กลุ่มเขียว (@พี่โก) ล่วงหน้า 15 วัน" }
+    ],
+    auditLogs: [`[${new Date().toLocaleString("th-TH")}] [System] เริ่มต้นฐานข้อมูลทีม BQC AURORA`]
+  };
 }
 
-function saveState() {
+// ==================== 2. REAL-TIME CLOUD DATABASE (FIRESTORE) & LOCAL FALLBACK ====================
+let db = null;
+let auth = null;
+let cloudUser = null;
+const appId = typeof __app_id !== "undefined" ? __app_id : "bqc-aurora-workforce";
+const LOCAL_STORAGE_KEY = "BQC_AURORA_WFM_LOCAL_V2";
+const CUSTOM_FIREBASE_KEY = "BQC_AURORA_FIREBASE_CFG";
+
+let state = {
+  currentMonth: "2026-12",
+  currentUser: null,
+  ...buildDefaultSharedData()
+};
+
+function setCloudStatus(online, text) {
+  const dot = document.getElementById("cloudStatusDot");
+  const label = document.getElementById("cloudStatusText");
+  if (!dot || !label) return;
+  dot.className = online ? "w-2 h-2 rounded-full bg-emerald-400" : "w-2 h-2 rounded-full bg-sky-400";
+  label.textContent = text;
+}
+
+function getSharedDocRef() {
+  return doc(db, "artifacts", appId, "public", "data", "bqc_workforce", "main_state");
+}
+
+function loadLocalFallback() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      Object.assign(state, parsed);
+    }
   } catch (e) {
-    showToast("พื้นที่จัดเก็บข้อมูลเต็ม กรุณาลดขนาดรูปโปรไฟล์หรือสำรองข้อมูล", "error");
+    console.warn("Local load error:", e);
   }
+}
+
+async function initCloudDatabase() {
+  loadLocalFallback();
+  try {
+    let rawConfig = typeof __firebase_config !== "undefined" ? __firebase_config : localStorage.getItem(CUSTOM_FIREBASE_KEY);
+    if (!rawConfig) {
+      setCloudStatus(false, "บันทึกในเครื่อง (คลิกตั้งค่าคลาวด์)");
+      renderAll();
+      return;
+    }
+    const firebaseConfig = typeof rawConfig === "string" ? JSON.parse(rawConfig) : rawConfig;
+    const app = initializeApp(firebaseConfig);
+    auth = getAuth(app);
+    db = getFirestore(app);
+
+    if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+      await signInWithCustomToken(auth, __initial_auth_token);
+    } else {
+      await signInAnonymously(auth);
+    }
+    cloudUser = auth.currentUser;
+    if (!cloudUser) return;
+
+    const docRef = getSharedDocRef();
+    const snap = await getDoc(docRef);
+    if (!snap.exists()) {
+      const initialData = buildDefaultSharedData();
+      Object.assign(state, initialData);
+      await setDoc(docRef, initialData);
+    }
+
+    onSnapshot(
+      docRef,
+      (docSnap) => {
+        if (docSnap.exists()) {
+          const remote = docSnap.data();
+          state.adminPassword = remote.adminPassword || "admin1234";
+          state.minStaffPerDay = remote.minStaffPerDay || 7;
+          state.otEndRule = remote.otEndRule || "20:30";
+          state.employees = remote.employees || JSON.parse(JSON.stringify(DEFAULT_EMPLOYEES));
+          state.schedules = remote.schedules || {};
+          state.acknowledgements = remote.acknowledgements || { "2026-12": {}, "2027-01": {}, "2027-02": {} };
+          state.feedbacks = remote.feedbacks || [];
+          state.auditLogs = remote.auditLogs || [];
+
+          state.employees.forEach(e => {
+            if (!e.password) e.password = e.id;
+            if (!e.sysRole) e.sysRole = e.id === "1190067" ? "Admin" : "Employee";
+          });
+
+          setCloudStatus(true, "คลาวด์เรียลไทม์ออนไลน์");
+          if (state.currentUser) {
+            updateAuthUI();
+            renderAll();
+          }
+        }
+      },
+      (err) => {
+        console.error("Firestore snapshot error:", err);
+        setCloudStatus(false, "โหมดในเครื่อง (คลาวด์ขัดข้อง)");
+      }
+    );
+  } catch (err) {
+    console.error("Cloud init error:", err);
+    setCloudStatus(false, "บันทึกในเครื่อง (คลิกตั้งค่าคลาวด์)");
+    renderAll();
+  }
+}
+
+async function saveState() {
+  const payload = {
+    adminPassword: state.adminPassword,
+    minStaffPerDay: state.minStaffPerDay,
+    otEndRule: state.otEndRule,
+    employees: state.employees,
+    schedules: state.schedules,
+    acknowledgements: state.acknowledgements,
+    feedbacks: state.feedbacks,
+    auditLogs: state.auditLogs,
+    updatedAt: new Date().toISOString()
+  };
+  try {
+    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(payload));
+  } catch (e) {
+    console.warn("Local storage quota warning:", e);
+  }
+
+  if (!db || !cloudUser) return;
+  try {
+    setCloudStatus(true, "กำลังบันทึกขึ้นคลาวด์...");
+    await setDoc(getSharedDocRef(), payload);
+    setCloudStatus(true, "คลาวด์เรียลไทม์ออนไลน์");
+  } catch (e) {
+    console.error("Cloud save error:", e);
+    setCloudStatus(false, "บันทึกคลาวด์ไม่สำเร็จ");
+    showToast("บันทึกขึ้นคลาวด์ไม่สำเร็จ (ข้อมูลอาจใหญ่เกิน 1MB)", "error");
+  }
+}
+
+function openCloudConfigModal() {
+  document.getElementById("firebaseConfigTextarea").value = localStorage.getItem(CUSTOM_FIREBASE_KEY) || "";
+  showModal("cloudConfigModal");
+}
+
+function saveCustomCloudConfig() {
+  const raw = document.getElementById("firebaseConfigTextarea").value.trim();
+  if (!raw) return showToast("กรุณาวางค่า Firebase Config JSON", "warning");
+  try {
+    JSON.parse(raw);
+    localStorage.setItem(CUSTOM_FIREBASE_KEY, raw);
+    closeModal("cloudConfigModal");
+    showToast("บันทึกการตั้งค่าคลาวด์แล้ว กำลังเชื่อมต่อ...", "success");
+    setTimeout(() => location.reload(), 600);
+  } catch (e) {
+    showToast("รูปแบบ JSON ไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง", "error");
+  }
+}
+
+function clearCustomCloudConfig() {
+  localStorage.removeItem(CUSTOM_FIREBASE_KEY);
+  closeModal("cloudConfigModal");
+  showToast("ล้างค่าคลาวด์แล้ว กลับสู่โหมดบันทึกในเครื่อง", "info");
+  setTimeout(() => location.reload(), 600);
 }
 
 function addLog(msg) {
@@ -1110,36 +1301,6 @@ function showCustomConfirm(title, message, onConfirm) {
   showModal("customConfirmModal");
 }
 
-// ==================== 1.5 SEED SCHEDULES FROM ตารางการทำงาน.xlsx ====================
-const SEED_SCHEDULES = {
-  "2026-12": {
-    "1190055": { 1:{s:"OT",ot:1},2:{s:"OT",ot:1},3:{s:"OT",ot:1},4:{s:"OT",ot:1},5:{s:"OT",ot:1},6:{s:"วันหยุด"},7:{s:"หยุดนักขัตฤกษ์"},10:{s:"หยุดนักขัตฤกษ์"},12:{s:"วันหยุด"},14:{s:"OT",ot:1},16:{s:"OT",ot:1},17:{s:"OT",ot:1},18:{s:"OT",ot:1},19:{s:"OT",ot:1},20:{s:"วันหยุด"},26:{s:"วันหยุด"},27:{s:"OT",ot:1},28:{s:"วันหยุดพิเศษ"},29:{s:"พักร้อน"},30:{s:"พักร้อน"},31:{s:"หยุดนักขัตฤกษ์"} },
-    "1190067": { 5:{s:"วันหยุด"},6:{s:"OT",ot:1},7:{s:"ทำงานวันนักขัตฤกษ์",ot:1},8:{s:"OT",ot:1},9:{s:"OT",ot:1},10:{s:"ทำงานวันนักขัตฤกษ์"},11:{s:"OT",ot:1},13:{s:"วันหยุด"},17:{s:"OT",ot:1},19:{s:"วันหยุด"},20:{s:"OT",ot:1},23:{s:"OT",ot:1},25:{s:"OT",ot:1},26:{s:"ไม่ทำ OT",note:"เดินทางไปประเทศกัมพูชา"},27:{s:"วันหยุด"},28:{s:"วันหยุดพิเศษ"},29:{s:"พักร้อน"},30:{s:"พักร้อน"},31:{s:"หยุดนักขัตฤกษ์"} },
-    "1220508": { 5:{s:"วันหยุด"},6:{s:"OT",ot:1},7:{s:"ทำงานวันนักขัตฤกษ์",ot:1},9:{s:"วันหยุดพิเศษ"},10:{s:"หยุดนักขัตฤกษ์"},11:{s:"OT",ot:1},12:{s:"วันหยุด"},13:{s:"OT",ot:1},18:{s:"OT",ot:1},19:{s:"OT",ot:1},20:{s:"วันหยุด"},22:{s:"พักร้อน"},25:{s:"OT",ot:1},26:{s:"OT",ot:1},27:{s:"วันหยุด"},28:{s:"พักร้อน"},29:{s:"พักร้อน"},30:{s:"OT",ot:1},31:{s:"หยุดนักขัตฤกษ์"} },
-    "1230319": { 2:{s:"OT",ot:1},3:{s:"ลาป่วย"},6:{s:"วันหยุด"},7:{s:"หยุดนักขัตฤกษ์"},9:{s:"OT",ot:1},10:{s:"หยุดนักขัตฤกษ์"},11:{s:"วันหยุดพิเศษ"},12:{s:"พักร้อน"},13:{s:"วันหยุด"},16:{s:"OT",ot:1},19:{s:"วันหยุด"},21:{s:"OT",ot:1},23:{s:"OT",ot:1},24:{s:"OT",ot:1},26:{s:"วันหยุด"},27:{s:"OT",ot:1},28:{s:"OT",ot:1},30:{s:"OT",ot:1},31:{s:"ทำงานวันนักขัตฤกษ์",ot:1} },
-    "1250005": { 6:{s:"วันหยุด"},7:{s:"ทำงานวันนักขัตฤกษ์"},10:{s:"ทำงานวันนักขัตฤกษ์"},13:{s:"วันหยุด"},14:{s:"หยุดเดือนเกิด"},15:{s:"วันหยุดพิเศษ"},16:{s:"ลากิจ"},17:{s:"ลากิจ"},18:{s:"ลากิจ"},19:{s:"วันหยุด"},24:{s:"พักร้อน"},25:{s:"พักร้อน"},26:{s:"พักร้อน"},27:{s:"วันหยุด"},31:{s:"ทำงานวันนักขัตฤกษ์"} },
-    "1250524": { 1:{s:"OT",ot:1},2:{s:"วันหยุดพิเศษ"},3:{s:"OT",ot:1},4:{s:"ทำงาน"},5:{s:"วันหยุด"},6:{s:"OT",ot:1},7:{s:"ทำงานวันนักขัตฤกษ์",ot:1},10:{s:"ทำงานวันนักขัตฤกษ์",ot:1},13:{s:"วันหยุด"},15:{s:"OT",ot:1},16:{s:"OT",ot:1},20:{s:"วันหยุด"},22:{s:"OT",ot:1},23:{s:"OT",ot:1},26:{s:"OT",ot:1},27:{s:"วันหยุด"},28:{s:"OT",ot:1},29:{s:"พักร้อน"},30:{s:"ลากิจ"},31:{s:"หยุดนักขัตฤกษ์"} },
-    "1250802": { 1:{s:"OT",ot:1},5:{s:"วันหยุดพิเศษ"},6:{s:"วันหยุด"},7:{s:"หยุดนักขัตฤกษ์"},10:{s:"ทำงานวันนักขัตฤกษ์",ot:1},12:{s:"OT",ot:1},13:{s:"วันหยุด"},14:{s:"OT",ot:1},15:{s:"OT",ot:1},18:{s:"หยุดเดือนเกิด"},19:{s:"OT",ot:1},20:{s:"วันหยุด"},21:{s:"OT",ot:1},22:{s:"OT",ot:1},27:{s:"วันหยุด"},29:{s:"OT",ot:1},31:{s:"ทำงานวันนักขัตฤกษ์",ot:1} },
-    "1260493": { 2:{s:"วันหยุดพิเศษ"},3:{s:"OT",ot:1},5:{s:"OT",ot:1},6:{s:"วันหยุด"},7:{s:"หยุดนักขัตฤกษ์"},8:{s:"OT",ot:1},10:{s:"ทำงานวันนักขัตฤกษ์",ot:1},11:{s:"ลาป่วย"},12:{s:"วันหยุด"},13:{s:"OT",ot:1},14:{s:"OT",ot:1},15:{s:"OT",ot:1},19:{s:"วันหยุด"},20:{s:"OT",ot:1},21:{s:"OT",ot:1},24:{s:"OT",ot:1},26:{s:"OT",ot:1},27:{s:"วันหยุด"},28:{s:"พักร้อน"},29:{s:"พักร้อน"},30:{s:"พักร้อน"},31:{s:"หยุดนักขัตฤกษ์"} },
-    "1260491": { 2:{s:"พักร้อน"},4:{s:"OT",ot:1},5:{s:"OT",ot:1},6:{s:"วันหยุด"},7:{s:"หยุดนักขัตฤกษ์"},10:{s:"หยุดนักขัตฤกษ์"},11:{s:"OT",ot:1},12:{s:"OT",ot:1},13:{s:"วันหยุด"},17:{s:"วันหยุดพิเศษ"},18:{s:"พักร้อน"},19:{s:"วันหยุด"},20:{s:"OT",ot:1},22:{s:"OT",ot:1},25:{s:"OT",ot:1},26:{s:"วันหยุด"},27:{s:"OT",ot:1},29:{s:"OT",ot:1},31:{s:"หยุดนักขัตฤกษ์"} },
-    "1261114": { 2:{s:"OT",ot:1},4:{s:"OT",ot:1},5:{s:"วันหยุด"},7:{s:"หยุดนักขัตฤกษ์"},8:{s:"OT",ot:1},9:{s:"OT",ot:1},10:{s:"หยุดนักขัตฤกษ์"},11:{s:"วันหยุดพิเศษ"},12:{s:"วันหยุด"},13:{s:"OT",ot:1},17:{s:"OT",ot:1},18:{s:"OT",ot:1},20:{s:"วันหยุด"},24:{s:"OT",ot:1},27:{s:"วันหยุด"},28:{s:"OT",ot:1},29:{s:"OT",ot:1},31:{s:"ทำงานวันนักขัตฤกษ์",ot:1} },
-    "1261226": { 5:{s:"วันหยุด"},7:{s:"หยุดนักขัตฤกษ์"},10:{s:"หยุดนักขัตฤกษ์"},13:{s:"วันหยุด"},20:{s:"วันหยุด"},26:{s:"วันหยุด"},30:{s:"วันหยุดพิเศษ"},31:{s:"หยุดนักขัตฤกษ์"} }
-  },
-  "2027-01": {
-    "1190067": { 1:{s:"หยุดนักขัตฤกษ์"},2:{s:"วันหยุด"},3:{s:"พักร้อน"},10:{s:"OT",ot:1},11:{s:"OT",ot:1},12:{s:"OT",ot:1},13:{s:"OT",ot:1},15:{s:"OT",ot:1},17:{s:"วันหยุด"},20:{s:"OT",ot:1},21:{s:"OT",ot:1},22:{s:"OT",ot:1},24:{s:"วันหยุด"},27:{s:"OT",ot:1},29:{s:"OT",ot:1},31:{s:"วันหยุด"} },
-    "1230319": { 1:{s:"ทำงานวันนักขัตฤกษ์",ot:1},2:{s:"วันหยุด"},4:{s:"OT",ot:1},6:{s:"OT",ot:1},8:{s:"OT",ot:1},9:{s:"วันหยุด"},11:{s:"OT",ot:1},13:{s:"OT",ot:1},15:{s:"OT",ot:1},16:{s:"วันหยุด"},19:{s:"OT",ot:1},23:{s:"วันหยุด"},26:{s:"OT",ot:1},31:{s:"วันหยุด"} },
-    "1250802": { 1:{s:"ทำงานวันนักขัตฤกษ์"},2:{s:"วันหยุด"},4:{s:"วันหยุด"},10:{s:"วันหยุด"},17:{s:"วันหยุด"},24:{s:"วันหยุด"},31:{s:"วันหยุด"} },
-    "1261114": { 1:{s:"ทำงานวันนักขัตฤกษ์",ot:1},2:{s:"วันหยุด"},3:{s:"วันหยุด"},5:{s:"OT",ot:1},7:{s:"OT",ot:1},9:{s:"OT",ot:1},10:{s:"วันหยุด"},12:{s:"OT",ot:1},14:{s:"OT",ot:1},17:{s:"วันหยุด"},19:{s:"OT",ot:1},21:{s:"OT",ot:1},24:{s:"วันหยุด"},26:{s:"OT",ot:1},28:{s:"OT",ot:1},31:{s:"วันหยุด"} },
-    "1261226": { 1:{s:"หยุดนักขัตฤกษ์"},2:{s:"วันหยุด"},9:{s:"วันหยุด"},16:{s:"วันหยุด"},23:{s:"วันหยุด"},30:{s:"วันหยุด"} },
-    "1250005": { 1:{s:"ทำงานวันนักขัตฤกษ์"},3:{s:"วันหยุด"},9:{s:"วันหยุด"},16:{s:"วันหยุด"},23:{s:"วันหยุด"},30:{s:"วันหยุด"} },
-    "1190055": { 1:{s:"หยุดนักขัตฤกษ์"},2:{s:"พักร้อน"},3:{s:"วันหยุด"},4:{s:"พักร้อน"},5:{s:"วันหยุดพิเศษ"},10:{s:"วันหยุด"},17:{s:"วันหยุด"},23:{s:"วันหยุด"},30:{s:"วันหยุด"} },
-    "1220508": { 1:{s:"หยุดนักขัตฤกษ์"},3:{s:"วันหยุด"},4:{s:"ลากิจ",note:"ทำเอกสารย้ายทะเบียนบ้าน"},5:{s:"ลากิจ",note:"ทำเอกสารย้ายทะเบียนบ้าน"},6:{s:"ลากิจ",note:"ทำเอกสารย้ายทะเบียนบ้าน"},10:{s:"OT",ot:1},12:{s:"OT",ot:1},14:{s:"OT",ot:1},17:{s:"วันหยุด"},24:{s:"วันหยุด"},31:{s:"วันหยุด"} },
-    "1250524": { 1:{s:"หยุดนักขัตฤกษ์"},3:{s:"วันหยุด"},9:{s:"วันหยุด"},16:{s:"วันหยุด"},23:{s:"วันหยุด"},31:{s:"วันหยุด"} },
-    "1260493": { 1:{s:"หยุดนักขัตฤกษ์"},3:{s:"วันหยุด"},10:{s:"วันหยุด"},17:{s:"วันหยุด"},24:{s:"วันหยุด"},31:{s:"วันหยุด"} },
-    "1260491": { 1:{s:"หยุดนักขัตฤกษ์"},3:{s:"วันหยุด"},5:{s:"OT",ot:1},7:{s:"OT",ot:1},10:{s:"วันหยุด"},13:{s:"OT",ot:1},17:{s:"วันหยุด"},21:{s:"OT",ot:1},24:{s:"วันหยุด"},31:{s:"วันหยุด"} }
-  }
-};
-
 // ==================== 3. HELPERS ====================
 const THAI_MONTHS = {
   "2026-12": "ธันวาคม 2026",
@@ -1212,7 +1373,7 @@ function renderEmpAvatar(emp, sizeClass = "w-7 h-7 text-xs") {
   return `<span class="${sizeClass} ${palette[colorIdx]} text-white rounded-full inline-flex items-center justify-center font-bold shrink-0">${initial}</span>`;
 }
 
-// ==================== 4. NAVIGATION & ROLE ====================
+// ==================== 4. NAVIGATION & MONTH ====================
 function switchTab(tabName) {
   document.querySelectorAll(".view-section").forEach(el => el.classList.add("hidden"));
   document.getElementById(`view-${tabName}`).classList.remove("hidden");
@@ -1230,21 +1391,6 @@ function changeMonth(val) {
   state.currentMonth = val;
   saveState();
   renderAll();
-}
-
-function changeRole(role) {
-  state.role = role;
-  saveState();
-  applyRolePermissions();
-  renderAll();
-  showToast(`เปลี่ยนสิทธิ์การใช้งานเป็น: ${role}`, "info");
-}
-
-function applyRolePermissions() {
-  const isEmp = state.role === "Employee";
-  const isAdmin = state.role === "Admin";
-  document.querySelectorAll(".role-edit").forEach(el => el.style.display = isEmp ? "none" : "");
-  document.querySelectorAll(".role-admin").forEach(el => el.style.display = isAdmin ? "" : "none");
 }
 
 function updateMinStaff(val) {
@@ -2140,7 +2286,7 @@ function handleEmpPhotoUpload(event) {
     const img = new Image();
     img.onload = function() {
       const canvas = document.createElement("canvas");
-      const maxSize = 140;
+      const maxSize = 110;
       let w = img.width, h = img.height;
       if (w > h) { h = Math.round((h * maxSize) / w); w = maxSize; }
       else { w = Math.round((w * maxSize) / h); h = maxSize; }
@@ -2148,7 +2294,7 @@ function handleEmpPhotoUpload(event) {
       canvas.height = h;
       const ctx = canvas.getContext("2d");
       ctx.drawImage(img, 0, 0, w, h);
-      const dataUrl = canvas.toDataURL("image/jpeg", 0.8);
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.72);
       document.getElementById("empPhotoData").value = dataUrl;
       document.getElementById("empPhotoPreview").src = dataUrl;
       showToast("อัปโหลดรูปโปรไฟล์เรียบร้อยแล้ว", "success");
@@ -2210,7 +2356,6 @@ function openEmpModal(idx = -1) {
 function saveEmpModal() {
   const idx = parseInt(document.getElementById("empEditIndex").value);
   if (idx >= 0 && !isAdmin()) {
-    // Employee can only update their own photo
     state.employees[idx].photo = document.getElementById("empPhotoData").value;
     addLog(`อัปเดตรูปโปรไฟล์ส่วนตัว (${state.employees[idx].nickname})`);
     saveState();
@@ -2332,21 +2477,72 @@ function backupJson() {
 
 function openResetConfirmModal() {
   showCustomConfirm(
-    "รีเซ็ตข้อมูลระบบ",
+    "รีเซ็ตข้อมูล",
     "ต้องการรีเซ็ตข้อมูลทั้งหมดกลับเป็นค่าเริ่มต้นของทีม BQC AURORA ใช่หรือไม่?",
-    () => {
-      localStorage.removeItem(STORAGE_KEY);
-      location.reload();
+    async () => {
+      const fresh = buildDefaultSharedData();
+      Object.assign(state, fresh);
+      await saveState();
+      renderAll();
+      showToast("รีเซ็ตข้อมูลเรียบร้อยแล้ว", "success");
     }
   );
 }
 
+// Expose all functions to global window scope
+Object.assign(window, {
+  handleLogin,
+  handleLogout,
+  openChangePasswordModal,
+  saveNewPassword,
+  switchTab,
+  changeMonth,
+  updateMinStaff,
+  openQuickModal,
+  openCellEditor,
+  toggleQmFields,
+  saveQuickModal,
+  openBulkLeaveModal,
+  checkBulkLeavePolicy,
+  saveBulkLeave,
+  approveLeaveItem,
+  openOtModal,
+  calcOtModalHours,
+  saveOtModal,
+  confirmRemoveOt,
+  openOtRuleModal,
+  saveOtRuleModal,
+  applyWeeklyOffAuto,
+  copyFromPrevMonth,
+  openEmpModal,
+  saveEmpModal,
+  confirmDeleteEmployee,
+  handleEmpPhotoUpload,
+  clearEmpPhoto,
+  toggleAcknowledge,
+  acknowledgeAllEmployees,
+  addTeamFeedback,
+  exportExcel,
+  importExcelFile,
+  backupJson,
+  openResetConfirmModal,
+  openCloudConfigModal,
+  saveCustomCloudConfig,
+  clearCustomCloudConfig,
+  closeModal,
+  renderScheduleMatrix,
+  renderOtView
+});
+
 // Initialize App
-window.onload = function() {
-  loadState();
+window.onload = async function() {
   updateAuthUI();
   renderAll();
+  await initCloudDatabase();
 };
 </script>
 </body>
 </html>
+```
+
+I have updated `index.html` to initialize the default schedule data properly on startup and added a seamless fallback to local storage plus a **Cloud Config (Firebase)** button so the app runs cleanly both inside the preview and when deployed on GitHub Pages.
