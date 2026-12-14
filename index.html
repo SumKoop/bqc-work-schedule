@@ -104,6 +104,7 @@
         <div id="cloudSyncBadge" onclick="openCloudConfigModal()" title="เชื่อมต่อกับคลาวด์ Firebase เรียบร้อยแล้ว" class="cursor-pointer flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 rounded-xl px-3 py-1.5 border border-slate-700 text-xs transition">
           <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
           <span id="cloudStatusText" class="text-slate-300 font-semibold">กำลังเชื่อมต่อคลาวด์...</span>
+          <span id="autoSaveBadge" class="ml-1 px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 text-[10px] font-semibold border border-emerald-700/50">Auto-Save</span>
         </div>
 
         <!-- Current Logged-in User Info -->
@@ -538,21 +539,24 @@
   <div id="quickModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
       <div class="flex justify-between items-center border-b pb-2">
-        <h3 class="font-bold text-slate-800 text-base">บันทึก / แก้ไขตารางการทำงานและสถานะการลา</h3>
+        <div>
+          <h3 class="font-bold text-slate-800 text-base">บันทึก / แก้ไขตารางการทำงานและสถานะการลา</h3>
+          <span id="qmAutoSaveIndicator" class="text-[11px] font-semibold text-emerald-600">✓ ระบบบันทึกอัตโนมัติทันทีเมื่อแก้ไข</span>
+        </div>
         <button onclick="closeModal('quickModal')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
       </div>
       <div class="space-y-3 text-sm">
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">1. เลือกพนักงาน</label>
-          <select id="qmEmp" class="w-full border rounded-xl px-3 py-2"></select>
+          <select id="qmEmp" onchange="onQmTargetChange()" class="w-full border rounded-xl px-3 py-2"></select>
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">2. เลือกวันที่ (ของเดือนที่เลือก)</label>
-          <select id="qmDay" class="w-full border rounded-xl px-3 py-2"></select>
+          <select id="qmDay" onchange="onQmTargetChange()" class="w-full border rounded-xl px-3 py-2"></select>
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">3. เลือกประเภทสถานะ</label>
-          <select id="qmStatus" onchange="toggleQmFields()" class="w-full border rounded-xl px-3 py-2 font-medium">
+          <select id="qmStatus" onchange="toggleQmFields(); triggerQuickAutoSave();" class="w-full border rounded-xl px-3 py-2 font-medium">
             <option value="ทำงาน">ทำงานปกติ</option>
             <option value="OT">OT (ทำงานล่วงเวลา)</option>
             <option value="วันหยุด">วันหยุดประจำสัปดาห์</option>
@@ -572,11 +576,11 @@
           <div id="qmPolicyNotice" class="font-semibold text-pink-900"></div>
           <div>
             <label class="block font-semibold text-slate-700 mb-1">ผู้รับผิดชอบงานแทน (ขั้นตอนที่ 4: ส่งมอบงาน)</label>
-            <select id="qmHandoverEmp" class="w-full border rounded-lg px-2 py-1.5 bg-white"></select>
+            <select id="qmHandoverEmp" onchange="triggerQuickAutoSave()" class="w-full border rounded-lg px-2 py-1.5 bg-white"></select>
           </div>
           <div>
             <label class="block font-semibold text-slate-700 mb-1">สถานะการอนุมัติ (ขั้นตอนที่ 3)</label>
-            <select id="qmLeaveApproval" class="w-full border rounded-lg px-2 py-1.5 bg-white">
+            <select id="qmLeaveApproval" onchange="triggerQuickAutoSave()" class="w-full border rounded-lg px-2 py-1.5 bg-white">
               <option value="อนุมัติแล้ว">อนุมัติแล้ว (@พี่โก)</option>
               <option value="รออนุมัติ">รออนุมัติ (แจ้งใน War Room กลุ่มเขียวแล้ว)</option>
               <option value="กรณีฉุกเฉิน">กรณีฉุกเฉิน (รอพี่โกพิจารณาเป็นกรณีพิเศษ)</option>
@@ -585,27 +589,27 @@
         </div>
 
         <div class="flex items-center gap-2">
-          <input type="checkbox" id="qmAlsoOt" onchange="toggleQmFields()" class="rounded">
+          <input type="checkbox" id="qmAlsoOt" onchange="toggleQmFields(); triggerQuickAutoSave();" class="rounded">
           <label for="qmAlsoOt" class="text-xs font-semibold text-amber-800">มีการทำ OT ในวันนี้ด้วย (เช่น ทำงานวันนักขัตฤกษ์ + OT)</label>
         </div>
         <div id="qmOtTimeBox" class="hidden grid grid-cols-2 gap-2 bg-amber-50 p-3 rounded-xl border border-amber-200">
           <div>
             <label class="block text-xs text-amber-900">เวลาเริ่ม OT</label>
-            <input type="time" id="qmOtStart" value="18:30" class="w-full border rounded-lg px-2 py-1 text-xs">
+            <input type="time" id="qmOtStart" value="18:30" onchange="triggerQuickAutoSave()" class="w-full border rounded-lg px-2 py-1 text-xs">
           </div>
           <div>
             <label class="block text-xs text-amber-900">เวลาเลิก OT</label>
-            <input type="time" id="qmOtEnd" value="20:30" class="w-full border rounded-lg px-2 py-1 text-xs">
+            <input type="time" id="qmOtEnd" value="20:30" onchange="triggerQuickAutoSave()" class="w-full border rounded-lg px-2 py-1 text-xs">
           </div>
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">4. หมายเหตุ / งานค้างที่ส่งมอบ</label>
-          <input type="text" id="qmNote" placeholder="เช่น ส่งมอบงานตรวจสาขาให้เพื่อนร่วมทีม, ทำเอกสาร..." class="w-full border rounded-xl px-3 py-2 text-xs">
+          <input type="text" id="qmNote" oninput="triggerQuickAutoSave(true)" placeholder="เช่น ส่งมอบงานตรวจสาขาให้เพื่อนร่วมทีม, ทำเอกสาร..." class="w-full border rounded-xl px-3 py-2 text-xs">
         </div>
       </div>
       <div class="flex justify-end gap-2 pt-2 border-t">
-        <button onclick="closeModal('quickModal')" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">ยกเลิก</button>
-        <button onclick="saveQuickModal()" class="px-4 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl">บันทึกข้อมูล</button>
+        <button onclick="closeModal('quickModal')" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">ปิดหน้าต่าง</button>
+        <button onclick="saveQuickModal()" class="px-4 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl">บันทึกและปิด</button>
       </div>
     </div>
   </div>
@@ -1015,16 +1019,8 @@ let state = {
   ...buildDefaultSharedData()
 };
 
-function setCloudStatus(online, text) {
-  const dot = document.getElementById("cloudStatusDot");
-  const label = document.getElementById("cloudStatusText");
-  if (!dot || !label) return;
-  dot.className = online ? "w-2 h-2 rounded-full bg-emerald-400" : "w-2 h-2 rounded-full bg-sky-400";
-  label.textContent = text;
-}
-
 function getSharedDocRef() {
-  return doc(db, "artifacts", appId, "public", "data", "bqc_workforce", "main_state");
+  return doc(db, "artifacts", appId, "public", "data", "wfm_shared", "main");
 }
 
 function loadLocalFallback() {
@@ -1035,7 +1031,41 @@ function loadLocalFallback() {
       Object.assign(state, parsed);
     }
   } catch (e) {
-    console.warn("Local load error:", e);
+    console.warn("Local fallback load skipped:", e);
+  }
+}
+
+function saveLocalFallback(payload) {
+  try {
+    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify({
+      currentMonth: state.currentMonth,
+      ...payload
+    }));
+  } catch (e) {
+    console.warn("Local fallback save skipped:", e);
+  }
+}
+
+function setCloudStatus(online, text) {
+  const dot = document.getElementById("cloudStatusDot");
+  const label = document.getElementById("cloudStatusText");
+  if (!dot || !label) return;
+  dot.className = online ? "w-2 h-2 rounded-full bg-emerald-400" : "w-2 h-2 rounded-full bg-sky-400";
+  label.textContent = text;
+}
+
+function updateAutoSaveBadge(statusText, isSaving = false) {
+  const badge = document.getElementById("autoSaveBadge");
+  const qmInd = document.getElementById("qmAutoSaveIndicator");
+  if (badge) {
+    badge.textContent = statusText;
+    badge.className = isSaving
+      ? "ml-1 px-1.5 py-0.5 rounded bg-amber-950 text-amber-300 text-[10px] font-semibold border border-amber-700/50 animate-pulse"
+      : "ml-1 px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 text-[10px] font-semibold border border-emerald-700/50";
+  }
+  if (qmInd) {
+    qmInd.textContent = isSaving ? "⏳ กำลังบันทึกอัตโนมัติ..." : "✓ บันทึกข้อมูลอัตโนมัติแล้ว";
+    qmInd.className = isSaving ? "text-[11px] font-semibold text-amber-600" : "text-[11px] font-semibold text-emerald-600";
   }
 }
 
@@ -1057,7 +1087,6 @@ async function initCloudDatabase() {
       try {
         await signInAnonymously(auth);
       } catch (authErr) {
-        // Fallback if Anonymous Auth isn't toggled on in Firebase Console yet; Firestore open rules still work
         console.warn("Anonymous auth skipped:", authErr.message);
       }
     }
@@ -1090,6 +1119,7 @@ async function initCloudDatabase() {
             if (!e.sysRole) e.sysRole = e.id === "1190067" ? "Admin" : "Employee";
           });
 
+          saveLocalFallback(remote);
           setCloudStatus(true, "คลาวด์เรียลไทม์ออนไลน์");
           if (state.currentUser) {
             updateAuthUI();
@@ -1121,20 +1151,21 @@ async function saveState() {
     auditLogs: state.auditLogs,
     updatedAt: new Date().toISOString()
   };
-  try {
-    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(payload));
-  } catch (e) {
-    console.warn("Local storage quota warning:", e);
+  saveLocalFallback(payload);
+  if (!db) {
+    updateAutoSaveBadge("✓ บันทึกอัตโนมัติแล้ว", false);
+    return;
   }
-
-  if (!db) return;
   try {
     setCloudStatus(true, "กำลังบันทึกขึ้นคลาวด์...");
+    updateAutoSaveBadge("กำลังบันทึก...", true);
     await setDoc(getSharedDocRef(), payload);
     setCloudStatus(true, "คลาวด์เรียลไทม์ออนไลน์");
+    updateAutoSaveBadge(`✓ บันทึกล่าสุด ${new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`, false);
   } catch (e) {
     console.error("Cloud save error:", e);
     setCloudStatus(false, "บันทึกคลาวด์ไม่สำเร็จ");
+    updateAutoSaveBadge("⚠️ บันทึกเฉพาะในเครื่อง", false);
     showToast("บันทึกขึ้นคลาวด์ไม่สำเร็จ กรุณาตรวจสอบ Firestore Rules", "error");
   }
 }
@@ -2011,6 +2042,38 @@ function populateHandoverSelect(selId, excludeEmpId = "") {
     activeEmps.map(e => `<option value="${e.id}">${e.nickname} - ${e.name} (${e.team || 'ทีม B'})</option>`).join("");
 }
 
+function toggleQmFields() {
+  const status = document.getElementById("qmStatus").value;
+  const alsoOt = document.getElementById("qmAlsoOt").checked;
+  const otBox = document.getElementById("qmOtTimeBox");
+  const leaveBox = document.getElementById("qmLeavePolicyBox");
+  const policyNotice = document.getElementById("qmPolicyNotice");
+
+  if (status === "OT" || alsoOt) {
+    otBox.classList.remove("hidden");
+  } else {
+    otBox.classList.add("hidden");
+  }
+
+  const isLeave = ["พักร้อน", "ลากิจ", "ลาป่วย", "วันหยุดพิเศษ", "หยุดเดือนเกิด"].includes(status);
+  if (isLeave) {
+    leaveBox.classList.remove("hidden");
+    if (status === "พักร้อน" || status === "ลากิจ") {
+      policyNotice.textContent = "📌 กติกา: ต้องแจ้งล่วงหน้าอย่างน้อย 15 วัน ใน War Room กลุ่มเขียว (@พี่โก) และส่งมอบงานให้ผู้รับผิดชอบแทน";
+    } else if (status === "วันหยุดพิเศษ") {
+      policyNotice.textContent = "📌 กติกา: ต้องแจ้งล่วงหน้าอย่างน้อย 3 วัน (กรณีฉุกเฉินให้พี่โกพิจารณาเป็นกรณีพิเศษ)";
+    } else if (status === "ลาป่วย") {
+      policyNotice.textContent = "📌 กติกา: แจ้งภายในวันได้ใน War Room กลุ่มเขียว (@พี่โก) เพื่อให้ทีมจัดคนทดแทนได้ทัน";
+    } else {
+      policyNotice.textContent = "📌 กติกา: ระบุผู้รับผิดชอบงานแทนก่อนวันหยุด";
+    }
+  } else {
+    leaveBox.classList.add("hidden");
+  }
+}
+
+let qmAutoSaveTimer = null;
+
 function openQuickModal() {
   if (!state.currentUser) return;
   populateEmpAndDaySelects("qmEmp", "qmDay");
@@ -2032,6 +2095,15 @@ function openCellEditor(empId, day) {
   populateHandoverSelect("qmHandoverEmp", empId);
   document.getElementById("qmEmp").value = empId;
   document.getElementById("qmDay").value = day;
+  document.getElementById("qmLeaveApproval").disabled = !isAdmin();
+  onQmTargetChange();
+  showModal("quickModal");
+}
+
+function onQmTargetChange() {
+  const empId = document.getElementById("qmEmp").value;
+  const day = parseInt(document.getElementById("qmDay").value);
+  if (!empId || !day) return;
   const c = getCellData(state.currentMonth, empId, day);
   document.getElementById("qmStatus").value = c.s;
   document.getElementById("qmAlsoOt").checked = !!c.ot;
@@ -2039,36 +2111,16 @@ function openCellEditor(empId, day) {
   document.getElementById("qmOtEnd").value = c.otEnd || state.otEndRule;
   document.getElementById("qmHandoverEmp").value = c.handoverEmp || "";
   document.getElementById("qmLeaveApproval").value = c.approval || (isAdmin() ? "อนุมัติแล้ว" : "รออนุมัติ");
-  document.getElementById("qmLeaveApproval").disabled = !isAdmin();
   document.getElementById("qmNote").value = c.note || "";
   toggleQmFields();
-  showModal("quickModal");
 }
 
-function toggleQmFields() {
-  const st = document.getElementById("qmStatus").value;
-  const also = document.getElementById("qmAlsoOt").checked;
-  const showOt = st === "OT" || also;
-  document.getElementById("qmOtTimeBox").classList.toggle("hidden", !showOt);
-
-  const isLeave = ["พักร้อน", "ลากิจ", "ลาป่วย", "วันหยุดพิเศษ", "หยุดเดือนเกิด"].includes(st);
-  const leaveBox = document.getElementById("qmLeavePolicyBox");
-  leaveBox.classList.toggle("hidden", !isLeave);
-  if (isLeave) {
-    const rules = {
-      "พักร้อน": "⚠️ กติกา BQC: พักร้อนต้องแจ้งในกลุ่ม War Room กลุ่มเขียว (@พี่โก) ล่วงหน้าอย่างน้อย 15 วัน และส่งมอบงานก่อนลา",
-      "ลากิจ": "⚠️ กติกา BQC: ลากิจต้องแจ้งในกลุ่ม War Room กลุ่มเขียว (@พี่โก) ล่วงหน้าอย่างน้อย 15 วัน และส่งมอบงานก่อนลา",
-      "วันหยุดพิเศษ": "⚠️ กติกา BQC: วันหยุดพิเศษต้องแจ้งล่วงหน้าอย่างน้อย 3 วัน (กรณีฉุกเฉินให้พี่โกพิจารณา)",
-      "ลาป่วย": "📌 กติกา BQC: ลาป่วยแจ้งภายในวันได้ในกลุ่ม War Room กลุ่มเขียว (@พี่โก) เพื่อจัดคนทดแทน",
-      "หยุดเดือนเกิด": "📌 กติกา BQC: ระบุผู้รับผิดชอบงานแทนก่อนวันหยุด"
-    };
-    document.getElementById("qmPolicyNotice").textContent = rules[st] || "";
-  }
-}
-
-function saveQuickModal() {
+function applyQuickModalData(withLog = false) {
   const empId = document.getElementById("qmEmp").value;
-  if (!canEditEmployee(empId)) return showToast("ไม่มีสิทธิ์แก้ไขข้อมูลพนักงานท่านอื่น", "error");
+  if (!canEditEmployee(empId)) {
+    showToast("ไม่มีสิทธิ์แก้ไขข้อมูลพนักงานท่านอื่น", "error");
+    return false;
+  }
   const day = parseInt(document.getElementById("qmDay").value);
   const status = document.getElementById("qmStatus").value;
   const alsoOt = document.getElementById("qmAlsoOt").checked;
@@ -2095,11 +2147,28 @@ function saveQuickModal() {
     note
   };
 
-  const emp = state.employees.find(e => e.id === empId);
-  addLog(`แก้ไขตาราง ${emp ? emp.nickname : empId} วันที่ ${day}/${state.currentMonth} -> ${status}${isOt ? ' (OT)' : ''}`);
+  if (withLog) {
+    const emp = state.employees.find(e => e.id === empId);
+    addLog(`แก้ไขตาราง ${emp ? emp.nickname : empId} วันที่ ${day}/${state.currentMonth} -> ${status}${isOt ? ' (OT)' : ''}`);
+  }
   saveState();
-  closeModal("quickModal");
   renderAll();
+  return true;
+}
+
+function triggerQuickAutoSave(debounced = false) {
+  updateAutoSaveBadge("กำลังบันทึก...", true);
+  if (qmAutoSaveTimer) clearTimeout(qmAutoSaveTimer);
+  qmAutoSaveTimer = setTimeout(() => {
+    applyQuickModalData(true);
+  }, debounced ? 500 : 120);
+}
+
+function saveQuickModal() {
+  if (qmAutoSaveTimer) clearTimeout(qmAutoSaveTimer);
+  if (!applyQuickModalData(true)) return;
+  const status = document.getElementById("qmStatus").value;
+  closeModal("quickModal");
   showToast(`บันทึกสถานะ "${status}" เรียบร้อยแล้ว`, "success");
 }
 
@@ -2533,6 +2602,8 @@ Object.assign(window, {
   updateMinStaff,
   openQuickModal,
   openCellEditor,
+  onQmTargetChange,
+  triggerQuickAutoSave,
   toggleQmFields,
   saveQuickModal,
   openBulkLeaveModal,
