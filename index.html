@@ -104,7 +104,7 @@
         <div id="cloudSyncBadge" onclick="openCloudConfigModal()" title="เชื่อมต่อกับคลาวด์ Firebase เรียบร้อยแล้ว" class="cursor-pointer flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 rounded-xl px-3 py-1.5 border border-slate-700 text-xs transition">
           <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
           <span id="cloudStatusText" class="text-slate-300 font-semibold">กำลังเชื่อมต่อคลาวด์...</span>
-          <span id="autoSaveBadge" class="ml-1 px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 text-[10px] font-semibold border border-emerald-700/50">Auto-Save</span>
+          <span id="autoSaveBadge" class="ml-1 px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 text-[10px] font-semibold border border-emerald-700/50">ยืนยันก่อนบันทึก</span>
         </div>
 
         <!-- Current Logged-in User Info -->
@@ -223,7 +223,7 @@
       <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border shadow-sm">
         <div>
           <h2 class="text-lg font-bold text-slate-800">ตารางมาทำงานรายเดือน (แบ่งกลุ่มทีม A / ทีม B / สำรอง) — <span id="schedMonthLabel" class="text-blue-600"></span></h2>
-          <p class="text-xs text-slate-500">คลิกที่ช่องวันที่ของพนักงานเพื่อเปลี่ยนสถานะหรือบันทึก OT ได้ทันที • กรอบสีส้มคือรายการที่รออนุมัติ</p>
+          <p class="text-xs text-slate-500">คลิกที่ช่องวันที่ของพนักงานเพื่อเปลี่ยนสถานะหรือบันทึก OT • กรอบสีส้มคือรายการที่รออนุมัติ • ทุกการแก้ไขต้องกดยืนยันก่อนบันทึก</p>
         </div>
         <div class="flex flex-wrap items-center gap-2 no-print">
           <select id="teamFilterSelect" onchange="renderScheduleMatrix()" class="border rounded-xl px-3 py-2 text-xs font-semibold bg-slate-50">
@@ -266,7 +266,7 @@
       <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border shadow-sm">
         <div>
           <h2 class="text-lg font-bold text-slate-800">ระบบบริหารวันหยุดและการลา (ขั้นตอนมาตรฐานทีม BQC)</h2>
-          <p class="text-xs text-slate-500">แจ้งในกลุ่ม War Room กลุ่มเขียว @พี่โก • พักร้อน/ลากิจ ล่วงหน้า ≥ 15 วัน • วันหยุดพิเศษ ≥ 3 วัน • ลาป่วยแจ้งภายในวัน</p>
+          <p class="text-xs text-slate-500">แจ้งในกลุ่ม War Room กลุ่มเขียว @พี่โก • พักร้อน/ลากิจ ล่วงหน้า ≥ 15 วัน • วันหยุดพิเศษ ≥ 3 วัน • ลาป่วย: แจ้งภายในวันใน War Room กลุ่มเขียว (@พี่โก) ให้ทันจัดคนทดแทน</p>
         </div>
         <button onclick="openBulkLeaveModal()" class="role-edit bg-pink-600 hover:bg-pink-700 text-white text-xs md:text-sm font-semibold px-4 py-2.5 rounded-xl shadow">
           + ยื่นคำขอลา / บันทึกวันหยุด
@@ -438,8 +438,8 @@
           </div>
           <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-200 space-y-1">
             <div class="font-bold text-sky-900 text-sm">3. ลาป่วย</div>
-            <p class="text-sky-800">• สามารถ <b>แจ้งภายในวันได้</b> ในกลุ่ม War Room กลุ่มเขียว (@พี่โก)</p>
-            <p class="text-sky-800">• แจ้งให้ทันเพื่อให้ทีมจัดคนทดแทนได้</p>
+            <p class="text-sky-800">• <b>แจ้งภายในวันใน War Room กลุ่มเขียว (@พี่โก) ให้ทันจัดคนทดแทน</b></p>
+            <p class="text-sky-800">• สามารถแจ้งลาป่วยได้แม้ลงชื่อรับทราบตารางแล้ว</p>
           </div>
           <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 space-y-1">
             <div class="font-bold text-amber-900 text-sm">4. วันเสาร์ & การทำ OT</div>
@@ -472,7 +472,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
           <div>
             <h3 class="text-base font-bold text-slate-800">ลงชื่อรับทราบข้อตกลงและตารางทำงานประจำเดือน <span id="ackMonthTitle" class="text-blue-600"></span></h3>
-            <p class="text-xs text-slate-500">"ข้าพเจ้าได้รับทราบแนวทางการลาและการจัดเวลาทำงานตามที่ชี้แจงแล้ว" (เมื่อลงนามแล้วจะล็อกการแก้ไขตาราง ยกเว้นลาป่วย)</p>
+            <p class="text-xs text-slate-500">"ข้าพเจ้าได้รับทราบแนวทางการลาและการจัดเวลาทำงานตามที่ชี้แจงแล้ว" (เมื่อกดลงชื่อรับทราบแล้ว จะลาอื่นๆ ไม่ได้ ยกเว้นลาป่วย และต้องกดยืนยันทุกครั้ง)</p>
           </div>
           <button onclick="acknowledgeAllEmployees()" class="role-admin bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl">บันทึกว่าลงนามครบทุกคน</button>
         </div>
@@ -541,7 +541,7 @@
       <div class="flex justify-between items-center border-b pb-2">
         <div>
           <h3 class="font-bold text-slate-800 text-base">บันทึก / แก้ไขตารางการทำงานและสถานะการลา</h3>
-          <span id="qmAutoSaveIndicator" class="text-[11px] font-semibold text-emerald-600">✓ ระบบบันทึกอัตโนมัติทันทีเมื่อแก้ไข</span>
+          <span id="qmAutoSaveIndicator" class="text-[11px] font-semibold text-amber-700">⚠️ ต้องกด "ยืนยันและบันทึกข้อมูล" ทุกครั้งเพื่อให้บันทึกข้อมูล</span>
         </div>
         <button onclick="closeModal('quickModal')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
       </div>
@@ -556,7 +556,7 @@
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">3. เลือกประเภทสถานะ</label>
-          <select id="qmStatus" onchange="toggleQmFields(); triggerQuickAutoSave();" class="w-full border rounded-xl px-3 py-2 font-medium">
+          <select id="qmStatus" onchange="toggleQmFields()" class="w-full border rounded-xl px-3 py-2 font-medium">
             <option value="ทำงาน">ทำงานปกติ</option>
             <option value="OT">OT (ทำงานล่วงเวลา)</option>
             <option value="วันหยุด">วันหยุดประจำสัปดาห์</option>
@@ -564,7 +564,7 @@
             <option value="ทำงานวันนักขัตฤกษ์">ทำงานวันนักขัตฤกษ์</option>
             <option value="วันหยุดพิเศษ">วันหยุดพิเศษ (แจ้งล่วงหน้า ≥ 3 วัน)</option>
             <option value="พักร้อน">พักร้อน (แจ้งล่วงหน้า ≥ 15 วัน)</option>
-            <option value="ลาป่วย">ลาป่วย (แจ้งภายในวัน @พี่โก)</option>
+            <option value="ลาป่วย">ลาป่วย: แจ้งภายในวันใน War Room กลุ่มเขียว (@พี่โก) ให้ทันจัดคนทดแทน</option>
             <option value="ลากิจ">ลากิจ (แจ้งล่วงหน้า ≥ 15 วัน)</option>
             <option value="หยุดเดือนเกิด">หยุดเดือนเกิด</option>
             <option value="ไม่ทำ OT">ไม่ทำ OT</option>
@@ -576,11 +576,11 @@
           <div id="qmPolicyNotice" class="font-semibold text-pink-900"></div>
           <div>
             <label class="block font-semibold text-slate-700 mb-1">ผู้รับผิดชอบงานแทน (ขั้นตอนที่ 4: ส่งมอบงาน)</label>
-            <select id="qmHandoverEmp" onchange="triggerQuickAutoSave()" class="w-full border rounded-lg px-2 py-1.5 bg-white"></select>
+            <select id="qmHandoverEmp" class="w-full border rounded-lg px-2 py-1.5 bg-white"></select>
           </div>
           <div>
             <label class="block font-semibold text-slate-700 mb-1">สถานะการอนุมัติ (ขั้นตอนที่ 3)</label>
-            <select id="qmLeaveApproval" onchange="triggerQuickAutoSave()" class="w-full border rounded-lg px-2 py-1.5 bg-white">
+            <select id="qmLeaveApproval" class="w-full border rounded-lg px-2 py-1.5 bg-white">
               <option value="อนุมัติแล้ว">อนุมัติแล้ว (@พี่โก)</option>
               <option value="รออนุมัติ">รออนุมัติ (แจ้งใน War Room กลุ่มเขียวแล้ว)</option>
               <option value="กรณีฉุกเฉิน">กรณีฉุกเฉิน (รอพี่โกพิจารณาเป็นกรณีพิเศษ)</option>
@@ -589,27 +589,27 @@
         </div>
 
         <div class="flex items-center gap-2">
-          <input type="checkbox" id="qmAlsoOt" onchange="toggleQmFields(); triggerQuickAutoSave();" class="rounded">
+          <input type="checkbox" id="qmAlsoOt" onchange="toggleQmFields()" class="rounded">
           <label for="qmAlsoOt" class="text-xs font-semibold text-amber-800">มีการทำ OT ในวันนี้ด้วย (เช่น ทำงานวันนักขัตฤกษ์ + OT)</label>
         </div>
         <div id="qmOtTimeBox" class="hidden grid grid-cols-2 gap-2 bg-amber-50 p-3 rounded-xl border border-amber-200">
           <div>
             <label class="block text-xs text-amber-900">เวลาเริ่ม OT</label>
-            <input type="time" id="qmOtStart" value="18:30" onchange="triggerQuickAutoSave()" class="w-full border rounded-lg px-2 py-1 text-xs">
+            <input type="time" id="qmOtStart" value="18:30" class="w-full border rounded-lg px-2 py-1 text-xs">
           </div>
           <div>
             <label class="block text-xs text-amber-900">เวลาเลิก OT</label>
-            <input type="time" id="qmOtEnd" value="20:30" onchange="triggerQuickAutoSave()" class="w-full border rounded-lg px-2 py-1 text-xs">
+            <input type="time" id="qmOtEnd" value="20:30" class="w-full border rounded-lg px-2 py-1 text-xs">
           </div>
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">4. หมายเหตุ / งานค้างที่ส่งมอบ</label>
-          <input type="text" id="qmNote" oninput="triggerQuickAutoSave(true)" placeholder="เช่น ส่งมอบงานตรวจสาขาให้เพื่อนร่วมทีม, ทำเอกสาร..." class="w-full border rounded-xl px-3 py-2 text-xs">
+          <input type="text" id="qmNote" placeholder="เช่น ส่งมอบงานตรวจสาขาให้เพื่อนร่วมทีม, ทำเอกสาร..." class="w-full border rounded-xl px-3 py-2 text-xs">
         </div>
       </div>
       <div class="flex justify-end gap-2 pt-2 border-t">
-        <button onclick="closeModal('quickModal')" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">ปิดหน้าต่าง</button>
-        <button onclick="saveQuickModal()" class="px-4 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl">บันทึกและปิด</button>
+        <button onclick="closeModal('quickModal')" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">ยกเลิก / ปิด</button>
+        <button onclick="saveQuickModal()" class="px-4 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl">ยืนยันและบันทึกข้อมูล</button>
       </div>
     </div>
   </div>
@@ -642,7 +642,7 @@
             <option value="พักร้อน">พักร้อน (ต้องแจ้งล่วงหน้าอย่างน้อย 15 วัน)</option>
             <option value="ลากิจ">ลากิจ (ต้องแจ้งล่วงหน้าอย่างน้อย 15 วัน)</option>
             <option value="วันหยุดพิเศษ">วันหยุดพิเศษ (แจ้งล่วงหน้าอย่างน้อย 3 วัน)</option>
-            <option value="ลาป่วย">ลาป่วย (แจ้งภายในวันใน War Room กลุ่มเขียว)</option>
+            <option value="ลาป่วย">ลาป่วย: แจ้งภายในวันใน War Room กลุ่มเขียว (@พี่โก) ให้ทันจัดคนทดแทน</option>
             <option value="วันหยุด">วันหยุดประจำสัปดาห์</option>
             <option value="หยุดนักขัตฤกษ์">หยุดนักขัตฤกษ์</option>
             <option value="หยุดเดือนเกิด">หยุดเดือนเกิด</option>
@@ -672,7 +672,7 @@
       </div>
       <div class="flex justify-end gap-2 pt-2 border-t">
         <button onclick="closeModal('bulkLeaveModal')" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">ยกเลิก</button>
-        <button onclick="saveBulkLeave()" class="px-4 py-2 text-xs font-semibold bg-pink-600 hover:bg-pink-700 text-white rounded-xl">บันทึกคำขอลา/วันหยุด</button>
+        <button onclick="saveBulkLeave()" class="px-4 py-2 text-xs font-semibold bg-pink-600 hover:bg-pink-700 text-white rounded-xl">ยืนยันและบันทึกคำขอลา/วันหยุด</button>
       </div>
     </div>
   </div>
@@ -722,7 +722,7 @@
       </div>
       <div class="flex justify-end gap-2 pt-2 border-t">
         <button onclick="closeModal('otModal')" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">ยกเลิก</button>
-        <button onclick="saveOtModal()" class="px-4 py-2 text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-slate-900 rounded-xl">บันทึก OT</button>
+        <button onclick="saveOtModal()" class="px-4 py-2 text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-slate-900 rounded-xl">ยืนยันและบันทึก OT</button>
       </div>
     </div>
   </div>
@@ -740,7 +740,7 @@
       </div>
       <div class="flex justify-end gap-2 pt-2 border-t">
         <button onclick="closeModal('otRuleModal')" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">ยกเลิก</button>
-        <button onclick="saveOtRuleModal()" class="px-4 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl">บันทึกเวลา</button>
+        <button onclick="saveOtRuleModal()" class="px-4 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl">ยืนยันและบันทึกเวลา</button>
       </div>
     </div>
   </div>
@@ -830,7 +830,7 @@
       </div>
       <div class="flex justify-end gap-2 pt-2 border-t">
         <button onclick="closeModal('empModal')" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">ยกเลิก</button>
-        <button onclick="saveEmpModal()" class="px-4 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl">บันทึกพนักงาน</button>
+        <button onclick="saveEmpModal()" class="px-4 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl">ยืนยันและบันทึกพนักงาน</button>
       </div>
     </div>
   </div>
@@ -870,7 +870,7 @@
       </div>
       <div class="flex justify-end gap-2 pt-2 border-t">
         <button onclick="closeModal('changePasswordModal')" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">ยกเลิก</button>
-        <button onclick="saveNewPassword()" class="px-4 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl">บันทึกรหัสผ่านใหม่</button>
+        <button onclick="saveNewPassword()" class="px-4 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl">ยืนยันรหัสผ่านใหม่</button>
       </div>
     </div>
   </div>
@@ -946,7 +946,7 @@ const SEED_SCHEDULES = {
     "1190055": { 1:{s:"OT",ot:1},2:{s:"OT",ot:1},3:{s:"OT",ot:1},4:{s:"OT",ot:1},5:{s:"OT",ot:1},6:{s:"วันหยุด"},7:{s:"หยุดนักขัตฤกษ์"},10:{s:"หยุดนักขัตฤกษ์"},12:{s:"วันหยุด"},14:{s:"OT",ot:1},16:{s:"OT",ot:1},17:{s:"OT",ot:1},18:{s:"OT",ot:1},19:{s:"OT",ot:1},20:{s:"วันหยุด"},26:{s:"วันหยุด"},27:{s:"OT",ot:1},28:{s:"วันหยุดพิเศษ"},29:{s:"พักร้อน"},30:{s:"พักร้อน"},31:{s:"หยุดนักขัตฤกษ์"} },
     "1190067": { 5:{s:"วันหยุด"},6:{s:"OT",ot:1},7:{s:"ทำงานวันนักขัตฤกษ์",ot:1},8:{s:"OT",ot:1},9:{s:"OT",ot:1},10:{s:"ทำงานวันนักขัตฤกษ์"},11:{s:"OT",ot:1},13:{s:"วันหยุด"},17:{s:"OT",ot:1},19:{s:"วันหยุด"},20:{s:"OT",ot:1},23:{s:"OT",ot:1},25:{s:"OT",ot:1},26:{s:"ไม่ทำ OT",note:"เดินทางไปประเทศกัมพูชา"},27:{s:"วันหยุด"},28:{s:"วันหยุดพิเศษ"},29:{s:"พักร้อน"},30:{s:"พักร้อน"},31:{s:"หยุดนักขัตฤกษ์"} },
     "1220508": { 5:{s:"วันหยุด"},6:{s:"OT",ot:1},7:{s:"ทำงานวันนักขัตฤกษ์",ot:1},9:{s:"วันหยุดพิเศษ"},10:{s:"หยุดนักขัตฤกษ์"},11:{s:"OT",ot:1},12:{s:"วันหยุด"},13:{s:"OT",ot:1},18:{s:"OT",ot:1},19:{s:"OT",ot:1},20:{s:"วันหยุด"},22:{s:"พักร้อน"},25:{s:"OT",ot:1},26:{s:"OT",ot:1},27:{s:"วันหยุด"},28:{s:"พักร้อน"},29:{s:"พักร้อน"},30:{s:"OT",ot:1},31:{s:"หยุดนักขัตฤกษ์"} },
-    "1230319": { 2:{s:"OT",ot:1},3:{s:"ลาป่วย"},6:{s:"วันหยุด"},7:{s:"หยุดนักขัตฤกษ์"},9:{s:"OT",ot:1},10:{s:"หยุดนักขัตฤกษ์"},11:{s:"วันหยุดพิเศษ"},12:{s:"พักร้อน"},13:{s:"วันหยุด"},16:{s:"OT",ot:1},19:{s:"วันหยุด"},21:{s:"OT",ot:1},23:{s:"OT",ot:1},24:{s:"OT",ot:1},26:{s:"วันหยุด"},27:{s:"OT",ot:1},28:{s:"OT",ot:1},30:{s:"OT",ot:1},31:{s:"ทำงานวันนักขัตฤกษ์",ot:1} },
+    "1230319": { 2:{s:"OT",ot:1},3:{s:"ลาป่วย"},6:{s:"วันหยุด"},7:{s:"หยุดนักขัตฤกษ์"},9:{s:"OT",ot:1},10:{s:"หยุดนักขัตฤกษ์"},11:{s:"วันหยุดพิเศษ"},12:{s:"พักร้อน"},13:{s:"วันหยุด"},16:{s:"OT",ot:1},19:{s:"วันหยุด"},21:{s:"OT",ot:1},23:{s:"OT",ot:1},24:{s:"OT",ot:1},26:{s:"วันหยุด"},27:{s:"OT",ot:1},28:{s:"วันหยุดพิเศษ"},30:{s:"OT",ot:1},31:{s:"ทำงานวันนักขัตฤกษ์",ot:1} },
     "1250005": { 6:{s:"วันหยุด"},7:{s:"ทำงานวันนักขัตฤกษ์"},10:{s:"ทำงานวันนักขัตฤกษ์"},13:{s:"วันหยุด"},14:{s:"หยุดเดือนเกิด"},15:{s:"วันหยุดพิเศษ"},16:{s:"ลากิจ"},17:{s:"ลากิจ"},18:{s:"ลากิจ"},19:{s:"วันหยุด"},24:{s:"พักร้อน"},25:{s:"พักร้อน"},26:{s:"พักร้อน"},27:{s:"วันหยุด"},31:{s:"ทำงานวันนักขัตฤกษ์"} },
     "1250524": { 1:{s:"OT",ot:1},2:{s:"วันหยุดพิเศษ"},3:{s:"OT",ot:1},4:{s:"ทำงาน"},5:{s:"วันหยุด"},6:{s:"OT",ot:1},7:{s:"ทำงานวันนักขัตฤกษ์",ot:1},10:{s:"ทำงานวันนักขัตฤกษ์",ot:1},13:{s:"วันหยุด"},15:{s:"OT",ot:1},16:{s:"OT",ot:1},20:{s:"วันหยุด"},22:{s:"OT",ot:1},23:{s:"OT",ot:1},26:{s:"OT",ot:1},27:{s:"วันหยุด"},28:{s:"OT",ot:1},29:{s:"พักร้อน"},30:{s:"ลากิจ"},31:{s:"หยุดนักขัตฤกษ์"} },
     "1250802": { 1:{s:"OT",ot:1},5:{s:"วันหยุดพิเศษ"},6:{s:"วันหยุด"},7:{s:"หยุดนักขัตฤกษ์"},10:{s:"ทำงานวันนักขัตฤกษ์",ot:1},12:{s:"OT",ot:1},13:{s:"วันหยุด"},14:{s:"OT",ot:1},15:{s:"OT",ot:1},18:{s:"หยุดเดือนเกิด"},19:{s:"OT",ot:1},20:{s:"วันหยุด"},21:{s:"OT",ot:1},22:{s:"OT",ot:1},27:{s:"วันหยุด"},29:{s:"OT",ot:1},31:{s:"ทำงานวันนักขัตฤกษ์",ot:1} },
@@ -1064,8 +1064,8 @@ function updateAutoSaveBadge(statusText, isSaving = false) {
       : "ml-1 px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 text-[10px] font-semibold border border-emerald-700/50";
   }
   if (qmInd) {
-    qmInd.textContent = isSaving ? "⏳ กำลังบันทึกอัตโนมัติ..." : "✓ บันทึกข้อมูลอัตโนมัติแล้ว";
-    qmInd.className = isSaving ? "text-[11px] font-semibold text-amber-600" : "text-[11px] font-semibold text-emerald-600";
+    qmInd.textContent = isSaving ? "⏳ กำลังบันทึก..." : "⚠️ ต้องกด 'ยืนยันและบันทึกข้อมูล' ทุกครั้งเพื่อให้บันทึกข้อมูล";
+    qmInd.className = isSaving ? "text-[11px] font-semibold text-amber-600" : "text-[11px] font-semibold text-amber-700";
   }
 }
 
@@ -1153,7 +1153,7 @@ async function saveState() {
   };
   saveLocalFallback(payload);
   if (!db) {
-    updateAutoSaveBadge("✓ บันทึกอัตโนมัติแล้ว", false);
+    updateAutoSaveBadge("✓ บันทึกแล้ว", false);
     return;
   }
   try {
@@ -1756,7 +1756,7 @@ function renderScheduleMatrix() {
 function confirmAcknowledgeFromMatrix(empId, nickname) {
   showCustomConfirm(
     "ยืนยันลงชื่อรับทราบข้อตกลงและตารางทำงาน",
-    `ข้าพเจ้า (${nickname}) ได้รับทราบแนวทางการลาและการจัดเวลาทำงานประจำเดือน ${THAI_MONTHS[state.currentMonth] || state.currentMonth} แล้ว\n\n⚠️ หมายเหตุ: เมื่อกดยืนยันลงชื่อรับทราบแล้ว จะไม่สามารถแก้ไขตารางทำงานในเดือนนี้ได้อีก (ยกเว้นการแจ้ง "ลาป่วย" เท่านั้น)`,
+    `ข้าพเจ้า (${nickname}) ได้รับทราบแนวทางการลาและการจัดเวลาทำงานประจำเดือน ${THAI_MONTHS[state.currentMonth] || state.currentMonth} แล้ว\n\n⚠️ หมายเหตุ: เมื่อกดยืนยันลงชื่อรับทราบแล้ว จะลาอื่นๆ ไม่ได้ ยกเว้นลาป่วย และต้องกดยืนยันทุกครั้ง`,
     () => {
       toggleAcknowledge(empId);
     }
@@ -2006,7 +2006,7 @@ function renderPolicyView() {
         ${ackTime
           ? (canCancel
               ? `<button onclick="toggleAcknowledge('${emp.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border text-rose-600 hover:bg-rose-50">ปลดล็อก</button>`
-              : `<span class="text-[11px] text-emerald-700 font-bold">🔒 ล็อกตารางแล้ว</span>`)
+              : `<span class="text-[11px] text-emerald-700 font-bold">🔒 ลาได้เฉพาะลาป่วย</span>`)
           : (canSign
               ? `<button onclick="confirmAcknowledgeFromMatrix('${emp.id}', '${emp.nickname}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700">ลงชื่อรับทราบ</button>`
               : `<span class="text-[11px] text-slate-400 font-medium">ยังไม่ลงนาม</span>`)
@@ -2090,7 +2090,7 @@ function renderReportsView() {
   `).join("");
 }
 
-// ==================== 10. MODALS & ACTIONS (WITH AUTO-SAVE & LOCK ENFORCEMENT) ====================
+// ==================== 10. MODALS & ACTIONS (CONFIRM BEFORE SAVE + LOCK AFTER ACK) ====================
 function showModal(id) {
   const el = document.getElementById(id);
   el.classList.remove("hidden");
@@ -2141,14 +2141,14 @@ function syncQuickModalLockState() {
     alsoOtEl.checked = false;
     alsoOtEl.disabled = true;
     if (qmInd) {
-      qmInd.textContent = "🔒 ลงชื่อรับทราบแล้ว: แก้ไขได้เฉพาะการแจ้ง 'ลาป่วย' เท่านั้น";
+      qmInd.textContent = "🔒 ลงชื่อรับทราบแล้ว: ลาอื่นๆ ไม่ได้ ยกเว้น 'ลาป่วย' และต้องกดยืนยันทุกครั้ง";
       qmInd.className = "text-[11px] font-semibold text-amber-700";
     }
   } else {
     alsoOtEl.disabled = false;
     if (qmInd) {
-      qmInd.textContent = "✓ ระบบบันทึกอัตโนมัติทันทีเมื่อแก้ไข";
-      qmInd.className = "text-[11px] font-semibold text-emerald-600";
+      qmInd.textContent = "⚠️ ต้องกด 'ยืนยันและบันทึกข้อมูล' ทุกครั้งเพื่อให้บันทึกข้อมูล";
+      qmInd.className = "text-[11px] font-semibold text-amber-700";
     }
   }
 }
@@ -2178,15 +2178,6 @@ function toggleQmFields() {
     };
     document.getElementById("qmPolicyNotice").textContent = noticeMap[status] || "";
   }
-}
-
-let qmAutoSaveTimer = null;
-function triggerQuickAutoSave(isTyping = false) {
-  if (qmAutoSaveTimer) clearTimeout(qmAutoSaveTimer);
-  updateAutoSaveBadge("กำลังเตรียมบันทึก...", true);
-  qmAutoSaveTimer = setTimeout(() => {
-    applyQuickModalData(false);
-  }, isTyping ? 500 : 80);
 }
 
 function openQuickModal() {
@@ -2242,7 +2233,7 @@ function onQmTargetChange() {
   toggleQmFields();
 }
 
-function applyQuickModalData(withLog = false) {
+function applyQuickModalData(withLog = true) {
   const empId = document.getElementById("qmEmp").value;
   if (!canEditEmployee(empId)) {
     showToast("ไม่มีสิทธิ์แก้ไขข้อมูลพนักงานท่านอื่น", "error");
@@ -2254,7 +2245,7 @@ function applyQuickModalData(withLog = false) {
   const alsoOt = document.getElementById("qmAlsoOt").checked;
 
   if (locked && (status !== "ลาป่วย" || alsoOt)) {
-    showToast("คุณได้ลงชื่อรับทราบตารางแล้ว สามารถแก้ไขได้เฉพาะ 'ลาป่วย' เท่านั้น", "warning");
+    showToast("ลงชื่อรับทราบแล้ว ลาอื่นๆ ไม่ได้ ยกเว้น 'ลาป่วย' เท่านั้น", "warning");
     return false;
   }
 
@@ -2291,11 +2282,30 @@ function applyQuickModalData(withLog = false) {
 }
 
 function saveQuickModal() {
-  if (qmAutoSaveTimer) clearTimeout(qmAutoSaveTimer);
-  if (applyQuickModalData(true)) {
-    closeModal("quickModal");
-    showToast("บันทึกข้อมูลลงตารางเรียบร้อยแล้ว", "success");
+  const empId = document.getElementById("qmEmp").value;
+  const day = parseInt(document.getElementById("qmDay").value);
+  const status = document.getElementById("qmStatus").value;
+  const alsoOt = document.getElementById("qmAlsoOt").checked;
+  const emp = state.employees.find(e => e.id === empId);
+
+  if (!canEditEmployee(empId)) {
+    return showToast("ไม่มีสิทธิ์แก้ไขข้อมูลพนักงานท่านอื่น", "error");
   }
+  const locked = !isAdmin() && isEmployeeAcknowledged(state.currentMonth, empId);
+  if (locked && (status !== "ลาป่วย" || alsoOt)) {
+    return showToast("ลงชื่อรับทราบแล้ว ลาอื่นๆ ไม่ได้ ยกเว้น 'ลาป่วย' เท่านั้น", "warning");
+  }
+
+  showCustomConfirm(
+    "ยืนยันการบันทึกข้อมูลตารางทำงาน",
+    `ยืนยันบันทึกข้อมูลของ ${emp ? emp.nickname : empId} ประจำวันที่ ${day}/${THAI_MONTHS[state.currentMonth] || state.currentMonth}\nสถานะ: ${status}${alsoOt ? " (+OT)" : ""} ใช่หรือไม่?`,
+    () => {
+      if (applyQuickModalData(true)) {
+        closeModal("quickModal");
+        showToast("ยืนยันและบันทึกข้อมูลลงตารางเรียบร้อยแล้ว", "success");
+      }
+    }
+  );
 }
 
 function onBulkLeaveEmpChange() {
@@ -2330,8 +2340,8 @@ function checkBulkLeavePolicy() {
   const rules = {
     "พักร้อน": "⚠️ <b>เงื่อนไขลาพักร้อน:</b> ต้องแจ้งในกลุ่ม War Room กลุ่มเขียว (@พี่โก) <b>ล่วงหน้าอย่างน้อย 15 วัน</b> และระบุผู้รับผิดชอบงานแทน",
     "ลากิจ": "⚠️ <b>เงื่อนไขลากิจ:</b> ต้องแจ้งในกลุ่ม War Room กลุ่มเขียว (@พี่โก) <b>ล่วงหน้าอย่างน้อย 15 วัน</b> และระบุผู้รับผิดชอบงานแทน",
-    "วันหยุดพิเศษ": "ℹ️ <b>เงื่อนไขวันหยุดพิเศษ:</b> แจ้งล่วงหน้า <b>อย่างน้อย 3 วัน</b> (กรณีฉุกเฉินให้พี่โกพิจารณาเป็นกรณีพิเศษ)",
-    "ลาป่วย": "🩺 <b>เงื่อนไขลาป่วย:</b> สามารถ <b>แจ้งภายในวันได้</b> ในกลุ่ม War Room กลุ่มเขียว (@พี่โก) เพื่อให้ทีมจัดคนทดแทน",
+    "วันหยุดพิเศษ": "ℹ️ <b>เงื่อนไขวันหยุดพิเศษ:</b> แจ้งล่วงหน้า <b>อย่างน้อย 3 วัน</b> (กรณีฉุกเฉินแจ้งพี่โกพิจารณาเป็นกรณีพิเศษ)",
+    "ลาป่วย": "🩺 <b>กติกาลาป่วย:</b> แจ้งภายในวันใน War Room กลุ่มเขียว (@พี่โก) ให้ทันจัดคนทดแทน",
     "วันหยุด": "📅 บันทึกวันหยุดประจำสัปดาห์ (ตรวจสอบกำลังพลขั้นต่ำ 7 คน/วัน)",
     "หยุดนักขัตฤกษ์": "🎉 บันทึกวันหยุดนักขัตฤกษ์ประจำปี",
     "หยุดเดือนเกิด": "🎂 สิทธิ์หยุดเดือนเกิดประจำปี (ส่งมอบงานค้างก่อนหยุด)"
@@ -2347,7 +2357,7 @@ function saveBulkLeave() {
   const eDay = parseInt(document.getElementById("blEndDay").value);
   const type = document.getElementById("blType").value;
   if (target !== "ALL_TEAM" && !isAdmin() && isEmployeeAcknowledged(state.currentMonth, target) && type !== "ลาป่วย") {
-    return showToast("คุณได้ลงชื่อรับทราบตารางแล้ว สามารถยื่นขอลาได้เฉพาะ 'ลาป่วย' เท่านั้น", "warning");
+    return showToast("ลงชื่อรับทราบแล้ว ลาอื่นๆ ไม่ได้ ยกเว้น 'ลาป่วย' เท่านั้น", "warning");
   }
   const handoverEmp = document.getElementById("blHandoverEmp").value;
   const approval = isAdmin() ? document.getElementById("blApproval").value : "รออนุมัติ";
@@ -2355,27 +2365,37 @@ function saveBulkLeave() {
 
   if (sDay > eDay) return showToast("วันที่เริ่มต้นต้องน้อยกว่าหรือเท่ากับวันที่สิ้นสุด", "warning");
 
-  const maxD = getDaysInMonth(state.currentMonth);
-  const empList = target === "ALL_TEAM"
-    ? state.employees.filter(e => e.active === "ปฏิบัติงาน")
-    : state.employees.filter(e => e.id === target);
+  const targetLabel = target === "ALL_TEAM"
+    ? "พนักงานทุกคนในทีม"
+    : (state.employees.find(e => e.id === target)?.nickname || target);
 
-  if (!state.schedules[state.currentMonth]) state.schedules[state.currentMonth] = {};
+  showCustomConfirm(
+    "ยืนยันการบันทึกคำขอลา / วันหยุด",
+    `ยืนยันบันทึก "${type}" ของ ${targetLabel}\nตั้งแต่วันที่ ${sDay} ถึงวันที่ ${eDay} (${THAI_MONTHS[state.currentMonth] || state.currentMonth}) ใช่หรือไม่?`,
+    () => {
+      const maxD = getDaysInMonth(state.currentMonth);
+      const empList = target === "ALL_TEAM"
+        ? state.employees.filter(e => e.active === "ปฏิบัติงาน")
+        : state.employees.filter(e => e.id === target);
 
-  empList.forEach(emp => {
-    if (!state.schedules[state.currentMonth][emp.id]) state.schedules[state.currentMonth][emp.id] = {};
-    for (let d = sDay; d <= Math.min(eDay, maxD); d++) {
-      state.schedules[state.currentMonth][emp.id][d] = {
-        s: type, ot: false, otStart: "", otEnd: "", otHours: 0, approval, handoverEmp, note
-      };
+      if (!state.schedules[state.currentMonth]) state.schedules[state.currentMonth] = {};
+
+      empList.forEach(emp => {
+        if (!state.schedules[state.currentMonth][emp.id]) state.schedules[state.currentMonth][emp.id] = {};
+        for (let d = sDay; d <= Math.min(eDay, maxD); d++) {
+          state.schedules[state.currentMonth][emp.id][d] = {
+            s: type, ot: false, otStart: "", otEnd: "", otHours: 0, approval, handoverEmp, note
+          };
+        }
+      });
+
+      addLog(`ยื่นคำขอ/บันทึก ${type} วันที่ ${sDay}-${eDay}/${state.currentMonth} (${target === 'ALL_TEAM' ? 'ทั้งทีม' : empList[0]?.nickname})`);
+      saveState();
+      closeModal("bulkLeaveModal");
+      renderAll();
+      showToast("ยืนยันและบันทึกคำขอลาเรียบร้อยแล้ว", "success");
     }
-  });
-
-  addLog(`ยื่นคำขอ/บันทึก ${type} วันที่ ${sDay}-${eDay}/${state.currentMonth} (${target === 'ALL_TEAM' ? 'ทั้งทีม' : empList[0]?.nickname})`);
-  saveState();
-  closeModal("bulkLeaveModal");
-  renderAll();
-  showToast("บันทึกคำขอลาและข้อมูลส่งมอบงานเรียบร้อยแล้ว", "success");
+  );
 }
 
 function openOtModal() {
@@ -2408,23 +2428,29 @@ function saveOtModal() {
   const hours = calcHoursDiff(start, end);
   const approval = isAdmin() ? document.getElementById("otApproval").value : "รออนุมัติ";
   const reason = document.getElementById("otReason").value.trim();
-
-  if (!state.schedules[state.currentMonth]) state.schedules[state.currentMonth] = {};
-  if (!state.schedules[state.currentMonth][empId]) state.schedules[state.currentMonth][empId] = {};
-
-  const existing = getCellData(state.currentMonth, empId, day);
-  const newStatus = existing.s === "ทำงานวันนักขัตฤกษ์" ? "ทำงานวันนักขัตฤกษ์" : "OT";
-
-  state.schedules[state.currentMonth][empId][day] = {
-    s: newStatus, ot: true, otStart: start, otEnd: end, otHours: hours, approval, handoverEmp: existing.handoverEmp || "", note: reason
-  };
-
   const emp = state.employees.find(e => e.id === empId);
-  addLog(`บันทึก OT ของ ${emp ? emp.nickname : empId} วันที่ ${day} (${start}-${end} น., ${hours} ชม.)`);
-  saveState();
-  closeModal("otModal");
-  renderAll();
-  showToast("บันทึกข้อมูล OT เรียบร้อยแล้ว", "success");
+
+  showCustomConfirm(
+    "ยืนยันการบันทึกข้อมูล OT",
+    `ยืนยันบันทึก OT ของ ${emp ? emp.nickname : empId} วันที่ ${day}/${THAI_MONTHS[state.currentMonth] || state.currentMonth}\nเวลา ${start} - ${end} น. (${hours.toFixed(1)} ชม.) ใช่หรือไม่?`,
+    () => {
+      if (!state.schedules[state.currentMonth]) state.schedules[state.currentMonth] = {};
+      if (!state.schedules[state.currentMonth][empId]) state.schedules[state.currentMonth][empId] = {};
+
+      const existing = getCellData(state.currentMonth, empId, day);
+      const newStatus = existing.s === "ทำงานวันนักขัตฤกษ์" ? "ทำงานวันนักขัตฤกษ์" : "OT";
+
+      state.schedules[state.currentMonth][empId][day] = {
+        s: newStatus, ot: true, otStart: start, otEnd: end, otHours: hours, approval, handoverEmp: existing.handoverEmp || "", note: reason
+      };
+
+      addLog(`บันทึก OT ของ ${emp ? emp.nickname : empId} วันที่ ${day} (${start}-${end} น., ${hours} ชม.)`);
+      saveState();
+      closeModal("otModal");
+      renderAll();
+      showToast("ยืนยันและบันทึกข้อมูล OT เรียบร้อยแล้ว", "success");
+    }
+  );
 }
 
 function confirmRemoveOt(empId, day) {
@@ -2455,12 +2481,18 @@ function saveOtRuleModal() {
   if (!isAdmin()) return;
   const val = document.getElementById("otRuleInput").value;
   if (!val) return;
-  state.otEndRule = val;
-  addLog(`แก้ไขเวลาเลิกงานมาตรฐานสำหรับ OT เป็น ${state.otEndRule} น.`);
-  saveState();
-  closeModal("otRuleModal");
-  renderAll();
-  showToast("อัปเดตเงื่อนไขเวลาเลิก OT แล้ว", "success");
+  showCustomConfirm(
+    "ยืนยันเงื่อนไขเวลาเลิก OT",
+    `ยืนยันเปลี่ยนเวลาเลิกงานมาตรฐานสำหรับ OT เป็น ${val} น. ใช่หรือไม่?`,
+    () => {
+      state.otEndRule = val;
+      addLog(`แก้ไขเวลาเลิกงานมาตรฐานสำหรับ OT เป็น ${state.otEndRule} น.`);
+      saveState();
+      closeModal("otRuleModal");
+      renderAll();
+      showToast("อัปเดตเงื่อนไขเวลาเลิก OT แล้ว", "success");
+    }
+  );
 }
 
 function handleEmpPhotoUpload(event) {
@@ -2543,12 +2575,19 @@ function saveEmpModal() {
   if (!code || !nick || !full) return showToast("กรุณากรอกรหัสพนักงาน ชื่อ-สกุล และชื่อเล่นให้ครบถ้วน", "warning");
 
   if (idx >= 0 && !isAdmin()) {
-    state.employees[idx].photo = document.getElementById("empPhotoData").value;
-    addLog(`อัปเดตรูปโปรไฟล์ส่วนตัว (${state.employees[idx].nickname})`);
-    saveState();
-    closeModal("empModal");
-    renderAll();
-    return showToast("อัปเดตรูปโปรไฟล์เรียบร้อยแล้ว", "success");
+    showCustomConfirm(
+      "ยืนยันการบันทึกรูปโปรไฟล์",
+      `ยืนยันอัปเดตรูปโปรไฟล์ส่วนตัวของ ${state.employees[idx].nickname} ใช่หรือไม่?`,
+      () => {
+        state.employees[idx].photo = document.getElementById("empPhotoData").value;
+        addLog(`อัปเดตรูปโปรไฟล์ส่วนตัว (${state.employees[idx].nickname})`);
+        saveState();
+        closeModal("empModal");
+        renderAll();
+        showToast("อัปเดตรูปโปรไฟล์เรียบร้อยแล้ว", "success");
+      }
+    );
+    return;
   }
 
   if (!isAdmin()) return showToast("ไม่มีสิทธิ์แก้ไขข้อมูลพนักงาน", "error");
@@ -2570,17 +2609,23 @@ function saveEmpModal() {
     password: existingEmp ? (existingEmp.password || code) : code
   };
 
-  if (idx >= 0) {
-    state.employees[idx] = obj;
-    addLog(`แก้ไขข้อมูลพนักงาน: ${obj.name} (${obj.nickname}) [${obj.team}]`);
-  } else {
-    state.employees.push(obj);
-    addLog(`เพิ่มพนักงานใหม่: ${obj.name} (${obj.nickname}) [${obj.team}]`);
-  }
-  saveState();
-  closeModal("empModal");
-  renderAll();
-  showToast("บันทึกข้อมูลพนักงานเรียบร้อยแล้ว", "success");
+  showCustomConfirm(
+    idx >= 0 ? "ยืนยันการแก้ไขข้อมูลพนักงาน" : "ยืนยันการเพิ่มพนักงานใหม่",
+    `ยืนยันบันทึกข้อมูลของ "${obj.name} (${obj.nickname})" [${obj.team}] ใช่หรือไม่?`,
+    () => {
+      if (idx >= 0) {
+        state.employees[idx] = obj;
+        addLog(`แก้ไขข้อมูลพนักงาน: ${obj.name} (${obj.nickname}) [${obj.team}]`);
+      } else {
+        state.employees.push(obj);
+        addLog(`เพิ่มพนักงานใหม่: ${obj.name} (${obj.nickname}) [${obj.team}]`);
+      }
+      saveState();
+      closeModal("empModal");
+      renderAll();
+      showToast("บันทึกข้อมูลพนักงานเรียบร้อยแล้ว", "success");
+    }
+  );
 }
 
 function confirmDeleteEmployee(idx) {
@@ -2758,7 +2803,6 @@ Object.assign(window, {
   openCellEditor,
   onQmTargetChange,
   toggleQmFields,
-  triggerQuickAutoSave,
   saveQuickModal,
   openBulkLeaveModal,
   onBulkLeaveEmpChange,
