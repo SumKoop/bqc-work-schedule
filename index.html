@@ -398,6 +398,10 @@
         </div>
         <div class="flex flex-wrap items-center gap-2 no-print">
           <div class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-xl border shadow-sm">
+            <label class="text-xs font-semibold text-slate-600">เลือกเดือน:</label>
+            <select id="dashMonthSelect" onchange="changeMonth(this.value)" class="border rounded-lg px-2 py-1 text-xs font-bold text-slate-800 bg-slate-50"><option value="2026-12">ธันวาคม 2026</option><option value="2027-01">มกราคม 2027</option><option value="2027-02">กุมภาพันธ์ 2027</option></select>
+          </div>
+          <div class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-xl border shadow-sm">
             <label class="text-xs font-semibold text-slate-600">วันที่ดูสถานะ:</label>
             <select id="dashTodayDaySelect" onchange="renderDashboard()" class="border rounded-lg px-2 py-1 text-xs font-bold text-slate-800 bg-slate-50"></select>
           </div>
@@ -659,6 +663,10 @@
           <p class="text-xs text-slate-500">คลิกที่ช่องวันที่ของพนักงานเพื่อเปลี่ยนสถานะหรือบันทึก OT • หากพนักงานทำงานและลง OT จะแสดงเป็น <b>ทำงาน(OT)</b> • หากลาไม่ถึงกำหนดล่วงหน้า (เช่น พักร้อน/ลากิจ &lt; 15 วัน) จะขึ้นสถานะ <b>รออนุมัตการลา</b></p>
         </div>
         <div class="flex flex-wrap items-center gap-2 no-print">
+          <div class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-xl border shadow-sm">
+            <label class="text-xs font-semibold text-slate-600">เลือกเดือน:</label>
+            <select id="schedMonthSelect" onchange="changeMonth(this.value)" class="border rounded-lg px-2 py-1 text-xs font-bold text-slate-800 bg-slate-50"><option value="2026-12">ธันวาคม 2026</option><option value="2027-01">มกราคม 2027</option><option value="2027-02">กุมภาพันธ์ 2027</option></select>
+          </div>
           <select id="teamFilterSelect" onchange="renderScheduleMatrix()" class="border rounded-xl px-3 py-2 text-xs font-semibold bg-slate-50">
             <option value="ALL">แสดงทุกทีม</option>
             <option value="ทีม A">เฉพาะ ทีม A</option>
@@ -2639,6 +2647,10 @@ function renderAll() {
   document.querySelectorAll(".repMonthText").forEach(el => el.textContent = mText);
   const minStaffEl = document.getElementById("minStaffInput");
   if (minStaffEl) minStaffEl.value = state.minStaffPerDay;
+  ["globalMonthSelect", "dashMonthSelect", "schedMonthSelect"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el && el.value !== state.currentMonth) el.value = state.currentMonth;
+  });
   const otRuleEl = document.getElementById("otRuleTimeDisplay");
   if (otRuleEl) otRuleEl.textContent = `${state.otEndRule} น.`;
 
