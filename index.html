@@ -2782,21 +2782,20 @@ function renderDashboard() {
   renderDashboardOtSummaryForm();
 }
 
-// รายชื่อ/ตำแหน่งตามฟอร์ม OT War Room.xlsx (ชีต OT CCTV) — คงไว้ตามต้นฉบับ
+// รายชื่อ/ตำแหน่งตามที่ผู้ใช้กำหนด (9 คน)
 const OT_WR_ROSTER = [
   { id: "1190055", name: "วัฒนา สายมนต์ ", position: "Branch Quality Control Executive" },
   { id: "1190067", name: "สิทธิศักดิ์ ชำนาญ", position: "Senior Branch Quality Control Executive" },
   { id: "1220508", name: "ศุภนัฐ  อินทร์นวน", position: "Branch Quality Control Executive" },
-  { id: "1230319", name: "ณัฐวุฒิ ศรีธรรมา", position: "Branch Quality Control Executive" },
-  { id: "1250005", name: "ธีระศักดิ์ เสาวยงค์", position: "Branch Quality Control Executive" },
+  { id: "1230319", name: "ณัฐวุฒิ ศิริธรรมาภิรมย์", position: "Branch Quality Control Executive" },
   { id: "1250524", name: "อนุวัฒน์ คงแก้ว", position: "Branch Quality Control Executive" },
   { id: "1250802", name: "มูฮัมหมัดอัยมัณ สีนำนุง", position: "Branch Quality Control Executive" },
   { id: "1260493", name: "ศิขรินทร์ พัฒนาวิจารย์", position: "Branch Quality Control Executive" },
   { id: "1260491", name: "มงคล คำวงษา", position: "Branch Quality Control Executive" },
-  { id: "1260600", name: "ณัฐวร รุ่งรวีชัย", position: "Branch Quality Control Executive" }
+  { id: "1261114", name: "เฉลิมชัย เลิศปิยะกรชัย", position: "Branch Quality Control Executive" }
 ];
 // ความสูงแถวตามไฟล์ Excel (หน่วย pt) แถวข้อมูลลำดับ 1–10 = แถว 5–14
-const OT_WR_ROW_HEIGHTS = [59.25, 51, 50.25, 50.25, 51, 51, 51, 51, 51, 51];
+const OT_WR_ROW_HEIGHTS = [59.25, 51, 50.25, 50.25, 51, 51, 51, 51, 51];
 
 function otWrFmt(n) {
   return n ? String(Number(n.toFixed(2))) : "";
