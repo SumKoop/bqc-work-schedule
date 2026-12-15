@@ -143,29 +143,54 @@
         display: none !important;
       }
       body.print-ot-form-only #view-dashboard {
-        zoom: 0.84 !important;
+        zoom: 1 !important;
+      }
+      body.print-ot-form-only #dashOtFormSection {
+        border: 1.5px solid #0f172a !important;
+        padding: 8px !important;
+        border-radius: 0 !important;
       }
       body.print-ot-form-only #dashOtFormSection .overflow-x-auto {
         overflow: visible !important;
       }
       body.print-ot-form-only #otWrTable {
+        width: 666px !important;
         margin: 0 auto !important;
       }
-      body.print-ot-form-only #otWrTable tbody tr {
-        height: 38pt !important;
-      }
+      body.print-ot-form-only #otWrTable col:nth-child(1) { width: 40px !important; }
+      body.print-ot-form-only #otWrTable col:nth-child(2) { width: 64px !important; }
+      body.print-ot-form-only #otWrTable col:nth-child(3) { width: 112px !important; }
+      body.print-ot-form-only #otWrTable col:nth-child(4) { width: 112px !important; }
+      body.print-ot-form-only #otWrTable col:nth-child(5) { width: 38px !important; }
+      body.print-ot-form-only #otWrTable col:nth-child(6) { width: 44px !important; }
+      body.print-ot-form-only #otWrTable col:nth-child(7) { width: 38px !important; }
+      body.print-ot-form-only #otWrTable col:nth-child(8) { width: 88px !important; }
+      body.print-ot-form-only #otWrTable col:nth-child(9) { width: 8px !important; }
+      body.print-ot-form-only #otWrTable col:nth-child(10) { width: 38px !important; }
+      body.print-ot-form-only #otWrTable col:nth-child(11) { width: 44px !important; }
+      body.print-ot-form-only #otWrTable col:nth-child(12) { width: 38px !important; }
+      body.print-ot-form-only #otWrTable td { font-size: 11pt !important; padding: 0 1px !important; }
+      body.print-ot-form-only #otWrTable thead tr:nth-child(1) td,
+      body.print-ot-form-only #otWrTable thead tr:nth-child(2) td { font-size: 16pt !important; }
+      body.print-ot-form-only #otWrTable thead tr:nth-child(3) td:nth-child(2) { font-size: 15pt !important; }
+      body.print-ot-form-only #otWrTable thead tr:nth-child(3) td:nth-child(4) { font-size: 10pt !important; }
+      body.print-ot-form-only #otWrTable thead tr { height: 22pt !important; }
+      body.print-ot-form-only #otWrTable thead tr:nth-child(4) { height: 26pt !important; }
+      body.print-ot-form-only #otWrTable tbody tr { height: 42pt !important; }
+      body.print-ot-form-only #otWrTable tfoot tr { height: 34pt !important; }
+      body.print-ot-form-only #otWrTable tfoot td:nth-child(2) { font-size: 11pt !important; white-space: nowrap !important; overflow: visible !important; }
+      body.print-ot-form-only #otWrTable tfoot td:nth-child(n+3):nth-child(-n+5) { font-size: 15pt !important; }
       body.print-ot-form-only #otSignRow {
         break-inside: avoid;
         page-break-inside: avoid;
-        padding: 14px 20px 0 !important;
+        justify-content: space-around !important;
+        gap: 14px !important;
+        padding: 36px 0 0 !important;
       }
       body.print-ot-form-only #otSignRow .ot-sign-box {
-        font-size: 16px !important;
-        height: 84px !important;
-      }
-      body.print-ot-form-only #dashOtFormSection {
-        border: 1.5px solid #0f172a !important;
-        padding: 12px !important;
+        flex: 0 0 29% !important;
+        font-size: 13px !important;
+        height: 78px !important;
       }
       #teamSplitSideBySide > div > div.divide-y > div {
         padding-top: 2px !important;
@@ -2467,6 +2492,7 @@ function switchTab(tabName) {
 
 function printDashboardPdf() {
   document.body.classList.remove("print-ot-form-only");
+  setOtPrintPage(false);
   switchTab("dashboard");
   renderDashboard();
   showToast("กำลังจัดหน้า Dashboard ลงในแผ่นเดียว (A4 แนวนอน) เพื่อพิมพ์ / บันทึก PDF...", "info");
@@ -2475,15 +2501,28 @@ function printDashboardPdf() {
   }, 350);
 }
 
+function setOtPrintPage(on) {
+  let st = document.getElementById("otPrintPageStyle");
+  if (!on) { if (st) st.remove(); return; }
+  if (!st) {
+    st = document.createElement("style");
+    st.id = "otPrintPageStyle";
+    document.head.appendChild(st);
+  }
+  st.textContent = "@page { size: A4 portrait; margin: 8mm; }";
+}
+
 function printOtSummaryFormOnly() {
   switchTab("dashboard");
   renderDashboard();
+  setOtPrintPage(true);
   document.body.classList.add("print-ot-form-only");
   showToast("กำลังเตรียมใบฟอร์มสรุป OT ประจำเดือนสำหรับพิมพ์ / บันทึก PDF...", "info");
   setTimeout(() => {
     window.print();
     setTimeout(() => {
       document.body.classList.remove("print-ot-form-only");
+      setOtPrintPage(false);
     }, 500);
   }, 350);
 }
