@@ -160,16 +160,17 @@
       }
       body.print-ot-form-only #otWrTable col:nth-child(1) { width: 40px !important; }
       body.print-ot-form-only #otWrTable col:nth-child(2) { width: 64px !important; }
-      body.print-ot-form-only #otWrTable col:nth-child(3) { width: 112px !important; }
-      body.print-ot-form-only #otWrTable col:nth-child(4) { width: 112px !important; }
+      body.print-ot-form-only #otWrTable col:nth-child(3) { width: 104px !important; }
+      body.print-ot-form-only #otWrTable col:nth-child(4) { width: 100px !important; }
       body.print-ot-form-only #otWrTable col:nth-child(5) { width: 38px !important; }
       body.print-ot-form-only #otWrTable col:nth-child(6) { width: 44px !important; }
       body.print-ot-form-only #otWrTable col:nth-child(7) { width: 38px !important; }
-      body.print-ot-form-only #otWrTable col:nth-child(8) { width: 88px !important; }
+      body.print-ot-form-only #otWrTable col:nth-child(8) { width: 108px !important; }
       body.print-ot-form-only #otWrTable col:nth-child(9) { width: 8px !important; }
       body.print-ot-form-only #otWrTable col:nth-child(10) { width: 38px !important; }
       body.print-ot-form-only #otWrTable col:nth-child(11) { width: 44px !important; }
       body.print-ot-form-only #otWrTable col:nth-child(12) { width: 38px !important; }
+      body.print-ot-form-only #otWrTable td.otwr-note { font-size: 8pt !important; line-height: 1.15 !important; padding: 0 2px !important; }
       body.print-ot-form-only #otWrTable td { font-size: 11pt !important; padding: 0 1px !important; }
       body.print-ot-form-only #otWrTable thead tr:nth-child(1) td,
       body.print-ot-form-only #otWrTable thead tr:nth-child(2) td { font-size: 16pt !important; }
@@ -547,6 +548,7 @@
           #otWrTable td:nth-child(2){white-space:nowrap}
           #otWrTable .otwr-h{background:#DEEBF7;border:1px solid #000;text-align:center;vertical-align:middle;font-size:14pt;font-weight:bold}
           #otWrTable .otwr-p{background:#EDEDED;border:1px solid #000;text-align:center;vertical-align:middle;font-size:14pt;font-weight:bold}
+          #otWrTable .otwr-note{font-size:10pt;line-height:1.2;white-space:normal;word-break:break-word}
           #otWrTable .otwr-d{border:1px solid #000;text-align:center;vertical-align:middle;font-size:14pt}
           #otWrTable .otwr-w{background:#fff;border:1px solid #000}
         </style>
@@ -2915,19 +2917,26 @@ function buildMonthlyOtFormRows(mKey) {
   return OT_WR_ROSTER.map((r, idx) => {
     const emp = state.employees.find(e => e.id === r.id);
     let ot1 = 0, ot15 = 0, ot3 = 0;
+    const days1 = [], days15 = [], days3 = [];
     if (emp) {
       for (let d = 1; d <= daysCount; d++) {
         const c = getCellData(mKey, emp.id, d);
         const hasOt = !!(c.ot || c.s === "OT");
         if (c.s === "ทำงานวันนักขัตฤกษ์") {
           ot1 += otWrShiftHours(emp);
-          if (hasOt) ot3 += otWrDayHours(emp, c);
+          days1.push(d);
+          if (hasOt) { ot3 += otWrDayHours(emp, c); days3.push(d); }
         } else if (hasOt) {
           ot15 += otWrDayHours(emp, c);
+          days15.push(d);
         }
       }
     }
-    return { seq: idx + 1, id: r.id, name: r.name, position: r.position, ot1, ot15, ot3 };
+    const noteParts = [];
+    if (days1.length) noteParts.push(`OT1 วันที่ ${days1.join(",")}`);
+    if (days15.length) noteParts.push(`OT1.5 วันที่ ${days15.join(",")}`);
+    if (days3.length) noteParts.push(`OT3 วันที่ ${days3.join(",")}`);
+    return { seq: idx + 1, id: r.id, name: r.name, position: r.position, ot1, ot15, ot3, note: noteParts.join("  ") };
   });
 }
 
@@ -2952,7 +2961,7 @@ function renderDashboardOtSummaryForm() {
         <td class="otwr-d">${otWrFmt(r.ot1)}</td>
         <td class="otwr-d">${otWrFmt(r.ot15)}</td>
         <td class="otwr-d">${otWrFmt(r.ot3)}</td>
-        <td class="otwr-d"></td>
+        <td class="otwr-d otwr-note">${r.note || ""}</td>
         <td style="background:#fff"></td>
         <td class="otwr-w"></td><td class="otwr-w"></td><td class="otwr-w"></td>
       </tr>
