@@ -464,66 +464,48 @@
           </div>
         </div>
 
-        <!-- หัวกระดาษและตารางฟอร์มสรุป OT ตามไฟล์ต้นฉบับ -->
+        <!-- ฟอร์มสรุป OT : เลย์เอาต์ สี ฟอนต์ เส้นขอบ ตามไฟล์ OT War Room.xlsx (ชีต OT CCTV) -->
         <div class="overflow-x-auto">
-          <table class="w-full text-[11px] text-left border-collapse border border-slate-800">
+          <table id="otWrTable" style="border-collapse:collapse;table-layout:fixed;width:1211px;background:#fff;font-family:'BrowalliaUPC','Browallia New','Sarabun',sans-serif;font-size:14pt;color:#000;">
+            <colgroup>
+              <col style="width:66px"><col style="width:72px"><col style="width:150px"><col style="width:240px">
+              <col style="width:87px"><col style="width:83px"><col style="width:78px"><col style="width:207px">
+              <col style="width:36px"><col style="width:64px"><col style="width:64px"><col style="width:64px">
+            </colgroup>
             <thead>
-              <tr class="bg-slate-100 text-slate-900">
-                <th colspan="12" class="border border-slate-800 py-2 px-3 text-center font-extrabold text-sm">
-                  แบบบันทึกขออนุมัติทำงานล่วงเวลา (OT) ฝ่ายตรวจสอบคุณภาพสาขา (Branch Quality Control : BQC)
-                </th>
+              <tr style="height:20.25pt">
+                <td></td>
+                <td id="otWrTitle" colspan="11" style="text-align:center;vertical-align:middle;font-size:20pt;font-weight:bold;color:#385724;">สรุปค่าทำงานล่วงเวลา</td>
               </tr>
-              <tr class="bg-white text-slate-800">
-                <th colspan="6" class="border border-slate-800 py-1.5 px-3 font-semibold">
-                  ประจำเดือน : <span id="otFormMonthTitle" class="font-extrabold text-blue-800"></span>
-                </th>
-                <th colspan="6" class="border border-slate-800 py-1.5 px-3 font-semibold text-right">
-                  บริษัท ออโรร่า ดีไซน์ จำกัด (มหาชน) • เกณฑ์เลิกงาน OT : <span id="otFormRuleTime" class="font-bold">20:30 น.</span>
-                </th>
+              <tr style="height:20.25pt">
+                <td></td>
+                <td id="otWrRound" colspan="11" style="text-align:center;vertical-align:middle;font-size:20pt;font-weight:bold;color:#385724;"></td>
               </tr>
-              <tr class="bg-slate-200 text-slate-900 font-bold text-center">
-                <th rowspan="2" class="border border-slate-800 py-1.5 px-1.5 w-9">ลำดับ</th>
-                <th rowspan="2" class="border border-slate-800 py-1.5 px-2 w-20">รหัสพนักงาน</th>
-                <th rowspan="2" class="border border-slate-800 py-1.5 px-2.5 min-w-[160px]">ชื่อ - นามสกุล</th>
-                <th rowspan="2" class="border border-slate-800 py-1.5 px-1.5 w-14">ชื่อเล่น</th>
-                <th rowspan="2" class="border border-slate-800 py-1.5 px-2 w-24">ตำแหน่ง</th>
-                <th colspan="2" class="border border-slate-800 py-1 px-2 bg-amber-100">OT วันทำงานปกติ (1.5 เท่า)</th>
-                <th colspan="2" class="border border-slate-800 py-1 px-2 bg-orange-100">ทำงานวันหยุด / นักขัตฤกษ์ (2.0 / 3.0 เท่า)</th>
-                <th colspan="2" class="border border-slate-800 py-1 px-2 bg-blue-100">รวมทั้งสิ้นประจำเดือน</th>
-                <th rowspan="2" class="border border-slate-800 py-1.5 px-2 w-28">ลายมือชื่อพนักงาน</th>
+              <tr style="height:20.25pt">
+                <td></td>
+                <td colspan="7" style="text-align:left;vertical-align:middle;font-size:20pt;font-weight:bold;">ฝ่าย CCTV // Sales Operations</td>
+                <td style="background:#fff"></td>
+                <td colspan="3" style="text-align:center;vertical-align:middle;font-size:12pt;font-weight:bold;background:#EDEDED;border:1px solid #000;">บันทึกข้อมูลโดย Payroll</td>
               </tr>
-              <tr class="bg-slate-100 text-slate-900 font-bold text-center">
-                <th class="border border-slate-800 py-1 px-1.5 w-14 bg-amber-50">จำนวนวัน</th>
-                <th class="border border-slate-800 py-1 px-1.5 w-16 bg-amber-50">ชั่วโมง</th>
-                <th class="border border-slate-800 py-1 px-1.5 w-14 bg-orange-50">จำนวนวัน</th>
-                <th class="border border-slate-800 py-1 px-1.5 w-16 bg-orange-50">ชั่วโมง</th>
-                <th class="border border-slate-800 py-1 px-1.5 w-14 bg-blue-50">รวมวัน</th>
-                <th class="border border-slate-800 py-1 px-1.5 w-16 bg-blue-50">รวม ชม.</th>
+              <tr style="height:27.75pt;font-weight:bold;text-align:center;vertical-align:middle;">
+                <td class="otwr-h">ลำดับ</td><td class="otwr-h">รหัส</td><td class="otwr-h">ชื่อ-สกุล</td><td class="otwr-h">ตำแหน่ง</td>
+                <td class="otwr-h">OT1</td><td class="otwr-h">OT1.5</td><td class="otwr-h">OT3</td><td class="otwr-h">หมายเหตุ</td>
+                <td style="background:#fff"></td>
+                <td class="otwr-p">OT1</td><td class="otwr-p">OT1.5</td><td class="otwr-p">OT3</td>
               </tr>
             </thead>
             <tbody id="dashOtFormTableBody"></tbody>
-            <tfoot id="dashOtFormTableFoot" class="bg-slate-100 font-extrabold text-slate-900"></tfoot>
+            <tfoot id="dashOtFormTableFoot"></tfoot>
           </table>
         </div>
-
-        <!-- ส่วนลงนามท้ายฟอร์มตามเอกสาร -->
-        <div class="grid grid-cols-3 gap-3 pt-2 text-[11px] text-slate-800">
-          <div class="border border-slate-800 p-2.5 text-center space-y-5">
-            <div class="font-bold">ผู้จัดทำ / ผู้เสนอขออนุมัติ</div>
-            <div class="pt-4">ลงชื่อ ....................................................</div>
-            <div>( นายสิทธิศักดิ์ ชำนาญ )<br>ตำแหน่ง Senior Branch Quality Control<br>วันที่ ......../......../............</div>
-          </div>
-          <div class="border border-slate-800 p-2.5 text-center space-y-5">
-            <div class="font-bold">ผู้ตรวจสอบ</div>
-            <div class="pt-4">ลงชื่อ ....................................................</div>
-            <div>( .................................................... )<br>ตำแหน่ง Monitoring Manager<br>วันที่ ......../......../............</div>
-          </div>
-          <div class="border border-slate-800 p-2.5 text-center space-y-5">
-            <div class="font-bold">ผู้อนุมัติ</div>
-            <div class="pt-4">ลงชื่อ ....................................................</div>
-            <div>( .................................................... )<br>ตำแหน่ง ผู้จัดการฝ่าย / ผู้มีอำนาจอนุมัติ<br>วันที่ ......../......../............</div>
-          </div>
-        </div>
+        <style>
+          #otWrTable td{padding:0 2px}
+          #otWrTable td:nth-child(2){white-space:nowrap}
+          #otWrTable .otwr-h{background:#DEEBF7;border:1px solid #000;text-align:center;vertical-align:middle;font-size:14pt;font-weight:bold}
+          #otWrTable .otwr-p{background:#EDEDED;border:1px solid #000;text-align:center;vertical-align:middle;font-size:14pt;font-weight:bold}
+          #otWrTable .otwr-d{border:1px solid #000;text-align:center;vertical-align:middle;font-size:14pt}
+          #otWrTable .otwr-w{background:#fff;border:1px solid #000}
+        </style>
       </div>
     </section>
 
@@ -2800,100 +2782,94 @@ function renderDashboard() {
   renderDashboardOtSummaryForm();
 }
 
+// รายชื่อ/ตำแหน่งตามฟอร์ม OT War Room.xlsx (ชีต OT CCTV) — คงไว้ตามต้นฉบับ
+const OT_WR_ROSTER = [
+  { id: "1190055", name: "วัฒนา สายมนต์ ", position: "Branch Quality Control Executive" },
+  { id: "1190067", name: "สิทธิศักดิ์ ชำนาญ", position: "Senior Branch Quality Control Executive" },
+  { id: "1220508", name: "ศุภนัฐ  อินทร์นวน", position: "Branch Quality Control Executive" },
+  { id: "1230319", name: "ณัฐวุฒิ ศรีธรรมา", position: "Branch Quality Control Executive" },
+  { id: "1250005", name: "ธีระศักดิ์ เสาวยงค์", position: "Branch Quality Control Executive" },
+  { id: "1250524", name: "อนุวัฒน์ คงแก้ว", position: "Branch Quality Control Executive" },
+  { id: "1250802", name: "มูฮัมหมัดอัยมัณ สีนำนุง", position: "Branch Quality Control Executive" },
+  { id: "1260493", name: "ศิขรินทร์ พัฒนาวิจารย์", position: "Branch Quality Control Executive" },
+  { id: "1260491", name: "มงคล คำวงษา", position: "Branch Quality Control Executive" },
+  { id: "1260600", name: "ณัฐวร รุ่งรวีชัย", position: "Branch Quality Control Executive" }
+];
+// ความสูงแถวตามไฟล์ Excel (หน่วย pt) แถวข้อมูลลำดับ 1–10 = แถว 5–14
+const OT_WR_ROW_HEIGHTS = [59.25, 51, 50.25, 50.25, 51, 51, 51, 51, 51, 51];
+
+function otWrFmt(n) {
+  return n ? String(Number(n.toFixed(2))) : "";
+}
+
+function otWrRoundText(mKey) {
+  const [y, m] = mKey.split("-").map(Number);
+  const last = getDaysInMonth(mKey);
+  const mm = String(m).padStart(2, "0");
+  const by = y + 543;
+  return `(รอบ 01/${mm}/${by} – ${String(last).padStart(2, "0")}/${mm}/${by})`;
+}
+
+// OT1.5 = ชั่วโมง OT วันทำงานปกติ • OT3 = ชั่วโมงทำงานวันหยุด/นักขัตฤกษ์ • OT1 = ไม่มีข้อมูลในระบบ (เว้นว่าง)
 function buildMonthlyOtFormRows(mKey) {
   const daysCount = getDaysInMonth(mKey);
-  const activeEmps = sortEmployeesByTeam(state.employees.filter(e => e.active === "ปฏิบัติงาน" && e.sysRole !== "Monitoring Manager"));
-
-  return activeEmps.map((emp, idx) => {
-    let normalOtDays = 0;
-    let normalOtHours = 0;
-    let holidayOtDays = 0;
-    let holidayOtHours = 0;
-
-    for (let d = 1; d <= daysCount; d++) {
-      const c = getCellData(mKey, emp.id, d);
-      const isHolidayWork = c.s === "ทำงานวันนักขัตฤกษ์";
-      const hasOt = !!(c.ot || c.s === "OT");
-
-      if (isHolidayWork) {
-        holidayOtDays++;
-        const hrs = hasOt ? (c.otHours || 2.0) : 8.0;
-        holidayOtHours += hrs;
-      } else if (hasOt) {
-        normalOtDays++;
-        const hrs = c.otHours || 2.0;
-        normalOtHours += hrs;
+  return OT_WR_ROSTER.map((r, idx) => {
+    const emp = state.employees.find(e => e.id === r.id);
+    let ot1 = 0, ot15 = 0, ot3 = 0;
+    if (emp) {
+      for (let d = 1; d <= daysCount; d++) {
+        const c = getCellData(mKey, emp.id, d);
+        const hasOt = !!(c.ot || c.s === "OT");
+        if (c.s === "ทำงานวันนักขัตฤกษ์") {
+          ot3 += hasOt ? (c.otHours || 2.0) : 8.0;
+        } else if (hasOt) {
+          ot15 += c.otHours || 2.0;
+        }
       }
     }
-
-    const totalDays = normalOtDays + holidayOtDays;
-    const totalHours = normalOtHours + holidayOtHours;
-
-    return {
-      seq: idx + 1,
-      id: emp.id,
-      name: emp.name,
-      nickname: emp.nickname,
-      position: emp.position.replace("Branch Quality Control", "BQC"),
-      team: emp.team || "ทีม B",
-      normalOtDays,
-      normalOtHours,
-      holidayOtDays,
-      holidayOtHours,
-      totalDays,
-      totalHours
-    };
+    return { seq: idx + 1, id: r.id, name: r.name, position: r.position, ot1, ot15, ot3 };
   });
 }
 
 function renderDashboardOtSummaryForm() {
   const mKey = state.currentMonth;
-  const monthText = THAI_MONTHS[mKey] || mKey;
-  const titleEl = document.getElementById("otFormMonthTitle");
-  if (titleEl) titleEl.textContent = monthText;
-  const ruleEl = document.getElementById("otFormRuleTime");
-  if (ruleEl) ruleEl.textContent = `${state.otEndRule} น.`;
+  const roundEl = document.getElementById("otWrRound");
+  if (roundEl) roundEl.textContent = otWrRoundText(mKey);
 
   const rows = buildMonthlyOtFormRows(mKey);
-  const sumNormalDays = rows.reduce((s, r) => s + r.normalOtDays, 0);
-  const sumNormalHrs = rows.reduce((s, r) => s + r.normalOtHours, 0);
-  const sumHolDays = rows.reduce((s, r) => s + r.holidayOtDays, 0);
-  const sumHolHrs = rows.reduce((s, r) => s + r.holidayOtHours, 0);
-  const grandDays = rows.reduce((s, r) => s + r.totalDays, 0);
-  const grandHrs = rows.reduce((s, r) => s + r.totalHours, 0);
+  const sum1 = rows.reduce((s, r) => s + r.ot1, 0);
+  const sum15 = rows.reduce((s, r) => s + r.ot15, 0);
+  const sum3 = rows.reduce((s, r) => s + r.ot3, 0);
 
   const tbody = document.getElementById("dashOtFormTableBody");
   if (tbody) {
-    tbody.innerHTML = rows.map(r => `
-      <tr class="hover:bg-slate-50">
-        <td class="border border-slate-800 py-1.5 px-1.5 text-center">${r.seq}</td>
-        <td class="border border-slate-800 py-1.5 px-2 text-center font-mono">${r.id}</td>
-        <td class="border border-slate-800 py-1.5 px-2.5 font-medium">${r.name}</td>
-        <td class="border border-slate-800 py-1.5 px-1.5 text-center">${r.nickname}</td>
-        <td class="border border-slate-800 py-1.5 px-2 text-center">${r.position}</td>
-        <td class="border border-slate-800 py-1.5 px-1.5 text-center">${r.normalOtDays || "-"}</td>
-        <td class="border border-slate-800 py-1.5 px-1.5 text-center">${r.normalOtHours ? r.normalOtHours.toFixed(1) : "-"}</td>
-        <td class="border border-slate-800 py-1.5 px-1.5 text-center">${r.holidayOtDays || "-"}</td>
-        <td class="border border-slate-800 py-1.5 px-1.5 text-center">${r.holidayOtHours ? r.holidayOtHours.toFixed(1) : "-"}</td>
-        <td class="border border-slate-800 py-1.5 px-1.5 text-center font-bold bg-blue-50/40">${r.totalDays}</td>
-        <td class="border border-slate-800 py-1.5 px-1.5 text-center font-bold bg-blue-50/40">${r.totalHours.toFixed(1)}</td>
-        <td class="border border-slate-800 py-1.5 px-2 text-center text-slate-400">.......................</td>
+    tbody.innerHTML = rows.map((r, i) => `
+      <tr style="height:${OT_WR_ROW_HEIGHTS[i]}pt">
+        <td class="otwr-d">${r.seq}</td>
+        <td class="otwr-d">${r.id}</td>
+        <td class="otwr-d">${r.name}</td>
+        <td class="otwr-d">${r.position}</td>
+        <td class="otwr-d">${otWrFmt(r.ot1)}</td>
+        <td class="otwr-d">${otWrFmt(r.ot15)}</td>
+        <td class="otwr-d">${otWrFmt(r.ot3)}</td>
+        <td class="otwr-d"></td>
+        <td style="background:#fff"></td>
+        <td class="otwr-w"></td><td class="otwr-w"></td><td class="otwr-w"></td>
       </tr>
     `).join("");
   }
 
   const tfoot = document.getElementById("dashOtFormTableFoot");
   if (tfoot) {
+    const sumCell = v => `<td style="background:#DEEBF7;border:1px solid #000;border-top:0;text-align:center;vertical-align:middle;font-size:18pt;font-weight:bold">${otWrFmt(v)}</td>`;
     tfoot.innerHTML = `
-      <tr>
-        <td colspan="5" class="border border-slate-800 py-2 px-3 text-right">รวมทั้งสิ้นประจำเดือน ${monthText} :</td>
-        <td class="border border-slate-800 py-2 px-1.5 text-center">${sumNormalDays}</td>
-        <td class="border border-slate-800 py-2 px-1.5 text-center">${sumNormalHrs.toFixed(1)}</td>
-        <td class="border border-slate-800 py-2 px-1.5 text-center">${sumHolDays}</td>
-        <td class="border border-slate-800 py-2 px-1.5 text-center">${sumHolHrs.toFixed(1)}</td>
-        <td class="border border-slate-800 py-2 px-1.5 text-center bg-blue-100">${grandDays}</td>
-        <td class="border border-slate-800 py-2 px-1.5 text-center bg-blue-100">${grandHrs.toFixed(1)}</td>
-        <td class="border border-slate-800 py-2 px-2 text-center">-</td>
+      <tr style="height:39pt">
+        <td colspan="3"></td>
+        <td style="text-align:center;vertical-align:middle;font-size:16pt;font-weight:bold;color:#FF0000">สรุปจำนวนทั้งหมด</td>
+        ${sumCell(sum1)}${sumCell(sum15)}${sumCell(sum3)}
+        <td style="background:#fff"></td>
+        <td style="background:#fff"></td>
+        <td class="otwr-p" style="font-size:18pt"></td><td class="otwr-p" style="font-size:18pt"></td><td class="otwr-p" style="font-size:18pt"></td>
       </tr>
     `;
   }
@@ -2901,47 +2877,30 @@ function renderDashboardOtSummaryForm() {
 
 function exportOtFormExcel() {
   const mKey = state.currentMonth;
-  const monthText = THAI_MONTHS[mKey] || mKey;
   const rows = buildMonthlyOtFormRows(mKey);
-
   const aoa = [
-    ["แบบบันทึกขออนุมัติทำงานล่วงเวลา (OT) ฝ่ายตรวจสอบคุณภาพสาขา (Branch Quality Control : BQC)"],
-    [`ประจำเดือน : ${monthText}`, "", "", "", "", "", `บริษัท ออโรร่า ดีไซน์ จำกัด (มหาชน) | เกณฑ์เลิกงาน OT : ${state.otEndRule} น.`],
-    [],
-    ["ลำดับ", "รหัสพนักงาน", "ชื่อ - นามสกุล", "ชื่อเล่น", "ตำแหน่ง", "OT วันทำงานปกติ (วัน)", "OT วันทำงานปกติ (ชม.)", "ทำงานวันหยุด/นักขัตฤกษ์ (วัน)", "ทำงานวันหยุด/นักขัตฤกษ์ (ชม.)", "รวมวัน OT", "รวมชั่วโมง OT", "ลายมือชื่อพนักงาน"]
+    ["", "สรุปค่าทำงานล่วงเวลา"],
+    ["", otWrRoundText(mKey)],
+    ["", "ฝ่าย CCTV // Sales Operations", "", "", "", "", "", "", "", "บันทึกข้อมูลโดย Payroll"],
+    ["ลำดับ", "รหัส", "ชื่อ-สกุล", "ตำแหน่ง", "OT1", "OT1.5", "OT3", "หมายเหตุ", "", "OT1", "OT1.5", "OT3"]
   ];
+  rows.forEach(r => aoa.push([r.seq, Number(r.id), r.name, r.position, r.ot1 || "", r.ot15 || "", r.ot3 || "", "", "", "", "", ""]));
+  const sum = k => rows.reduce((s, r) => s + r[k], 0);
+  aoa.push(["", "", "", "สรุปจำนวนทั้งหมด", sum("ot1") || 0, sum("ot15") || 0, sum("ot3") || 0]);
 
-  rows.forEach(r => {
-    aoa.push([
-      r.seq, r.id, r.name, r.nickname, r.position,
-      r.normalOtDays, Number(r.normalOtHours.toFixed(1)),
-      r.holidayOtDays, Number(r.holidayOtHours.toFixed(1)),
-      r.totalDays, Number(r.totalHours.toFixed(1)),
-      ""
-    ]);
-  });
-
-  const sumNormalDays = rows.reduce((s, r) => s + r.normalOtDays, 0);
-  const sumNormalHrs = rows.reduce((s, r) => s + r.normalOtHours, 0);
-  const sumHolDays = rows.reduce((s, r) => s + r.holidayOtDays, 0);
-  const sumHolHrs = rows.reduce((s, r) => s + r.holidayOtHours, 0);
-  const grandDays = rows.reduce((s, r) => s + r.totalDays, 0);
-  const grandHrs = rows.reduce((s, r) => s + r.totalHours, 0);
-
-  aoa.push([
-    "", "", "", "", `รวมทั้งสิ้นประจำเดือน ${monthText}`,
-    sumNormalDays, Number(sumNormalHrs.toFixed(1)),
-    sumHolDays, Number(sumHolHrs.toFixed(1)),
-    grandDays, Number(grandHrs.toFixed(1)), ""
-  ]);
-
-  const wb = XLSX.utils.book_new();
   const ws = XLSX.utils.aoa_to_sheet(aoa);
-  XLSX.utils.book_append_sheet(wb, ws, `สรุป_OT_${mKey}`);
-  XLSX.writeFile(wb, `แบบบันทึกขออนุมัติ_OT_BQC_${mKey}.xlsx`);
-  addLog(`ส่งออกไฟล์ Excel แบบบันทึกขออนุมัติ OT ประจำเดือน ${mKey}`);
+  ws["!merges"] = [
+    { s: { r: 0, c: 1 }, e: { r: 0, c: 11 } },
+    { s: { r: 1, c: 1 }, e: { r: 1, c: 11 } },
+    { s: { r: 2, c: 9 }, e: { r: 2, c: 11 } }
+  ];
+  ws["!cols"] = [8.7, 9.6, 20.7, 33.6, 11.7, 11.1, 10.4, 28.9, 4.4, 8.4, 8.4, 8.4].map(w => ({ wch: w }));
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, `OT CCTV ${mKey}`);
+  XLSX.writeFile(wb, `OT_War_Room_${mKey}.xlsx`);
+  addLog(`ส่งออกไฟล์ Excel ฟอร์มสรุป OT ประจำเดือน ${mKey}`);
   saveState();
-  showToast("ส่งออกไฟล์ Excel แบบบันทึกขออนุมัติ OT เรียบร้อยแล้ว", "success");
+  showToast("ส่งออกฟอร์มสรุป OT เรียบร้อยแล้ว", "success");
 }
 
 function renderDashboardLeaveHistoryTable() {
