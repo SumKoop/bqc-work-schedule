@@ -2879,9 +2879,9 @@ function otWrRoundText(mKey) {
 }
 
 // สูตร OT (ตามที่ผู้ใช้กำหนด)
-//  OT1   = OT วันทำงานปกติ
-//  OT1.5 = OT วันทำงานวันนักขัตฤกษ์ (หลังเวลา 18:00 น.)
-//  OT3   = ยังไม่มีสูตร (เว้นว่าง)
+//  OT1.5 = OT วันทำงานปกติ
+//  OT1   = วันทำงานนักขัตฤกษ์ นับเฉพาะในเวลางานปกติ (เข้า–เลิกงาน หักพักเที่ยง 1 ชม.)
+//  OT3   = วันทำงานนักขัตฤกษ์ นับหลังเวลางานปกติ ถึง 20:30 (สูตร 2.17 / 1.67 / 1 เหมือน OT วันปกติ)
 // ชั่วโมง OT ต่อวัน = (เวลาเลิก OT − เวลาเริ่มนับ OT) − พัก 20 นาที   เช่น 18:00–20:30 = 2.17 / 18:30–20:30 = 1.67
 // เวลาเริ่มนับ OT = เวลาเลิกงานของพนักงาน (timeOut) • เวลาเลิก OT = เวลาที่บันทึก (ถ้าไม่มีใช้เกณฑ์ otEndRule เช่น 20:30)
 // ยกเว้นรหัส 1190067 (เริ่มนับ 19:00) และ 1190055 (เริ่มนับ 19:30) ที่ทำงาน 9 ชม. ได้ OT วันละ 1 ชม.
@@ -2902,6 +2902,14 @@ function otWrDayHours(emp, cell) {
   return Math.max(0, Number((span - OT_WR_BREAK_HOURS).toFixed(2)));
 }
 
+// ชั่วโมงทำงานในเวลางานปกติ = เวลาเลิกงาน − เวลาเข้างาน − พักเที่ยง 1 ชม. (09:00–18:00 / 09:30–18:30 = 8 ชม. ; 1190067 และ 1190055 = 8 ชม./วัน เท่ากัน)
+function otWrShiftHours(emp) {
+  const a = otWrToMinutes(emp.timeIn), b = otWrToMinutes(emp.timeOut);
+  if (a === null || b === null || b <= a) return 0;
+  if (OT_WR_NINE_HOUR_IDS.includes(emp.id)) return 8;
+  return Number(((b - a) / 60 - 1).toFixed(2));
+}
+
 function buildMonthlyOtFormRows(mKey) {
   const daysCount = getDaysInMonth(mKey);
   return OT_WR_ROSTER.map((r, idx) => {
@@ -2911,10 +2919,12 @@ function buildMonthlyOtFormRows(mKey) {
       for (let d = 1; d <= daysCount; d++) {
         const c = getCellData(mKey, emp.id, d);
         const hasOt = !!(c.ot || c.s === "OT");
-        if (!hasOt) continue;
-        const hrs = otWrDayHours(emp, c);
-        if (c.s === "ทำงานวันนักขัตฤกษ์") ot15 += hrs;
-        else ot1 += hrs;
+        if (c.s === "ทำงานวันนักขัตฤกษ์") {
+          ot1 += otWrShiftHours(emp);
+          if (hasOt) ot3 += otWrDayHours(emp, c);
+        } else if (hasOt) {
+          ot15 += otWrDayHours(emp, c);
+        }
       }
     }
     return { seq: idx + 1, id: r.id, name: r.name, position: r.position, ot1, ot15, ot3 };
