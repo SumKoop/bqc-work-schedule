@@ -54,28 +54,44 @@
       <div class="text-center space-y-1.5">
         <div class="inline-block bg-amber-500 text-slate-950 px-3 py-1 rounded-xl font-extrabold text-sm tracking-wide shadow-sm">AURORA • BQC</div>
         <h2 class="text-xl font-bold text-slate-800">เข้าสู่ระบบบริหารตารางการทำงาน</h2>
-        <p class="text-xs text-slate-500">กรุณาเข้าสู่ระบบด้วยรหัสพนักงานและรหัสผ่านของท่าน</p>
+        <p class="text-xs text-slate-500">กรุณาเข้าสู่ระบบด้วยรหัสผู้ใช้งานและรหัสผ่านของท่าน</p>
       </div>
 
       <form onsubmit="handleLogin(event)" class="space-y-4 text-sm">
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">รหัสพนักงาน (Employee ID)</label>
-          <input type="text" id="loginEmpId" required placeholder="กรอกรหัสพนักงาน หรือ admin" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-600 font-mono">
+          <label class="block text-xs font-bold text-slate-700 mb-1">รหัสพนักงาน / รหัสผู้ใช้งาน (User ID)</label>
+          <input type="text" id="loginEmpId" required placeholder="กรอกรหัสพนักงานหรือรหัสผู้ใช้งาน" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-600 font-mono">
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">รหัสผ่าน (Password)</label>
-          <input type="password" id="loginPassword" required placeholder="กรอกรหัสผ่าน" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-600">
+          <div class="relative">
+            <input type="password" id="loginPassword" required placeholder="กรอกรหัสผ่าน" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 pr-11 focus:outline-none focus:ring-2 focus:ring-blue-600">
+            <button type="button" onclick="toggleLoginPasswordVisibility()" title="แสดง/ซ่อนรหัสผ่าน" class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-700 transition">
+              <svg id="eyeIconOpen" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+              <svg id="eyeIconClosed" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+              </svg>
+            </button>
+          </div>
         </div>
+
+        <div class="flex items-center justify-between text-xs">
+          <label class="inline-flex items-center gap-2 cursor-pointer text-slate-600 select-none">
+            <input type="checkbox" id="rememberMeCheckbox" class="rounded border-slate-300 text-blue-600 focus:ring-blue-500">
+            <span>จดจำรหัสผ่านในเครื่องนี้</span>
+          </label>
+          <button type="button" onclick="openForgotPasswordModal()" class="text-blue-600 hover:text-blue-800 font-semibold hover:underline">
+            ลืมรหัสผ่าน?
+          </button>
+        </div>
+
         <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl shadow-md transition">
           เข้าสู่ระบบ
         </button>
       </form>
-
-      <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-[11px] text-slate-600 space-y-1">
-        <div class="font-bold text-slate-700">ข้อมูลบัญชีเริ่มต้นสำหรับเข้าใช้งาน:</div>
-        <div>• <b>ผู้ดูแลระบบ (Admin):</b> รหัส <code class="bg-slate-200 px-1 rounded">admin</code> (หรือ <code class="bg-slate-200 px-1 rounded">1190067</code>) | รหัสผ่าน <code class="bg-slate-200 px-1 rounded">admin1234</code></div>
-        <div>• <b>พนักงาน (Employee):</b> ใช้ <b>รหัสพนักงาน 7 หลัก</b> (เช่น <code class="bg-slate-200 px-1 rounded">1230319</code>, <code class="bg-slate-200 px-1 rounded">1190055</code>) | รหัสผ่านเริ่มต้นคือ <b>รหัสพนักงานเดียวกัน</b></div>
-      </div>
     </div>
   </div>
 
@@ -106,6 +122,14 @@
           <span id="cloudStatusText" class="text-slate-300 font-semibold">กำลังเชื่อมต่อคลาวด์...</span>
           <span id="autoSaveBadge" class="ml-1 px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 text-[10px] font-semibold border border-emerald-700/50">ยืนยันก่อนบันทึก</span>
         </div>
+
+        <!-- Admin Notification Bell (Password Reset Requests) -->
+        <button id="adminBellBtn" onclick="openAdminResetRequestsModal()" title="คำขอรีเซ็ตรหัสผ่านจากพนักงาน" class="role-admin relative bg-slate-800 hover:bg-slate-700 text-white p-2 rounded-xl border border-slate-700 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+          </svg>
+          <span id="adminBellBadge" class="hidden absolute -top-1.5 -right-1.5 bg-rose-600 text-white text-[10px] font-extrabold px-1.5 py-0.2 rounded-full shadow">0</span>
+        </button>
 
         <!-- Current Logged-in User Info -->
         <div id="currentUserBadge" class="flex items-center gap-2 bg-slate-800 rounded-xl px-3 py-1.5 border border-slate-700 text-xs">
@@ -156,23 +180,29 @@
         </div>
         <div class="flex items-center gap-2 text-xs">
           <span class="font-semibold text-slate-700">ลงนามรับทราบแล้ว: <b id="dashAckCount" class="text-emerald-700">0/11</b> คน</span>
-          <button onclick="switchTab('policy')" class="bg-amber-600 hover:bg-amber-700 text-white px-3 py-1 rounded-lg font-semibold">ไปหน้าลงนาม</button>
+          <button id="dashGoPolicyBtn" onclick="switchTab('policy')" class="bg-amber-600 hover:bg-amber-700 text-white px-3 py-1 rounded-lg font-semibold">ไปหน้าลงนาม</button>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 class="text-xl font-bold text-slate-800">ภาพรวมการปฏิบัติงานทีม BQC ประจำเดือน <span id="dashMonthLabel" class="text-blue-600"></span></h2>
-          <p class="text-xs text-slate-500">เป้าหมาย: วางแผนการลาอย่างเป็นระบบ โปร่งใส เป็นธรรม พร้อมรักษาความต่อเนื่องของงาน</p>
+          <p class="text-xs text-slate-500">แสดงสถานะกำลังพลวันปัจจุบัน แยกสัดส่วนทีม A / ทีม B และวิเคราะห์ประวัติการลารายบุคคล</p>
         </div>
-        <div class="flex items-center gap-2 bg-white px-3.5 py-2 rounded-xl border shadow-sm">
-          <label class="text-xs font-semibold text-slate-600">กำลังพลขั้นต่ำต่อวัน (คน):</label>
-          <input type="number" id="minStaffInput" value="7" min="1" max="50" onchange="updateMinStaff(this.value)" class="w-16 border rounded-lg px-2 py-1 text-sm font-bold text-center text-blue-700">
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-2 bg-white px-3.5 py-2 rounded-xl border shadow-sm">
+            <label class="text-xs font-semibold text-slate-600">วันที่ดูสถานะ:</label>
+            <select id="dashTodayDaySelect" onchange="renderDashboard()" class="border rounded-lg px-2 py-1 text-xs font-bold text-slate-800 bg-slate-50"></select>
+          </div>
+          <div class="flex items-center gap-2 bg-white px-3.5 py-2 rounded-xl border shadow-sm">
+            <label class="text-xs font-semibold text-slate-600">กำลังพลขั้นต่ำต่อวัน (คน):</label>
+            <input type="number" id="minStaffInput" value="7" min="1" max="50" onchange="updateMinStaff(this.value)" class="w-16 border rounded-lg px-2 py-1 text-sm font-bold text-center text-blue-700">
+          </div>
         </div>
       </div>
 
       <!-- KPI Cards -->
-      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3" id="kpiCards"></div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5" id="kpiCards"></div>
 
       <!-- Alert Box -->
       <div id="understaffAlertBox" class="bg-red-50 border-l-4 border-red-500 p-4 rounded-r-xl shadow-sm hidden">
@@ -185,8 +215,53 @@
         </div>
       </div>
 
-      <!-- Team Structure Cards -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="teamStructureCards"></div>
+      <!-- แสดงรายชื่อสมาชิกในทีมทั้งหมด แบ่งฝั่งทีม A และทีม B ชัดเจนพร้อมสถานะวันนี้ -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4" id="teamSplitSideBySide"></div>
+
+      <!-- ตารางวิเคราะห์ประวัติการลารายบุคคล -->
+      <div class="bg-white p-4 rounded-2xl border shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
+          <div>
+            <h3 class="font-bold text-slate-800 text-base">ตารางวิเคราะห์ประวัติการลารายบุคคล</h3>
+            <p class="text-xs text-slate-500">เลือกตัวกรอง ปี และ เดือน เพื่อดูจำนวนวันลาป่วย ลากิจ และลาพักร้อนของแต่ละคนได้ทันที</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-1.5 bg-slate-50 border rounded-xl px-3 py-1.5 text-xs">
+              <span class="font-semibold text-slate-600">ปี:</span>
+              <select id="dashLeaveYearFilter" onchange="renderDashboardLeaveHistoryTable()" class="bg-transparent font-bold text-slate-800 focus:outline-none">
+                <option value="ALL">ทุกปี (2026-2027)</option>
+                <option value="2026">2026</option>
+                <option value="2027">2027</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-1.5 bg-slate-50 border rounded-xl px-3 py-1.5 text-xs">
+              <span class="font-semibold text-slate-600">เดือน:</span>
+              <select id="dashLeaveMonthFilter" onchange="renderDashboardLeaveHistoryTable()" class="bg-transparent font-bold text-slate-800 focus:outline-none">
+                <option value="ALL">ทุกเดือน</option>
+                <option value="12">ธันวาคม (12)</option>
+                <option value="01">มกราคม (01)</option>
+                <option value="02">กุมภาพันธ์ (02)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs md:text-sm text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-800 text-white">
+                <th class="py-2.5 px-3 rounded-tl-lg">พนักงาน</th>
+                <th class="py-2.5 px-3 text-center">ทีม</th>
+                <th class="py-2.5 px-3 text-center bg-sky-900">ลาป่วย (วัน)</th>
+                <th class="py-2.5 px-3 text-center bg-orange-900">ลากิจ (วัน)</th>
+                <th class="py-2.5 px-3 text-center bg-teal-900">ลาพักร้อน (วัน)</th>
+                <th class="py-2.5 px-3 text-center">วันหยุดพิเศษ/เดือนเกิด</th>
+                <th class="py-2.5 px-3 text-center font-bold rounded-tr-lg">รวมวันลาทั้งหมด</th>
+              </tr>
+            </thead>
+            <tbody id="dashLeaveHistoryBody" class="divide-y"></tbody>
+          </table>
+        </div>
+      </div>
 
       <!-- OT & Leave Breakdown -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -212,7 +287,7 @@
         </div>
 
         <div class="bg-white p-4 rounded-2xl border shadow-sm">
-          <h3 class="font-bold text-slate-800 mb-3">สรุปวันลาและวันหยุดแยกตามประเภท</h3>
+          <h3 class="font-bold text-slate-800 mb-3">สรุปวันลาและวันหยุดแยกตามประเภท (ประจำเดือนที่เลือก)</h3>
           <div id="dashLeaveBreakdown" class="space-y-3"></div>
         </div>
       </div>
@@ -227,7 +302,7 @@
         </div>
         <div class="flex flex-wrap items-center gap-2 no-print">
           <select id="teamFilterSelect" onchange="renderScheduleMatrix()" class="border rounded-xl px-3 py-2 text-xs font-semibold bg-slate-50">
-            <option value="ALL">แสดงทุกทีม (11 คน)</option>
+            <option value="ALL">แสดงทุกทีม</option>
             <option value="ทีม A">เฉพาะ ทีม A</option>
             <option value="ทีม B">เฉพาะ ทีม B</option>
             <option value="สำรอง">เฉพาะ สำรอง</option>
@@ -707,7 +782,7 @@
             <input type="text" id="otHoursCalc" value="2.0" readonly class="w-full border rounded-xl px-2 py-1.5 bg-amber-50 font-bold text-center text-amber-900">
           </div>
         </div>
-        <div>
+        <div id="otApprovalFieldContainer">
           <label class="block text-xs font-semibold text-slate-600 mb-1">สถานะการอนุมัติ</label>
           <select id="otApproval" class="w-full border rounded-xl px-3 py-2">
             <option value="อนุมัติแล้ว">อนุมัติแล้ว</option>
@@ -820,17 +895,66 @@
             <input type="number" id="empSatCount" value="2" min="0" max="5" class="w-full border rounded-xl px-3 py-1.5">
           </div>
         </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">สถานะพนักงาน</label>
-          <select id="empActive" class="w-full border rounded-xl px-3 py-1.5">
-            <option value="ปฏิบัติงาน">ปฏิบัติงาน (Active)</option>
-            <option value="ลาออก/พักงาน">ลาออก/พักงาน (Inactive)</option>
-          </select>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">สิทธิ์ผู้ใช้งาน (Role)</label>
+            <select id="empSysRole" class="w-full border rounded-xl px-3 py-1.5 font-semibold">
+              <option value="User">User (พนักงานทั่วไป)</option>
+              <option value="Monitoring Manager">Monitoring Manager (ดูอย่างเดียว)</option>
+              <option value="Admin">Admin (ผู้ดูแลระบบ)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">สถานะพนักงาน</label>
+            <select id="empActive" class="w-full border rounded-xl px-3 py-1.5">
+              <option value="ปฏิบัติงาน">ปฏิบัติงาน (Active)</option>
+              <option value="ลาออก/พักงาน">ลาออก/พักงาน (Inactive)</option>
+            </select>
+          </div>
         </div>
       </div>
       <div class="flex justify-end gap-2 pt-2 border-t">
         <button onclick="closeModal('empModal')" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">ยกเลิก</button>
         <button onclick="saveEmpModal()" class="px-4 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl">ยืนยันและบันทึกพนักงาน</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Forgot Password Modal -->
+  <div id="forgotPasswordModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-[95] p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 class="font-bold text-slate-800 text-base">🔔 แจ้งลืมรหัสผ่านถึง Admin</h3>
+        <button onclick="closeModal('forgotPasswordModal')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <p class="text-xs text-slate-500">กรอกรหัสผู้ใช้งานและชื่อ-นามสกุล ระบบจะส่งแจ้งเตือนไปยังกระดิ่งของ Admin เพื่อตั้งรหัสผ่านใหม่ให้ท่านทันที</p>
+      <div class="space-y-3 text-sm">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">รหัสพนักงาน / รหัสผู้ใช้งาน</label>
+          <input type="text" id="fpUserId" placeholder="เช่น 1230319" class="w-full border rounded-xl px-3 py-2 font-mono">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อ-นามสกุล</label>
+          <input type="text" id="fpFullName" placeholder="กรอกชื่อ-นามสกุลของท่าน" class="w-full border rounded-xl px-3 py-2">
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t">
+        <button onclick="closeModal('forgotPasswordModal')" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">ยกเลิก</button>
+        <button onclick="submitForgotPasswordRequest()" class="px-4 py-2 text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-xl">ส่งคำขอไปยัง Admin</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Password Reset Requests Modal -->
+  <div id="adminResetRequestsModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 class="font-bold text-slate-800 text-base">🔔 คำขอรีเซ็ตรหัสผ่านจากผู้ใช้งาน</h3>
+        <button onclick="closeModal('adminResetRequestsModal')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <div id="resetRequestsListContainer" class="space-y-2.5 text-xs"></div>
+      <div class="flex justify-end pt-2 border-t">
+        <button onclick="closeModal('adminResetRequestsModal')" class="px-4 py-2 text-xs font-semibold bg-slate-800 text-white rounded-xl">ปิดหน้าต่าง</button>
       </div>
     </div>
   </div>
@@ -929,16 +1053,17 @@ const EMBEDDED_FIREBASE_CONFIG = {
 // ==================== 1. INITIAL DATA ====================
 const DEFAULT_EMPLOYEES = [
   { id: "1190067", name: "สิทธิศักดิ์ ชำนาญ", nickname: "ดุ๊ก", team: "ทีม A", position: "Senior Branch Quality Control", timeIn: "09:00", timeOut: "19:00", weeklyOff: "เสาร์", satCount: 2, active: "ปฏิบัติงาน", photo: "", sysRole: "Admin", password: "admin1234" },
-  { id: "1230319", name: "ณัฐวุฒิ ศิริธรรมาภิรมย์", nickname: "นัท", team: "ทีม A", position: "Branch Quality Control", timeIn: "09:30", timeOut: "18:30", weeklyOff: "ศุกร์", satCount: 2, active: "ปฏิบัติงาน", photo: "", sysRole: "Employee", password: "1230319" },
-  { id: "1261114", name: "เฉลิมชัย เลิศปิยะกรชัย", nickname: "มานะ", team: "ทีม A", position: "Branch Quality Control", timeIn: "09:30", timeOut: "18:30", weeklyOff: "อาทิตย์", satCount: 2, active: "ปฏิบัติงาน", photo: "", sysRole: "Employee", password: "1261114" },
-  { id: "1250802", name: "มูฮัมหมัดอัยมัณ สีนำนุง", nickname: "อัยมัณ", team: "ทีม B", position: "Branch Quality Control", timeIn: "09:30", timeOut: "18:30", weeklyOff: "อาทิตย์", satCount: 2, active: "ปฏิบัติงาน", photo: "", sysRole: "Employee", password: "1250802" },
-  { id: "1261226", name: "บดินทร์ อุปชัย", nickname: "บาส", team: "ทีม B", position: "Branch Quality Control", timeIn: "09:30", timeOut: "18:30", weeklyOff: "อาทิตย์", satCount: 2, active: "ปฏิบัติงาน", photo: "", sysRole: "Employee", password: "1261226" },
-  { id: "1250005", name: "ธีระศักดิ์ เสาวยงค์", nickname: "พี่ต้อม", team: "ทีม B", position: "Branch Quality Control", timeIn: "09:30", timeOut: "18:30", weeklyOff: "เสาร์", satCount: 2, active: "ปฏิบัติงาน", photo: "", sysRole: "Employee", password: "1250005" },
-  { id: "1190055", name: "วัฒนา สยามนต์", nickname: "วัฒ", team: "ทีม B", position: "Branch Quality Control", timeIn: "09:30", timeOut: "19:30", weeklyOff: "อาทิตย์", satCount: 2, active: "ปฏิบัติงาน", photo: "", sysRole: "Employee", password: "1190055" },
-  { id: "1220508", name: "ศุภนัฐ อินทร์นวน", nickname: "โอ๊ต", team: "ทีม B", position: "Branch Quality Control", timeIn: "09:30", timeOut: "18:30", weeklyOff: "อาทิตย์", satCount: 2, active: "ปฏิบัติงาน", photo: "", sysRole: "Employee", password: "1220508" },
-  { id: "1250524", name: "อนุวัฒน์ คงแก้ว", nickname: "โยธิน", team: "ทีม B", position: "Branch Quality Control", timeIn: "09:30", timeOut: "18:30", weeklyOff: "เสาร์", satCount: 2, active: "ปฏิบัติงาน", photo: "", sysRole: "Employee", password: "1250524" },
-  { id: "1260493", name: "ศิขรินทร์ พัฒนาวิจารย์", nickname: "เบส", team: "ทีม B", position: "Branch Quality Control", timeIn: "09:30", timeOut: "18:30", weeklyOff: "อาทิตย์", satCount: 2, active: "ปฏิบัติงาน", photo: "", sysRole: "Employee", password: "1260493" },
-  { id: "1260491", name: "มงคล คำวงษา", nickname: "เจมส์", team: "สำรอง", position: "Branch Quality Control", timeIn: "09:30", timeOut: "18:30", weeklyOff: "อาทิตย์", satCount: 2, active: "ปฏิบัติงาน", photo: "", sysRole: "Employee", password: "1260491" }
+  { id: "1230319", name: "ณัฐวุฒิ ศิริธรรมาภิรมย์", nickname: "นัท", team: "ทีม A", position: "Branch Quality Control", timeIn: "09:30", timeOut: "18:30", weeklyOff: "ศุกร์", satCount: 2, active: "ปฏิบัติงาน", photo: "", sysRole: "User", password: "1230319" },
+  { id: "1261114", name: "เฉลิมชัย เลิศปิยะกรชัย", nickname: "มานะ", team: "ทีม A", position: "Branch Quality Control", timeIn: "09:30", timeOut: "18:30", weeklyOff: "อาทิตย์", satCount: 2, active: "ปฏิบัติงาน", photo: "", sysRole: "User", password: "1261114" },
+  { id: "1250802", name: "มูฮัมหมัดอัยมัณ สีนำนุง", nickname: "อัยมัณ", team: "ทีม B", position: "Branch Quality Control", timeIn: "09:30", timeOut: "18:30", weeklyOff: "อาทิตย์", satCount: 2, active: "ปฏิบัติงาน", photo: "", sysRole: "User", password: "1250802" },
+  { id: "1261226", name: "บดินทร์ อุปชัย", nickname: "บาส", team: "ทีม B", position: "Branch Quality Control", timeIn: "09:30", timeOut: "18:30", weeklyOff: "อาทิตย์", satCount: 2, active: "ปฏิบัติงาน", photo: "", sysRole: "User", password: "1261226" },
+  { id: "1250005", name: "ธีระศักดิ์ เสาวยงค์", nickname: "พี่ต้อม", team: "ทีม B", position: "Branch Quality Control", timeIn: "09:30", timeOut: "18:30", weeklyOff: "เสาร์", satCount: 2, active: "ปฏิบัติงาน", photo: "", sysRole: "User", password: "1250005" },
+  { id: "1190055", name: "วัฒนา สยามนต์", nickname: "วัฒ", team: "ทีม B", position: "Branch Quality Control", timeIn: "09:30", timeOut: "19:30", weeklyOff: "อาทิตย์", satCount: 2, active: "ปฏิบัติงาน", photo: "", sysRole: "User", password: "1190055" },
+  { id: "1220508", name: "ศุภนัฐ อินทร์นวน", nickname: "โอ๊ต", team: "ทีม B", position: "Branch Quality Control", timeIn: "09:30", timeOut: "18:30", weeklyOff: "อาทิตย์", satCount: 2, active: "ปฏิบัติงาน", photo: "", sysRole: "User", password: "1220508" },
+  { id: "1250524", name: "อนุวัฒน์ คงแก้ว", nickname: "โยธิน", team: "ทีม B", position: "Branch Quality Control", timeIn: "09:30", timeOut: "18:30", weeklyOff: "เสาร์", satCount: 2, active: "ปฏิบัติงาน", photo: "", sysRole: "User", password: "1250524" },
+  { id: "1260493", name: "ศิขรินทร์ พัฒนาวิจารย์", nickname: "เบส", team: "ทีม B", position: "Branch Quality Control", timeIn: "09:30", timeOut: "18:30", weeklyOff: "อาทิตย์", satCount: 2, active: "ปฏิบัติงาน", photo: "", sysRole: "User", password: "1260493" },
+  { id: "1260491", name: "มงคล คำวงษา", nickname: "เจมส์", team: "สำรอง", position: "Branch Quality Control", timeIn: "09:30", timeOut: "18:30", weeklyOff: "อาทิตย์", satCount: 2, active: "ปฏิบัติงาน", photo: "", sysRole: "User", password: "1260491" },
+  { id: "MGR001", name: "ผู้จัดการฝ่ายตรวจสอบ (Monitoring Manager)", nickname: "Manager", team: "สำรอง", position: "Monitoring Manager", timeIn: "09:00", timeOut: "18:00", weeklyOff: "อาทิตย์", satCount: 0, active: "ปฏิบัติงาน", photo: "", sysRole: "Monitoring Manager", password: "MGR001" }
 ];
 
 const SEED_SCHEDULES = {
@@ -998,6 +1123,7 @@ function buildDefaultSharedData() {
     employees: JSON.parse(JSON.stringify(DEFAULT_EMPLOYEES)),
     schedules,
     acknowledgements: { "2026-12": {}, "2027-01": {}, "2027-02": {} },
+    passwordResetRequests: [],
     feedbacks: [
       { emp: "ดุ๊ก (Senior BQC)", time: "14/12/2569 15:00", text: "ขอให้ทุกคนตรวจสอบจำนวนกำลังพลในแต่ละวันก่อนลงวันลาพักร้อน และแจ้งในกลุ่ม War Room กลุ่มเขียว (@พี่โก) ล่วงหน้า 15 วัน" }
     ],
@@ -1011,6 +1137,7 @@ let auth = null;
 let cloudUser = null;
 const appId = typeof __app_id !== "undefined" ? __app_id : "bqc-aurora-workforce";
 const LOCAL_STORAGE_KEY = "BQC_AURORA_WFM_LOCAL_V2";
+const REMEMBER_CRED_KEY = "BQC_AURORA_REMEMBER_CRED";
 const CUSTOM_FIREBASE_KEY = "BQC_AURORA_FIREBASE_CFG";
 
 let state = {
@@ -1111,16 +1238,20 @@ async function initCloudDatabase() {
           state.employees = remote.employees || JSON.parse(JSON.stringify(DEFAULT_EMPLOYEES));
           state.schedules = remote.schedules || {};
           state.acknowledgements = remote.acknowledgements || { "2026-12": {}, "2027-01": {}, "2027-02": {} };
+          state.passwordResetRequests = remote.passwordResetRequests || [];
           state.feedbacks = remote.feedbacks || [];
           state.auditLogs = remote.auditLogs || [];
 
           state.employees.forEach(e => {
             if (!e.password) e.password = e.id;
-            if (!e.sysRole) e.sysRole = e.id === "1190067" ? "Admin" : "Employee";
+            if (!e.sysRole || e.sysRole === "Employee") {
+              e.sysRole = e.id === "1190067" ? "Admin" : (e.id === "MGR001" ? "Monitoring Manager" : "User");
+            }
           });
 
           saveLocalFallback(remote);
           setCloudStatus(true, "คลาวด์เรียลไทม์ออนไลน์");
+          updateAdminBellBadge();
           if (state.currentUser) {
             updateAuthUI();
             renderAll();
@@ -1147,11 +1278,13 @@ async function saveState() {
     employees: state.employees,
     schedules: state.schedules,
     acknowledgements: state.acknowledgements,
+    passwordResetRequests: state.passwordResetRequests || [],
     feedbacks: state.feedbacks,
     auditLogs: state.auditLogs,
     updatedAt: new Date().toISOString()
   };
   saveLocalFallback(payload);
+  updateAdminBellBadge();
   if (!db) {
     updateAutoSaveBadge("✓ บันทึกแล้ว", false);
     return;
@@ -1229,23 +1362,188 @@ function showToast(msg, type = "info") {
 }
 
 // ==================== 2.5 AUTHENTICATION & ACCESS CONTROL ====================
+function getUserRole() {
+  if (!state.currentUser) return null;
+  if (state.currentUser.role === "Employee") return "User";
+  return state.currentUser.role;
+}
+
 function isAdmin() {
-  return state.currentUser && state.currentUser.role === "Admin";
+  return getUserRole() === "Admin";
+}
+
+function isMonitoringManager() {
+  return getUserRole() === "Monitoring Manager";
+}
+
+function isRegularUser() {
+  return getUserRole() === "User";
 }
 
 function canEditEmployee(empId) {
   if (!state.currentUser) return false;
-  if (state.currentUser.role === "Admin") return true;
+  if (isAdmin()) return true;
+  if (isMonitoringManager()) return false;
   return state.currentUser.id === empId;
+}
+
+function toggleLoginPasswordVisibility() {
+  const passInput = document.getElementById("loginPassword");
+  const openIcon = document.getElementById("eyeIconOpen");
+  const closedIcon = document.getElementById("eyeIconClosed");
+  if (!passInput) return;
+  if (passInput.type === "password") {
+    passInput.type = "text";
+    openIcon.classList.add("hidden");
+    closedIcon.classList.remove("hidden");
+  } else {
+    passInput.type = "password";
+    openIcon.classList.remove("hidden");
+    closedIcon.classList.add("hidden");
+  }
+}
+
+function loadRememberedCredentials() {
+  try {
+    const raw = localStorage.getItem(REMEMBER_CRED_KEY);
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    if (saved && saved.empId && saved.password) {
+      document.getElementById("loginEmpId").value = saved.empId;
+      document.getElementById("loginPassword").value = saved.password;
+      document.getElementById("rememberMeCheckbox").checked = true;
+    }
+  } catch (e) {
+    console.warn("Failed to load remembered credentials:", e);
+  }
+}
+
+function saveOrClearRememberedCredentials(empId, password, remember) {
+  try {
+    if (remember) {
+      localStorage.setItem(REMEMBER_CRED_KEY, JSON.stringify({ empId, password }));
+    } else {
+      localStorage.removeItem(REMEMBER_CRED_KEY);
+    }
+  } catch (e) {
+    console.warn("Failed to save remembered credentials:", e);
+  }
+}
+
+function openForgotPasswordModal() {
+  document.getElementById("fpUserId").value = document.getElementById("loginEmpId").value.trim();
+  document.getElementById("fpFullName").value = "";
+  showModal("forgotPasswordModal");
+}
+
+function submitForgotPasswordRequest() {
+  const userId = document.getElementById("fpUserId").value.trim();
+  const fullName = document.getElementById("fpFullName").value.trim();
+  if (!userId || !fullName) {
+    return showToast("กรุณากรอกรหัสผู้ใช้งานและชื่อ-นามสกุลให้ครบถ้วน", "warning");
+  }
+
+  if (!state.passwordResetRequests) state.passwordResetRequests = [];
+  state.passwordResetRequests.unshift({
+    id: `REQ-${Date.now()}`,
+    userId,
+    fullName,
+    requestedAt: new Date().toLocaleString("th-TH"),
+    status: "pending"
+  });
+
+  addLog(`ส่งคำขอลืมรหัสผ่านจากรหัส ${userId} (${fullName})`);
+  saveState();
+  closeModal("forgotPasswordModal");
+  showToast("ส่งคำขอรีเซ็ตรหัสผ่านไปยังกระดิ่งของ Admin เรียบร้อยแล้ว", "success");
+}
+
+function updateAdminBellBadge() {
+  const badge = document.getElementById("adminBellBadge");
+  if (!badge) return;
+  const pendingCount = (state.passwordResetRequests || []).filter(r => r.status === "pending").length;
+  if (pendingCount > 0) {
+    badge.textContent = pendingCount;
+    badge.classList.remove("hidden");
+  } else {
+    badge.classList.add("hidden");
+  }
+}
+
+function openAdminResetRequestsModal() {
+  if (!isAdmin()) return;
+  renderAdminResetRequestsList();
+  showModal("adminResetRequestsModal");
+}
+
+function renderAdminResetRequestsList() {
+  const container = document.getElementById("resetRequestsListContainer");
+  if (!container) return;
+  const reqs = state.passwordResetRequests || [];
+  if (reqs.length === 0) {
+    container.innerHTML = `<div class="p-6 text-center text-slate-400">ไม่มีรายการคำขอรีเซ็ตรหัสผ่านในขณะนี้</div>`;
+    return;
+  }
+
+  container.innerHTML = reqs.map((req, idx) => {
+    const isPending = req.status === "pending";
+    return `
+      <div class="p-3 rounded-xl border ${isPending ? 'bg-amber-50/70 border-amber-300' : 'bg-slate-50 border-slate-200'} space-y-2">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="font-bold text-slate-800">${req.fullName}</span>
+            <span class="ml-1.5 px-2 py-0.5 rounded bg-slate-200 font-mono text-[11px]">${req.userId}</span>
+          </div>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isPending ? 'bg-amber-500 text-slate-950' : 'bg-emerald-100 text-emerald-800'}">
+            ${isPending ? 'รอดำเนินการ' : 'ตั้งรหัสใหม่แล้ว'}
+          </span>
+        </div>
+        <div class="text-[11px] text-slate-500">เวลาที่แจ้ง: ${req.requestedAt}</div>
+        ${isPending ? `
+          <div class="flex items-center gap-2 pt-1">
+            <input type="text" id="newResetPass_${idx}" placeholder="ตั้งรหัสผ่านใหม่ (เช่น ${req.userId})" class="flex-1 border rounded-lg px-2.5 py-1.5 text-xs bg-white">
+            <button onclick="processPasswordReset(${idx})" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-3 py-1.5 rounded-lg text-xs">บันทึกรหัสใหม่</button>
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }).join("");
+}
+
+function processPasswordReset(idx) {
+  if (!isAdmin()) return;
+  const req = state.passwordResetRequests[idx];
+  if (!req) return;
+  const inputEl = document.getElementById(`newResetPass_${idx}`);
+  const newPass = (inputEl ? inputEl.value.trim() : "") || req.userId;
+
+  if (req.userId.toLowerCase() === "admin") {
+    state.adminPassword = newPass;
+  } else {
+    const emp = state.employees.find(e => e.id === req.userId);
+    if (!emp) {
+      return showToast(`ไม่พบรหัสพนักงาน ${req.userId} ในระบบ`, "error");
+    }
+    emp.password = newPass;
+  }
+
+  req.status = "resolved";
+  req.resolvedAt = new Date().toLocaleString("th-TH");
+  addLog(`Admin ตั้งรหัสผ่านใหม่ให้ ${req.fullName} (${req.userId}) เรียบร้อยแล้ว`);
+  saveState();
+  renderAdminResetRequestsList();
+  showToast(`ตั้งรหัสผ่านใหม่ให้ ${req.userId} สำเร็จ`, "success");
 }
 
 function handleLogin(event) {
   event.preventDefault();
   const inputId = document.getElementById("loginEmpId").value.trim();
   const inputPass = document.getElementById("loginPassword").value;
+  const remember = document.getElementById("rememberMeCheckbox").checked;
 
   if (inputId.toLowerCase() === "admin") {
     if (inputPass === state.adminPassword) {
+      saveOrClearRememberedCredentials(inputId, inputPass, remember);
       state.currentUser = { id: "admin", name: "ผู้ดูแลระบบกลาง (Admin)", nickname: "Admin", role: "Admin" };
       finishLogin();
       return;
@@ -1266,11 +1564,13 @@ function handleLogin(event) {
     return showToast("รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง", "error");
   }
 
+  saveOrClearRememberedCredentials(inputId, inputPass, remember);
+  const normalizedRole = emp.sysRole === "Employee" ? "User" : (emp.sysRole || "User");
   state.currentUser = {
     id: emp.id,
     name: emp.name,
     nickname: emp.nickname,
-    role: emp.sysRole || "Employee"
+    role: normalizedRole
   };
   finishLogin();
 }
@@ -1278,10 +1578,17 @@ function handleLogin(event) {
 function finishLogin() {
   addLog(`เข้าสู่ระบบสำเร็จ`);
   saveState();
-  document.getElementById("loginPassword").value = "";
+  if (!document.getElementById("rememberMeCheckbox").checked) {
+    document.getElementById("loginPassword").value = "";
+  }
   updateAuthUI();
-  renderAll();
-  showToast(`ยินดีต้อนรับคุณ ${state.currentUser.nickname} (${state.currentUser.role})`, "success");
+
+  if (isRegularUser()) {
+    switchTab("schedule");
+  } else {
+    switchTab("dashboard");
+  }
+  showToast(`ยินดีต้อนรับคุณ ${state.currentUser.nickname} (${getUserRole()})`, "success");
 }
 
 function handleLogout() {
@@ -1289,6 +1596,7 @@ function handleLogout() {
   state.currentUser = null;
   saveState();
   updateAuthUI();
+  loadRememberedCredentials();
   showToast("ออกจากระบบเรียบร้อยแล้ว", "info");
 }
 
@@ -1305,7 +1613,14 @@ function updateAuthUI() {
   const empObj = state.employees.find(e => e.id === state.currentUser.id);
   document.getElementById("headerUserAvatar").innerHTML = renderEmpAvatar(empObj || { nickname: state.currentUser.nickname, id: "00" }, "w-7 h-7 text-xs");
   document.getElementById("headerUserName").textContent = `${state.currentUser.nickname} (${state.currentUser.id})`;
-  document.getElementById("headerUserRole").textContent = state.currentUser.role === "Admin" ? "สิทธิ์: Admin (แก้ไขได้ทั้งหมด)" : "สิทธิ์: พนักงาน (แก้ไขเฉพาะของตนเอง)";
+
+  const role = getUserRole();
+  const roleLabelMap = {
+    "Admin": "สิทธิ์: Admin (เข้าถึงได้ทุกเมนู)",
+    "Monitoring Manager": "สิทธิ์: Monitoring Manager (ดูอย่างเดียว)",
+    "User": "สิทธิ์: User (พนักงาน)"
+  };
+  document.getElementById("headerUserRole").textContent = roleLabelMap[role] || `สิทธิ์: ${role}`;
   applyRolePermissions();
 }
 
@@ -1344,14 +1659,41 @@ function saveNewPassword() {
 
 function applyRolePermissions() {
   const adminFlag = isAdmin();
+  const managerFlag = isMonitoringManager();
+  const userFlag = isRegularUser();
+
   document.querySelectorAll(".role-admin").forEach(el => {
     el.style.display = adminFlag ? "" : "none";
   });
   document.querySelectorAll(".role-edit").forEach(el => {
-    el.style.display = state.currentUser ? "" : "none";
+    el.style.display = (state.currentUser && !managerFlag) ? "" : "none";
   });
+
+  const tabVisibility = {
+    dashboard: adminFlag || managerFlag,
+    schedule: adminFlag || managerFlag || userFlag,
+    leave: adminFlag,
+    ot: adminFlag || userFlag,
+    employees: adminFlag,
+    policy: adminFlag || userFlag,
+    reports: adminFlag
+  };
+
+  Object.entries(tabVisibility).forEach(([tabKey, visible]) => {
+    const tabBtn = document.getElementById(`tab-${tabKey}`);
+    if (tabBtn) {
+      tabBtn.style.display = visible ? "" : "none";
+    }
+  });
+
+  const dashGoPolicyBtn = document.getElementById("dashGoPolicyBtn");
+  if (dashGoPolicyBtn) {
+    dashGoPolicyBtn.style.display = managerFlag ? "none" : "";
+  }
+
   const minStaffEl = document.getElementById("minStaffInput");
   if (minStaffEl) minStaffEl.disabled = !adminFlag;
+  updateAdminBellBadge();
 }
 
 function showCustomConfirm(title, message, onConfirm) {
@@ -1456,15 +1798,18 @@ function calcHoursDiff(startStr, endStr) {
 // ==================== 4. NAVIGATION & GLOBAL CONTROLS ====================
 function switchTab(tabName) {
   document.querySelectorAll(".view-section").forEach(el => el.classList.add("hidden"));
-  document.getElementById(`view-${tabName}`).classList.remove("hidden");
+  const targetSection = document.getElementById(`view-${tabName}`);
+  if (targetSection) targetSection.classList.remove("hidden");
 
   document.querySelectorAll(".nav-btn").forEach(btn => {
     btn.classList.remove("bg-blue-600", "text-white");
     btn.classList.add("text-slate-300");
   });
   const activeBtn = document.getElementById(`tab-${tabName}`);
-  activeBtn.classList.add("bg-blue-600", "text-white");
-  activeBtn.classList.remove("text-slate-300");
+  if (activeBtn) {
+    activeBtn.classList.add("bg-blue-600", "text-white");
+    activeBtn.classList.remove("text-slate-300");
+  }
   renderAll();
 }
 
@@ -1484,8 +1829,10 @@ function updateMinStaff(val) {
 function renderAll() {
   const mText = THAI_MONTHS[state.currentMonth] || state.currentMonth;
   document.querySelectorAll(".repMonthText").forEach(el => el.textContent = mText);
-  document.getElementById("minStaffInput").value = state.minStaffPerDay;
-  document.getElementById("otRuleTimeDisplay").textContent = `${state.otEndRule} น.`;
+  const minStaffEl = document.getElementById("minStaffInput");
+  if (minStaffEl) minStaffEl.value = state.minStaffPerDay;
+  const otRuleEl = document.getElementById("otRuleTimeDisplay");
+  if (otRuleEl) otRuleEl.textContent = `${state.otEndRule} น.`;
 
   renderDashboard();
   renderScheduleMatrix();
@@ -1501,12 +1848,46 @@ function renderAll() {
 function renderDashboard() {
   const mKey = state.currentMonth;
   const daysCount = getDaysInMonth(mKey);
-  const activeEmps = sortEmployeesByTeam(state.employees.filter(e => e.active === "ปฏิบัติงาน"));
-  document.getElementById("dashMonthLabel").textContent = THAI_MONTHS[mKey] || mKey;
+  const activeEmps = sortEmployeesByTeam(state.employees.filter(e => e.active === "ปฏิบัติงาน" && e.sysRole !== "Monitoring Manager"));
+  const dashMonthLabelEl = document.getElementById("dashMonthLabel");
+  if (dashMonthLabelEl) dashMonthLabelEl.textContent = THAI_MONTHS[mKey] || mKey;
+
+  const todaySel = document.getElementById("dashTodayDaySelect");
+  const defaultDay = Math.min(daysCount, new Date().getDate());
+  if (todaySel) {
+    const prevSelected = parseInt(todaySel.value);
+    const selectedDay = (prevSelected >= 1 && prevSelected <= daysCount) ? prevSelected : defaultDay;
+    let dOpts = "";
+    for (let d = 1; d <= daysCount; d++) {
+      dOpts += `<option value="${d}" ${d === selectedDay ? "selected" : ""}>วันที่ ${d} (${DAY_NAMES_TH[getDayOfWeek(mKey, d)]})</option>`;
+    }
+    todaySel.innerHTML = dOpts;
+  }
+  const activeDay = todaySel ? (parseInt(todaySel.value) || defaultDay) : defaultDay;
 
   const ackMap = state.acknowledgements[mKey] || {};
   const ackCount = activeEmps.filter(e => ackMap[e.id]).length;
-  document.getElementById("dashAckCount").textContent = `${ackCount}/${activeEmps.length}`;
+  const dashAckCountEl = document.getElementById("dashAckCount");
+  if (dashAckCountEl) dashAckCountEl.textContent = `${ackCount}/${activeEmps.length}`;
+
+  const teamAAll = activeEmps.filter(e => e.team === "ทีม A");
+  const teamBAll = activeEmps.filter(e => e.team === "ทีม B");
+  const teamBackupAll = activeEmps.filter(e => e.team === "สำรอง");
+
+  let todayTotalWorking = 0;
+  let todayTeamAWorking = 0;
+  let todayTeamBWorking = 0;
+  let todayBackupWorking = 0;
+
+  activeEmps.forEach(emp => {
+    const c = getCellData(mKey, emp.id, activeDay);
+    if (isWorkingStatus(c.s)) {
+      todayTotalWorking++;
+      if (emp.team === "ทีม A") todayTeamAWorking++;
+      else if (emp.team === "ทีม B") todayTeamBWorking++;
+      else todayBackupWorking++;
+    }
+  });
 
   let totalWorkDays = 0;
   let totalLeaveDays = 0;
@@ -1552,80 +1933,200 @@ function renderDashboard() {
   }
 
   const kpis = [
-    { label: "พนักงานปฏิบัติงาน", val: `${activeEmps.length} คน`, sub: "ทีม A (3) • ทีม B (7) • สำรอง (1)", color: "border-blue-500 text-blue-700" },
-    { label: "วันทำงานรวมทั้งทีม", val: `${totalWorkDays} วัน`, sub: `เฉลี่ย ${(totalWorkDays / (activeEmps.length || 1)).toFixed(1)} วัน/คน`, color: "border-emerald-500 text-emerald-700" },
-    { label: "วันหยุดและวันลารวม", val: `${totalLeaveDays} วัน`, sub: pendingLeaves > 0 ? `⏳ รออนุมัติ ${pendingLeaves} รายการ` : "อนุมัติครบทุกรายการ", color: "border-pink-500 text-pink-700" },
-    { label: "จำนวนวันทำ OT รวม", val: `${totalOtDays} วัน`, sub: `รวม ${totalOtHours.toFixed(1)} ชั่วโมง`, color: "border-amber-500 text-amber-700" },
-    { label: "วันที่กำลังพลต่ำกว่าเป้า", val: `${understaffedDays.length} วัน`, sub: `เกณฑ์ขั้นต่ำ ${state.minStaffPerDay} คน/วัน`, color: understaffedDays.length > 0 ? "border-red-500 text-red-700" : "border-teal-500 text-teal-700" },
-    { label: "รับทราบข้อตกลง/ตาราง", val: `${ackCount}/${activeEmps.length} คน`, sub: "กำหนดเสร็จล่วงหน้า 5 วัน", color: "border-indigo-500 text-indigo-700" }
+    {
+      label: `มาทำงานวันที่ ${activeDay} (รวมทั้งทีม)`,
+      val: `${todayTotalWorking} / ${activeEmps.length} คน`,
+      sub: `ทีม A: ${todayTeamAWorking} • ทีม B: ${todayTeamBWorking} • สำรอง: ${todayBackupWorking}`,
+      color: todayTotalWorking >= state.minStaffPerDay ? "border-emerald-500 text-emerald-700" : "border-rose-500 text-rose-700"
+    },
+    {
+      label: `สัดส่วนมาทำงาน ทีม A (วันที่ ${activeDay})`,
+      val: `${todayTeamAWorking} / ${teamAAll.length} คน`,
+      sub: `คิดเป็น ${teamAAll.length ? Math.round((todayTeamAWorking / teamAAll.length) * 100) : 0}% ของทีม A`,
+      color: "border-blue-500 text-blue-700"
+    },
+    {
+      label: `สัดส่วนมาทำงาน ทีม B (วันที่ ${activeDay})`,
+      val: `${todayTeamBWorking} / ${teamBAll.length} คน`,
+      sub: `คิดเป็น ${teamBAll.length ? Math.round((todayTeamBWorking / teamBAll.length) * 100) : 0}% ของทีม B`,
+      color: "border-indigo-500 text-indigo-700"
+    },
+    {
+      label: "จำนวนวันทำ OT รวมทั้งเดือน",
+      val: `${totalOtDays} วัน (${totalOtHours.toFixed(1)} ชม.)`,
+      sub: pendingLeaves > 0 ? `⏳ วันลารออนุมัติ ${pendingLeaves} รายการ` : `วันลา/หยุดรวม ${totalLeaveDays} วัน`,
+      color: "border-amber-500 text-amber-700"
+    }
   ];
 
-  document.getElementById("kpiCards").innerHTML = kpis.map(k => `
-    <div class="bg-white p-3.5 rounded-2xl border-l-4 ${k.color} shadow-sm border border-slate-200">
-      <div class="text-xs text-slate-500 font-medium">${k.label}</div>
-      <div class="text-xl md:text-2xl font-bold mt-1">${k.val}</div>
-      <div class="text-[11px] text-slate-400 mt-1">${k.sub}</div>
-    </div>
-  `).join("");
-
-  const alertBox = document.getElementById("understaffAlertBox");
-  if (understaffedDays.length > 0) {
-    alertBox.classList.remove("hidden");
-    document.getElementById("alertMinTarget").textContent = state.minStaffPerDay;
-    document.getElementById("understaffDaysList").textContent = understaffedDays.join(" • ");
-  } else {
-    alertBox.classList.add("hidden");
+  const kpiCardsEl = document.getElementById("kpiCards");
+  if (kpiCardsEl) {
+    kpiCardsEl.innerHTML = kpis.map(k => `
+      <div class="bg-white p-4 rounded-2xl border-l-4 ${k.color} shadow-sm border border-slate-200">
+        <div class="text-xs text-slate-500 font-semibold">${k.label}</div>
+        <div class="text-xl md:text-2xl font-extrabold mt-1">${k.val}</div>
+        <div class="text-[11px] text-slate-500 mt-1 font-medium">${k.sub}</div>
+      </div>
+    `).join("");
   }
 
-  const teamGroups = [
-    { key: "ทีม A", title: "ทีม A (ปฏิบัติงานหลัก)", badge: "bg-blue-600 text-white", desc: "ประสานงานและควบคุมคุณภาพสาขา" },
-    { key: "ทีม B", title: "ทีม B (ปฏิบัติงานหลัก)", badge: "bg-emerald-600 text-white", desc: "ตรวจสอบคุณภาพและดูแลพื้นที่ปฏิบัติงาน" },
-    { key: "สำรอง", title: "กำลังพลสำรอง (Backup)", badge: "bg-amber-500 text-slate-950", desc: "รองรับกรณีฉุกเฉินและวันลาซ้อน" }
-  ];
-  document.getElementById("teamStructureCards").innerHTML = teamGroups.map(tg => {
-    const members = activeEmps.filter(e => (e.team || "ทีม B") === tg.key);
+  const alertBox = document.getElementById("understaffAlertBox");
+  if (alertBox) {
+    if (understaffedDays.length > 0) {
+      alertBox.classList.remove("hidden");
+      document.getElementById("alertMinTarget").textContent = state.minStaffPerDay;
+      document.getElementById("understaffDaysList").textContent = understaffedDays.join(" • ");
+    } else {
+      alertBox.classList.add("hidden");
+    }
+  }
+
+  const renderTeamSideCard = (title, badgeCls, borderCls, members, extraBackup = []) => {
+    const workingCount = members.filter(m => isWorkingStatus(getCellData(mKey, m.id, activeDay).s)).length;
     return `
-      <div class="bg-white p-4 rounded-2xl border shadow-sm space-y-2">
-        <div class="flex items-center justify-between">
-          <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold ${tg.badge}">${tg.title}</span>
-          <span class="text-xs font-bold text-slate-600">${members.length} คน</span>
+      <div class="bg-white p-4 rounded-2xl border-2 ${borderCls} shadow-sm space-y-3">
+        <div class="flex items-center justify-between border-b pb-2.5">
+          <div class="flex items-center gap-2">
+            <span class="px-3 py-1 rounded-xl text-xs font-extrabold ${badgeCls}">${title}</span>
+            <span class="text-xs text-slate-500">สถานะวันที่ ${activeDay} ${THAI_MONTHS[mKey] || mKey}</span>
+          </div>
+          <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800">มาทำงาน ${workingCount}/${members.length} คน</span>
         </div>
-        <p class="text-[11px] text-slate-500">${tg.desc}</p>
-        <div class="flex flex-wrap gap-1.5 pt-1">
-          ${members.map(m => `<span class="inline-flex items-center gap-1.5 px-2 py-1 bg-slate-100 border border-slate-200 rounded-lg text-xs font-semibold text-slate-700">${renderEmpAvatar(m, "w-5 h-5 text-[10px]")} ${m.nickname} (${m.id})</span>`).join("")}
+        <div class="divide-y">
+          ${members.map(m => {
+            const cell = getCellData(mKey, m.id, activeDay);
+            const working = isWorkingStatus(cell.s);
+            const statusText = cell.s === "ทำงาน" ? "มาทำงานปกติ" : cell.s;
+            return `
+              <div class="py-2 flex items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  ${renderEmpAvatar(m, "w-7 h-7 text-xs")}
+                  <div class="truncate">
+                    <div class="font-bold text-slate-800 truncate">${m.name} (${m.nickname})</div>
+                    <div class="text-[11px] text-slate-400 font-mono">${m.id} • กะ ${m.timeIn}-${m.timeOut}</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <span class="px-2.5 py-1 rounded-lg border text-[11px] font-bold ${getStatusClass(cell.s)}">
+                    ${working ? "🟢" : "🔴"} ${statusText}${cell.ot && cell.s !== "OT" ? " +OT" : ""}
+                  </span>
+                </div>
+              </div>
+            `;
+          }).join("")}
         </div>
+        ${extraBackup.length > 0 ? `
+          <div class="pt-2 border-t bg-amber-50/70 p-2.5 rounded-xl">
+            <div class="text-[11px] font-bold text-amber-900 mb-1.5">กำลังพลสำรอง (Backup):</div>
+            ${extraBackup.map(b => {
+              const bCell = getCellData(mKey, b.id, activeDay);
+              return `
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-semibold text-slate-700">${renderEmpAvatar(b, "w-5 h-5 text-[10px]")} ${b.name} (${b.nickname})</span>
+                  <span class="px-2 py-0.5 rounded border text-[11px] font-semibold ${getStatusClass(bCell.s)}">${bCell.s}</span>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        ` : ""}
       </div>
     `;
-  }).join("");
+  };
+
+  const splitEl = document.getElementById("teamSplitSideBySide");
+  if (splitEl) {
+    splitEl.innerHTML =
+      renderTeamSideCard("ฝั่งทีม A (Team A)", "bg-blue-600 text-white", "border-blue-200", teamAAll, teamBackupAll) +
+      renderTeamSideCard("ฝั่งทีม B (Team B)", "bg-emerald-600 text-white", "border-emerald-200", teamBAll, []);
+  }
+
+  renderDashboardLeaveHistoryTable();
 
   const otRows = activeEmps.map(e => ({ ...e, ...empStats[e.id] }));
-  document.getElementById("dashOtTable").innerHTML = otRows.map(e => `
-    <tr class="hover:bg-slate-50">
-      <td class="py-2 px-3 font-medium">
-        <div class="flex items-center gap-2">
-          ${renderEmpAvatar(e, "w-6 h-6 text-[11px]")}
-          <div>${e.nickname} <span class="text-xs text-slate-400">(${e.name.split(" ")[0]})</span> ${getTeamBadge(e.team)}</div>
-        </div>
-      </td>
-      <td class="py-2 px-3 text-center"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${e.satCount === 2 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${e.satCount} เสาร์</span></td>
-      <td class="py-2 px-3 text-center font-bold text-amber-700">${e.otDays} วัน</td>
-      <td class="py-2 px-3 text-center text-slate-700">${e.otHours.toFixed(1)} ชม.</td>
-    </tr>
-  `).join("");
+  const dashOtTableEl = document.getElementById("dashOtTable");
+  if (dashOtTableEl) {
+    dashOtTableEl.innerHTML = otRows.map(e => `
+      <tr class="hover:bg-slate-50">
+        <td class="py-2 px-3 font-medium">
+          <div class="flex items-center gap-2">
+            ${renderEmpAvatar(e, "w-6 h-6 text-[11px]")}
+            <div>${e.nickname} <span class="text-xs text-slate-400">(${e.name.split(" ")[0]})</span> ${getTeamBadge(e.team)}</div>
+          </div>
+        </td>
+        <td class="py-2 px-3 text-center"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${e.satCount === 2 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${e.satCount} เสาร์</span></td>
+        <td class="py-2 px-3 text-center font-bold text-amber-700">${e.otDays} วัน</td>
+        <td class="py-2 px-3 text-center text-slate-700">${e.otHours.toFixed(1)} ชม.</td>
+      </tr>
+    `).join("");
+  }
 
   const maxL = Math.max(1, ...Object.values(leaveBreakdown));
-  document.getElementById("dashLeaveBreakdown").innerHTML = Object.entries(leaveBreakdown).map(([type, count]) => {
-    const pct = Math.round((count / maxL) * 100);
+  const dashLeaveBreakdownEl = document.getElementById("dashLeaveBreakdown");
+  if (dashLeaveBreakdownEl) {
+    dashLeaveBreakdownEl.innerHTML = Object.entries(leaveBreakdown).map(([type, count]) => {
+      const pct = Math.round((count / maxL) * 100);
+      return `
+        <div>
+          <div class="flex justify-between text-xs font-medium mb-1">
+            <span>${type}</span>
+            <span class="font-bold text-slate-700">${count} วัน</span>
+          </div>
+          <div class="w-full bg-slate-100 rounded-full h-2.5">
+            <div class="bg-blue-600 h-2.5 rounded-full" style="width: ${pct}%"></div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+}
+
+function renderDashboardLeaveHistoryTable() {
+  const tbody = document.getElementById("dashLeaveHistoryBody");
+  if (!tbody) return;
+  const yearFilter = document.getElementById("dashLeaveYearFilter")?.value || "ALL";
+  const monthFilter = document.getElementById("dashLeaveMonthFilter")?.value || "ALL";
+  const activeEmps = sortEmployeesByTeam(state.employees.filter(e => e.active === "ปฏิบัติงาน" && e.sysRole !== "Monitoring Manager"));
+
+  const matchingMonths = Object.keys(state.schedules || {}).filter(mKey => {
+    const [y, m] = mKey.split("-");
+    if (yearFilter !== "ALL" && y !== yearFilter) return false;
+    if (monthFilter !== "ALL" && m !== monthFilter) return false;
+    return true;
+  });
+
+  tbody.innerHTML = activeEmps.map(emp => {
+    let sickCount = 0;
+    let personalCount = 0;
+    let vacationCount = 0;
+    let otherLeaveCount = 0;
+
+    matchingMonths.forEach(mKey => {
+      const daysCount = getDaysInMonth(mKey);
+      for (let d = 1; d <= daysCount; d++) {
+        const c = getCellData(mKey, emp.id, d);
+        if (c.s === "ลาป่วย") sickCount++;
+        else if (c.s === "ลากิจ") personalCount++;
+        else if (c.s === "พักร้อน") vacationCount++;
+        else if (c.s === "วันหยุดพิเศษ" || c.s === "หยุดเดือนเกิด") otherLeaveCount++;
+      }
+    });
+
+    const totalLeaves = sickCount + personalCount + vacationCount + otherLeaveCount;
     return `
-      <div>
-        <div class="flex justify-between text-xs font-medium mb-1">
-          <span>${type}</span>
-          <span class="font-bold text-slate-700">${count} วัน</span>
-        </div>
-        <div class="w-full bg-slate-100 rounded-full h-2.5">
-          <div class="bg-blue-600 h-2.5 rounded-full" style="width: ${pct}%"></div>
-        </div>
-      </div>
+      <tr class="hover:bg-slate-50">
+        <td class="py-2.5 px-3 font-semibold">
+          <div class="flex items-center gap-2">
+            ${renderEmpAvatar(emp, "w-6 h-6 text-[11px]")}
+            <div>${emp.name} <span class="text-slate-500 font-normal">(${emp.nickname})</span></div>
+          </div>
+        </td>
+        <td class="py-2.5 px-3 text-center">${getTeamBadge(emp.team)}</td>
+        <td class="py-2.5 px-3 text-center font-bold text-sky-700 bg-sky-50/40">${sickCount}</td>
+        <td class="py-2.5 px-3 text-center font-bold text-orange-700 bg-orange-50/40">${personalCount}</td>
+        <td class="py-2.5 px-3 text-center font-bold text-teal-700 bg-teal-50/40">${vacationCount}</td>
+        <td class="py-2.5 px-3 text-center text-purple-700 font-semibold">${otherLeaveCount}</td>
+        <td class="py-2.5 px-3 text-center font-extrabold text-slate-900 bg-slate-50">${totalLeaves} วัน</td>
+      </tr>
     `;
   }).join("");
 }
@@ -1635,9 +2136,10 @@ function renderScheduleMatrix() {
   const mKey = state.currentMonth;
   const daysCount = getDaysInMonth(mKey);
   const teamFilter = document.getElementById("teamFilterSelect") ? document.getElementById("teamFilterSelect").value : "ALL";
-  const allActiveEmps = sortEmployeesByTeam(state.employees.filter(e => e.active === "ปฏิบัติงาน"));
+  const allActiveEmps = sortEmployeesByTeam(state.employees.filter(e => e.active === "ปฏิบัติงาน" && e.sysRole !== "Monitoring Manager"));
   const displayedEmps = teamFilter === "ALL" ? allActiveEmps : allActiveEmps.filter(e => (e.team || "ทีม B") === teamFilter);
-  document.getElementById("schedMonthLabel").textContent = THAI_MONTHS[mKey] || mKey;
+  const schedLabelEl = document.getElementById("schedMonthLabel");
+  if (schedLabelEl) schedLabelEl.textContent = THAI_MONTHS[mKey] || mKey;
 
   let html = `<thead>
     <tr>
@@ -1750,7 +2252,8 @@ function renderScheduleMatrix() {
   }
   html += `<td class="text-center bg-slate-900">-</td><td class="bg-slate-900"></td></tr></tbody>`;
 
-  document.getElementById("scheduleMatrixTable").innerHTML = html;
+  const matrixTableEl = document.getElementById("scheduleMatrixTable");
+  if (matrixTableEl) matrixTableEl.innerHTML = html;
 }
 
 function confirmAcknowledgeFromMatrix(empId, nickname) {
@@ -1767,8 +2270,9 @@ function confirmAcknowledgeFromMatrix(empId, nickname) {
 function renderLeaveView() {
   const mKey = state.currentMonth;
   const daysCount = getDaysInMonth(mKey);
-  const activeEmps = sortEmployeesByTeam(state.employees.filter(e => e.active === "ปฏิบัติงาน"));
-  document.getElementById("leaveMonthLabel").textContent = THAI_MONTHS[mKey] || mKey;
+  const activeEmps = sortEmployeesByTeam(state.employees.filter(e => e.active === "ปฏิบัติงาน" && e.sysRole !== "Monitoring Manager"));
+  const leaveMonthLabelEl = document.getElementById("leaveMonthLabel");
+  if (leaveMonthLabelEl) leaveMonthLabelEl.textContent = THAI_MONTHS[mKey] || mKey;
 
   let summaryHtml = "";
   const leaveListItems = [];
@@ -1813,36 +2317,39 @@ function renderLeaveView() {
     `;
   });
 
-  document.getElementById("leaveSummaryTable").innerHTML = summaryHtml;
+  const leaveSummaryTableEl = document.getElementById("leaveSummaryTable");
+  if (leaveSummaryTableEl) leaveSummaryTableEl.innerHTML = summaryHtml;
 
   const listEl = document.getElementById("leaveRecordsList");
-  if (leaveListItems.length === 0) {
-    listEl.innerHTML = `<p class="text-slate-400 text-center py-6">ไม่มีรายการลางานในเดือนนี้</p>`;
-  } else {
-    leaveListItems.sort((a, b) => a.day - b.day);
-    listEl.innerHTML = leaveListItems.map(item => {
-      const appBadge = item.approval === "อนุมัติแล้ว"
-        ? `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold">✓ อนุมัติแล้ว</span>`
-        : `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold">⏳ ${item.approval}</span>`;
-      const approveBtn = (item.approval !== "อนุมัติแล้ว" && isAdmin())
-        ? `<button onclick="approveLeaveCell('${item.empId}', ${item.day})" class="px-2 py-0.5 bg-emerald-600 text-white rounded hover:bg-emerald-700 font-semibold">กดอนุมัติ</button>`
-        : "";
-      return `
-        <div class="p-2.5 rounded-xl border bg-slate-50 space-y-1.5">
-          <div class="flex items-center justify-between">
-            <div>
-              <span class="font-bold text-slate-800">วันที่ ${item.day}</span> • <span class="font-semibold text-blue-700">${item.nickname}</span>
-              <span class="px-2 py-0.5 rounded-lg text-[11px] ml-1 ${getStatusClass(item.type)}">${item.type}</span>
+  if (listEl) {
+    if (leaveListItems.length === 0) {
+      listEl.innerHTML = `<p class="text-slate-400 text-center py-6">ไม่มีรายการลางานในเดือนนี้</p>`;
+    } else {
+      leaveListItems.sort((a, b) => a.day - b.day);
+      listEl.innerHTML = leaveListItems.map(item => {
+        const appBadge = item.approval === "อนุมัติแล้ว"
+          ? `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold">✓ อนุมัติแล้ว</span>`
+          : `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold">⏳ ${item.approval}</span>`;
+        const approveBtn = (item.approval !== "อนุมัติแล้ว" && isAdmin())
+          ? `<button onclick="approveLeaveCell('${item.empId}', ${item.day})" class="px-2 py-0.5 bg-emerald-600 text-white rounded hover:bg-emerald-700 font-semibold">กดอนุมัติ</button>`
+          : "";
+        return `
+          <div class="p-2.5 rounded-xl border bg-slate-50 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="font-bold text-slate-800">วันที่ ${item.day}</span> • <span class="font-semibold text-blue-700">${item.nickname}</span>
+                <span class="px-2 py-0.5 rounded-lg text-[11px] ml-1 ${getStatusClass(item.type)}">${item.type}</span>
+              </div>
+              <div class="flex items-center gap-1">${appBadge}${approveBtn}</div>
             </div>
-            <div class="flex items-center gap-1">${appBadge}${approveBtn}</div>
+            <div class="text-[11px] text-slate-600 flex flex-wrap gap-x-3">
+              <span>🤝 ผู้รับมอบงาน: <b>${item.handoverName}</b></span>
+              ${item.note ? `<span>📝 ${item.note}</span>` : ""}
+            </div>
           </div>
-          <div class="text-[11px] text-slate-600 flex flex-wrap gap-x-3">
-            <span>🤝 ผู้รับมอบงาน: <b>${item.handoverName}</b></span>
-            ${item.note ? `<span>📝 ${item.note}</span>` : ""}
-          </div>
-        </div>
-      `;
-    }).join("");
+        `;
+      }).join("");
+    }
   }
 }
 
@@ -1861,13 +2368,16 @@ function approveLeaveCell(empId, day) {
 function renderOtView() {
   const mKey = state.currentMonth;
   const daysCount = getDaysInMonth(mKey);
-  const activeEmps = sortEmployeesByTeam(state.employees.filter(e => e.active === "ปฏิบัติงาน"));
-  document.getElementById("otMonthLabel").textContent = THAI_MONTHS[mKey] || mKey;
+  const activeEmps = sortEmployeesByTeam(state.employees.filter(e => e.active === "ปฏิบัติงาน" && e.sysRole !== "Monitoring Manager"));
+  const otMonthLabelEl = document.getElementById("otMonthLabel");
+  if (otMonthLabelEl) otMonthLabelEl.textContent = THAI_MONTHS[mKey] || mKey;
 
   const filterSelect = document.getElementById("otEmpFilter");
-  const currentFilter = filterSelect.value;
-  filterSelect.innerHTML = `<option value="ALL">แสดงพนักงานทั้งหมด</option>` +
-    activeEmps.map(e => `<option value="${e.id}" ${currentFilter === e.id ? 'selected' : ''}>${e.nickname} (${e.id})</option>`).join("");
+  const currentFilter = filterSelect ? filterSelect.value : "ALL";
+  if (filterSelect) {
+    filterSelect.innerHTML = `<option value="ALL">แสดงพนักงานทั้งหมด</option>` +
+      activeEmps.map(e => `<option value="${e.id}" ${currentFilter === e.id ? 'selected' : ''}>${e.nickname} (${e.id})</option>`).join("");
+  }
 
   const otRecords = [];
   let totalHours = 0, approvedCount = 0, pendingCount = 0;
@@ -1897,62 +2407,75 @@ function renderOtView() {
     }
   });
 
-  document.getElementById("otSummaryCards").innerHTML = `
-    <div class="bg-white p-3.5 rounded-2xl border shadow-sm">
-      <div class="text-xs text-slate-500">รายการ OT ทั้งหมด</div>
-      <div class="text-2xl font-bold text-amber-600 mt-1">${approvedCount + pendingCount} ครั้ง</div>
-    </div>
-    <div class="bg-white p-3.5 rounded-2xl border shadow-sm">
-      <div class="text-xs text-slate-500">รวมชั่วโมง OT ทั้งทีม</div>
-      <div class="text-2xl font-bold text-slate-800 mt-1">${totalHours.toFixed(1)} ชม.</div>
-    </div>
-    <div class="bg-white p-3.5 rounded-2xl border shadow-sm">
-      <div class="text-xs text-slate-500">อนุมัติแล้ว</div>
-      <div class="text-2xl font-bold text-emerald-600 mt-1">${approvedCount} รายการ</div>
-    </div>
-    <div class="bg-white p-3.5 rounded-2xl border shadow-sm">
-      <div class="text-xs text-slate-500">รออนุมัติ / อื่น ๆ</div>
-      <div class="text-2xl font-bold text-orange-600 mt-1">${pendingCount} รายการ</div>
-    </div>
-  `;
+  const otSummaryCardsEl = document.getElementById("otSummaryCards");
+  if (otSummaryCardsEl) {
+    otSummaryCardsEl.innerHTML = `
+      <div class="bg-white p-3.5 rounded-2xl border shadow-sm">
+        <div class="text-xs text-slate-500">รายการ OT ทั้งหมด</div>
+        <div class="text-2xl font-bold text-amber-600 mt-1">${approvedCount + pendingCount} ครั้ง</div>
+      </div>
+      <div class="bg-white p-3.5 rounded-2xl border shadow-sm">
+        <div class="text-xs text-slate-500">รวมชั่วโมง OT ทั้งทีม</div>
+        <div class="text-2xl font-bold text-slate-800 mt-1">${totalHours.toFixed(1)} ชม.</div>
+      </div>
+      <div class="bg-white p-3.5 rounded-2xl border shadow-sm">
+        <div class="text-xs text-slate-500">อนุมัติแล้ว</div>
+        <div class="text-2xl font-bold text-emerald-600 mt-1">${approvedCount} รายการ</div>
+      </div>
+      <div class="bg-white p-3.5 rounded-2xl border shadow-sm">
+        <div class="text-xs text-slate-500">รออนุมัติ / อื่น ๆ</div>
+        <div class="text-2xl font-bold text-orange-600 mt-1">${pendingCount} รายการ</div>
+      </div>
+    `;
+  }
 
   otRecords.sort((a, b) => a.day - b.day);
-  document.getElementById("otRecordsTable").innerHTML = otRecords.length === 0
-    ? `<tr><td colspan="9" class="p-6 text-center text-slate-400">ไม่มีรายการทำ OT ในเงื่อนไขที่เลือก</td></tr>`
-    : otRecords.map(r => {
-      const canManage = canEditEmployee(r.empId);
-      const locked = !isAdmin() && isEmployeeAcknowledged(mKey, r.empId);
-      return `
-      <tr class="hover:bg-slate-50">
-        <td class="p-2.5 font-semibold">วันที่ ${r.day} (${DAY_NAMES_EN[getDayOfWeek(mKey, r.day)]})</td>
-        <td class="p-2.5 font-mono text-slate-600">${r.empId}</td>
-        <td class="p-2.5 font-medium">${r.empName}</td>
-        <td class="p-2.5 text-center">${r.start} น.</td>
-        <td class="p-2.5 text-center font-semibold text-amber-800">${r.end} น.</td>
-        <td class="p-2.5 text-center font-bold">${r.hours.toFixed(1)}</td>
-        <td class="p-2.5 text-xs text-slate-600">${r.note}</td>
-        <td class="p-2.5 text-center">
-          <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${r.approval === 'อนุมัติแล้ว' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
-            ${r.approval}
-          </span>
-        </td>
-        <td class="p-2.5 text-center no-print">
-          ${canManage && !locked ? `
-            <button onclick="openCellEditor('${r.empId}', ${r.day})" class="text-blue-600 hover:underline text-xs mr-2 font-semibold">แก้ไข</button>
-            <button onclick="confirmRemoveOt('${r.empId}', ${r.day})" class="text-red-600 hover:underline text-xs font-semibold">ลบ OT</button>
-          ` : locked ? '<span class="text-xs text-slate-400">🔒 ล็อกแล้ว</span>' : '<span class="text-xs text-slate-400">-</span>'}
-        </td>
-      </tr>
-    `;
-    }).join("");
+  const otRecordsTableEl = document.getElementById("otRecordsTable");
+  if (otRecordsTableEl) {
+    otRecordsTableEl.innerHTML = otRecords.length === 0
+      ? `<tr><td colspan="9" class="p-6 text-center text-slate-400">ไม่มีรายการทำ OT ในเงื่อนไขที่เลือก</td></tr>`
+      : otRecords.map(r => {
+        const canManage = canEditEmployee(r.empId);
+        const locked = !isAdmin() && isEmployeeAcknowledged(mKey, r.empId);
+        return `
+        <tr class="hover:bg-slate-50">
+          <td class="p-2.5 font-semibold">วันที่ ${r.day} (${DAY_NAMES_EN[getDayOfWeek(mKey, r.day)]})</td>
+          <td class="p-2.5 font-mono text-slate-600">${r.empId}</td>
+          <td class="p-2.5 font-medium">${r.empName}</td>
+          <td class="p-2.5 text-center">${r.start} น.</td>
+          <td class="p-2.5 text-center font-semibold text-amber-800">${r.end} น.</td>
+          <td class="p-2.5 text-center font-bold">${r.hours.toFixed(1)}</td>
+          <td class="p-2.5 text-xs text-slate-600">${r.note}</td>
+          <td class="p-2.5 text-center">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${r.approval === 'อนุมัติแล้ว' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+              ${r.approval}
+            </span>
+          </td>
+          <td class="p-2.5 text-center no-print">
+            ${canManage && !locked ? `
+              <button onclick="openCellEditor('${r.empId}', ${r.day})" class="text-blue-600 hover:underline text-xs mr-2 font-semibold">แก้ไข</button>
+              <button onclick="confirmRemoveOt('${r.empId}', ${r.day})" class="text-red-600 hover:underline text-xs font-semibold">ลบ OT</button>
+            ` : locked ? '<span class="text-xs text-slate-400">🔒 ล็อกแล้ว</span>' : '<span class="text-xs text-slate-400">-</span>'}
+          </td>
+        </tr>
+      `;
+      }).join("");
+  }
 }
 
 // ==================== 9. RENDER EMPLOYEES, POLICY & REPORTS ====================
 function renderEmployeesView() {
   const sortedList = sortEmployeesByTeam(state.employees);
-  document.getElementById("employeeTableBody").innerHTML = sortedList.map((e, idx) => {
+  const tbody = document.getElementById("employeeTableBody");
+  if (!tbody) return;
+  tbody.innerHTML = sortedList.map((e, idx) => {
     const originalIdx = state.employees.findIndex(item => item.id === e.id);
     const canEdit = canEditEmployee(e.id);
+    const roleBadge = e.sysRole === 'Admin'
+      ? '<span class="ml-1 px-1.5 py-0.5 bg-amber-100 text-amber-800 rounded text-[10px] font-bold">Admin</span>'
+      : e.sysRole === 'Monitoring Manager'
+        ? '<span class="ml-1 px-1.5 py-0.5 bg-indigo-100 text-indigo-800 rounded text-[10px] font-bold">Monitoring Manager</span>'
+        : '<span class="ml-1 px-1.5 py-0.5 bg-slate-100 text-slate-600 rounded text-[10px] font-semibold">User</span>';
     return `
     <tr class="hover:bg-slate-50">
       <td class="p-3 text-center">${idx + 1}</td>
@@ -1962,7 +2485,7 @@ function renderEmployeesView() {
           ${renderEmpAvatar(e, "w-8 h-8 text-xs")}
           <div>
             <span>${e.name}</span>
-            ${e.sysRole === 'Admin' ? '<span class="ml-1 px-1.5 py-0.5 bg-amber-100 text-amber-800 rounded text-[10px] font-bold">Admin</span>' : ''}
+            ${roleBadge}
           </div>
         </div>
       </td>
@@ -1986,50 +2509,59 @@ function renderEmployeesView() {
 
 function renderPolicyView() {
   const mKey = state.currentMonth;
-  const activeEmps = sortEmployeesByTeam(state.employees.filter(e => e.active === "ปฏิบัติงาน"));
-  document.getElementById("ackMonthTitle").textContent = THAI_MONTHS[mKey] || mKey;
+  const activeEmps = sortEmployeesByTeam(state.employees.filter(e => e.active === "ปฏิบัติงาน" && e.sysRole !== "Monitoring Manager"));
+  const ackMonthTitleEl = document.getElementById("ackMonthTitle");
+  if (ackMonthTitleEl) ackMonthTitleEl.textContent = THAI_MONTHS[mKey] || mKey;
   if (!state.acknowledgements[mKey]) state.acknowledgements[mKey] = {};
 
-  document.getElementById("acknowledgementGrid").innerHTML = activeEmps.map((emp, idx) => {
-    const ackTime = state.acknowledgements[mKey][emp.id];
-    const canSign = canEditEmployee(emp.id);
-    const canCancel = isAdmin();
-    return `
-      <div class="p-3 rounded-xl border flex items-center justify-between ${ackTime ? 'bg-emerald-50/70 border-emerald-200' : 'bg-slate-50 border-slate-200'}">
-        <div class="flex items-center gap-2.5">
-          ${renderEmpAvatar(emp, "w-8 h-8 text-xs")}
-          <div>
-            <div class="text-xs font-bold text-slate-800">${idx + 1}. ${emp.name} (${emp.nickname})</div>
-            <div class="text-[11px] text-slate-500">${getTeamBadge(emp.team)} ${ackTime ? `<span class="text-emerald-700 font-semibold ml-1">✓ รับทราบเมื่อ ${ackTime}</span>` : '<span class="text-amber-700 ml-1">รอลงนามรับทราบ</span>'}</div>
+  const ackGridEl = document.getElementById("acknowledgementGrid");
+  if (ackGridEl) {
+    ackGridEl.innerHTML = activeEmps.map((emp, idx) => {
+      const ackTime = state.acknowledgements[mKey][emp.id];
+      const canSign = canEditEmployee(emp.id);
+      const canCancel = isAdmin();
+      return `
+        <div class="p-3 rounded-xl border flex items-center justify-between ${ackTime ? 'bg-emerald-50/70 border-emerald-200' : 'bg-slate-50 border-slate-200'}">
+          <div class="flex items-center gap-2.5">
+            ${renderEmpAvatar(emp, "w-8 h-8 text-xs")}
+            <div>
+              <div class="text-xs font-bold text-slate-800">${idx + 1}. ${emp.name} (${emp.nickname})</div>
+              <div class="text-[11px] text-slate-500">${getTeamBadge(emp.team)} ${ackTime ? `<span class="text-emerald-700 font-semibold ml-1">✓ รับทราบเมื่อ ${ackTime}</span>` : '<span class="text-amber-700 ml-1">รอลงนามรับทราบ</span>'}</div>
+            </div>
           </div>
+          ${ackTime
+            ? (canCancel
+                ? `<button onclick="toggleAcknowledge('${emp.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border text-rose-600 hover:bg-rose-50">ปลดล็อก</button>`
+                : `<span class="text-[11px] text-emerald-700 font-bold">🔒 ลาได้เฉพาะลาป่วย</span>`)
+            : (canSign
+                ? `<button onclick="confirmAcknowledgeFromMatrix('${emp.id}', '${emp.nickname}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700">ลงชื่อรับทราบ</button>`
+                : `<span class="text-[11px] text-slate-400 font-medium">ยังไม่ลงนาม</span>`)
+          }
         </div>
-        ${ackTime
-          ? (canCancel
-              ? `<button onclick="toggleAcknowledge('${emp.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border text-rose-600 hover:bg-rose-50">ปลดล็อก</button>`
-              : `<span class="text-[11px] text-emerald-700 font-bold">🔒 ลาได้เฉพาะลาป่วย</span>`)
-          : (canSign
-              ? `<button onclick="confirmAcknowledgeFromMatrix('${emp.id}', '${emp.nickname}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700">ลงชื่อรับทราบ</button>`
-              : `<span class="text-[11px] text-slate-400 font-medium">ยังไม่ลงนาม</span>`)
-        }
-      </div>
-    `;
-  }).join("");
+      `;
+    }).join("");
+  }
 
   const fbSel = document.getElementById("feedbackEmpSelect");
-  const allowedFbEmps = isAdmin() ? activeEmps : activeEmps.filter(e => e.id === state.currentUser?.id);
-  fbSel.innerHTML = allowedFbEmps.map(e => `<option value="${e.nickname} (${e.team || 'BQC'})">${e.nickname} - ${e.name}</option>`).join("");
+  if (fbSel) {
+    const allowedFbEmps = isAdmin() ? activeEmps : activeEmps.filter(e => e.id === state.currentUser?.id);
+    fbSel.innerHTML = allowedFbEmps.map(e => `<option value="${e.nickname} (${e.team || 'BQC'})">${e.nickname} - ${e.name}</option>`).join("");
+  }
 
-  document.getElementById("feedbackList").innerHTML = state.feedbacks.length === 0
-    ? `<p class="text-xs text-slate-400">ยังไม่มีข้อเสนอแนะเพิ่มเติม</p>`
-    : state.feedbacks.map((f, i) => `
-      <div class="p-3 rounded-xl bg-slate-50 border flex items-start justify-between gap-2 text-xs">
-        <div>
-          <span class="font-bold text-blue-800">${f.emp}</span> <span class="text-[10px] text-slate-400">• ${f.time}</span>
-          <p class="text-slate-700 mt-1">${f.text}</p>
+  const fbListEl = document.getElementById("feedbackList");
+  if (fbListEl) {
+    fbListEl.innerHTML = state.feedbacks.length === 0
+      ? `<p class="text-xs text-slate-400">ยังไม่มีข้อเสนอแนะเพิ่มเติม</p>`
+      : state.feedbacks.map((f, i) => `
+        <div class="p-3 rounded-xl bg-slate-50 border flex items-start justify-between gap-2 text-xs">
+          <div>
+            <span class="font-bold text-blue-800">${f.emp}</span> <span class="text-[10px] text-slate-400">• ${f.time}</span>
+            <p class="text-slate-700 mt-1">${f.text}</p>
+          </div>
+          ${isAdmin() ? `<button onclick="removeFeedback(${i})" class="text-slate-400 hover:text-red-600">✕</button>` : ''}
         </div>
-        ${isAdmin() ? `<button onclick="removeFeedback(${i})" class="text-slate-400 hover:text-red-600">✕</button>` : ''}
-      </div>
-    `).join("");
+      `).join("");
+  }
 }
 
 function toggleAcknowledge(empId) {
@@ -2056,7 +2588,7 @@ function acknowledgeAllEmployees() {
   const mKey = state.currentMonth;
   if (!state.acknowledgements[mKey]) state.acknowledgements[mKey] = {};
   const today = new Date().toLocaleDateString("th-TH");
-  state.employees.filter(e => e.active === "ปฏิบัติงาน").forEach(e => {
+  state.employees.filter(e => e.active === "ปฏิบัติงาน" && e.sysRole !== "Monitoring Manager").forEach(e => {
     if (!state.acknowledgements[mKey][e.id]) state.acknowledgements[mKey][e.id] = today;
   });
   addLog(`บันทึกการลงนามรับทราบครบทุกคนสำหรับเดือน ${mKey}`);
@@ -2085,27 +2617,35 @@ function removeFeedback(idx) {
 }
 
 function renderReportsView() {
-  document.getElementById("auditLogList").innerHTML = state.auditLogs.map(log => `
-    <div class="p-2 bg-slate-50 rounded-lg border border-slate-200 text-slate-700 font-mono text-[11px]">${log}</div>
-  `).join("");
+  const logListEl = document.getElementById("auditLogList");
+  if (logListEl) {
+    logListEl.innerHTML = state.auditLogs.map(log => `
+      <div class="p-2 bg-slate-50 rounded-lg border border-slate-200 text-slate-700 font-mono text-[11px]">${log}</div>
+    `).join("");
+  }
 }
 
 // ==================== 10. MODALS & ACTIONS (CONFIRM BEFORE SAVE + LOCK AFTER ACK) ====================
 function showModal(id) {
   const el = document.getElementById(id);
+  if (!el) return;
   el.classList.remove("hidden");
   el.classList.add("flex");
 }
 function closeModal(id) {
   const el = document.getElementById(id);
+  if (!el) return;
   el.classList.add("hidden");
   el.classList.remove("flex");
 }
 
 function populateEmpAndDaySelects(empSelId, daySelId) {
-  const activeEmps = sortEmployeesByTeam(state.employees.filter(e => e.active === "ปฏิบัติงาน"));
+  const activeEmps = sortEmployeesByTeam(state.employees.filter(e => e.active === "ปฏิบัติงาน" && e.sysRole !== "Monitoring Manager"));
   const allowedEmps = isAdmin() ? activeEmps : activeEmps.filter(e => e.id === state.currentUser?.id);
-  document.getElementById(empSelId).innerHTML = allowedEmps.map(e => `<option value="${e.id}">${e.id} - ${e.name} (${e.nickname}) [${e.team || 'ทีม B'}]</option>`).join("");
+  const empSel = document.getElementById(empSelId);
+  if (empSel) {
+    empSel.innerHTML = allowedEmps.map(e => `<option value="${e.id}">${e.id} - ${e.name} (${e.nickname}) [${e.team || 'ทีม B'}]</option>`).join("");
+  }
   if (daySelId) {
     const days = getDaysInMonth(state.currentMonth);
     let dHtml = "";
@@ -2113,14 +2653,18 @@ function populateEmpAndDaySelects(empSelId, daySelId) {
       const dow = DAY_NAMES_TH[getDayOfWeek(state.currentMonth, d)];
       dHtml += `<option value="${d}">วันที่ ${d} (${dow})</option>`;
     }
-    document.getElementById(daySelId).innerHTML = dHtml;
+    const daySel = document.getElementById(daySelId);
+    if (daySel) daySel.innerHTML = dHtml;
   }
 }
 
 function populateHandoverSelect(selId, excludeEmpId = "") {
-  const activeEmps = sortEmployeesByTeam(state.employees.filter(e => e.active === "ปฏิบัติงาน" && e.id !== excludeEmpId));
-  document.getElementById(selId).innerHTML = `<option value="">-- เลือกเพื่อนร่วมทีมที่รับมอบงานแทน --</option>` +
-    activeEmps.map(e => `<option value="${e.id}">${e.nickname} - ${e.name} (${e.team || 'ทีม B'})</option>`).join("");
+  const activeEmps = sortEmployeesByTeam(state.employees.filter(e => e.active === "ปฏิบัติงาน" && e.sysRole !== "Monitoring Manager" && e.id !== excludeEmpId));
+  const sel = document.getElementById(selId);
+  if (sel) {
+    sel.innerHTML = `<option value="">-- เลือกเพื่อนร่วมทีมที่รับมอบงานแทน --</option>` +
+      activeEmps.map(e => `<option value="${e.id}">${e.nickname} - ${e.name} (${e.team || 'ทีม B'})</option>`).join("");
+  }
 }
 
 function syncQuickModalLockState() {
@@ -2181,6 +2725,9 @@ function toggleQmFields() {
 }
 
 function openQuickModal() {
+  if (isMonitoringManager()) {
+    return showToast("สิทธิ์ Monitoring Manager สามารถดูข้อมูลได้อย่างเดียว", "warning");
+  }
   populateEmpAndDaySelects("qmEmp", "qmDay");
   const targetEmp = document.getElementById("qmEmp").value;
   populateHandoverSelect("qmHandoverEmp", targetEmp);
@@ -2322,6 +2869,9 @@ function onBulkLeaveEmpChange() {
 }
 
 function openBulkLeaveModal() {
+  if (isMonitoringManager()) {
+    return showToast("สิทธิ์ Monitoring Manager สามารถดูข้อมูลได้อย่างเดียว", "warning");
+  }
   populateEmpAndDaySelects("blEmp", null);
   populateHandoverSelect("blHandoverEmp", state.currentUser?.id);
   if (isAdmin()) {
@@ -2375,7 +2925,7 @@ function saveBulkLeave() {
     () => {
       const maxD = getDaysInMonth(state.currentMonth);
       const empList = target === "ALL_TEAM"
-        ? state.employees.filter(e => e.active === "ปฏิบัติงาน")
+        ? state.employees.filter(e => e.active === "ปฏิบัติงาน" && e.sysRole !== "Monitoring Manager")
         : state.employees.filter(e => e.id === target);
 
       if (!state.schedules[state.currentMonth]) state.schedules[state.currentMonth] = {};
@@ -2399,12 +2949,19 @@ function saveBulkLeave() {
 }
 
 function openOtModal() {
+  if (isMonitoringManager()) {
+    return showToast("สิทธิ์ Monitoring Manager สามารถดูข้อมูลได้อย่างเดียว", "warning");
+  }
   populateEmpAndDaySelects("otEmp", null);
   const empId = document.getElementById("otEmp").value;
   if (!isAdmin() && isEmployeeAcknowledged(state.currentMonth, empId)) {
     return showToast("คุณได้ลงชื่อรับทราบตารางประจำเดือนแล้ว ไม่สามารถเพิ่มหรือแก้ไข OT ได้", "warning");
   }
   document.getElementById("otEnd").value = state.otEndRule;
+  const approvalContainer = document.getElementById("otApprovalFieldContainer");
+  if (approvalContainer) {
+    approvalContainer.style.display = isAdmin() ? "" : "none";
+  }
   document.getElementById("otApproval").value = isAdmin() ? "อนุมัติแล้ว" : "รออนุมัติ";
   document.getElementById("otApproval").disabled = !isAdmin();
   calcOtModalHours();
@@ -2531,7 +3088,7 @@ function openEmpModal(idx = -1) {
   document.getElementById("empEditIndex").value = idx;
   document.getElementById("empPhotoFile").value = "";
   const adminFlag = isAdmin();
-  ["empCode", "empNick", "empFullName", "empPos", "empTeam", "empTimeIn", "empTimeOut", "empWeeklyOff", "empSatCount", "empActive"].forEach(fId => {
+  ["empCode", "empNick", "empFullName", "empPos", "empTeam", "empTimeIn", "empTimeOut", "empWeeklyOff", "empSatCount", "empSysRole", "empActive"].forEach(fId => {
     document.getElementById(fId).disabled = !adminFlag;
   });
 
@@ -2547,6 +3104,7 @@ function openEmpModal(idx = -1) {
     document.getElementById("empTimeOut").value = e.timeOut;
     document.getElementById("empWeeklyOff").value = e.weeklyOff;
     document.getElementById("empSatCount").value = e.satCount;
+    document.getElementById("empSysRole").value = e.sysRole === "Employee" ? "User" : (e.sysRole || "User");
     document.getElementById("empActive").value = e.active;
     document.getElementById("empPhotoData").value = e.photo || "";
     document.getElementById("empPhotoPreview").src = e.photo || "https://placehold.co/80x80/e2e8f0/475569?text=IMG";
@@ -2561,6 +3119,7 @@ function openEmpModal(idx = -1) {
     document.getElementById("empTimeOut").value = "18:30";
     document.getElementById("empWeeklyOff").value = "อาทิตย์";
     document.getElementById("empSatCount").value = 2;
+    document.getElementById("empSysRole").value = "User";
     document.getElementById("empActive").value = "ปฏิบัติงาน";
     clearEmpPhoto();
   }
@@ -2605,7 +3164,7 @@ function saveEmpModal() {
     satCount: parseInt(document.getElementById("empSatCount").value) || 2,
     active: document.getElementById("empActive").value,
     photo: document.getElementById("empPhotoData").value,
-    sysRole: existingEmp ? (existingEmp.sysRole || "Employee") : "Employee",
+    sysRole: document.getElementById("empSysRole").value || "User",
     password: existingEmp ? (existingEmp.password || code) : code
   };
 
@@ -2647,7 +3206,7 @@ function applyWeeklyOffAuto() {
     const days = getDaysInMonth(mKey);
     if (!state.schedules[mKey]) state.schedules[mKey] = {};
 
-    state.employees.filter(e => e.active === "ปฏิบัติงาน").forEach(emp => {
+    state.employees.filter(e => e.active === "ปฏิบัติงาน" && e.sysRole !== "Monitoring Manager").forEach(emp => {
       if (!state.schedules[mKey][emp.id]) state.schedules[mKey][emp.id] = {};
       const targetDow = DAY_NAMES_TH.indexOf(emp.weeklyOff);
       for (let d = 1; d <= days; d++) {
@@ -2685,7 +3244,7 @@ function copyFromPrevMonth() {
 function exportExcel() {
   const mKey = state.currentMonth;
   const days = getDaysInMonth(mKey);
-  const activeEmps = sortEmployeesByTeam(state.employees.filter(e => e.active === "ปฏิบัติงาน"));
+  const activeEmps = sortEmployeesByTeam(state.employees.filter(e => e.active === "ปฏิบัติงาน" && e.sysRole !== "Monitoring Manager"));
 
   const header1 = ["ลำดับ", "รหัสพนักงาน", "ชื่อ-สกุล", "ชื่อเล่น", "กลุ่มทีม", "ตำแหน่ง", "วันเสาร์"];
   for (let d = 1; d <= days; d++) header1.push(`${d}`);
@@ -2791,6 +3350,11 @@ function openResetConfirmModal() {
 Object.assign(window, {
   handleLogin,
   handleLogout,
+  toggleLoginPasswordVisibility,
+  openForgotPasswordModal,
+  submitForgotPasswordRequest,
+  openAdminResetRequestsModal,
+  processPasswordReset,
   openChangePasswordModal,
   saveNewPassword,
   openCloudConfigModal,
@@ -2798,6 +3362,8 @@ Object.assign(window, {
   changeMonth,
   switchTab,
   updateMinStaff,
+  renderDashboard,
+  renderDashboardLeaveHistoryTable,
   renderScheduleMatrix,
   openQuickModal,
   openCellEditor,
@@ -2836,6 +3402,7 @@ Object.assign(window, {
 });
 
 // ==================== 12. INIT ====================
+loadRememberedCredentials();
 updateAuthUI();
 renderAll();
 initCloudDatabase();
