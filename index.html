@@ -37,62 +37,88 @@
     .st-no-ot { background-color: #e2e8f0; color: #475569; font-weight: 500; }
     .st-other { background-color: #dbeafe; color: #1e40af; font-weight: 500; }
     .st-pending-leave { background-color: #fef3c7 !important; color: #92400e !important; font-weight: 700 !important; }
+
+    /* Single-page print & PDF layout for Dashboard view */
     @media print {
-      @page { size: A4 portrait; margin: 7mm 8mm; }
-      .no-print { display: none !important; }
-      body {
+      @page {
+        size: A4 portrait;
+        margin: 5mm 6mm;
+      }
+      html, body {
+        width: 100% !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
         background: #fff !important;
         color: #0f172a !important;
-        font-size: 9.5px !important;
-        line-height: 1.25 !important;
+        font-size: 8.5px !important;
+        line-height: 1.15 !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
+        overflow: visible !important;
+      }
+      .no-print, header, nav, #toastContainer, #loginScreen {
+        display: none !important;
       }
       main.flex-1 {
         padding: 0 !important;
         margin: 0 !important;
         max-width: 100% !important;
+        width: 100% !important;
       }
       #view-dashboard {
-        zoom: 0.76;
+        display: block !important;
+        zoom: 0.56;
+        transform-origin: top left;
+        width: 100% !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+      #view-dashboard * {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        box-shadow: none !important;
       }
       #view-dashboard > * + * {
-        margin-top: 6px !important;
+        margin-top: 5px !important;
       }
       #view-dashboard .p-4,
-      #view-dashboard .p-3\.5 {
-        padding: 6px 8px !important;
+      #view-dashboard .p-3\.5,
+      #view-dashboard .p-3,
+      #view-dashboard .p-2\.5 {
+        padding: 5px 7px !important;
       }
       #view-dashboard .rounded-2xl {
-        border-radius: 8px !important;
+        border-radius: 7px !important;
       }
       #view-dashboard .gap-4,
       #view-dashboard .gap-5 {
         gap: 6px !important;
       }
-      #view-dashboard .gap-3\.5 {
+      #view-dashboard .gap-3\.5,
+      #view-dashboard .gap-3 {
         gap: 5px !important;
       }
       #view-dashboard h2 {
         font-size: 13px !important;
       }
       #view-dashboard h3 {
-        font-size: 11px !important;
-        margin-bottom: 4px !important;
+        font-size: 10.5px !important;
+        margin-bottom: 3px !important;
       }
       #view-dashboard .text-xl,
       #view-dashboard .text-2xl {
-        font-size: 13px !important;
-        margin-top: 2px !important;
+        font-size: 12.5px !important;
+        margin-top: 1px !important;
       }
       #view-dashboard table th,
       #view-dashboard table td {
-        padding: 2.5px 5px !important;
-        font-size: 9px !important;
+        padding: 2px 4px !important;
+        font-size: 8.5px !important;
       }
       #teamSplitSideBySide > div > div.divide-y > div {
-        padding-top: 2px !important;
-        padding-bottom: 2px !important;
+        padding-top: 1.5px !important;
+        padding-bottom: 1.5px !important;
       }
       .matrix-wrapper { max-height: none; overflow: visible; border: none; }
     }
@@ -268,8 +294,8 @@
             <label class="text-xs font-semibold text-slate-600">กำลังพลขั้นต่ำต่อวัน (คน):</label>
             <input type="number" id="minStaffInput" value="7" min="1" max="50" onchange="updateMinStaff(this.value)" class="w-16 border rounded-lg px-2 py-1 text-sm font-bold text-center text-blue-700">
           </div>
-          <button onclick="window.print()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl shadow-sm">
-            🖨️ พิมพ์ / บันทึก PDF หน้านี้
+          <button onclick="printDashboardPdf()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl shadow-sm">
+            🖨️ พิมพ์ / บันทึก PDF หน้าเดียว
           </button>
         </div>
       </div>
@@ -734,10 +760,10 @@
           <div class="space-y-3 text-sm">
             <div class="p-3.5 bg-slate-50 rounded-xl border">
               <p class="font-semibold text-slate-700 mb-1">1. ส่งออกรายงานประจำเดือน (<span class="repMonthText"></span>)</p>
-              <p class="text-xs text-slate-500 mb-2.5">ดาวน์โหลดตารางทำงาน หรือโหลดหน้า Dashboard ภาพรวมเพื่อพิมพ์ / บันทึกเป็นไฟล์ PDF</p>
+              <p class="text-xs text-slate-500 mb-2.5">ดาวน์โหลดตารางทำงาน หรือโหลดหน้า Dashboard ภาพรวมเพื่อพิมพ์ / บันทึกเป็นไฟล์ PDF แผ่นเดียว</p>
               <div class="flex flex-wrap gap-2">
                 <button onclick="exportExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl">ดาวน์โหลด Excel (.xlsx)</button>
-                <button onclick="printDashboardPdf()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl">🖨️ โหลดหน้า Dashboard เพื่อพิมพ์ / บันทึก PDF</button>
+                <button onclick="printDashboardPdf()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl">🖨️ โหลดหน้า Dashboard เพื่อพิมพ์ / บันทึก PDF แผ่นเดียว</button>
               </div>
             </div>
 
@@ -1391,14 +1417,6 @@ function formatDateThaiShort(dateObj) {
   return `${dd}/${mm}/${yyyy}`;
 }
 
-/**
- * ตรวจสอบระยะเวลาการลาล่วงหน้าเทียบกับวันที่ปัจจุบัน
- * คืนค่า:
- * - requiredDays: จำนวนวันที่ต้องแจ้งล่วงหน้า (เช่น 15 หรือ 3) หรือ null หากไม่มีเงื่อนไขล่วงหน้า
- * - advanceDays: จำนวนวันล่วงหน้าจริงจากวันนี้ถึงวันที่ลา (หากน้อยกว่า 0 แปลว่าเป็นวันที่ผ่านมาแล้ว)
- * - isExceedingAdvanceLimit: true เมื่อลาเกินระยะ/ไม่ถึงกำหนดล่วงหน้าตามที่กำหนด
- * - message: ข้อความอธิบายเงื่อนไข
- */
 function evaluateLeaveAdvanceNotice(mKey, startDay, leaveType) {
   const requiredDays = LEAVE_ADVANCE_RULES[leaveType];
   if (!requiredDays) {
@@ -2307,10 +2325,11 @@ function switchTab(tabName) {
 
 function printDashboardPdf() {
   switchTab("dashboard");
-  showToast("กำลังเปิดหน้า Dashboard เพื่อพิมพ์ / บันทึกเป็นไฟล์ PDF...", "info");
+  renderDashboard();
+  showToast("กำลังจัดหน้า Dashboard ลงในแผ่นเดียว (A4) เพื่อพิมพ์ / บันทึก PDF...", "info");
   setTimeout(() => {
     window.print();
-  }, 400);
+  }, 350);
 }
 
 function changeMonth(mKey) {
@@ -3776,46 +3795,43 @@ function saveQuickModal() {
   }
 
   const evalRes = evaluateLeaveAdvanceNotice(state.currentMonth, day, status);
-  const extraWarn = (evalRes.requiredDays && evalRes.isExceedingAdvanceLimit)
-    ? `\n\n⏳ แจ้งเตือน: ${status}ต้องแจ้งล่วงหน้า ${evalRes.requiredDays} วัน (ปัจจุบันล่วงหน้า ${evalRes.advanceDays} วัน) ระบบจะตั้งสถานะเป็น "รออนุมัตการลา" และแจ้งเตือน Admin`
+  const extraMsg = evalRes.requiredDays && evalRes.isExceedingAdvanceLimit
+    ? `\n\n⚠️ แจ้งเตือน: การ${status}ในวันที่ ${day} มีระยะแจ้งล่วงหน้า ${evalRes.advanceDays} วัน (กำหนดขั้นต่ำ ${evalRes.requiredDays} วัน) ระบบจะตั้งสถานะเป็น "รออนุมัตการลา" และส่งแจ้งเตือนให้ Admin`
     : "";
 
   showCustomConfirm(
-    "ยืนยันการบันทึกข้อมูลตารางทำงาน",
-    `ยืนยันบันทึกข้อมูลของ ${emp ? `${emp.name} (${emp.nickname})` : empId}\nวันที่: ${day} ${THAI_MONTHS[state.currentMonth] || state.currentMonth}\nสถานะ: ${status}${alsoOt ? " + OT" : ""}${extraWarn} ใช่หรือไม่?`,
+    "ยืนยันการบันทึกข้อมูลตาราง",
+    `ยืนยันบันทึกข้อมูลของ ${emp ? emp.nickname : empId} วันที่ ${day} ${THAI_MONTHS[state.currentMonth] || state.currentMonth}\nสถานะ: ${status}${alsoOt ? " (+OT)" : ""}${extraMsg}`,
     () => {
       if (applyQuickModalData(true)) {
         closeModal("quickModal");
-        showToast(
-          evalRes.requiredDays && evalRes.isExceedingAdvanceLimit
-            ? `บันทึกสถานะ "รออนุมัตการลา" และแจ้งเตือน Admin แล้ว`
-            : "ยืนยันและบันทึกข้อมูลเรียบร้อยแล้ว",
-          evalRes.requiredDays && evalRes.isExceedingAdvanceLimit ? "warning" : "success"
-        );
+        showToast("ยืนยันและบันทึกข้อมูลเรียบร้อยแล้ว", "success");
       }
     }
   );
 }
 
-// Bulk Leave Modal
 function openBulkLeaveModal() {
   if (isMonitoringManager()) {
     return showToast("สิทธิ์ Monitoring Manager สามารถดูข้อมูลได้อย่างเดียว", "warning");
   }
   const activeEmps = sortEmployeesByTeam(state.employees.filter(e => e.active === "ปฏิบัติงาน" && e.sysRole !== "Monitoring Manager"));
-  const allowedEmps = isAdmin() ? activeEmps : activeEmps.filter(e => e.id === state.currentUser?.id);
-  const blEmpSel = document.getElementById("blEmp");
-  blEmpSel.innerHTML = (isAdmin() ? `<option value="ALL_ACTIVE">พนักงานปฏิบัติงานทุกคน (ทั้งทีม)</option>` : "") +
-    allowedEmps.map(e => `<option value="${e.id}">${e.nickname} - ${e.name} (${e.team || 'ทีม B'})</option>`).join("");
-  const days = getDaysInMonth(state.currentMonth);
-  const defaultDay = Math.min(days, new Date().getDate());
-  document.getElementById("blStartDay").max = days;
-  document.getElementById("blEndDay").max = days;
-  document.getElementById("blStartDay").value = defaultDay;
-  document.getElementById("blEndDay").value = defaultDay;
+  const blEmp = document.getElementById("blEmp");
+  if (isAdmin()) {
+    blEmp.innerHTML = `<option value="ALL_ACTIVE">พนักงานปฏิบัติงานทั้งหมด (ทั้งทีม)</option>` +
+      activeEmps.map(e => `<option value="${e.id}">${e.nickname} - ${e.name} [${e.team || 'ทีม B'}]</option>`).join("");
+  } else {
+    const me = activeEmps.find(e => e.id === state.currentUser?.id);
+    blEmp.innerHTML = me ? `<option value="${me.id}">${me.nickname} - ${me.name} [${me.team || 'ทีม B'}]</option>` : "";
+  }
+  const maxD = getDaysInMonth(state.currentMonth);
+  document.getElementById("blStartDay").max = maxD;
+  document.getElementById("blEndDay").max = maxD;
+  document.getElementById("blStartDay").value = 1;
+  document.getElementById("blEndDay").value = 1;
   document.getElementById("blType").value = "พักร้อน";
+  document.getElementById("blApproval").value = isAdmin() ? "อนุมัติแล้ว" : "รออนุมัตการลา";
   document.getElementById("blApproval").disabled = !isAdmin();
-  document.getElementById("blApproval").value = isAdmin() ? "อนุมัติแล้ว" : "รออนุมัติ";
   document.getElementById("blNote").value = "";
   onBulkLeaveEmpChange();
   checkBulkLeavePolicy();
@@ -3825,134 +3841,108 @@ function openBulkLeaveModal() {
 function onBulkLeaveEmpChange() {
   const empId = document.getElementById("blEmp").value;
   populateHandoverSelect("blHandoverEmp", empId === "ALL_ACTIVE" ? "" : empId);
-
-  const locked = !isAdmin() && empId !== "ALL_ACTIVE" && isEmployeeAcknowledged(state.currentMonth, empId);
-  const typeSel = document.getElementById("blType");
-  Array.from(typeSel.options).forEach(opt => {
-    opt.disabled = locked && opt.value !== "ลาป่วย";
-  });
-  if (locked) {
-    typeSel.value = "ลาป่วย";
-  }
-  checkBulkLeavePolicy();
 }
 
 function checkBulkLeavePolicy() {
   const type = document.getElementById("blType").value;
-  const startDay = Math.max(1, parseInt(document.getElementById("blStartDay").value) || 1);
+  const startDay = parseInt(document.getElementById("blStartDay").value) || 1;
   const banner = document.getElementById("blPolicyBanner");
   const approvalSel = document.getElementById("blApproval");
-  const empId = document.getElementById("blEmp").value;
-  const locked = !isAdmin() && empId !== "ALL_ACTIVE" && isEmployeeAcknowledged(state.currentMonth, empId);
-
-  if (locked) {
-    banner.className = "p-3 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-950 font-semibold";
-    banner.textContent = "🔒 พนักงานนี้ลงชื่อรับทราบตารางแล้ว สามารถบันทึกได้เฉพาะ 'ลาป่วย' เท่านั้น (แจ้งภายในวันใน War Room กลุ่มเขียว @พี่โก)";
-    return;
-  }
 
   const evalRes = evaluateLeaveAdvanceNotice(state.currentMonth, startDay, type);
+
+  const infoMap = {
+    "พักร้อน": "ต้องแจ้งในกลุ่ม War Room กลุ่มเขียว (@พี่โก) ล่วงหน้าอย่างน้อย 15 วัน และระบุผู้รับผิดชอบงานแทน",
+    "ลากิจ": "ต้องแจ้งในกลุ่ม War Room กลุ่มเขียว (@พี่โก) ล่วงหน้าอย่างน้อย 15 วัน และระบุผู้รับผิดชอบงานแทน",
+    "วันหยุดพิเศษ": "ต้องแจ้งล่วงหน้าอย่างน้อย 3 วัน และระบุผู้รับผิดชอบงานแทน",
+    "ลาป่วย": "ลาป่วย: แจ้งภายในวันใน War Room กลุ่มเขียว (@พี่โก) ให้ทันจัดคนทดแทน",
+    "วันหยุด": "บันทึกวันหยุดประจำสัปดาห์",
+    "หยุดนักขัตฤกษ์": "บันทึกวันหยุดนักขัตฤกษ์",
+    "หยุดเดือนเกิด": "บันทึกสิทธิ์หยุดเดือนเกิด"
+  };
+
   if (evalRes.requiredDays) {
     if (evalRes.isExceedingAdvanceLimit) {
-      banner.className = "p-3 rounded-xl bg-amber-100 border border-amber-400 text-xs text-amber-950 font-bold";
-      banner.textContent = evalRes.message;
-      if (!isAdmin() && approvalSel) {
-        approvalSel.value = "รออนุมัตการลา";
-      }
+      banner.className = "p-3 rounded-xl bg-rose-50 border border-rose-300 text-xs text-rose-950 font-semibold space-y-1";
+      banner.innerHTML = `<div>${infoMap[type]}</div><div class="text-rose-700">${evalRes.message}</div>`;
+      approvalSel.value = "รออนุมัตการลา";
     } else {
-      banner.className = "p-3 rounded-xl bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 font-semibold";
-      banner.textContent = evalRes.message;
+      banner.className = "p-3 rounded-xl bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 font-medium space-y-1";
+      banner.innerHTML = `<div>${infoMap[type]}</div><div class="text-emerald-700">${evalRes.message}</div>`;
+      if (!isAdmin()) approvalSel.value = "รออนุมัติ";
     }
-    return;
+  } else {
+    banner.className = "p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950";
+    banner.textContent = infoMap[type] || "";
+    if (!isAdmin()) approvalSel.value = "รออนุมัติ";
   }
-
-  const msgs = {
-    "ลาป่วย": "📌 ลาป่วย: แจ้งภายในวันใน War Room กลุ่มเขียว (@พี่โก) ให้ทันจัดคนทดแทน และระบุผู้รับผิดชอบงานแทน",
-    "วันหยุด": "📌 วันหยุดประจำสัปดาห์: บันทึกวันหยุดประจำตามตาราง",
-    "หยุดนักขัตฤกษ์": "📌 วันหยุดนักขัตฤกษ์: บันทึกวันหยุดนักขัตฤกษ์ประจำเดือน",
-    "หยุดเดือนเกิด": "📌 หยุดเดือนเกิด: ระบุผู้รับผิดชอบงานแทนและแจ้งใน War Room กลุ่มเขียว (@พี่โก)"
-  };
-  banner.className = "p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950";
-  banner.textContent = msgs[type] || "";
 }
 
 function saveBulkLeave() {
-  const empId = document.getElementById("blEmp").value;
-  if (!isAdmin() && empId === "ALL_ACTIVE") {
-    return showToast("เฉพาะ Admin เท่านั้นที่บันทึกให้ทั้งทีมได้", "error");
-  }
-  if (!canEditEmployee(empId)) {
+  const target = document.getElementById("blEmp").value;
+  if (target !== "ALL_ACTIVE" && !canEditEmployee(target)) {
     return showToast("ไม่มีสิทธิ์บันทึกวันลาให้พนักงานท่านอื่น", "error");
   }
-
-  const startDay = parseInt(document.getElementById("blStartDay").value);
-  const endDay = parseInt(document.getElementById("blEndDay").value);
+  const sDay = parseInt(document.getElementById("blStartDay").value);
+  const eDay = parseInt(document.getElementById("blEndDay").value);
   const type = document.getElementById("blType").value;
   const handoverEmp = document.getElementById("blHandoverEmp").value;
-  const rawNote = document.getElementById("blNote").value.trim();
-  const maxDay = getDaysInMonth(state.currentMonth);
+  let note = document.getElementById("blNote").value.trim();
 
-  if (isNaN(startDay) || isNaN(endDay) || startDay < 1 || endDay > maxDay || startDay > endDay) {
-    return showToast(`กรุณาระบุช่วงวันที่ให้ถูกต้อง (1 - ${maxDay})`, "warning");
+  if (!sDay || !eDay || sDay > eDay) {
+    return showToast("กรุณาระบุช่วงวันที่ให้ถูกต้อง", "warning");
   }
 
-  const targets = empId === "ALL_ACTIVE"
-    ? state.employees.filter(e => e.active === "ปฏิบัติงาน" && e.sysRole !== "Monitoring Manager")
-    : state.employees.filter(e => e.id === empId);
+  const evalRes = evaluateLeaveAdvanceNotice(state.currentMonth, sDay, type);
+  const approval = resolveLeaveApprovalStatus(state.currentMonth, sDay, type, document.getElementById("blApproval").value);
 
-  const lockedTargets = !isAdmin() ? targets.filter(e => isEmployeeAcknowledged(state.currentMonth, e.id)) : [];
-  if (lockedTargets.length > 0 && type !== "ลาป่วย") {
-    return showToast("ลงชื่อรับทราบแล้ว ลาอื่นๆ ไม่ได้ ยกเว้น 'ลาป่วย' เท่านั้น", "warning");
+  if (evalRes.requiredDays && evalRes.isExceedingAdvanceLimit && !note.includes("กำหนดล่วงหน้า")) {
+    const tag = `[ลา${type}ล่วงหน้า ${evalRes.advanceDays} วัน / กำหนด ${evalRes.requiredDays} วัน]`;
+    note = note ? `${tag} ${note}` : tag;
   }
 
-  const evalRes = evaluateLeaveAdvanceNotice(state.currentMonth, startDay, type);
-  const isLateLeave = !!(evalRes.requiredDays && evalRes.isExceedingAdvanceLimit);
+  const targets = target === "ALL_ACTIVE"
+    ? state.employees.filter(e => e.active === "ปฏิบัติงาน" && e.sysRole !== "Monitoring Manager").map(e => e.id)
+    : [target];
 
-  showCustomConfirm(
-    "ยืนยันการบันทึกคำขอลา / วันหยุด",
-    `ยืนยันบันทึก "${type}" วันที่ ${startDay} ถึง ${endDay} (${THAI_MONTHS[state.currentMonth] || state.currentMonth})${isLateLeave ? `\n\n⚠️ ลาไม่ถึงกำหนดล่วงหน้า ${evalRes.requiredDays} วัน (ล่วงหน้า ${evalRes.advanceDays} วัน) → ระบบจะตั้งสถานะเป็น "รออนุมัตการลา" และแจ้งเตือน Admin` : ""} ใช่หรือไม่?`,
-    () => {
-      const selectedApproval = document.getElementById("blApproval").value;
-      const finalApproval = resolveLeaveApprovalStatus(state.currentMonth, startDay, type, selectedApproval);
-      const lateNotePrefix = isLateLeave
-        ? `[ลา${type}ล่วงหน้า ${evalRes.advanceDays} วัน / กำหนด ${evalRes.requiredDays} วัน]`
-        : "";
-      const finalNote = [lateNotePrefix, rawNote].filter(Boolean).join(" ");
-
-      if (!state.schedules[state.currentMonth]) state.schedules[state.currentMonth] = {};
-      targets.forEach(emp => {
-        if (!state.schedules[state.currentMonth][emp.id]) state.schedules[state.currentMonth][emp.id] = {};
-        for (let d = startDay; d <= endDay; d++) {
-          const existing = state.schedules[state.currentMonth][emp.id][d] || {};
-          state.schedules[state.currentMonth][emp.id][d] = {
-            ...existing,
-            s: type,
-            ot: false,
-            otStart: "",
-            otEnd: "",
-            otHours: 0,
-            approval: finalApproval,
-            handoverEmp,
-            note: finalNote
-          };
-        }
-      });
-
-      addLog(`บันทึก ${type} วันที่ ${startDay}-${endDay}/${state.currentMonth} (${empId === 'ALL_ACTIVE' ? 'ทั้งทีม' : targets[0]?.nickname}) [${finalApproval}]`);
-      saveState();
-      closeModal("bulkLeaveModal");
-      renderAll();
-      showToast(
-        isLateLeave
-          ? `บันทึกสถานะ "รออนุมัตการลา" และแจ้งเตือน Admin เรียบร้อยแล้ว`
-          : "ยืนยันและบันทึกวันหยุด/การลาเรียบร้อยแล้ว",
-        isLateLeave ? "warning" : "success"
-      );
+  let skippedLocked = 0;
+  targets.forEach(empId => {
+    if (!isAdmin() && isEmployeeAcknowledged(state.currentMonth, empId) && type !== "ลาป่วย") {
+      skippedLocked++;
+      return;
     }
+    if (!state.schedules[state.currentMonth]) state.schedules[state.currentMonth] = {};
+    if (!state.schedules[state.currentMonth][empId]) state.schedules[state.currentMonth][empId] = {};
+    for (let d = sDay; d <= eDay; d++) {
+      state.schedules[state.currentMonth][empId][d] = {
+        s: type,
+        ot: false,
+        otStart: "",
+        otEnd: "",
+        otHours: 0,
+        approval,
+        handoverEmp,
+        note
+      };
+    }
+  });
+
+  if (skippedLocked > 0) {
+    showToast(`บางรายการถูกล็อกหลังลงชื่อรับทราบแล้ว (ลาได้เฉพาะลาป่วย)`, "warning");
+  }
+
+  addLog(`บันทึกคำขอ ${type} วันที่ ${sDay}-${eDay}/${state.currentMonth} (${target}) [${approval}]`);
+  saveState();
+  closeModal("bulkLeaveModal");
+  renderAll();
+  showToast(
+    approval === "รออนุมัตการลา"
+      ? `บันทึกสถานะ "รออนุมัตการลา" และแจ้งเตือน Admin เรียบร้อยแล้ว`
+      : "บันทึกวันหยุด/คำขอลาเรียบร้อยแล้ว",
+    "success"
   );
 }
 
-// OT Modal
 function openOtModal() {
   if (isMonitoringManager()) {
     return showToast("สิทธิ์ Monitoring Manager สามารถดูข้อมูลได้อย่างเดียว", "warning");
@@ -3960,11 +3950,10 @@ function openOtModal() {
   populateEmpAndDaySelects("otEmp", null);
   const empId = document.getElementById("otEmp").value;
   if (!isAdmin() && isEmployeeAcknowledged(state.currentMonth, empId)) {
-    return showToast("ลงชื่อรับทราบตารางแล้ว ไม่สามารถเพิ่ม OT ได้ (ยกเว้นลาป่วย)", "warning");
+    return showToast("ลงชื่อรับทราบตารางแล้ว ไม่สามารถเพิ่ม OT ได้ (ลาได้เฉพาะลาป่วย)", "warning");
   }
-  const days = getDaysInMonth(state.currentMonth);
-  document.getElementById("otDay").max = days;
-  document.getElementById("otDay").value = Math.min(days, new Date().getDate());
+  document.getElementById("otDay").max = getDaysInMonth(state.currentMonth);
+  document.getElementById("otDay").value = 1;
   document.getElementById("otStart").value = "18:30";
   document.getElementById("otEnd").value = state.otEndRule;
   document.getElementById("otApprovalFieldContainer").style.display = isAdmin() ? "" : "none";
@@ -3986,309 +3975,303 @@ function saveOtModal() {
     return showToast("ไม่มีสิทธิ์บันทึก OT ให้พนักงานท่านอื่น", "error");
   }
   if (!isAdmin() && isEmployeeAcknowledged(state.currentMonth, empId)) {
-    return showToast("ลงชื่อรับทราบตารางแล้ว ไม่สามารถบันทึก OT ได้", "warning");
+    return showToast("ลงชื่อรับทราบตารางแล้ว ไม่สามารถเพิ่ม OT ได้", "warning");
   }
   const day = parseInt(document.getElementById("otDay").value);
-  const maxDay = getDaysInMonth(state.currentMonth);
-  if (isNaN(day) || day < 1 || day > maxDay) {
-    return showToast(`กรุณาระบุวันที่ระหว่าง 1 - ${maxDay}`, "warning");
-  }
   const start = document.getElementById("otStart").value;
   const end = document.getElementById("otEnd").value;
   const hours = calcHoursDiff(start, end);
   const approval = isAdmin() ? document.getElementById("otApproval").value : "รออนุมัติ";
   const reason = document.getElementById("otReason").value.trim();
-  const emp = state.employees.find(e => e.id === empId);
 
-  showCustomConfirm(
-    "ยืนยันการบันทึกข้อมูล OT",
-    `ยืนยันบันทึก OT ของ ${emp ? `${emp.name} (${emp.nickname})` : empId}\nวันที่: ${day} ${THAI_MONTHS[state.currentMonth] || state.currentMonth}\nเวลา: ${start} - ${end} น. (${hours.toFixed(1)} ชม.) ใช่หรือไม่?`,
-    () => {
-      if (!state.schedules[state.currentMonth]) state.schedules[state.currentMonth] = {};
-      if (!state.schedules[state.currentMonth][empId]) state.schedules[state.currentMonth][empId] = {};
-      const prev = state.schedules[state.currentMonth][empId][day] || { s: "OT" };
-      const newStatus = (prev.s === "ทำงานวันนักขัตฤกษ์") ? "ทำงานวันนักขัตฤกษ์" : "OT";
+  if (!state.schedules[state.currentMonth]) state.schedules[state.currentMonth] = {};
+  if (!state.schedules[state.currentMonth][empId]) state.schedules[state.currentMonth][empId] = {};
 
-      state.schedules[state.currentMonth][empId][day] = {
-        ...prev,
-        s: newStatus,
-        ot: true,
-        otStart: start,
-        otEnd: end,
-        otHours: hours,
-        approval,
-        note: reason || prev.note || ""
-      };
+  const existing = state.schedules[state.currentMonth][empId][day] || { s: "ทำงาน" };
+  const nextStatus = ["วันหยุด", "หยุดนักขัตฤกษ์", "พักร้อน", "ลาป่วย", "ลากิจ", "วันหยุดพิเศษ", "หยุดเดือนเกิด"].includes(existing.s)
+    ? "ทำงานวันนักขัตฤกษ์"
+    : (existing.s === "ทำงาน" ? "OT" : existing.s);
 
-      addLog(`บันทึก OT ของ ${emp ? emp.nickname : empId} วันที่ ${day}/${state.currentMonth} (${start}-${end}, ${hours} ชม.)`);
-      saveState();
-      closeModal("otModal");
-      renderAll();
-      showToast("ยืนยันและบันทึกข้อมูล OT เรียบร้อยแล้ว", "success");
-    }
-  );
+  state.schedules[state.currentMonth][empId][day] = {
+    ...existing,
+    s: nextStatus,
+    ot: true,
+    otStart: start,
+    otEnd: end,
+    otHours: hours,
+    approval,
+    note: reason || existing.note || ""
+  };
+
+  addLog(`บันทึก OT ของ ${empId} วันที่ ${day}/${state.currentMonth} (${start}-${end}, ${hours} ชม.) [${approval}]`);
+  saveState();
+  closeModal("otModal");
+  renderAll();
+  showToast(isAdmin() ? "บันทึกข้อมูล OT เรียบร้อยแล้ว" : "ส่งคำขอ OT เรียบร้อยแล้ว (รออนุมัติจาก Admin)", "success");
 }
 
 function confirmRemoveOt(empId, day) {
   if (!canEditEmployee(empId)) {
-    return showToast("ไม่มีสิทธิ์ลบ OT ของพนักงานท่านอื่น", "error");
+    return showToast("ไม่มีสิทธิ์ลบข้อมูล OT ของพนักงานท่านอื่น", "error");
   }
   if (!isAdmin() && isEmployeeAcknowledged(state.currentMonth, empId)) {
-    return showToast("ลงชื่อรับทราบตารางแล้ว ไม่สามารถลบ OT ได้", "warning");
+    return showToast("ลงชื่อรับทราบตารางแล้ว ไม่สามารถแก้ไข/ลบ OT ได้", "warning");
   }
-  const emp = state.employees.find(e => e.id === empId);
-  showCustomConfirm(
-    "ยืนยันการลบรายการ OT",
-    `ต้องการลบรายการ OT ของ ${emp ? emp.nickname : empId} วันที่ ${day}/${THAI_MONTHS[state.currentMonth] || state.currentMonth} ใช่หรือไม่?`,
-    () => {
-      const c = getCellData(state.currentMonth, empId, day);
-      c.ot = false;
-      c.otStart = "";
-      c.otEnd = "";
-      c.otHours = 0;
-      if (c.s === "OT") c.s = "ทำงาน";
-      addLog(`ลบ OT ของ ${emp ? emp.nickname : empId} วันที่ ${day}/${state.currentMonth}`);
-      saveState();
-      renderAll();
-      showToast("ลบรายการ OT เรียบร้อยแล้ว", "info");
-    }
-  );
+  showCustomConfirm("ยืนยันการลบ OT", `ต้องการลบรายการ OT ของพนักงานรหัส ${empId} ในวันที่ ${day} ใช่หรือไม่?`, () => {
+    const c = getCellData(state.currentMonth, empId, day);
+    state.schedules[state.currentMonth][empId][day] = {
+      ...c,
+      s: c.s === "OT" ? "ทำงาน" : c.s,
+      ot: false,
+      otStart: "",
+      otEnd: "",
+      otHours: 0
+    };
+    addLog(`ลบ OT ของ ${empId} วันที่ ${day}/${state.currentMonth}`);
+    saveState();
+    renderAll();
+    showToast("ลบรายการ OT เรียบร้อยแล้ว", "info");
+  });
 }
 
 function openOtRuleModal() {
-  if (!isAdmin()) return showToast("เฉพาะ Admin เท่านั้นที่แก้ไขเงื่อนไข OT ได้", "error");
+  if (!isAdmin()) return showToast("เฉพาะ Admin เท่านั้นที่แก้ไขเงื่อนไขเวลา OT ได้", "error");
   document.getElementById("otRuleInput").value = state.otEndRule;
   showModal("otRuleModal");
 }
 
 function saveOtRuleModal() {
   if (!isAdmin()) return;
-  const val = document.getElementById("otRuleInput").value;
-  if (!val) return;
-  showCustomConfirm(
-    "ยืนยันการแก้ไขเวลาเลิก OT มาตรฐาน",
-    `ต้องการเปลี่ยนเวลาเลิกงานมาตรฐานสำหรับ OT เป็น ${val} น. ใช่หรือไม่?`,
-    () => {
-      state.otEndRule = val;
-      addLog(`แก้ไขเวลาเลิกงานมาตรฐานสำหรับ OT เป็น ${val} น.`);
-      saveState();
-      closeModal("otRuleModal");
-      renderAll();
-      showToast("บันทึกเงื่อนไขเวลา OT เรียบร้อยแล้ว", "success");
-    }
-  );
+  state.otEndRule = document.getElementById("otRuleInput").value || "20:30";
+  addLog(`อัปเดตกฎเวลาเลิก OT เป็น ${state.otEndRule} น.`);
+  saveState();
+  closeModal("otRuleModal");
+  renderAll();
+  showToast("อัปเดตเงื่อนไขเวลาเลิก OT เรียบร้อยแล้ว", "success");
 }
 
-// Employee Photo & Modal
-function handleEmpPhotoUpload(event) {
-  const file = event.target.files && event.target.files[0];
-  if (!file) return;
-  if (file.size > 1.5 * 1024 * 1024) {
-    return showToast("ขนาดไฟล์ภาพใหญ่เกินไป กรุณาเลือกไฟล์ขนาดไม่เกิน 1.5 MB", "warning");
-  }
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    const dataUrl = e.target.result;
-    document.getElementById("empPhotoData").value = dataUrl;
-    document.getElementById("empPhotoPreview").src = dataUrl;
-  };
-  reader.readAsDataURL(file);
-}
-
-function clearEmpPhoto() {
-  document.getElementById("empPhotoData").value = "";
-  document.getElementById("empPhotoFile").value = "";
-  document.getElementById("empPhotoPreview").src = "https://placehold.co/80x80/e2e8f0/475569?text=IMG";
-}
-
-function isMonitoringManagerPosition(posText, sysRole = "") {
-  const normalized = String(posText || "").trim().toLowerCase();
-  return sysRole === "Monitoring Manager" || normalized === "monitoring manager";
-}
-
-function toggleEmpModalRoleFields(forceRole = "") {
-  const posVal = document.getElementById("empPos")?.value || "";
-  const isMgr = isMonitoringManagerPosition(posVal, forceRole);
-
-  document.getElementById("empTeamFieldGroup")?.classList.toggle("hidden", isMgr);
-  document.getElementById("empShiftTimeGroup")?.classList.toggle("hidden", isMgr);
-  document.getElementById("empWeeklyOffSatGroup")?.classList.toggle("hidden", isMgr);
-  document.getElementById("empMonitoringNotice")?.classList.toggle("hidden", !isMgr);
+function toggleEmpModalRoleFields() {
+  const posVal = (document.getElementById("empPos").value || "").trim().toLowerCase();
+  const isMonitoring = posVal === "monitoring manager";
+  document.getElementById("empTeamFieldGroup").classList.toggle("hidden", isMonitoring);
+  document.getElementById("empShiftTimeGroup").classList.toggle("hidden", isMonitoring);
+  document.getElementById("empWeeklyOffSatGroup").classList.toggle("hidden", isMonitoring);
+  document.getElementById("empMonitoringNotice").classList.toggle("hidden", !isMonitoring);
 }
 
 function openEmpModal(idx) {
   if (idx < 0 && !isAdmin()) {
     return showToast("เฉพาะ Admin เท่านั้นที่เพิ่มพนักงานใหม่ได้", "error");
   }
-  if (idx >= 0) {
-    const emp = state.employees[idx];
-    if (!canEditEmployee(emp.id)) {
-      return showToast("ไม่มีสิทธิ์แก้ไขข้อมูลพนักงานท่านอื่น", "error");
-    }
+  if (idx >= 0 && !canEditEmployee(state.employees[idx]?.id)) {
+    return showToast("ไม่มีสิทธิ์แก้ไขข้อมูลพนักงานท่านอื่น", "error");
   }
 
   document.getElementById("empEditIndex").value = idx;
-  const isOnlyPhotoEdit = idx >= 0 && !isAdmin();
+  const isPersonalPhotoOnly = idx >= 0 && !isAdmin();
 
   if (idx >= 0) {
     const e = state.employees[idx];
-    document.getElementById("empModalTitle").textContent = isOnlyPhotoEdit ? `แก้ไขรูปโปรไฟล์ (${e.nickname})` : "แก้ไขข้อมูลพนักงาน";
+    document.getElementById("empModalTitle").textContent = isPersonalPhotoOnly ? `อัปโหลดรูปโปรไฟล์ (${e.nickname})` : "แก้ไขข้อมูลพนักงาน";
     document.getElementById("empCode").value = e.id;
-    document.getElementById("empNick").value = e.nickname;
     document.getElementById("empFullName").value = e.name;
+    document.getElementById("empNick").value = e.nickname;
+    document.getElementById("empTeam").value = e.team || "ทีม B";
     document.getElementById("empPos").value = e.position;
-    document.getElementById("empTeam").value = e.team || "สำรอง";
-    document.getElementById("empTimeIn").value = e.timeIn || "-";
-    document.getElementById("empTimeOut").value = e.timeOut || "-";
-    document.getElementById("empWeeklyOff").value = e.weeklyOff || "อาทิตย์";
-    document.getElementById("empSatCount").value = e.satCount ?? 0;
+    document.getElementById("empTimeIn").value = e.timeIn;
+    document.getElementById("empTimeOut").value = e.timeOut;
+    document.getElementById("empWeeklyOff").value = e.weeklyOff;
+    document.getElementById("empSatCount").value = e.satCount;
     document.getElementById("empActive").value = e.active;
     document.getElementById("empPhotoData").value = e.photo || "";
     document.getElementById("empPhotoPreview").src = e.photo || "https://placehold.co/80x80/e2e8f0/475569?text=IMG";
-    toggleEmpModalRoleFields(e.sysRole || "");
   } else {
     document.getElementById("empModalTitle").textContent = "เพิ่มพนักงานใหม่";
     document.getElementById("empCode").value = "";
-    document.getElementById("empNick").value = "";
     document.getElementById("empFullName").value = "";
-    document.getElementById("empPos").value = "Branch Quality Control";
+    document.getElementById("empNick").value = "";
     document.getElementById("empTeam").value = "ทีม B";
+    document.getElementById("empPos").value = "Branch Quality Control";
     document.getElementById("empTimeIn").value = "09:30";
     document.getElementById("empTimeOut").value = "18:30";
     document.getElementById("empWeeklyOff").value = "อาทิตย์";
     document.getElementById("empSatCount").value = 2;
     document.getElementById("empActive").value = "ปฏิบัติงาน";
-    clearEmpPhoto();
-    toggleEmpModalRoleFields("");
+    document.getElementById("empPhotoData").value = "";
+    document.getElementById("empPhotoPreview").src = "https://placehold.co/80x80/e2e8f0/475569?text=IMG";
   }
 
-  ["empCode", "empNick", "empFullName", "empPos", "empTeam", "empTimeIn", "empTimeOut", "empWeeklyOff", "empSatCount", "empActive"].forEach(id => {
-    const field = document.getElementById(id);
-    if (field) field.disabled = isOnlyPhotoEdit;
+  ["empCode", "empFullName", "empNick", "empTeam", "empPos", "empTimeIn", "empTimeOut", "empWeeklyOff", "empSatCount", "empActive"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.disabled = isPersonalPhotoOnly;
   });
 
+  document.getElementById("empPhotoFile").value = "";
+  toggleEmpModalRoleFields();
   showModal("empModal");
+}
+
+function handleEmpPhotoUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  if (!file.type.startsWith("image/")) {
+    return showToast("กรุณาเลือกไฟล์รูปภาพเท่านั้น", "warning");
+  }
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      const maxSize = 180;
+      let w = img.width, h = img.height;
+      if (w > h && w > maxSize) { h = Math.round((h * maxSize) / w); w = maxSize; }
+      else if (h > maxSize) { w = Math.round((w * maxSize) / h); h = maxSize; }
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, w, h);
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.8);
+      document.getElementById("empPhotoData").value = dataUrl;
+      document.getElementById("empPhotoPreview").src = dataUrl;
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearEmpPhoto() {
+  document.getElementById("empPhotoData").value = "";
+  document.getElementById("empPhotoPreview").src = "https://placehold.co/80x80/e2e8f0/475569?text=IMG";
+  document.getElementById("empPhotoFile").value = "";
 }
 
 function saveEmpModal() {
   const idx = parseInt(document.getElementById("empEditIndex").value);
-  const isOnlyPhotoEdit = idx >= 0 && !isAdmin();
-  const existingEmp = idx >= 0 ? state.employees[idx] : null;
-  const posInput = document.getElementById("empPos").value.trim() || "Branch Quality Control";
-  const isMgr = isMonitoringManagerPosition(posInput, existingEmp?.sysRole || "");
+  const id = document.getElementById("empCode").value.trim();
+  const name = document.getElementById("empFullName").value.trim();
+  const nickname = document.getElementById("empNick").value.trim();
+  const pos = document.getElementById("empPos").value.trim() || "Branch Quality Control";
+  const isMonitoring = pos.toLowerCase() === "monitoring manager";
+  const team = isMonitoring ? "สำรอง" : document.getElementById("empTeam").value;
+  const timeIn = isMonitoring ? "09:00" : (document.getElementById("empTimeIn").value.trim() || "09:30");
+  const timeOut = isMonitoring ? "18:00" : (document.getElementById("empTimeOut").value.trim() || "18:30");
+  const weeklyOff = isMonitoring ? "อาทิตย์" : document.getElementById("empWeeklyOff").value;
+  const satCount = isMonitoring ? 0 : (parseInt(document.getElementById("empSatCount").value) || 0);
+  const active = document.getElementById("empActive").value;
+  const photo = document.getElementById("empPhotoData").value || "";
 
-  const empData = {
-    id: document.getElementById("empCode").value.trim(),
-    nickname: document.getElementById("empNick").value.trim(),
-    name: document.getElementById("empFullName").value.trim(),
-    position: posInput,
-    team: isMgr ? "สำรอง" : document.getElementById("empTeam").value,
-    timeIn: isMgr ? "-" : (document.getElementById("empTimeIn").value.trim() || "09:30"),
-    timeOut: isMgr ? "-" : (document.getElementById("empTimeOut").value.trim() || "18:30"),
-    weeklyOff: isMgr ? "-" : document.getElementById("empWeeklyOff").value,
-    satCount: isMgr ? 0 : (parseInt(document.getElementById("empSatCount").value) || 0),
-    active: document.getElementById("empActive").value,
-    photo: document.getElementById("empPhotoData").value || ""
-  };
-  if (!empData.id || !empData.name || !empData.nickname) {
-    return showToast("กรุณากรอก รหัสพนักงาน ชื่อ-สกุล และชื่อเล่น ให้ครบถ้วน", "warning");
+  if (!id || !name || !nickname) {
+    return showToast("กรุณากรอกรหัสพนักงาน ชื่อ-สกุล และชื่อเล่นให้ครบถ้วน", "warning");
   }
 
-  showCustomConfirm(
-    "ยืนยันการบันทึกข้อมูลพนักงาน",
-    isMgr
-      ? `ยืนยันบันทึกข้อมูล Monitoring Manager ของ ${empData.name} (${empData.nickname}) ใช่หรือไม่?`
-      : `ยืนยันบันทึกข้อมูลของ ${empData.name} (${empData.nickname}) [${empData.team}] ใช่หรือไม่?`,
-    () => {
-      if (idx >= 0) {
-        if (isOnlyPhotoEdit) {
-          state.employees[idx].photo = empData.photo;
-          addLog(`อัปเดตรูปโปรไฟล์ส่วนตัวของ ${state.employees[idx].nickname}`);
-        } else {
-          const prev = state.employees[idx];
-          state.employees[idx] = {
-            ...prev,
-            ...empData,
-            sysRole: isMgr ? "Monitoring Manager" : (prev.sysRole || "User"),
-            password: prev.password || empData.id,
-            hasSystemUser: prev.hasSystemUser !== undefined ? prev.hasSystemUser : true
-          };
-          addLog(`แก้ไขข้อมูลพนักงาน ${empData.nickname} (${empData.id})${isMgr ? ' [Monitoring Manager]' : ` [${empData.team}]`}`);
-        }
-      } else {
-        state.employees.push({
-          ...empData,
-          password: empData.id,
-          sysRole: isMgr ? "Monitoring Manager" : "User",
-          hasSystemUser: true
-        });
-        addLog(`เพิ่มพนักงานใหม่ ${empData.nickname} (${empData.id})${isMgr ? ' [Monitoring Manager]' : ` [${empData.team}]`}`);
-      }
-      saveState();
-      closeModal("empModal");
-      renderAll();
-      showToast("ยืนยันและบันทึกข้อมูลพนักงานเรียบร้อยแล้ว", "success");
+  if (idx >= 0) {
+    if (!canEditEmployee(state.employees[idx]?.id)) {
+      return showToast("ไม่มีสิทธิ์แก้ไขข้อมูลพนักงานท่านอื่น", "error");
     }
-  );
+    const existing = state.employees[idx];
+    const derivedRole = isMonitoring ? "Monitoring Manager" : (existing.sysRole || "User");
+    state.employees[idx] = {
+      ...existing,
+      id,
+      name,
+      nickname,
+      team,
+      position: pos,
+      timeIn,
+      timeOut,
+      weeklyOff,
+      satCount,
+      active,
+      photo,
+      sysRole: derivedRole,
+      password: existing.password || id,
+      hasSystemUser: existing.hasSystemUser !== undefined ? existing.hasSystemUser : true
+    };
+    addLog(`แก้ไขข้อมูลพนักงาน ${nickname} (${id}) [ทีม: ${team}]`);
+  } else {
+    if (!isAdmin()) return showToast("เฉพาะ Admin เท่านั้นที่เพิ่มพนักงานใหม่ได้", "error");
+    const derivedRole = isMonitoring ? "Monitoring Manager" : "User";
+    state.employees.push({
+      id,
+      name,
+      nickname,
+      team,
+      position: pos,
+      timeIn,
+      timeOut,
+      weeklyOff,
+      satCount,
+      active,
+      photo,
+      sysRole: derivedRole,
+      password: id,
+      hasSystemUser: true
+    });
+    addLog(`เพิ่มพนักงานใหม่ ${nickname} (${id}) [ทีม: ${team}]`);
+  }
+
+  saveState();
+  closeModal("empModal");
+  renderAll();
+  showToast("บันทึกข้อมูลพนักงานเรียบร้อยแล้ว", "success");
 }
 
 function confirmDeleteEmployee(idx) {
-  if (!isAdmin()) return showToast("เฉพาะ Admin เท่านั้นที่ลบพนักงานได้", "error");
+  if (!isAdmin()) return showToast("เฉพาะ Admin เท่านั้นที่ลบข้อมูลพนักงานได้", "error");
   const emp = state.employees[idx];
   if (!emp) return;
-  showCustomConfirm(
-    "ยืนยันการลบพนักงาน",
-    `ต้องการลบพนักงาน "${emp.name} (${emp.nickname})" ออกจากระบบใช่หรือไม่?`,
-    () => {
-      addLog(`ลบพนักงาน ${emp.nickname} (${emp.id})`);
-      state.employees.splice(idx, 1);
-      saveState();
-      renderAll();
-      showToast("ลบข้อมูลพนักงานเรียบร้อยแล้ว", "info");
-    }
-  );
+  showCustomConfirm("ยืนยันการลบพนักงาน", `ต้องการลบข้อมูลของ ${emp.name} (${emp.nickname}) ออกจากรายชื่อใช่หรือไม่?`, () => {
+    addLog(`ลบพนักงาน ${emp.nickname} (${emp.id})`);
+    state.employees.splice(idx, 1);
+    saveState();
+    renderAll();
+    showToast("ลบข้อมูลพนักงานเรียบร้อยแล้ว", "info");
+  });
 }
 
 function applyWeeklyOffAuto() {
-  if (!isAdmin()) return showToast("เฉพาะ Admin เท่านั้นที่กำหนดวันหยุดอัตโนมัติได้", "error");
+  if (!isAdmin()) return showToast("เฉพาะ Admin เท่านั้นที่ใช้วันหยุดประจำอัตโนมัติได้", "error");
   const mKey = state.currentMonth;
   const daysCount = getDaysInMonth(mKey);
   showCustomConfirm(
-    "ยืนยันการกำหนดวันหยุดประจำสัปดาห์อัตโนมัติ",
-    `ต้องการกำหนดวันหยุดประจำสัปดาห์ตามข้อมูลพนักงานสำหรับเดือน ${THAI_MONTHS[mKey] || mKey} ใช่หรือไม่?`,
+    "ยืนยันกำหนดวันหยุดประจำอัตโนมัติ",
+    `ต้องการกำหนดวันหยุดประจำสัปดาห์ตามข้อมูลพนักงานในเดือน ${THAI_MONTHS[mKey] || mKey} ใช่หรือไม่?`,
     () => {
-      if (!state.schedules[mKey]) state.schedules[mKey] = {};
       state.employees.filter(e => e.active === "ปฏิบัติงาน" && e.sysRole !== "Monitoring Manager").forEach(emp => {
-        if (!state.schedules[mKey][emp.id]) state.schedules[mKey][emp.id] = {};
+        const targetDow = DAY_NAMES_TH.indexOf(emp.weeklyOff);
+        if (targetDow < 0) return;
         for (let d = 1; d <= daysCount; d++) {
-          const dowName = DAY_NAMES_TH[getDayOfWeek(mKey, d)];
-          if (dowName === emp.weeklyOff && !state.schedules[mKey][emp.id][d]) {
-            state.schedules[mKey][emp.id][d] = { s: "วันหยุด", ot: false, otStart: "", otEnd: "", otHours: 0, approval: "อนุมัติแล้ว", handoverEmp: "", note: "วันหยุดประจำสัปดาห์" };
+          if (getDayOfWeek(mKey, d) === targetDow) {
+            const cur = getCellData(mKey, emp.id, d);
+            if (cur.s === "ทำงาน") {
+              state.schedules[mKey][emp.id][d] = { s: "วันหยุด", ot: false, otStart: "", otEnd: "", otHours: 0, approval: "อนุมัติแล้ว", handoverEmp: "", note: "" };
+            }
           }
         }
       });
       addLog(`กำหนดวันหยุดประจำสัปดาห์อัตโนมัติสำหรับเดือน ${mKey}`);
       saveState();
       renderAll();
-      showToast("กำหนดวันหยุดประจำสัปดาห์เรียบร้อยแล้ว", "success");
+      showToast("กำหนดวันหยุดประจำอัตโนมัติเรียบร้อยแล้ว", "success");
     }
   );
 }
 
 function copyFromPrevMonth() {
-  if (!isAdmin()) return showToast("เฉพาะ Admin เท่านั้นที่คัดลอกตารางได้", "error");
+  if (!isAdmin()) return showToast("เฉพาะ Admin เท่านั้นที่คัดลอกตารางจากเดือนก่อนหน้าได้", "error");
   const order = ["2026-12", "2027-01", "2027-02"];
   const idx = order.indexOf(state.currentMonth);
-  if (idx <= 0) return showToast("ไม่มีข้อมูลเดือนก่อนหน้าในระบบให้คัดลอก", "warning");
+  if (idx <= 0) {
+    return showToast("ไม่มีข้อมูลเดือนก่อนหน้าให้คัดลอก", "warning");
+  }
   const prevKey = order[idx - 1];
-  if (!state.schedules[prevKey]) return showToast("ไม่พบข้อมูลตารางของเดือนก่อนหน้า", "warning");
-
+  const curKey = state.currentMonth;
   showCustomConfirm(
-    "ยืนยันการคัดลอกตารางจากเดือนก่อนหน้า",
-    `ต้องการคัดลอกตารางจากเดือน ${THAI_MONTHS[prevKey] || prevKey} มายังเดือน ${THAI_MONTHS[state.currentMonth] || state.currentMonth} ใช่หรือไม่?`,
+    "ยืนยันการคัดลอกตาราง",
+    `ต้องการคัดลอกข้อมูลตารางจาก ${THAI_MONTHS[prevKey]} มาไว้ที่ ${THAI_MONTHS[curKey]} ใช่หรือไม่?`,
     () => {
-      state.schedules[state.currentMonth] = JSON.parse(JSON.stringify(state.schedules[prevKey]));
-      addLog(`คัดลอกตารางจาก ${prevKey} มายัง ${state.currentMonth}`);
+      state.schedules[curKey] = JSON.parse(JSON.stringify(state.schedules[prevKey] || {}));
+      addLog(`คัดลอกตารางจาก ${prevKey} ไปยัง ${curKey}`);
       saveState();
       renderAll();
       showToast(`คัดลอกตารางจาก ${THAI_MONTHS[prevKey]} เรียบร้อยแล้ว`, "success");
@@ -4302,37 +4285,34 @@ function exportExcel() {
   const daysCount = getDaysInMonth(mKey);
   const activeEmps = sortEmployeesByTeam(state.employees.filter(e => e.active === "ปฏิบัติงาน" && e.sysRole !== "Monitoring Manager"));
 
-  const row1 = ["ลำดับ", "รหัสพนักงาน", "ชื่อ-สกุล", "ชื่อเล่น", "กลุ่มทีม", "ตำแหน่ง", "วันเสาร์"];
-  const row2 = ["", "", "", "", "", "", ""];
-  for (let d = 1; d <= daysCount; d++) {
-    row1.push(d);
-    row2.push(DAY_NAMES_EN[getDayOfWeek(mKey, d)]);
-  }
-  row1.push("รวม OT", "สถานะลงนามรับทราบ");
-  row2.push("", "");
+  const rows = [];
+  const header1 = ["ลำดับ", "รหัสพนักงาน", "ชื่อ-สกุล", "ชื่อเล่น", "กลุ่มทีม", "ตำแหน่ง", "เวลาเข้า-ออก", "วันเสาร์"];
+  for (let d = 1; d <= daysCount; d++) header1.push(`${d} (${DAY_NAMES_EN[getDayOfWeek(mKey, d)]})`);
+  header1.push("รวมวัน OT", "รวมชั่วโมง OT");
+  rows.push(header1);
 
-  const aoa = [row1, row2];
-  activeEmps.forEach((emp, idx) => {
-    let otSum = 0;
-    const r = [idx + 1, emp.id, emp.name, emp.nickname, emp.team || "ทีม B", emp.position, emp.satCount];
+  activeEmps.forEach((emp, i) => {
+    const r = [i + 1, emp.id, emp.name, emp.nickname, emp.team || "ทีม B", emp.position, `${emp.timeIn}-${emp.timeOut}`, emp.satCount];
+    let otDays = 0, otHrs = 0;
     for (let d = 1; d <= daysCount; d++) {
       const c = getCellData(mKey, emp.id, d);
-      if (c.ot || c.s === "OT") otSum++;
-      const isPendingLeave = isPendingApprovalStatus(c.approval) && ["พักร้อน", "ลากิจ", "ลาป่วย", "วันหยุดพิเศษ", "หยุดเดือนเกิด"].includes(c.s);
-      let cellText = isPendingLeave ? `รออนุมัตการลา (${c.s})` : c.s;
-      if (c.ot && c.s !== "OT") cellText += " + OT";
+      const isPend = isPendingApprovalStatus(c.approval);
+      const cellText = isPend ? `รออนุมัตการลา (${c.s})` : (c.ot && c.s !== "OT" ? `${c.s} + OT` : c.s);
       r.push(cellText);
+      if (c.ot || c.s === "OT") {
+        otDays++;
+        otHrs += (c.otHours || 2.0);
+      }
     }
-    const ack = state.acknowledgements[mKey] && state.acknowledgements[mKey][emp.id] ? `รับทราบ (${state.acknowledgements[mKey][emp.id]})` : "รอลงนาม";
-    r.push(otSum, ack);
-    aoa.push(r);
+    r.push(otDays, otHrs.toFixed(1));
+    rows.push(r);
   });
 
+  const ws = XLSX.utils.aoa_to_sheet(rows);
   const wb = XLSX.utils.book_new();
-  const ws = XLSX.utils.aoa_to_sheet(aoa);
   XLSX.utils.book_append_sheet(wb, ws, `ตาราง_${mKey}`);
-  XLSX.writeFile(wb, `ตารางการทำงาน_BQC_${mKey}.xlsx`);
-  addLog(`ส่งออกไฟล์ Excel ประจำเดือน ${mKey}`);
+  XLSX.writeFile(wb, `BQC_AURORA_ตารางการทำงาน_${mKey}.xlsx`);
+  addLog(`ส่งออกไฟล์ Excel ตารางการทำงานเดือน ${mKey}`);
   saveState();
   showToast("ส่งออกไฟล์ Excel เรียบร้อยแล้ว", "success");
 }
@@ -4342,43 +4322,43 @@ function importExcelFile(event) {
   const file = event.target.files[0];
   if (!file) return;
   const reader = new FileReader();
-  reader.onload = function(e) {
+  reader.onload = (e) => {
     try {
       const data = new Uint8Array(e.target.result);
       const wb = XLSX.read(data, { type: "array" });
       const firstSheet = wb.Sheets[wb.SheetNames[0]];
-      const rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
-
-      let importedCount = 0;
+      const jsonRows = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
       const mKey = state.currentMonth;
+      const daysCount = getDaysInMonth(mKey);
       if (!state.schedules[mKey]) state.schedules[mKey] = {};
 
-      for (let r = 2; r < rows.length; r++) {
-        const row = rows[r];
+      let importedCount = 0;
+      for (let rIdx = 1; rIdx < jsonRows.length; rIdx++) {
+        const row = jsonRows[rIdx];
         if (!row || !row[1]) continue;
         const empId = String(row[1]).trim();
         const empExists = state.employees.some(emp => emp.id === empId);
         if (!empExists) continue;
 
         if (!state.schedules[mKey][empId]) state.schedules[mKey][empId] = {};
-        const daysCount = getDaysInMonth(mKey);
         for (let d = 1; d <= daysCount; d++) {
-          const rawVal = row[6 + d];
-          if (!rawVal) continue;
-          const strVal = String(rawVal).trim();
-          const hasPlusOt = strVal.includes("+ OT");
-          const cleanStatus = strVal.replace("+ OT", "").trim() || "ทำงาน";
-          const isOt = cleanStatus === "OT" || hasPlusOt;
-          state.schedules[mKey][empId][d] = {
-            s: cleanStatus,
-            ot: isOt,
-            otStart: isOt ? "18:30" : "",
-            otEnd: isOt ? state.otEndRule : "",
-            otHours: isOt ? 2.0 : 0,
-            approval: "อนุมัติแล้ว",
-            handoverEmp: "",
-            note: ""
-          };
+          const val = row[7 + d];
+          if (val) {
+            const strVal = String(val).trim();
+            const hasPlusOt = strVal.includes("+ OT");
+            const cleanStatus = strVal.replace("+ OT", "").trim();
+            const isOt = hasPlusOt || cleanStatus === "OT";
+            state.schedules[mKey][empId][d] = {
+              s: cleanStatus || "ทำงาน",
+              ot: isOt,
+              otStart: isOt ? "18:30" : "",
+              otEnd: isOt ? state.otEndRule : "",
+              otHours: isOt ? 2.0 : 0,
+              approval: "อนุมัติแล้ว",
+              handoverEmp: "",
+              note: ""
+            };
+          }
         }
         importedCount++;
       }
@@ -4386,10 +4366,10 @@ function importExcelFile(event) {
       addLog(`นำเข้าข้อมูลจากไฟล์ Excel (${file.name}) จำนวน ${importedCount} พนักงาน ในเดือน ${mKey}`);
       saveState();
       renderAll();
-      showToast(`นำเข้าข้อมูลสำเร็จ ${importedCount} รายการ`, "success");
+      showToast(`นำเข้าข้อมูลสำเร็จ ${importedCount} พนักงาน`, "success");
     } catch (err) {
       console.error(err);
-      showToast("เกิดข้อผิดพลาดในการอ่านไฟล์ Excel", "error");
+      showToast("ไม่สามารถอ่านไฟล์ Excel ได้ กรุณาตรวจสอบรูปแบบไฟล์", "error");
     }
   };
   reader.readAsArrayBuffer(file);
@@ -4403,25 +4383,25 @@ function backupJson() {
   a.download = `BQC_AURORA_Backup_${state.currentMonth}.json`;
   a.click();
   URL.revokeObjectURL(url);
-  showToast("สำรองข้อมูลไฟล์ .JSON เรียบร้อยแล้ว", "success");
+  showToast("ดาวน์โหลดไฟล์สำรองข้อมูล (.JSON) เรียบร้อยแล้ว", "success");
 }
 
 function openResetConfirmModal() {
   if (!isAdmin()) return showToast("เฉพาะ Admin เท่านั้นที่รีเซ็ตข้อมูลได้", "error");
   showCustomConfirm(
-    "ยืนยันการรีเซ็ตข้อมูลกลับเป็นค่าเริ่มต้น",
-    "ต้องการรีเซ็ตข้อมูลทั้งหมดกลับเป็นค่าเริ่มต้นของระบบใช่หรือไม่? (การกระทำนี้จะเขียนทับข้อมูลปัจจุบันบนคลาวด์)",
-    async () => {
+    "ยืนยันการรีเซ็ตข้อมูลทั้งหมด",
+    "ต้องการรีเซ็ตข้อมูลตารางการทำงาน OT และรายชื่อทั้งหมดกลับเป็นค่าเริ่มต้นใช่หรือไม่?",
+    () => {
       const fresh = buildDefaultSharedData();
       Object.assign(state, fresh);
-      await saveState();
+      saveState();
       renderAll();
       showToast("รีเซ็ตข้อมูลกลับเป็นค่าเริ่มต้นเรียบร้อยแล้ว", "info");
     }
   );
 }
 
-// Expose functions to global window scope for HTML inline event handlers
+// Expose functions to global window for inline HTML handlers
 Object.assign(window, {
   toggleLoginPasswordVisibility,
   fillDemoCredentials,
@@ -4475,10 +4455,10 @@ Object.assign(window, {
   confirmRemoveOt,
   openOtRuleModal,
   saveOtRuleModal,
-  handleEmpPhotoUpload,
-  clearEmpPhoto,
   toggleEmpModalRoleFields,
   openEmpModal,
+  handleEmpPhotoUpload,
+  clearEmpPhoto,
   saveEmpModal,
   confirmDeleteEmployee,
   applyWeeklyOffAuto,
@@ -4489,10 +4469,13 @@ Object.assign(window, {
   openResetConfirmModal
 });
 
-// ==================== 12. STARTUP ====================
+// ==================== 12. START APPLICATION ====================
+document.getElementById("globalMonthSelect").value = state.currentMonth;
 loadRememberedCredentials();
-updateAuthUI();
-initCloudDatabase();
+initCloudDatabase().then(() => {
+  updateAuthUI();
+  renderAll();
+});
 </script>
 </body>
 </html>
