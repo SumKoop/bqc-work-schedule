@@ -233,6 +233,28 @@
     #satFormSign { display: flex; justify-content: space-between; margin: auto -16px 0; padding-top: 28px; }
     #satFormSign .sf-box { width: 222px; height: 115px; box-sizing: border-box; border: 1px solid #000; border-radius: 19px; background: #fff; text-align: center; font-size: 15pt; line-height: 1.2; padding-top: 6px; }
     #satFormSign .sf-line { width: 192px; border-top: 1px solid #000; margin: 38px auto 0; }
+  
+    /* ===== UI refresh: Aurora brand + readability (ไม่กระทบสูตร/ตรรกะ) ===== */
+    :root { --brand: #E4572E; --brand-dark: #C84620; }
+    body { background-color: #f7f8fa; }
+    .bg-blue-600 { background-color: var(--brand) !important; }
+    .hover\:bg-blue-700:hover { background-color: var(--brand-dark) !important; }
+    .text-blue-600 { color: var(--brand) !important; }
+    table { font-variant-numeric: tabular-nums; }
+    .day-cell.st-work { color: #94a3b8; font-weight: 400; }
+    .day-cell.col-wknd.st-work { background-color: #f8fafc; }
+    .matrix-table th.col-today { background-color: var(--brand) !important; color: #fff !important; }
+    .matrix-table td.col-today { box-shadow: inset 2px 0 0 var(--brand), inset -2px 0 0 var(--brand); }
+    .month-nav-btn { border: 1px solid #e2e8f0; background: #fff; border-radius: 8px; padding: 2px 9px; font-weight: 700; font-size: 13px; color: #334155; }
+    .month-nav-btn:hover { background: #fff1ec; border-color: var(--brand); color: var(--brand); }
+    @media (max-width: 768px) {
+      .sticky-col-2, .sticky-col-4, .sticky-col-5, .sticky-col-6 { display: none; }
+      .sticky-col-1 { min-width: 30px; }
+      .sticky-col-3 { left: 30px; min-width: 120px; border-right: 2px solid #94a3b8 !important; }
+      .matrix-table th, .matrix-table td { font-size: 13px; }
+      .day-cell { min-width: 64px; }
+      .matrix-wrapper { max-height: 75vh; }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -285,16 +307,7 @@
         </button>
       </form>
 
-      <!-- ตัวอย่างการกรอก User และ Password -->
-      <div class="pt-3 border-t border-slate-200 space-y-2 text-xs">
-        <div class="flex items-center justify-between">
-          <span class="font-bold text-slate-700">💡 ตัวอย่างการกรอก User และ Password:</span>
-        </div>
-        <button type="button" onclick="fillDemoCredentials('1234567', '1234567')" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 font-mono text-slate-800 space-y-0.5 transition">
-          <div>User : <b>1234567</b></div>
-          <div>Password : <b>1234567</b></div>
-        </button>
-      </div>
+      
     </div>
   </div>
 
@@ -399,7 +412,7 @@
         <div class="flex flex-wrap items-center gap-2 no-print">
           <div class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-xl border shadow-sm">
             <label class="text-xs font-semibold text-slate-600">เลือกเดือน:</label>
-            <select id="dashMonthSelect" onchange="changeMonth(this.value)" class="border rounded-lg px-2 py-1 text-xs font-bold text-slate-800 bg-slate-50"><option value="2026-12">ธันวาคม 2026</option><option value="2027-01">มกราคม 2027</option><option value="2027-02">กุมภาพันธ์ 2027</option></select>
+            <button type="button" class="month-nav-btn" onclick="shiftMonth(-1)" title="เดือนก่อนหน้า">‹</button><select id="dashMonthSelect" onchange="changeMonth(this.value)" class="border rounded-lg px-2 py-1 text-xs font-bold text-slate-800 bg-slate-50"><option value="2026-12">ธันวาคม 2026</option><option value="2027-01">มกราคม 2027</option><option value="2027-02">กุมภาพันธ์ 2027</option></select><button type="button" class="month-nav-btn" onclick="shiftMonth(1)" title="เดือนถัดไป">›</button><button type="button" class="month-nav-btn" onclick="goToCurrentMonth()">เดือนนี้</button>
           </div>
           <div class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-xl border shadow-sm">
             <label class="text-xs font-semibold text-slate-600">วันที่ดูสถานะ:</label>
@@ -665,9 +678,9 @@
         <div class="flex flex-wrap items-center gap-2 no-print">
           <div class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-xl border shadow-sm">
             <label class="text-xs font-semibold text-slate-600">เลือกเดือน:</label>
-            <select id="schedMonthSelect" onchange="changeMonth(this.value)" class="border rounded-lg px-2 py-1 text-xs font-bold text-slate-800 bg-slate-50"><option value="2026-12">ธันวาคม 2026</option><option value="2027-01">มกราคม 2027</option><option value="2027-02">กุมภาพันธ์ 2027</option></select>
+            <button type="button" class="month-nav-btn" onclick="shiftMonth(-1)" title="เดือนก่อนหน้า">‹</button><select id="schedMonthSelect" onchange="changeMonth(this.value)" class="border rounded-lg px-2 py-1 text-xs font-bold text-slate-800 bg-slate-50"><option value="2026-12">ธันวาคม 2026</option><option value="2027-01">มกราคม 2027</option><option value="2027-02">กุมภาพันธ์ 2027</option></select><button type="button" class="month-nav-btn" onclick="shiftMonth(1)" title="เดือนถัดไป">›</button><button type="button" class="month-nav-btn" onclick="goToCurrentMonth()">เดือนนี้</button>
           </div>
-          <select id="teamFilterSelect" onchange="renderScheduleMatrix()" class="border rounded-xl px-3 py-2 text-xs font-semibold bg-slate-50">
+          <input type="search" id="schedSearchInput" oninput="renderScheduleMatrix()" placeholder="🔍 ค้นหาชื่อ / รหัส / ชื่อเล่น" class="border rounded-xl px-3 py-2 text-xs w-48 bg-white"><select id="teamFilterSelect" onchange="renderScheduleMatrix()" class="border rounded-xl px-3 py-2 text-xs font-semibold bg-slate-50">
             <option value="ALL">แสดงทุกทีม</option>
             <option value="ทีม A">เฉพาะ ทีม A</option>
             <option value="ทีม B">เฉพาะ ทีม B</option>
@@ -2629,6 +2642,45 @@ function printOtSummaryFormOnly() {
   }, 350);
 }
 
+// ตกแต่งตารางงาน (UI เท่านั้น): ไฮไลต์คอลัมน์ "วันนี้" และแรเงาเสาร์–อาทิตย์
+function decorateScheduleMatrix(mKey, daysCount) {
+  const table = document.querySelector("#view-schedule .matrix-table");
+  if (!table) return;
+  const now = new Date();
+  const [y, m] = mKey.split("-").map(Number);
+  const todayDay = (now.getFullYear() === y && now.getMonth() + 1 === m) ? now.getDate() : 0;
+  const headRows = table.querySelectorAll("thead tr");
+  const dayTh = headRows[0] ? Array.from(headRows[0].children).slice(6, 6 + daysCount) : [];
+  const dowTh = headRows[1] ? Array.from(headRows[1].children) : [];
+  for (let d = 1; d <= daysCount; d++) {
+    const dow = getDayOfWeek(mKey, d);
+    const cls = [];
+    if (d === todayDay) cls.push("col-today");
+    if (dow === 0 || dow === 6) cls.push("col-wknd");
+    if (!cls.length) continue;
+    [dayTh[d - 1], dowTh[d - 1]].forEach(th => th && th.classList.add(...cls));
+    table.querySelectorAll("tbody tr").forEach(tr => {
+      const cells = tr.querySelectorAll("td.day-cell");
+      if (cells[d - 1]) cells[d - 1].classList.add(...cls);
+    });
+  }
+}
+
+function shiftMonth(delta) {
+  const opts = Array.from(document.getElementById("globalMonthSelect").options).map(o => o.value);
+  const i = opts.indexOf(state.currentMonth) + delta;
+  if (i >= 0 && i < opts.length) changeMonth(opts[i]);
+  else showToast("ไม่มีข้อมูลเดือนที่ต้องการในระบบ", "warning");
+}
+
+function goToCurrentMonth() {
+  const n = new Date();
+  const key = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}`;
+  const opts = Array.from(document.getElementById("globalMonthSelect").options).map(o => o.value);
+  if (opts.includes(key)) changeMonth(key);
+  else showToast("เดือนปัจจุบันยังไม่อยู่ในรายการเดือนของระบบ", "warning");
+}
+
 function changeMonth(mKey) {
   state.currentMonth = mKey;
   renderAll();
@@ -3296,7 +3348,9 @@ function renderScheduleMatrix() {
   const daysCount = getDaysInMonth(mKey);
   const teamFilter = document.getElementById("teamFilterSelect") ? document.getElementById("teamFilterSelect").value : "ALL";
   const allActiveEmps = sortEmployeesByTeam(state.employees.filter(e => e.active === "ปฏิบัติงาน" && e.sysRole !== "Monitoring Manager"));
-  const displayedEmps = teamFilter === "ALL" ? allActiveEmps : allActiveEmps.filter(e => (e.team || "ทีม B") === teamFilter);
+  const schedQuery = ((document.getElementById("schedSearchInput") || {}).value || "").trim().toLowerCase();
+  const teamFiltered = teamFilter === "ALL" ? allActiveEmps : allActiveEmps.filter(e => (e.team || "ทีม B") === teamFilter);
+  const displayedEmps = schedQuery ? teamFiltered.filter(e => `${e.id} ${e.name} ${e.nickname || ""}`.toLowerCase().includes(schedQuery)) : teamFiltered;
   const schedLabelEl = document.getElementById("schedMonthLabel");
   if (schedLabelEl) schedLabelEl.textContent = THAI_MONTHS[mKey] || mKey;
 
@@ -3416,6 +3470,7 @@ function renderScheduleMatrix() {
 
   const matrixTableEl = document.getElementById("scheduleMatrixTable");
   if (matrixTableEl) matrixTableEl.innerHTML = html;
+  decorateScheduleMatrix(mKey, daysCount);
 }
 
 function confirmAcknowledgeFromMatrix(empId, nickname) {
@@ -5053,6 +5108,8 @@ Object.assign(window, {
   printDashboardPdf,
   printOtSummaryFormOnly,
   printSatFormOnly,
+  shiftMonth,
+  goToCurrentMonth,
   exportOtFormExcel,
   changeMonth,
   updateMinStaff,
