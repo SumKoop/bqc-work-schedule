@@ -357,6 +357,18 @@
         </div>
       </div>
 
+      <!-- Smart Readiness & Conflict Insight Strip -->
+      <div id="dashSmartReadinessBox" class="bg-white border border-slate-200 p-4 rounded-2xl shadow-sm space-y-2.5 no-print">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-xs font-bold">ตรวจเช็กความพร้อมอัจฉริยะ</span>
+            <h3 class="text-sm font-bold text-slate-800">สถานะกำลังพล วันหยุด และความสมดุล OT รายบุคคล</h3>
+          </div>
+          <span id="dashReadinessSummaryPill" class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 text-slate-700">กำลังประเมิน...</span>
+        </div>
+        <div id="dashSmartReadinessItems" class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs"></div>
+      </div>
+
       <!-- แสดงรายชื่อสมาชิกในทีมทั้งหมด แบ่งฝั่งทีม A และทีม B ชัดเจนพร้อมสถานะวันนี้ -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4" id="teamSplitSideBySide"></div>
 
@@ -896,69 +908,11 @@
           <label class="block text-xs font-semibold text-slate-600 mb-1">4. หมายเหตุ / งานค้างที่ส่งมอบ</label>
           <input type="text" id="qmNote" placeholder="เช่น ส่งมอบงานตรวจสาขาให้เพื่อนร่วมทีม, ทำเอกสาร..." class="w-full border rounded-xl px-3 py-2 text-xs">
         </div>
-      </div>
-      <div class="flex justify-end gap-2 pt-2 border-t">
-        <button onclick="closeModal('quickModal')" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">ยกเลิก / ปิด</button>
-        <button onclick="saveQuickModal()" class="px-4 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl">ยืนยันและบันทึกข้อมูล</button>
-      </div>
-    </div>
-  </div>
 
-  <!-- Bulk Leave Modal -->
-  <div id="bulkLeaveModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
-      <div class="flex justify-between items-center border-b pb-2">
-        <h3 class="font-bold text-slate-800 text-base">ยื่นคำขอลา / บันทึกวันหยุด (ตามกติกา BQC)</h3>
-        <button onclick="closeModal('bulkLeaveModal')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
-      </div>
-      <div class="space-y-3 text-sm">
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">พนักงาน (หรือเลือกทั้งทีมสำหรับวันหยุดนักขัตฤกษ์)</label>
-          <select id="blEmp" onchange="onBulkLeaveEmpChange()" class="w-full border rounded-xl px-3 py-2"></select>
-        </div>
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">ตั้งแต่วันที่</label>
-            <input type="number" id="blStartDay" min="1" max="31" value="1" onchange="checkBulkLeavePolicy()" class="w-full border rounded-xl px-3 py-2">
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">ถึงวันที่</label>
-            <input type="number" id="blEndDay" min="1" max="31" value="1" onchange="checkBulkLeavePolicy()" class="w-full border rounded-xl px-3 py-2">
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">ประเภทวันหยุด / การลา</label>
-          <select id="blType" onchange="checkBulkLeavePolicy()" class="w-full border rounded-xl px-3 py-2">
-            <option value="พักร้อน">พักร้อน (ต้องแจ้งล่วงหน้าอย่างน้อย 15 วัน)</option>
-            <option value="ลากิจ">ลากิจ (ต้องแจ้งล่วงหน้าอย่างน้อย 15 วัน)</option>
-            <option value="วันหยุดพิเศษ">วันหยุดพิเศษ (แจ้งล่วงหน้าอย่างน้อย 3 วัน)</option>
-            <option value="ลาป่วย">ลาป่วย: แจ้งภายในวันใน War Room กลุ่มเขียว (@พี่โก) ให้ทันจัดคนทดแทน</option>
-            <option value="วันหยุด">วันหยุดประจำสัปดาห์</option>
-            <option value="หยุดนักขัตฤกษ์">หยุดนักขัตฤกษ์</option>
-            <option value="หยุดเดือนเกิด">หยุดเดือนเกิด</option>
-          </select>
-        </div>
-
-        <div id="blPolicyBanner" class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950"></div>
-
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">ผู้รับผิดชอบงานแทน</label>
-            <select id="blHandoverEmp" class="w-full border rounded-xl px-2.5 py-2 text-xs"></select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">สถานะคำขอ</label>
-            <select id="blApproval" class="w-full border rounded-xl px-2.5 py-2 text-xs">
-              <option value="อนุมัติแล้ว">อนุมัติแล้ว (@พี่โก)</option>
-              <option value="รออนุมัตการลา">รออนุมัตการลา (ลาไม่ถึงกำหนดล่วงหน้า)</option>
-              <option value="รออนุมัติ">รออนุมัติ (แจ้งกลุ่มเขียวแล้ว)</option>
-              <option value="กรณีฉุกเฉิน">กรณีฉุกเฉิน (ให้พี่โกพิจารณา)</option>
-            </select>
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">เหตุผลการลา & รายละเอียดงานค้างที่ส่งมอบ</label>
-          <input type="text" id="blNote" placeholder="ระบุเหตุผลการลาและงานที่ฝากผู้รับผิดชอบแทน..." class="w-full border rounded-xl px-3 py-2 text-xs">
+        <!-- Smart Pre-Check Panel inside Quick Modal -->
+        <div id="qmSmartCheckBox" class="p-3 rounded-xl border border-slate-200 bg-slate-50 text-xs space-y-1.5">
+          <div class="font-bold text-slate-700">🔍 ตรวจสอบความพร้อมก่อนยืนยัน:</div>
+          <div id="qmSmartCheckList" class="space-y-1 text-slate-600"></div>
         </div>
       </div>
       <div class="flex justify-end gap-2 pt-2 border-t">
@@ -2520,6 +2474,8 @@ function renderDashboard() {
     `).join("");
   }
 
+  renderDashboardSmartReadiness(mKey, activeDay, daysCount, activeEmps, empStats);
+
   const alertBox = document.getElementById("understaffAlertBox");
   if (alertBox) {
     if (understaffedDays.length > 0) {
@@ -2530,112 +2486,69 @@ function renderDashboard() {
       alertBox.classList.add("hidden");
     }
   }
+}
 
-  const renderTeamSideCard = (title, badgeCls, borderCls, members, extraBackup = []) => {
-    const workingCount = members.filter(m => isWorkingStatus(getCellData(mKey, m.id, activeDay).s)).length;
-    return `
-      <div class="bg-white p-4 rounded-2xl border-2 ${borderCls} shadow-sm space-y-3">
-        <div class="flex items-center justify-between border-b pb-2.5">
-          <div class="flex items-center gap-2">
-            <span class="px-3 py-1 rounded-xl text-xs font-extrabold ${badgeCls}">${title}</span>
-            <span class="text-xs text-slate-500">สถานะวันที่ ${activeDay} ${THAI_MONTHS[mKey] || mKey}</span>
-          </div>
-          <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800">มาทำงาน ${workingCount}/${members.length} คน</span>
-        </div>
-        <div class="divide-y">
-          ${members.map(m => {
-            const cell = getCellData(mKey, m.id, activeDay);
-            const working = isWorkingStatus(cell.s);
-            const isPendingLeave = !working && isPendingApprovalStatus(cell.approval);
-            const statusText = cell.s === "ทำงาน"
-              ? "มาทำงานปกติ"
-              : (isPendingLeave ? `รออนุมัตการลา (${cell.s})` : cell.s);
-            const badgeStyle = isPendingLeave
-              ? "st-pending-leave border-amber-500"
-              : getStatusClass(cell.s, cell.approval);
-            return `
-              <div class="py-2 flex items-center justify-between gap-2 text-xs">
-                <div class="flex items-center gap-2.5 min-w-0">
-                  ${renderEmpAvatar(m, "w-7 h-7 text-xs")}
-                  <div class="truncate">
-                    <div class="font-bold text-slate-800 truncate">${m.name} (${m.nickname})</div>
-                    <div class="text-[11px] text-slate-400 font-mono">${m.id} • กะ ${m.timeIn}-${m.timeOut}</div>
-                  </div>
-                </div>
-                <div class="flex items-center gap-1.5 shrink-0">
-                  <span class="px-2.5 py-1 rounded-lg border text-[11px] font-bold ${badgeStyle}">
-                    ${working ? "🟢" : (isPendingLeave ? "⏳" : "🔴")} ${statusText}${cell.ot && cell.s !== "OT" ? " +OT" : ""}
-                  </span>
-                </div>
-              </div>
-            `;
-          }).join("")}
-        </div>
-        ${extraBackup.length > 0 ? `
-          <div class="pt-2 border-t bg-amber-50/70 p-2.5 rounded-xl">
-            <div class="text-[11px] font-bold text-amber-900 mb-1.5">กำลังพลสำรอง (Backup):</div>
-            ${extraBackup.map(b => {
-              const bCell = getCellData(mKey, b.id, activeDay);
-              const bPending = !isWorkingStatus(bCell.s) && isPendingApprovalStatus(bCell.approval);
-              const bLabel = bPending ? `รออนุมัตการลา (${bCell.s})` : bCell.s;
-              return `
-                <div class="flex items-center justify-between text-xs">
-                  <span class="font-semibold text-slate-700">${renderEmpAvatar(b, "w-5 h-5 text-[10px]")} ${b.name} (${b.nickname})</span>
-                  <span class="px-2 py-0.5 rounded border text-[11px] font-semibold ${getStatusClass(bCell.s, bCell.approval)}">${bPending ? "⏳ " : ""}${bLabel}</span>
-                </div>
-              `;
-            }).join("")}
-          </div>
-        ` : ""}
+function renderDashboardSmartReadiness(mKey, activeDay, daysCount, activeEmps, empStats) {
+  const pillEl = document.getElementById("dashReadinessSummaryPill");
+  const itemsEl = document.getElementById("dashSmartReadinessItems");
+  if (!pillEl || !itemsEl) return;
+
+  const currentWorking = activeEmps.filter(emp => isWorkingStatus(getCellData(mKey, emp.id, activeDay).s)).length;
+  const shortfall = Math.max(0, state.minStaffPerDay - currentWorking);
+
+  const teamAWorking = activeEmps.filter(e => e.team === "ทีม A" && isWorkingStatus(getCellData(mKey, e.id, activeDay).s)).length;
+  const teamBWorking = activeEmps.filter(e => e.team === "ทีม B" && isWorkingStatus(getCellData(mKey, e.id, activeDay).s)).length;
+
+  const otCounts = activeEmps.map(e => empStats[e.id]?.otDays || 0);
+  const minOt = otCounts.length ? Math.min(...otCounts) : 0;
+  const maxOt = otCounts.length ? Math.max(...otCounts) : 0;
+  const otGap = maxOt - minOt;
+
+  const missingHandover = [];
+  for (let d = 1; d <= daysCount; d++) {
+    activeEmps.forEach(emp => {
+      const c = getCellData(mKey, emp.id, d);
+      if (["พักร้อน", "ลากิจ", "ลาป่วย", "วันหยุดพิเศษ"].includes(c.s) && !c.handoverEmp) {
+        missingHandover.push(`${emp.nickname} (ว.${d})`);
+      }
+    });
+  }
+
+  const issuesCount = (shortfall > 0 ? 1 : 0) + (otGap > 4 ? 1 : 0) + (missingHandover.length > 0 ? 1 : 0);
+  if (pillEl) {
+    pillEl.textContent = issuesCount === 0 ? "✓ พร้อมปฏิบัติงานครบถ้วน" : `พบจุดควรตรวจสอบ ${issuesCount} จุด`;
+    pillEl.className = issuesCount === 0
+      ? "text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800"
+      : "text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-900";
+  }
+
+  itemsEl.innerHTML = `
+    <div class="p-3 rounded-xl border ${shortfall > 0 ? 'border-rose-200 bg-rose-50/70' : 'border-emerald-200 bg-emerald-50/60'}">
+      <div class="font-bold ${shortfall > 0 ? 'text-rose-800' : 'text-emerald-800'}">1. กำลังพลวันที่ ${activeDay}</div>
+      <div class="text-slate-700 mt-0.5">มาทำงาน <b>${currentWorking}/${activeEmps.length}</b> คน (ทีม A: ${teamAWorking}, ทีม B: ${teamBWorking})</div>
+      <div class="text-[11px] mt-1 ${shortfall > 0 ? 'text-rose-700 font-semibold' : 'text-emerald-700'}">
+        ${shortfall > 0 ? `ขาดอีก ${shortfall} คนจึงจะถึงเกณฑ์ ${state.minStaffPerDay} คน` : `ผ่านเกณฑ์ขั้นต่ำ (${state.minStaffPerDay} คน) แล้ว`}
       </div>
-    `;
-  };
+    </div>
 
-  const splitEl = document.getElementById("teamSplitSideBySide");
-  if (splitEl) {
-    splitEl.innerHTML =
-      renderTeamSideCard("ฝั่งทีม A (Team A)", "bg-blue-600 text-white", "border-blue-200", teamAAll, teamBackupAll) +
-      renderTeamSideCard("ฝั่งทีม B (Team B)", "bg-emerald-600 text-white", "border-emerald-200", teamBAll, []);
-  }
+    <div class="p-3 rounded-xl border ${otGap > 4 ? 'border-amber-300 bg-amber-50/70' : 'border-slate-200 bg-slate-50'}">
+      <div class="font-bold text-slate-800">2. ความสมดุลวันทำ OT ทั้งเดือน</div>
+      <div class="text-slate-700 mt-0.5">ต่ำสุด <b>${minOt}</b> วัน • สูงสุด <b>${maxOt}</b> วัน (ส่วนต่าง ${otGap} วัน)</div>
+      <div class="text-[11px] text-slate-500 mt-1">
+        ${otGap > 4 ? "ควรกระจายวัน OT เพิ่มให้สมาชิกที่ยังทำน้อย" : "ปริมาณการลง OT อยู่ในเกณฑ์ใกล้เคียงกัน"}
+      </div>
+    </div>
 
-  renderDashboardLeaveHistoryTable();
-
-  const otRows = activeEmps.map(e => ({ ...e, ...empStats[e.id] }));
-  const dashOtTableEl = document.getElementById("dashOtTable");
-  if (dashOtTableEl) {
-    dashOtTableEl.innerHTML = otRows.map(e => `
-      <tr class="hover:bg-slate-50">
-        <td class="py-2 px-3 font-medium">
-          <div class="flex items-center gap-2">
-            ${renderEmpAvatar(e, "w-6 h-6 text-[11px]")}
-            <div>${e.nickname} <span class="text-xs text-slate-400">(${e.name.split(" ")[0]})</span> ${getTeamBadge(e.team)}</div>
-          </div>
-        </td>
-        <td class="py-2 px-3 text-center"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${e.satCount === 2 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${e.satCount} เสาร์</span></td>
-        <td class="py-2 px-3 text-center font-bold text-amber-700">${e.otDays} วัน</td>
-        <td class="py-2 px-3 text-center text-slate-700">${e.otHours.toFixed(1)} ชม.</td>
-      </tr>
-    `).join("");
-  }
-
-  const maxL = Math.max(1, ...Object.values(leaveBreakdown));
-  const dashLeaveBreakdownEl = document.getElementById("dashLeaveBreakdown");
-  if (dashLeaveBreakdownEl) {
-    dashLeaveBreakdownEl.innerHTML = Object.entries(leaveBreakdown).map(([type, count]) => {
-      const pct = Math.round((count / maxL) * 100);
-      return `
-        <div>
-          <div class="flex justify-between text-xs font-medium mb-1">
-            <span>${type}</span>
-            <span class="font-bold text-slate-700">${count} วัน</span>
-          </div>
-          <div class="w-full bg-slate-100 rounded-full h-2.5">
-            <div class="bg-blue-600 h-2.5 rounded-full" style="width: ${pct}%"></div>
-          </div>
-        </div>
-      `;
-    }).join("");
-  }
+    <div class="p-3 rounded-xl border ${missingHandover.length > 0 ? 'border-orange-300 bg-orange-50/70' : 'border-slate-200 bg-slate-50'}">
+      <div class="font-bold text-slate-800">3. การระบุผู้รับมอบงานแทน</div>
+      <div class="text-slate-700 mt-0.5">
+        ${missingHandover.length > 0 ? `ยังไม่ระบุ <b>${missingHandover.length}</b> รายการ` : "ระบุผู้รับมอบงานครบทุกรายการที่ลา"}
+      </div>
+      <div class="text-[11px] text-slate-600 mt-1 truncate" title="${missingHandover.join(", ")}">
+        ${missingHandover.length > 0 ? missingHandover.slice(0, 4).join(", ") : "พร้อมส่งมอบงานตามขั้นตอนที่ 4"}
+      </div>
+    </div>
+  `;
 }
 
 function renderDashboardLeaveHistoryTable() {
@@ -3634,20 +3547,51 @@ function syncQuickModalLockState() {
 function updateQmAdvanceLeaveNotice() {
   const status = document.getElementById("qmStatus").value;
   const day = parseInt(document.getElementById("qmDay").value) || 1;
+  const handoverVal = document.getElementById("qmHandoverEmp")?.value || "";
+  const noteVal = document.getElementById("qmNote")?.value.trim() || "";
   const warnBox = document.getElementById("qmAdvanceWarning");
   const approvalSel = document.getElementById("qmLeaveApproval");
-  if (!warnBox || !approvalSel) return;
+  const checkListEl = document.getElementById("qmSmartCheckList");
 
   const evalRes = evaluateLeaveAdvanceNotice(state.currentMonth, day, status);
-  if (evalRes.requiredDays) {
-    warnBox.classList.remove("hidden");
-    warnBox.textContent = evalRes.message;
-    if (evalRes.isExceedingAdvanceLimit && !isAdmin()) {
-      approvalSel.value = "รออนุมัตการลา";
+  if (warnBox && approvalSel) {
+    if (evalRes.requiredDays) {
+      warnBox.classList.remove("hidden");
+      warnBox.textContent = evalRes.message;
+      if (evalRes.isExceedingAdvanceLimit && !isAdmin()) {
+        approvalSel.value = "รออนุมัตการลา";
+      }
+    } else {
+      warnBox.classList.add("hidden");
+      warnBox.textContent = "";
     }
-  } else {
-    warnBox.classList.add("hidden");
-    warnBox.textContent = "";
+  }
+
+  if (checkListEl) {
+    const activeEmps = state.employees.filter(e => e.active === "ปฏิบัติงาน" && e.sysRole !== "Monitoring Manager");
+    const workingOnDay = activeEmps.filter(emp => isWorkingStatus(getCellData(state.currentMonth, emp.id, day).s)).length;
+    const willDecreaseStaff = isWorkingStatus(getCellData(state.currentMonth, document.getElementById("qmEmp")?.value || "", day).s) && !isWorkingStatus(status);
+    const projectedStaff = willDecreaseStaff ? Math.max(0, workingOnDay - 1) : workingOnDay;
+
+    const checks = [];
+    checks.push(
+      projectedStaff < state.minStaffPerDay
+        ? `<div class="text-rose-700 font-semibold">• กำลังพลวันที่ ${day} หลังบันทึกจะอยู่ที่ ${projectedStaff} คน (ต่ำกว่าเป้า ${state.minStaffPerDay} คน)</div>`
+        : `<div class="text-emerald-700">• กำลังพลวันที่ ${day} หลังบันทึกจะอยู่ที่ ${projectedStaff} คน (ผ่านเกณฑ์ ${state.minStaffPerDay} คน)</div>`
+    );
+
+    const isLeave = ["พักร้อน", "ลากิจ", "ลาป่วย", "วันหยุดพิเศษ", "หยุดเดือนเกิด"].includes(status);
+    if (isLeave) {
+      checks.push(
+        handoverVal
+          ? `<div class="text-emerald-700">• ระบุผู้รับมอบงานแทนเรียบร้อยแล้ว</div>`
+          : `<div class="text-amber-800 font-semibold">• แนะนำให้เลือกผู้รับมอบงานแทน เพื่อไม่ให้งานค้างระหว่างวันลา</div>`
+      );
+      if (!noteVal) {
+        checks.push(`<div class="text-slate-500">• สามารถกรอกรายละเอียดงานค้างหรือเหตุผลในช่องหมายเหตุเพิ่มเติมได้</div>`);
+      }
+    }
+    checkListEl.innerHTML = checks.join("");
   }
 }
 
@@ -3733,6 +3677,7 @@ function onQmTargetChange() {
   document.getElementById("qmNote").value = c.note || "";
   syncQuickModalLockState();
   toggleQmFields();
+  updateQmAdvanceLeaveNotice();
 }
 
 function resolveLeaveApprovalStatus(mKey, day, status, selectedApproval) {
@@ -4526,6 +4471,14 @@ window.addEventListener("DOMContentLoaded", () => {
   updateAuthUI();
   renderAll();
   initCloudDatabase();
+
+  ["qmHandoverEmp", "qmNote"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.addEventListener("change", updateQmAdvanceLeaveNotice);
+      el.addEventListener("input", updateQmAdvanceLeaveNotice);
+    }
+  });
 });
 </script>
 </body>
