@@ -2603,6 +2603,22 @@ function saveNewPassword() {
   showToast("เปลี่ยนรหัสผ่านสำเร็จ! กรุณาใช้รหัสผ่านใหม่ในการเข้าสู่ระบบครั้งถัดไป", "success");
 }
 
+function getTabVisibility() {
+  const adminFlag = isAdmin();
+  const managerFlag = isMonitoringManager();
+  const userFlag = isRegularUser();
+  return {
+    dashboard: true,
+    schedule: adminFlag || managerFlag || userFlag,
+    leave: adminFlag,
+    ot: adminFlag,
+    approvals: adminFlag,
+    employees: adminFlag,
+    policy: adminFlag || userFlag,
+    reports: adminFlag
+  };
+}
+
 function applyRolePermissions() {
   const adminFlag = isAdmin();
   const managerFlag = isMonitoringManager();
@@ -2616,16 +2632,8 @@ function applyRolePermissions() {
   });
 
   // ทุก user (Admin, Monitoring Manager, User) สามารถดูหน้า dashboard ได้
-  const tabVisibility = {
-    dashboard: true,
-    schedule: adminFlag || managerFlag || userFlag,
-    leave: adminFlag,
-    ot: adminFlag || userFlag,
-    approvals: adminFlag,
-    employees: adminFlag,
-    policy: adminFlag || userFlag,
-    reports: adminFlag
-  };
+  // สิทธิ์ User เห็นเฉพาะ: 1. Dashboard, 2. ตารางการทำงาน, 7. กติกา BQC & ลงนามรับทราบ
+  const tabVisibility = getTabVisibility();
 
   Object.entries(tabVisibility).forEach(([tabKey, visible]) => {
     const tabBtn = document.getElementById(`tab-${tabKey}`);
@@ -2764,6 +2772,10 @@ function calcHoursDiff(startStr, endStr) {
 
 // ==================== 4. NAVIGATION & GLOBAL CONTROLS ====================
 function switchTab(tabName) {
+  if (state.currentUser && getTabVisibility()[tabName] === false) {
+    showToast("สิทธิ์ของคุณไม่สามารถเข้าหน้านี้ได้", "error");
+    tabName = "dashboard";
+  }
   if (tabName === "dashboard") dashAnimPending = true;
   document.querySelectorAll(".view-section").forEach(el => el.classList.add("hidden"));
   const targetSection = document.getElementById(`view-${tabName}`);
@@ -3210,7 +3222,7 @@ function renderDashHero(ctx) {
           🔔 ตรวจคำขอรออนุมัติ${pendingLeaves > 0 ? ` (${pendingLeaves})` : ""}
         </button>
         <button type="button" onclick="switchTab('schedule')" class="dash-btn dash-glass hover:bg-white/15 text-white text-xs font-semibold px-3.5 py-2.5 rounded-xl text-left">📅 เปิดตารางการทำงาน</button>
-        <button type="button" onclick="switchTab('ot')" class="dash-btn dash-glass hover:bg-white/15 text-white text-xs font-semibold px-3.5 py-2.5 rounded-xl text-left">⏱️ จัดการ OT</button>
+        <button type="button" onclick="switchTab('ot')" class="role-admin dash-btn dash-glass hover:bg-white/15 text-white text-xs font-semibold px-3.5 py-2.5 rounded-xl text-left">⏱️ จัดการ OT</button>
         ${ackCount < total ? `<button type="button" onclick="switchTab('policy')" class="dash-btn dash-glass hover:bg-white/15 text-white text-xs font-semibold px-3.5 py-2.5 rounded-xl text-left">✍️ ไปหน้าลงนาม (ค้าง ${total - ackCount})</button>` : ""}
       </div>
     </div>`;
