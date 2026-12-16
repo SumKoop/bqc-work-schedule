@@ -379,6 +379,33 @@
   <div id="toastContainer" class="fixed bottom-4 right-4 z-[100] flex flex-col gap-2 pointer-events-none no-print"></div>
 
   <!-- Login Overlay Screen -->
+  <!-- หน้าจอแจ้งบัญชีถูกล็อก -->
+  <div id="accountLockedScreen" class="fixed inset-0 bg-slate-900/95 backdrop-blur-sm z-[95] hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl text-center space-y-4 lock-card-in">
+      <div class="relative mx-auto w-44 h-44">
+        <div class="absolute inset-0 rounded-full bg-rose-200 lock-ring"></div>
+        <img src="data:image/jpeg;base64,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" alt="บัญชีถูกล็อก" class="relative w-44 h-44 rounded-full object-cover border-4 border-white shadow-lg lock-img-anim">
+        <span class="absolute -bottom-1 -right-1 w-14 h-14 rounded-full bg-rose-600 text-white text-2xl flex items-center justify-center shadow-lg border-4 border-white lock-badge-anim">🔒</span>
+      </div>
+      <h2 class="text-xl font-extrabold text-rose-700">บัญชีของคุณถูกล็อกชั่วคราว</h2>
+      <p class="text-sm text-slate-700 leading-relaxed">บัญชีนี้ถูกล็อกโดยผู้ดูแลระบบ ทำให้ไม่สามารถเข้าสู่ระบบหรือใช้งานฟังก์ชันต่าง ๆ ได้ในขณะนี้</p>
+      <p class="text-sm font-bold text-slate-800">กรุณาติดต่อผู้ดูแลระบบเพื่อดำเนินการปลดล็อกบัญชี</p>
+      <div id="accountLockedWho" class="text-xs text-slate-500"></div>
+      <button onclick="closeAccountLockedScreen()" class="w-full bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold py-2.5 rounded-xl">กลับไปหน้าเข้าสู่ระบบ</button>
+    </div>
+  </div>
+  <style>
+    @keyframes lockBob { 0%,100% { transform: translateY(0) rotate(0deg); } 25% { transform: translateY(-6px) rotate(-3deg); } 75% { transform: translateY(-3px) rotate(3deg); } }
+    @keyframes lockShake { 0%,100% { transform: rotate(0deg); } 20% { transform: rotate(-14deg); } 40% { transform: rotate(12deg); } 60% { transform: rotate(-8deg); } 80% { transform: rotate(6deg); } }
+    @keyframes lockRing { 0% { transform: scale(1); opacity: .7; } 100% { transform: scale(1.35); opacity: 0; } }
+    @keyframes lockCardIn { from { transform: translateY(16px) scale(.96); opacity: 0; } to { transform: none; opacity: 1; } }
+    .lock-img-anim { animation: lockBob 2.4s ease-in-out infinite; }
+    .lock-badge-anim { animation: lockShake 1.6s ease-in-out infinite; transform-origin: 50% 20%; }
+    .lock-ring { animation: lockRing 1.8s ease-out infinite; }
+    .lock-card-in { animation: lockCardIn .35s ease-out both; }
+    @media (prefers-reduced-motion: reduce) { .lock-img-anim, .lock-badge-anim, .lock-ring, .lock-card-in { animation: none; } }
+  </style>
+
   <div id="loginScreen" class="fixed inset-0 bg-slate-900/95 backdrop-blur-sm z-[90] flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 md:p-8 shadow-2xl space-y-5 border border-slate-200">
       <div class="text-center space-y-1.5">
@@ -446,6 +473,16 @@
             <option value="2026-12" class="text-slate-900">ธันวาคม 2026 (Dec 2026)</option>
             <option value="2027-01" class="text-slate-900">มกราคม 2027 (Jan 2027)</option>
             <option value="2027-02" class="text-slate-900">กุมภาพันธ์ 2027 (Feb 2027)</option>
+            <option value="2027-03" class="text-slate-900">มีนาคม 2027 (Mar 2027)</option>
+            <option value="2027-04" class="text-slate-900">เมษายน 2027 (Apr 2027)</option>
+            <option value="2027-05" class="text-slate-900">พฤษภาคม 2027 (May 2027)</option>
+            <option value="2027-06" class="text-slate-900">มิถุนายน 2027 (Jun 2027)</option>
+            <option value="2027-07" class="text-slate-900">กรกฎาคม 2027 (Jul 2027)</option>
+            <option value="2027-08" class="text-slate-900">สิงหาคม 2027 (Aug 2027)</option>
+            <option value="2027-09" class="text-slate-900">กันยายน 2027 (Sep 2027)</option>
+            <option value="2027-10" class="text-slate-900">ตุลาคม 2027 (Oct 2027)</option>
+            <option value="2027-11" class="text-slate-900">พฤศจิกายน 2027 (Nov 2027)</option>
+            <option value="2027-12" class="text-slate-900">ธันวาคม 2027 (Dec 2027)</option>
           </select>
         </div>
 
@@ -462,6 +499,14 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
           </svg>
           <span id="adminBellBadge" class="hidden absolute -top-1.5 -right-1.5 bg-rose-600 text-white text-[10px] font-extrabold px-1.5 py-0.2 rounded-full shadow animate-bounce">0</span>
+        </button>
+
+        <!-- Monitoring Manager Bell (เคสพิจารณาพิเศษ) -->
+        <button id="mmBellBtn" onclick="openMmCasesModal()" title="เคสพิจารณาพิเศษรออนุมัติ (Monitoring Manager)" style="display:none" class="relative bg-slate-800 hover:bg-slate-700 text-white p-2 rounded-xl border border-slate-700 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+          </svg>
+          <span id="mmBellBadge" class="hidden absolute -top-1.5 -right-1.5 bg-rose-600 text-white text-[10px] font-extrabold px-1.5 py-0.2 rounded-full shadow animate-bounce">0</span>
         </button>
 
         <!-- Current Logged-in User Info -->
@@ -483,6 +528,10 @@
 
         <button onclick="openQuickModal()" class="role-edit bg-emerald-600 hover:bg-emerald-500 text-white text-xs md:text-sm font-semibold px-3.5 py-2 rounded-xl shadow transition">
           + บันทึกด่วน
+        </button>
+
+        <button id="refreshDataBtn" onclick="refreshDataNow()" title="ดึงข้อมูลล่าสุดจากคลาวด์ (เห็นการแก้ไขของผู้ใช้คนอื่นทันที)" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold px-3 py-2 rounded-xl shadow transition">
+          🔄 รีเฟรช
         </button>
 
         <button onclick="handleLogout()" class="bg-rose-600/90 hover:bg-rose-600 text-white text-xs font-semibold px-3 py-2 rounded-xl transition">
@@ -512,6 +561,9 @@
   <!-- Main Content -->
   <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 py-5">
 
+    <!-- แจ้งเตือนค้างตามสิทธิ์ผู้ใช้ (ลงชื่อรับทราบ / เคสพิจารณาพิเศษ) -->
+    <div id="globalNoticeArea" class="space-y-2 mb-4 no-print hidden"></div>
+
     <!-- ==================== เมนูที่ 1: DASHBOARD ภาพรวม ==================== -->
     <section id="view-dashboard" class="view-section space-y-4">
       <div class="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 p-3 rounded-2xl flex flex-wrap items-center justify-between gap-3 shadow-sm no-print">
@@ -533,7 +585,7 @@
         <div class="flex flex-wrap items-center gap-2 no-print">
           <div class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-xl border shadow-sm">
             <label class="text-xs font-semibold text-slate-600">เลือกเดือน:</label>
-            <button type="button" class="month-nav-btn" onclick="shiftMonth(-1)" title="เดือนก่อนหน้า">‹</button><select id="dashMonthSelect" onchange="changeMonth(this.value)" class="border rounded-lg px-2 py-1 text-xs font-bold text-slate-800 bg-slate-50"><option value="2026-12">ธันวาคม 2026</option><option value="2027-01">มกราคม 2027</option><option value="2027-02">กุมภาพันธ์ 2027</option></select><button type="button" class="month-nav-btn" onclick="shiftMonth(1)" title="เดือนถัดไป">›</button><button type="button" class="month-nav-btn" onclick="goToCurrentMonth()">เดือนนี้</button>
+            <button type="button" class="month-nav-btn" onclick="shiftMonth(-1)" title="เดือนก่อนหน้า">‹</button><select id="dashMonthSelect" onchange="changeMonth(this.value)" class="border rounded-lg px-2 py-1 text-xs font-bold text-slate-800 bg-slate-50"><option value="2026-12">ธันวาคม 2026</option><option value="2027-01">มกราคม 2027</option><option value="2027-02">กุมภาพันธ์ 2027</option><option value="2027-03">มีนาคม 2027</option><option value="2027-04">เมษายน 2027</option><option value="2027-05">พฤษภาคม 2027</option><option value="2027-06">มิถุนายน 2027</option><option value="2027-07">กรกฎาคม 2027</option><option value="2027-08">สิงหาคม 2027</option><option value="2027-09">กันยายน 2027</option><option value="2027-10">ตุลาคม 2027</option><option value="2027-11">พฤศจิกายน 2027</option><option value="2027-12">ธันวาคม 2027</option></select><button type="button" class="month-nav-btn" onclick="shiftMonth(1)" title="เดือนถัดไป">›</button><button type="button" class="month-nav-btn" onclick="goToCurrentMonth()">เดือนนี้</button>
           </div>
           <div class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-xl border shadow-sm">
             <label class="text-xs font-semibold text-slate-600">วันที่ดูสถานะ:</label>
@@ -569,6 +621,17 @@
           <div>
             <h3 class="text-xs font-bold text-red-800">แจ้งเตือน: พบวันที่กำลังพลปฏิบัติงานต่ำกว่าเกณฑ์ขั้นต่ำ (<span id="alertMinTarget">7</span> คน)</h3>
             <div id="understaffDaysList" class="mt-1.5 flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alert Box: จำนวนคนลง OT ต่อวันต้องเท่ากับ 3 คน -->
+      <div id="otCountAlertBox" class="bg-red-50 border-l-4 border-red-500 p-3 rounded-r-xl shadow-sm hidden">
+        <div class="flex items-start gap-2.5">
+          <span class="text-red-600 font-bold text-base dash-blink">⚠️</span>
+          <div>
+            <h3 class="text-xs font-bold text-red-800">แจ้งเตือน: พบวันที่มีคนลง OT ไม่เท่ากับ <span id="otCountAlertTarget">3</span> คน (OT แต่ละวันต้องมี <span id="otCountAlertTarget2">3</span> คนเท่านั้น)</h3>
+            <div id="otCountDaysList" class="mt-1.5 flex flex-wrap gap-1.5"></div>
           </div>
         </div>
       </div>
@@ -810,7 +873,7 @@
         <div class="flex flex-wrap items-center gap-2 no-print">
           <div class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-xl border shadow-sm">
             <label class="text-xs font-semibold text-slate-600">เลือกเดือน:</label>
-            <button type="button" class="month-nav-btn" onclick="shiftMonth(-1)" title="เดือนก่อนหน้า">‹</button><select id="schedMonthSelect" onchange="changeMonth(this.value)" class="border rounded-lg px-2 py-1 text-xs font-bold text-slate-800 bg-slate-50"><option value="2026-12">ธันวาคม 2026</option><option value="2027-01">มกราคม 2027</option><option value="2027-02">กุมภาพันธ์ 2027</option></select><button type="button" class="month-nav-btn" onclick="shiftMonth(1)" title="เดือนถัดไป">›</button><button type="button" class="month-nav-btn" onclick="goToCurrentMonth()">เดือนนี้</button>
+            <button type="button" class="month-nav-btn" onclick="shiftMonth(-1)" title="เดือนก่อนหน้า">‹</button><select id="schedMonthSelect" onchange="changeMonth(this.value)" class="border rounded-lg px-2 py-1 text-xs font-bold text-slate-800 bg-slate-50"><option value="2026-12">ธันวาคม 2026</option><option value="2027-01">มกราคม 2027</option><option value="2027-02">กุมภาพันธ์ 2027</option><option value="2027-03">มีนาคม 2027</option><option value="2027-04">เมษายน 2027</option><option value="2027-05">พฤษภาคม 2027</option><option value="2027-06">มิถุนายน 2027</option><option value="2027-07">กรกฎาคม 2027</option><option value="2027-08">สิงหาคม 2027</option><option value="2027-09">กันยายน 2027</option><option value="2027-10">ตุลาคม 2027</option><option value="2027-11">พฤศจิกายน 2027</option><option value="2027-12">ธันวาคม 2027</option></select><button type="button" class="month-nav-btn" onclick="shiftMonth(1)" title="เดือนถัดไป">›</button><button type="button" class="month-nav-btn" onclick="goToCurrentMonth()">เดือนนี้</button>
           </div>
           <input type="search" id="schedSearchInput" oninput="renderScheduleMatrix()" placeholder="🔍 ค้นหาชื่อ / รหัส / ชื่อเล่น" class="border rounded-xl px-3 py-2 text-xs w-48 bg-white"><select id="teamFilterSelect" onchange="renderScheduleMatrix()" class="border rounded-xl px-3 py-2 text-xs font-semibold bg-slate-50">
             <option value="ALL">แสดงทุกทีม</option>
@@ -1005,6 +1068,17 @@
           </table>
         </div>
       </div>
+
+      <!-- เคสพิจารณาพิเศษที่ส่งถึง Monitoring Manager -->
+      <div class="bg-white p-4 rounded-2xl border shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
+          <div>
+            <h3 class="text-base font-bold text-slate-800">📨 เคสพิจารณาพิเศษที่ส่งถึง Monitoring Manager</h3>
+            <p class="text-xs text-slate-500">กดปุ่ม "📨 ส่งเคสพิจารณาพิเศษ" ในรายการด้านบน เพื่อส่งให้ Monitoring Manager พิจารณาอนุมัติ พร้อมระบุข้อกติกาที่ผิดและแนวทางการดำเนินการ</p>
+          </div>
+        </div>
+        <div id="specialCasesAdminList" class="space-y-2"></div>
+      </div>
     </section>
 
     <!-- ==================== เมนูที่ 6: จัดการข้อมูลพนักงาน & เพิ่ม User เข้าระบบ ==================== -->
@@ -1139,7 +1213,7 @@
       <!-- ข้อเสนอแนะเพิ่มเติม -->
       <div class="bg-white p-5 rounded-2xl border shadow-sm space-y-3">
         <h3 class="text-base font-bold text-slate-800">ร่วมแลกเปลี่ยนความคิดเห็น & ข้อเสนอแนะเพิ่มเติมสำหรับการบริหารวันลาและการทำงานร่วมกันในทีม</h3>
-        <div class="flex flex-col sm:flex-row gap-2">
+        <div id="feedbackFormRow" class="flex flex-col sm:flex-row gap-2">
           <select id="feedbackEmpSelect" class="border rounded-xl px-3 py-2 text-xs sm:w-56"></select>
           <input type="text" id="feedbackInput" placeholder="พิมพ์ข้อเสนอแนะหรือความคิดเห็นของสมาชิกในทีม..." class="flex-1 border rounded-xl px-3 py-2 text-xs">
           <button onclick="addTeamFeedback()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4 py-2 rounded-xl">ส่งข้อเสนอแนะ</button>
@@ -1224,7 +1298,6 @@
             <option value="ลาป่วย">ลาป่วย: แจ้งภายในวันใน War Room กลุ่มเขียว (@พี่โก) ให้ทันจัดคนทดแทน</option>
             <option value="ลากิจ">ลากิจ (แจ้งล่วงหน้า ≥ 15 วัน)</option>
             <option value="หยุดเดือนเกิด">หยุดเดือนเกิด</option>
-            <option value="ไม่ทำ OT">ไม่ทำ OT</option>
             <option value="อื่น ๆ">อื่น ๆ (ระบุหมายเหตุ)</option>
           </select>
         </div>
@@ -1253,13 +1326,14 @@
         </div>
         <div id="qmOtTimeBox" class="hidden grid grid-cols-2 gap-2 bg-amber-50 p-3 rounded-xl border border-amber-200">
           <div>
-            <label class="block text-xs text-amber-900">เวลาเริ่ม OT</label>
-            <input type="time" id="qmOtStart" value="18:30" class="w-full border rounded-lg px-2 py-1 text-xs">
+            <label class="block text-xs text-amber-900">เวลาเริ่ม OT <span class="text-red-600">*</span></label>
+            <input type="time" id="qmOtStart" value="" oninput="updateQmSaveState()" onchange="updateQmSaveState()" class="w-full border rounded-lg px-2 py-1 text-xs">
           </div>
           <div>
-            <label class="block text-xs text-amber-900">เวลาเลิก OT</label>
-            <input type="time" id="qmOtEnd" value="20:30" class="w-full border rounded-lg px-2 py-1 text-xs">
+            <label class="block text-xs text-amber-900">เวลาเลิก OT <span class="text-red-600">*</span></label>
+            <input type="time" id="qmOtEnd" value="" oninput="updateQmSaveState()" onchange="updateQmSaveState()" class="w-full border rounded-lg px-2 py-1 text-xs">
           </div>
+          <div id="qmOtTimeHint" class="hidden col-span-2 text-[11px] font-bold text-red-600">⚠️ กรุณาระบุเวลาเริ่ม และเวลาเลิก OT ให้ครบก่อนกดยืนยันและบันทึกข้อมูล</div>
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">4. หมายเหตุ / งานค้างที่ส่งมอบ</label>
@@ -1268,7 +1342,7 @@
       </div>
       <div class="flex justify-end gap-2 pt-2 border-t">
         <button onclick="closeModal('quickModal')" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">ยกเลิก / ปิด</button>
-        <button onclick="saveQuickModal()" class="px-4 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl">ยืนยันและบันทึกข้อมูล</button>
+        <button id="qmSaveBtn" onclick="saveQuickModal()" class="px-4 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl">ยืนยันและบันทึกข้อมูล</button>
       </div>
     </div>
   </div>
@@ -1628,6 +1702,55 @@
     </div>
   </div>
 
+  <!-- Special Case Modal (Admin → Monitoring Manager) -->
+  <div id="specialCaseModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-3 max-h-[92vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 class="font-bold text-slate-800 text-base">📨 ส่งเคสพิจารณาพิเศษถึง Monitoring Manager</h3>
+        <button onclick="closeModal('specialCaseModal')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <div class="p-3 rounded-xl bg-slate-50 border space-y-1 text-xs">
+        <div id="scDateText" class="font-bold text-blue-800 text-sm"></div>
+        <div id="scEmpText" class="font-bold text-slate-800"></div>
+        <div>ประเภทคำขอ: <b id="scTypeText"></b></div>
+        <div id="scNoteText" class="text-slate-600"></div>
+      </div>
+      <div class="space-y-1">
+        <label class="block text-xs font-semibold text-slate-700">ผิดกติกา BQC ข้อไหน</label>
+        <select id="scRuleSelect" onchange="onSpecialCaseRuleChange()" class="w-full border rounded-xl px-3 py-2 text-xs"></select>
+        <input type="text" id="scRuleCustom" placeholder="ระบุข้อกติกาที่ผิด" class="hidden w-full border rounded-xl px-3 py-2 text-xs">
+        <input type="text" id="scRuleDetail" placeholder="รายละเอียดเพิ่มเติม เช่น (วันที่แจ้งล่วงหน้าก่อนวันลา 1 วัน)" class="w-full border rounded-xl px-3 py-2 text-xs">
+      </div>
+      <div class="space-y-1">
+        <label class="block text-xs font-semibold text-slate-700">แนวทางการดำเนินการ / กำหนดโทษ (ตามหัวข้อนั้น ๆ)</label>
+        <select id="scPenaltySelect" onchange="onSpecialCasePenaltyChange()" class="w-full border rounded-xl px-3 py-2 text-xs"></select>
+        <input type="text" id="scPenaltyCustom" placeholder="ระบุแนวทางการดำเนินการ / กำหนดโทษ" class="hidden w-full border rounded-xl px-3 py-2 text-xs">
+      </div>
+      <div class="space-y-1">
+        <label class="block text-xs font-semibold text-slate-700">ความคิดเห็น Admin</label>
+        <textarea id="scAdminComment" rows="3" placeholder="พิมพ์ความคิดเห็นของ Admin..." class="w-full border rounded-xl px-3 py-2 text-xs"></textarea>
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t">
+        <button onclick="closeModal('specialCaseModal')" class="px-4 py-2 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl">ยกเลิก</button>
+        <button onclick="submitSpecialCase()" class="px-4 py-2 text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl">📨 ส่งถึง Monitoring Manager</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Monitoring Manager: เคสพิจารณาพิเศษ -->
+  <div id="mmCasesModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-5 shadow-2xl space-y-3 max-h-[92vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 class="font-bold text-slate-800 text-base">📨 เคสพิจารณาพิเศษจาก Admin</h3>
+        <button onclick="closeModal('mmCasesModal')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <div class="text-xs font-bold text-amber-800">รออนุมัติ</div>
+      <div id="mmCasesPending" class="space-y-2"></div>
+      <div class="text-xs font-bold text-slate-600 pt-2 border-t">ประวัติการพิจารณา</div>
+      <div id="mmCasesDone" class="space-y-2"></div>
+    </div>
+  </div>
+
   <!-- Form Edit Modal (Admin: แก้ไขข้อความ/ตัวเลขในแบบฟอร์ม OT และแบบฟอร์มเบิกวันเสาร์) -->
   <div id="formEditModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-3">
@@ -1817,6 +1940,23 @@ const SEED_SCHEDULES = {
   }
 };
 
+// รายการเดือนทั้งหมดในระบบ (ธ.ค. 2026 – ธ.ค. 2027)
+function listSystemMonthKeys() {
+  const out = [];
+  let y = 2026, m = 12;
+  while (y < 2027 || (y === 2027 && m <= 12)) {
+    out.push(`${y}-${String(m).padStart(2, "0")}`);
+    m++;
+    if (m > 12) { m = 1; y++; }
+  }
+  return out;
+}
+function buildEmptyAckMap() {
+  const out = {};
+  listSystemMonthKeys().forEach(k => { out[k] = {}; });
+  return out;
+}
+
 function buildDefaultSharedData() {
   const schedules = {};
   for (const [mKey, empMap] of Object.entries(SEED_SCHEDULES)) {
@@ -1844,8 +1984,9 @@ function buildDefaultSharedData() {
     otEndRule: "20:30",
     employees: JSON.parse(JSON.stringify(DEFAULT_EMPLOYEES)),
     schedules,
-    acknowledgements: { "2026-12": {}, "2027-01": {}, "2027-02": {} },
+    acknowledgements: buildEmptyAckMap(),
     passwordResetRequests: [],
+    specialCases: [],
     feedbacks: [
       { emp: "ดุ๊ก (Senior BQC)", time: "14/12/2569 15:00", text: "ขอให้ทุกคนตรวจสอบจำนวนกำลังพลในแต่ละวันก่อนลงวันลาพักร้อน และแจ้งในกลุ่ม War Room กลุ่มเขียว (@พี่โก) ล่วงหน้า 15 วัน" }
     ],
@@ -1854,11 +1995,18 @@ function buildDefaultSharedData() {
 }
 
 // ==================== 1.5 ADVANCE LEAVE POLICY EVALUATION ====================
+const OT_REQUIRED_PER_DAY = 3;   // จำนวนคนลง OT ต่อวันต้องเท่ากับ 3 คนเท่านั้น
+
 const LEAVE_ADVANCE_RULES = {
   "พักร้อน": 15,
   "ลากิจ": 15,
   "วันหยุดพิเศษ": 3
 };
+
+function todayIsoDate() {
+  const n = new Date();
+  return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`;
+}
 
 function getTodayDateOnly() {
   const now = new Date();
@@ -1978,6 +2126,38 @@ function updateAutoSaveBadge(statusText, isSaving = false) {
   }
 }
 
+// นำข้อมูลจากคลาวด์มาใช้ (ใช้ทั้งการซิงก์เรียลไทม์และปุ่มรีเฟรช)
+function applyRemoteData(remote) {
+  state.adminPassword = remote.adminPassword || "admin1234";
+  state.minStaffPerDay = remote.minStaffPerDay || 7;
+  state.otEndRule = remote.otEndRule || "20:30";
+  state.employees = remote.employees || JSON.parse(JSON.stringify(DEFAULT_EMPLOYEES));
+  state.schedules = remote.schedules || {};
+  state.acknowledgements = remote.acknowledgements || buildEmptyAckMap();
+  state.passwordResetRequests = remote.passwordResetRequests || [];
+  state.feedbacks = remote.feedbacks || [];
+  state.auditLogs = remote.auditLogs || [];
+  state.customLabels = remote.customLabels || {};
+  state.specialCases = remote.specialCases || [];
+
+  state.employees.forEach(e => {
+    if (!e.password) e.password = e.id;
+    if (!e.sysRole || e.sysRole === "Employee") {
+      e.sysRole = e.id === "1190067" ? "Admin" : (e.id === "MGR001" ? "Monitoring Manager" : "User");
+    }
+    if (e.hasSystemUser === undefined) e.hasSystemUser = true;
+  });
+
+  saveLocalFallback(remote);
+  setCloudStatus(true, "คลาวด์เรียลไทม์ออนไลน์");
+  updateAdminBellBadge();
+  if (state.currentUser) {
+    if (enforceAccountLock()) return;
+    updateAuthUI();
+    renderAll();
+  }
+}
+
 async function initCloudDatabase() {
   loadLocalFallback();
   try {
@@ -2028,33 +2208,7 @@ async function initCloudDatabase() {
       docRef,
       (docSnap) => {
         if (docSnap.exists()) {
-          const remote = docSnap.data();
-          state.adminPassword = remote.adminPassword || "admin1234";
-          state.minStaffPerDay = remote.minStaffPerDay || 7;
-          state.otEndRule = remote.otEndRule || "20:30";
-          state.employees = remote.employees || JSON.parse(JSON.stringify(DEFAULT_EMPLOYEES));
-          state.schedules = remote.schedules || {};
-          state.acknowledgements = remote.acknowledgements || { "2026-12": {}, "2027-01": {}, "2027-02": {} };
-          state.passwordResetRequests = remote.passwordResetRequests || [];
-          state.feedbacks = remote.feedbacks || [];
-          state.auditLogs = remote.auditLogs || [];
-          state.customLabels = remote.customLabels || {};
-
-          state.employees.forEach(e => {
-            if (!e.password) e.password = e.id;
-            if (!e.sysRole || e.sysRole === "Employee") {
-              e.sysRole = e.id === "1190067" ? "Admin" : (e.id === "MGR001" ? "Monitoring Manager" : "User");
-            }
-            if (e.hasSystemUser === undefined) e.hasSystemUser = true;
-          });
-
-          saveLocalFallback(remote);
-          setCloudStatus(true, "คลาวด์เรียลไทม์ออนไลน์");
-          updateAdminBellBadge();
-          if (state.currentUser) {
-            updateAuthUI();
-            renderAll();
-          }
+          applyRemoteData(docSnap.data());
         }
       },
       (err) => {
@@ -2083,6 +2237,7 @@ async function saveState() {
     feedbacks: state.feedbacks,
     auditLogs: state.auditLogs,
     customLabels: state.customLabels || {},
+    specialCases: state.specialCases || [],
     updatedAt: new Date().toISOString()
   };
   saveLocalFallback(payload);
@@ -2536,6 +2691,10 @@ function handleLogin(event) {
   if (inputPass !== validPass) {
     return showToast("รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง", "error");
   }
+  if (emp.locked) {
+    showAccountLockedScreen(emp);
+    return;
+  }
 
   saveOrClearRememberedCredentials(inputId, inputPass, remember);
   const normalizedRole = emp.sysRole === "Employee" ? "User" : (emp.sysRole || "User");
@@ -2546,6 +2705,76 @@ function handleLogin(event) {
     role: normalizedRole
   };
   finishLogin();
+}
+
+// ==================== ล็อกบัญชีผู้ใช้ (Admin) ====================
+function showAccountLockedScreen(emp) {
+  const el = document.getElementById("accountLockedScreen");
+  const who = document.getElementById("accountLockedWho");
+  if (who) who.textContent = emp ? `บัญชี: ${emp.nickname || ""} (${emp.id})${emp.lockedAt ? ` • ล็อกเมื่อ ${emp.lockedAt}` : ""}` : "";
+  if (el) { el.classList.remove("hidden"); el.classList.add("flex"); }
+}
+function closeAccountLockedScreen() {
+  const el = document.getElementById("accountLockedScreen");
+  if (el) { el.classList.add("hidden"); el.classList.remove("flex"); }
+}
+// ถ้าผู้ใช้ที่ล็อกอินอยู่ถูกล็อก ให้ออกจากระบบทันทีและแสดงข้อความแจ้ง
+function enforceAccountLock() {
+  if (!state.currentUser || state.currentUser.id === "admin") return false;
+  const emp = state.employees.find(e => e.id === state.currentUser.id);
+  if (!emp || !emp.locked) return false;
+  state.currentUser = null;
+  updateAuthUI();
+  showAccountLockedScreen(emp);
+  return true;
+}
+function toggleEmployeeLock(idx) {
+  if (!isAdmin()) return showToast("เฉพาะ Admin เท่านั้นที่ล็อก / ปลดล็อกบัญชีได้", "error");
+  const emp = state.employees[idx];
+  if (!emp) return;
+  if (state.currentUser && emp.id === state.currentUser.id) return showToast("ไม่สามารถล็อกบัญชีของตนเองได้", "warning");
+  const willLock = !emp.locked;
+  showCustomConfirm(
+    willLock ? "ยืนยันการล็อกบัญชีผู้ใช้" : "ยืนยันการปลดล็อกบัญชีผู้ใช้",
+    willLock
+      ? `ต้องการล็อกบัญชีของ ${emp.nickname} (${emp.id}) ใช่หรือไม่?\nผู้ใช้นี้จะไม่สามารถเข้าสู่ระบบหรือใช้งานฟังก์ชันใด ๆ ได้จนกว่าจะปลดล็อก`
+      : `ต้องการปลดล็อกบัญชีของ ${emp.nickname} (${emp.id}) ใช่หรือไม่?`,
+    () => {
+      emp.locked = willLock;
+      emp.lockedAt = willLock ? new Date().toLocaleString("th-TH") : "";
+      addLog(`${willLock ? "ล็อก" : "ปลดล็อก"}บัญชีผู้ใช้ ${emp.nickname} (${emp.id})`);
+      saveState();
+      renderAll();
+      showToast(willLock ? `ล็อกบัญชี ${emp.nickname} เรียบร้อยแล้ว` : `ปลดล็อกบัญชี ${emp.nickname} เรียบร้อยแล้ว`, willLock ? "warning" : "success");
+    }
+  );
+}
+
+// ==================== รีเฟรชข้อมูลล่าสุด ====================
+async function refreshDataNow() {
+  const btn = document.getElementById("refreshDataBtn");
+  if (btn) { btn.disabled = true; btn.classList.add("opacity-60"); }
+  const keepMonth = state.currentMonth;
+  try {
+    if (db) {
+      const snap = await getDoc(getSharedDocRef());
+      if (snap.exists()) applyRemoteData(snap.data());
+    } else {
+      const keepUser = state.currentUser;
+      loadLocalFallback();
+      state.currentUser = keepUser;
+      state.currentMonth = keepMonth;
+      if (!enforceAccountLock()) { updateAuthUI(); renderAll(); }
+    }
+    state.currentMonth = keepMonth;
+    if (state.currentUser) renderAll();
+    showToast("รีเฟรชข้อมูลล่าสุดเรียบร้อยแล้ว", "success");
+  } catch (err) {
+    console.warn("Refresh failed:", err);
+    showToast("รีเฟรชข้อมูลไม่สำเร็จ กรุณาลองใหม่อีกครั้ง", "error");
+  } finally {
+    if (btn) { btn.disabled = false; btn.classList.remove("opacity-60"); }
+  }
 }
 
 function finishLogin() {
@@ -2559,6 +2788,12 @@ function finishLogin() {
   // ทุก user สามารถเข้าดูหน้า dashboard ได้ทันทีหลังเข้าสู่ระบบ
   switchTab("dashboard");
   showToast(`ยินดีต้อนรับคุณ ${state.currentUser.nickname} (${getUserRole()})`, "success");
+  if (isRegularUser() && getPendingAckMonthsForUser(state.currentUser.id).length > 0) {
+    setTimeout(() => showToast("🔔 กรุณาลงชื่อรับทราบตารางการทำงาน (ดูแถบแจ้งเตือนด้านบน)", "warning"), 1200);
+  }
+  if (isMonitoringManager() && (state.specialCases || []).some(c => c.status === "pending")) {
+    setTimeout(() => showToast("📨 มีเคสพิจารณาพิเศษรอการอนุมัติ", "warning"), 1200);
+  }
 }
 
 function handleLogout() {
@@ -2638,7 +2873,7 @@ function getTabVisibility() {
     ot: adminFlag,
     approvals: adminFlag,
     employees: adminFlag,
-    policy: adminFlag || userFlag,
+    policy: adminFlag || managerFlag || userFlag,
     reports: adminFlag
   };
 }
@@ -2668,8 +2903,12 @@ function applyRolePermissions() {
 
   const dashGoPolicyBtn = document.getElementById("dashGoPolicyBtn");
   if (dashGoPolicyBtn) {
-    dashGoPolicyBtn.style.display = managerFlag ? "none" : "";
+    dashGoPolicyBtn.style.display = "";
   }
+  const feedbackFormRow = document.getElementById("feedbackFormRow");
+  if (feedbackFormRow) feedbackFormRow.style.display = managerFlag ? "none" : "";
+  const mmBell = document.getElementById("mmBellBtn");
+  if (mmBell) mmBell.style.display = managerFlag ? "" : "none";
 
   const minStaffEl = document.getElementById("minStaffInput");
   if (minStaffEl) minStaffEl.disabled = !adminFlag;
@@ -2688,11 +2927,11 @@ function showCustomConfirm(title, message, onConfirm) {
 }
 
 // ==================== 3. HELPERS ====================
-const THAI_MONTHS = {
-  "2026-12": "ธันวาคม 2026",
-  "2027-01": "มกราคม 2027",
-  "2027-02": "กุมภาพันธ์ 2027"
-};
+// เดือนในระบบ: ธันวาคม 2026 – ธันวาคม 2027
+const THAI_MONTHS = Object.fromEntries(listSystemMonthKeys().map(k => {
+  const [y, m] = k.split("-").map(Number);
+  return [k, `${["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"][m - 1]} ${y}`];
+}));
 const DAY_NAMES_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const DAY_NAMES_TH = ["อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์"];
 const TEAM_SORT_ORDER = { "ทีม A": 1, "ทีม B": 2, "สำรอง": 3 };
@@ -3089,6 +3328,70 @@ document.addEventListener("click", ev => {
   openFormEditor(el.dataset.feKey, el.dataset.feDefault || "");
 });
 
+// ==================== แจ้งเตือนค้าง (ลงชื่อรับทราบทุกวันที่ 25 / เคสพิจารณาพิเศษ) ====================
+// ตั้งแต่วันที่ 25 ของเดือน ระบบเตือน User ให้ลงชื่อรับทราบตารางของเดือนถัดไป
+// และเตือนค้างไว้ (รวมถึงตลอดเดือนนั้น) จนกว่าจะกดลงชื่อรับทราบ
+function getPendingAckMonthsForUser(empId) {
+  const today = getTodayDateOnly();
+  return listSystemMonthKeys().filter(mKey => {
+    const [y, m] = mKey.split("-").map(Number);
+    const remindFrom = new Date(y, m - 2, 25);
+    const monthEnd = new Date(y, m, 0);
+    return today >= remindFrom && today <= monthEnd && !isEmployeeAcknowledged(mKey, empId);
+  });
+}
+function goToAcknowledge(mKey) {
+  changeMonth(mKey);
+  switchTab("schedule");
+  const search = document.getElementById("schedSearchInput");
+  if (search && state.currentUser) { search.value = state.currentUser.id; renderScheduleMatrix(); }
+}
+function renderGlobalNotices() {
+  const area = document.getElementById("globalNoticeArea");
+  if (!area) return;
+  const parts = [];
+  if (state.currentUser && isRegularUser()) {
+    getPendingAckMonthsForUser(state.currentUser.id).forEach(mKey => {
+      parts.push(`
+        <div class="bg-red-50 border-l-4 border-red-500 p-3 rounded-r-xl shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-start gap-2.5">
+            <span class="text-red-600 font-bold text-base dash-blink">🔔</span>
+            <div>
+              <h3 class="text-xs md:text-sm font-bold text-red-800">แจ้งเตือน: กรุณาลงชื่อรับทราบตารางการทำงานประจำเดือน ${THAI_MONTHS[mKey] || mKey}</h3>
+              <p class="text-[11px] text-red-700 mt-0.5">ไปที่หน้า 2. ตารางการทำงาน (ทีม A/B) แล้วกด "✍️ ลงชื่อรับทราบ" ในแถวของคุณ • การแจ้งเตือนนี้จะแสดงค้างไว้จนกว่าจะลงชื่อรับทราบ</p>
+            </div>
+          </div>
+          <button onclick="goToAcknowledge('${mKey}')" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm whitespace-nowrap">✍️ ไปลงชื่อรับทราบ</button>
+        </div>`);
+    });
+  }
+  if (state.currentUser && isMonitoringManager()) {
+    const pendingCases = (state.specialCases || []).filter(c => c.status === "pending").length;
+    if (pendingCases > 0) {
+      parts.push(`
+        <div class="bg-amber-50 border-l-4 border-amber-500 p-3 rounded-r-xl shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-start gap-2.5">
+            <span class="text-amber-600 font-bold text-base dash-blink">📨</span>
+            <div>
+              <h3 class="text-xs md:text-sm font-bold text-amber-900">มีเคสพิจารณาพิเศษจาก Admin รอการอนุมัติ ${pendingCases} รายการ</h3>
+              <p class="text-[11px] text-amber-800 mt-0.5">กรุณาตรวจสอบรายละเอียด ข้อกติกาที่ผิด และแนวทางการดำเนินการ แล้วกดอนุมัติหรือไม่อนุมัติ</p>
+            </div>
+          </div>
+          <button onclick="openMmCasesModal()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm whitespace-nowrap">เปิดดูเคสพิจารณาพิเศษ</button>
+        </div>`);
+    }
+  }
+  area.innerHTML = parts.join("");
+  area.classList.toggle("hidden", parts.length === 0);
+
+  const mmBadge = document.getElementById("mmBellBadge");
+  if (mmBadge) {
+    const n = (state.specialCases || []).filter(c => c.status === "pending").length;
+    mmBadge.textContent = n;
+    mmBadge.classList.toggle("hidden", !(n > 0 && isMonitoringManager()));
+  }
+}
+
 function renderAll() {
   const mText = THAI_MONTHS[state.currentMonth] || state.currentMonth;
   document.querySelectorAll(".repMonthText").forEach(el => el.textContent = mText);
@@ -3111,6 +3414,7 @@ function renderAll() {
   renderReportsView();
   applyCustomLabels();
   applyRolePermissions();
+  renderGlobalNotices();
 }
 
 // ==================== 5. RENDER DASHBOARD ====================
@@ -3561,6 +3865,30 @@ function renderDashboard() {
     }
   }
 
+  // แจ้งเตือนวันที่มีคนลง OT น้อยกว่าหรือมากกว่า 3 คน
+  const otAlertBox = document.getElementById("otCountAlertBox");
+  if (otAlertBox) {
+    const otIssues = [];
+    for (let d = 1; d <= daysCount; d++) {
+      let n = 0;
+      activeEmps.forEach(e => {
+        const c = getCellData(mKey, e.id, d);
+        if (c.ot || c.s === "OT") n++;
+      });
+      if (n !== OT_REQUIRED_PER_DAY) otIssues.push({ d, n, dow: getDayOfWeek(mKey, d) });
+    }
+    if (otIssues.length > 0) {
+      otAlertBox.classList.remove("hidden");
+      document.getElementById("otCountAlertTarget").textContent = OT_REQUIRED_PER_DAY;
+      document.getElementById("otCountAlertTarget2").textContent = OT_REQUIRED_PER_DAY;
+      document.getElementById("otCountDaysList").innerHTML = otIssues.map(u =>
+        `<button type="button" onclick="selectDashDay(${u.d})" class="dash-chip-day text-[11px] font-semibold bg-red-100 text-red-800 border border-red-200 rounded-full px-2.5 py-0.5">วันที่ ${u.d} (${DAY_NAMES_EN[u.dow]}) • OT ${u.n} คน (${u.n < OT_REQUIRED_PER_DAY ? `ขาด ${OT_REQUIRED_PER_DAY - u.n}` : `เกิน ${u.n - OT_REQUIRED_PER_DAY}`})</button>`
+      ).join("");
+    } else {
+      otAlertBox.classList.add("hidden");
+    }
+  }
+
   const renderTeamSideCard = (title, badgeCls, borderCls, members, extraBackup = [], cardIdx = 0) => {
     const workingCount = members.filter(m => isWorkingStatus(getCellData(mKey, m.id, activeDay).s)).length;
     const tPct = members.length ? Math.round((workingCount / members.length) * 100) : 0;
@@ -3714,6 +4042,7 @@ function renderDashboard() {
     if (heroPhoto) { heroPhoto.classList.remove("dash-photo-in"); void heroPhoto.offsetWidth; heroPhoto.classList.add("dash-photo-in"); }
     dashReplayIn(document.getElementById("dashTimeline"), 1);
     dashReplayIn(document.getElementById("understaffAlertBox"), 2);
+    dashReplayIn(document.getElementById("otCountAlertBox"), 2);
     dashReplayIn(document.getElementById("dashBottomGrid"), 9);
     dashReplayIn(document.getElementById("dashLeaveBreakdown") && document.getElementById("dashLeaveBreakdown").parentElement, 10);
   }
@@ -4484,6 +4813,7 @@ function updateApprovalBadges(pendingCount) {
 
 function renderApprovalsView() {
   const mKey = state.currentMonth;
+  renderSpecialCasesAdminList();
   const labelEl = document.getElementById("approvalMonthLabel");
   if (labelEl) labelEl.textContent = THAI_MONTHS[mKey] || mKey;
 
@@ -4573,11 +4903,242 @@ function renderApprovalsView() {
                 ✕ ไม่อนุมัติ
               </button>
             </div>
+            ${isPending ? (findPendingSpecialCase(mKey, r.empId, r.day)
+              ? `<div class="mt-1.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-800 border border-indigo-200">📨 ส่งเคสพิเศษแล้ว • รอ Monitoring Manager</span></div>`
+              : `<div class="mt-1.5"><button onclick="openSpecialCaseModal('${r.empId}', ${r.day})" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold shadow-sm transition">📨 ส่งเคสพิจารณาพิเศษ</button></div>`) : ""}
           ` : '<span class="text-xs text-slate-400">-</span>'}
         </td>
       </tr>
     `;
   }).join("");
+}
+
+// ==================== เคสพิจารณาพิเศษ (Admin → Monitoring Manager) ====================
+const SPECIAL_CASE_RULES = [
+  { key: "r1", text: "1. ลาพักร้อน / ลากิจ • แจ้งล่วงหน้า น้อยกว่า 15 วัน" },
+  { key: "r2", text: "2. วันหยุดพิเศษ • แจ้งล่วงหน้า น้อยกว่า 3 วัน" },
+  { key: "r3", text: "3. ลาป่วย • ไม่แจ้งภายในวันใน War Room กลุ่มเขียว (@พี่โก) ให้ทันจัดคนทดแทน" },
+  { key: "r4", text: "4. วันเสาร์ & การทำ OT • ไม่เป็นไปตามกำหนด (2 เสาร์ต่อคน / OT ใกล้เคียงกัน)" },
+  { key: "other", text: "อื่น ๆ (ระบุเอง)" }
+];
+const SPECIAL_CASE_PENALTIES = [
+  { key: "p1", text: "ลาพักร้อนโดยไม่แจ้งล่วงหน้าทั้งที่ไม่มีเหตุฉุกเฉิน → ตักเตือน" },
+  { key: "p2", text: "ไม่แจ้งการลาป่วยจนไม่สามารถจัดคนทดแทนได้ทั้งที่สามารถแจ้งได้ → ตักเตือนตามข้อเท็จจริง" },
+  { key: "p3", text: "หยุดงานโดยไม่ได้รับอนุมัติและไม่มีเหตุอันสมควร → ตรวจสอบและพิจารณาทางวินัย" },
+  { key: "p4", text: "ใช้เอกสารปลอมเพื่อขอลา → พิจารณาโทษทางวินัย" },
+  { key: "p5", text: "ละทิ้งหน้าที่ติดต่อกัน 3 วันทำงานโดยไม่มีเหตุอันสมควร → พิจารณาตามกฎบริษัท" },
+  { key: "other", text: "อื่น ๆ (ระบุเอง)" }
+];
+let specialCaseDraft = null;
+
+function scEsc(s) {
+  return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function findPendingSpecialCase(mKey, empId, day) {
+  return (state.specialCases || []).find(c => c.mKey === mKey && c.empId === empId && c.day === day && c.status === "pending");
+}
+function defaultSpecialCaseRule(statusRaw, isOt) {
+  if (statusRaw === "พักร้อน" || statusRaw === "ลากิจ") return "r1";
+  if (statusRaw === "วันหยุดพิเศษ") return "r2";
+  if (statusRaw === "ลาป่วย") return "r3";
+  if (isOt) return "r4";
+  return "other";
+}
+function defaultSpecialCasePenalty(ruleKey) {
+  if (ruleKey === "r1" || ruleKey === "r2") return "p1";
+  if (ruleKey === "r3") return "p2";
+  return "other";
+}
+// วันที่แจ้งล่วงหน้าก่อนวันลา (คำนวณจากวันที่บันทึกคำขอในระบบ ถ้ามี)
+function specialCaseAdvanceDetail(mKey, day, cell) {
+  if (!cell || !cell.requestedAt) return "";
+  const [ry, rm, rd] = cell.requestedAt.split("-").map(Number);
+  const req = new Date(ry, rm - 1, rd);
+  const target = getTargetDateFromMonthDay(mKey, day);
+  const diff = Math.round((target.getTime() - req.getTime()) / 86400000);
+  return `(วันที่แจ้งล่วงหน้าก่อนวันลา ${diff} วัน)`;
+}
+function openSpecialCaseModal(empId, day) {
+  if (!isAdmin()) return showToast("เฉพาะ Admin เท่านั้นที่ส่งเคสพิจารณาพิเศษได้", "error");
+  const mKey = state.currentMonth;
+  const emp = state.employees.find(e => e.id === empId);
+  const c = getCellData(mKey, empId, day);
+  const isOt = !!(c.ot || c.s === "OT");
+  const statusLabel = isOt && c.s !== "OT" ? `${c.s} + OT` : (isOt ? "ทำงาน(OT)" : c.s);
+  specialCaseDraft = { mKey, empId, day, statusLabel, statusRaw: c.s, isOt };
+
+  document.getElementById("scDateText").textContent = `วันที่ ${day} (${DAY_NAMES_TH[getDayOfWeek(mKey, day)]}) ${THAI_MONTHS[mKey] || mKey}`;
+  document.getElementById("scEmpText").textContent = emp ? `${emp.name} (${emp.nickname}) ${emp.team || ""} ${emp.id}` : empId;
+  document.getElementById("scTypeText").textContent = statusLabel;
+  document.getElementById("scNoteText").textContent = c.note ? `หมายเหตุ/เหตุผลของพนักงาน: ${c.note}` : "";
+
+  const ruleKey = defaultSpecialCaseRule(c.s, isOt);
+  const ruleSel = document.getElementById("scRuleSelect");
+  ruleSel.innerHTML = SPECIAL_CASE_RULES.map(r => `<option value="${r.key}">${scEsc(r.text)}</option>`).join("");
+  ruleSel.value = ruleKey;
+  document.getElementById("scRuleDetail").value = specialCaseAdvanceDetail(mKey, day, c);
+
+  const penSel = document.getElementById("scPenaltySelect");
+  penSel.innerHTML = SPECIAL_CASE_PENALTIES.map(p => `<option value="${p.key}">${scEsc(p.text)}</option>`).join("");
+  penSel.value = defaultSpecialCasePenalty(ruleKey);
+  document.getElementById("scPenaltyCustom").value = "";
+  document.getElementById("scRuleCustom").value = "";
+  document.getElementById("scAdminComment").value = "";
+  onSpecialCaseRuleChange(false);
+  showModal("specialCaseModal");
+}
+function onSpecialCaseRuleChange(updatePenalty = true) {
+  const ruleKey = document.getElementById("scRuleSelect").value;
+  document.getElementById("scRuleCustom").classList.toggle("hidden", ruleKey !== "other");
+  if (updatePenalty) document.getElementById("scPenaltySelect").value = defaultSpecialCasePenalty(ruleKey);
+  onSpecialCasePenaltyChange();
+}
+function onSpecialCasePenaltyChange() {
+  const penKey = document.getElementById("scPenaltySelect").value;
+  document.getElementById("scPenaltyCustom").classList.toggle("hidden", penKey !== "other");
+}
+function submitSpecialCase() {
+  if (!isAdmin() || !specialCaseDraft) return;
+  const ruleKey = document.getElementById("scRuleSelect").value;
+  const penKey = document.getElementById("scPenaltySelect").value;
+  const ruleBase = ruleKey === "other" ? document.getElementById("scRuleCustom").value.trim() : SPECIAL_CASE_RULES.find(r => r.key === ruleKey).text;
+  const ruleDetail = document.getElementById("scRuleDetail").value.trim();
+  const penaltyText = penKey === "other" ? document.getElementById("scPenaltyCustom").value.trim() : SPECIAL_CASE_PENALTIES.find(p => p.key === penKey).text;
+  const adminComment = document.getElementById("scAdminComment").value.trim();
+  if (!ruleBase) return showToast("กรุณาระบุว่าผิดกติกา BQC ข้อไหน", "warning");
+  if (!penaltyText) return showToast("กรุณาระบุแนวทางการดำเนินการ / กำหนดโทษ", "warning");
+
+  const d = specialCaseDraft;
+  if (findPendingSpecialCase(d.mKey, d.empId, d.day)) return showToast("รายการนี้ส่งเคสพิจารณาพิเศษไปแล้ว", "warning");
+  const emp = state.employees.find(e => e.id === d.empId);
+  if (!state.specialCases) state.specialCases = [];
+  state.specialCases.unshift({
+    id: `SC${Date.now()}`,
+    mKey: d.mKey,
+    day: d.day,
+    empId: d.empId,
+    empName: emp ? emp.name : d.empId,
+    nickname: emp ? emp.nickname : "",
+    team: emp ? (emp.team || "") : "",
+    statusLabel: d.statusLabel,
+    statusRaw: d.statusRaw,
+    ruleText: ruleBase,
+    ruleDetail,
+    penaltyText,
+    adminComment,
+    createdAt: new Date().toLocaleString("th-TH"),
+    createdBy: state.currentUser ? state.currentUser.nickname : "Admin",
+    status: "pending",
+    mmComment: "",
+    decidedAt: "",
+    decidedBy: ""
+  });
+  addLog(`ส่งเคสพิจารณาพิเศษถึง Monitoring Manager: ${emp ? emp.nickname : d.empId} วันที่ ${d.day}/${d.mKey} (${d.statusLabel})`);
+  saveState();
+  closeModal("specialCaseModal");
+  specialCaseDraft = null;
+  renderAll();
+  showToast("ส่งเคสพิจารณาพิเศษถึง Monitoring Manager เรียบร้อยแล้ว", "success");
+}
+function specialCaseCardHtml(c, forManager) {
+  const statusBadge = c.status === "approved"
+    ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">✓ Monitoring Manager อนุมัติ</span>`
+    : c.status === "rejected"
+      ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800">✕ Monitoring Manager ไม่อนุมัติ</span>`
+      : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500 text-slate-950">⏳ รอ Monitoring Manager พิจารณา</span>`;
+  const dow = DAY_NAMES_TH[getDayOfWeek(c.mKey, c.day)];
+  return `
+    <div class="p-3.5 rounded-xl border ${c.status === "pending" ? "border-amber-300 bg-amber-50/70" : "border-slate-200 bg-slate-50"} space-y-2 text-xs">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="font-bold text-blue-800 text-sm">วันที่ ${c.day} (${dow}) ${scEsc(THAI_MONTHS[c.mKey] || c.mKey)}</span>
+        ${statusBadge}
+      </div>
+      <div class="font-bold text-slate-800 text-sm">${scEsc(c.empName)} (${scEsc(c.nickname)}) ${getTeamBadge(c.team)} <span class="font-mono text-slate-500 font-normal">${scEsc(c.empId)}</span></div>
+      <div><span class="px-2.5 py-0.5 rounded-lg border font-bold ${getStatusClass(c.statusRaw)}">${scEsc(c.statusLabel)}</span></div>
+      <div class="bg-white/80 rounded-lg border p-2 space-y-1">
+        <div><b class="text-rose-700">ผิดกติกา BQC:</b> ${scEsc(c.ruleText)} ${scEsc(c.ruleDetail)}</div>
+        <div><b class="text-amber-800">แนวทางการดำเนินการ / กำหนดโทษ:</b> ${scEsc(c.penaltyText)}</div>
+        <div><b class="text-slate-700">ความคิดเห็น Admin:</b> ${c.adminComment ? scEsc(c.adminComment) : '<span class="text-slate-400">-</span>'}</div>
+        ${c.status !== "pending" ? `<div><b class="text-indigo-800">ความคิดเห็น Monitoring Manager:</b> ${c.mmComment ? scEsc(c.mmComment) : '<span class="text-slate-400">-</span>'} <span class="text-[10px] text-slate-500">(${scEsc(c.decidedBy)} • ${scEsc(c.decidedAt)})</span></div>` : ""}
+      </div>
+      <div class="text-[10px] text-slate-500">ส่งโดย ${scEsc(c.createdBy)} • ${scEsc(c.createdAt)}</div>
+      ${forManager && c.status === "pending" ? `
+        <textarea id="mmComment_${c.id}" rows="2" placeholder="ความคิดเห็น Monitoring Manager (ถ้ามี)" class="w-full border rounded-lg px-2.5 py-1.5 text-xs bg-white"></textarea>
+        <div class="flex justify-end gap-2">
+          <button onclick="decideSpecialCase('${c.id}', 'reject')" class="px-3 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold">✕ ไม่อนุมัติ</button>
+          <button onclick="decideSpecialCase('${c.id}', 'approve')" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-sm">✓ อนุมัติ</button>
+        </div>` : ""}
+      ${!forManager && c.status === "pending" && isAdmin() ? `
+        <div class="flex justify-end"><button onclick="cancelSpecialCase('${c.id}')" class="text-[11px] text-rose-600 hover:underline font-semibold">ยกเลิกเคสนี้</button></div>` : ""}
+    </div>`;
+}
+function renderSpecialCasesAdminList() {
+  const el = document.getElementById("specialCasesAdminList");
+  if (!el) return;
+  const list = state.specialCases || [];
+  el.innerHTML = list.length
+    ? list.map(c => specialCaseCardHtml(c, false)).join("")
+    : `<div class="p-6 text-center text-slate-400 bg-slate-50 rounded-xl border text-xs">ยังไม่มีเคสพิจารณาพิเศษ</div>`;
+}
+function openMmCasesModal() {
+  if (!isMonitoringManager()) return;
+  renderMmCasesList();
+  showModal("mmCasesModal");
+}
+function renderMmCasesList() {
+  const pendingEl = document.getElementById("mmCasesPending");
+  const doneEl = document.getElementById("mmCasesDone");
+  const list = state.specialCases || [];
+  const pending = list.filter(c => c.status === "pending");
+  const done = list.filter(c => c.status !== "pending");
+  if (pendingEl) pendingEl.innerHTML = pending.length ? pending.map(c => specialCaseCardHtml(c, true)).join("") : `<div class="p-6 text-center text-slate-400 bg-slate-50 rounded-xl border text-xs">ไม่มีเคสพิจารณาพิเศษที่รออนุมัติ</div>`;
+  if (doneEl) doneEl.innerHTML = done.length ? done.map(c => specialCaseCardHtml(c, true)).join("") : `<div class="p-4 text-center text-slate-400 text-xs">ยังไม่มีประวัติการพิจารณา</div>`;
+}
+// Monitoring Manager อนุมัติ / ไม่อนุมัติ — มีผลกับรายการในตารางการทำงานเหมือนการอนุมัติของ Admin
+function decideSpecialCase(caseId, decision) {
+  if (!isMonitoringManager()) return showToast("เฉพาะ Monitoring Manager เท่านั้นที่พิจารณาเคสพิเศษได้", "error");
+  const sc = (state.specialCases || []).find(c => c.id === caseId);
+  if (!sc || sc.status !== "pending") return;
+  const comment = (document.getElementById(`mmComment_${caseId}`) || {}).value || "";
+  showCustomConfirm(
+    decision === "approve" ? "ยืนยันอนุมัติเคสพิจารณาพิเศษ" : "ยืนยันไม่อนุมัติเคสพิจารณาพิเศษ",
+    `${decision === "approve" ? "อนุมัติ" : "ไม่อนุมัติ"}คำขอ "${sc.statusLabel}" ของ ${sc.nickname} วันที่ ${sc.day} ${THAI_MONTHS[sc.mKey] || sc.mKey} ใช่หรือไม่?`,
+    () => {
+      const c = getCellData(sc.mKey, sc.empId, sc.day);
+      if (decision === "approve") {
+        c.approval = "อนุมัติแล้ว";
+      } else {
+        c.approval = "ไม่อนุมัติ";
+        if (c.s === "OT") { c.s = "ทำงาน"; }
+        if (c.ot || c.s === "ทำงาน") { c.ot = false; c.otStart = ""; c.otEnd = ""; c.otHours = 0; }
+      }
+      if (!state.schedules[sc.mKey]) state.schedules[sc.mKey] = {};
+      if (!state.schedules[sc.mKey][sc.empId]) state.schedules[sc.mKey][sc.empId] = {};
+      state.schedules[sc.mKey][sc.empId][sc.day] = c;
+      sc.status = decision === "approve" ? "approved" : "rejected";
+      sc.mmComment = comment.trim();
+      sc.decidedAt = new Date().toLocaleString("th-TH");
+      sc.decidedBy = state.currentUser ? state.currentUser.nickname : "Monitoring Manager";
+      addLog(`Monitoring Manager ${decision === "approve" ? "อนุมัติ" : "ไม่อนุมัติ"}เคสพิจารณาพิเศษ ${sc.nickname} วันที่ ${sc.day}/${sc.mKey}`);
+      saveState();
+      renderAll();
+      renderMmCasesList();
+      showToast(decision === "approve" ? "อนุมัติเคสพิจารณาพิเศษเรียบร้อยแล้ว" : "บันทึกไม่อนุมัติเคสพิจารณาพิเศษแล้ว", decision === "approve" ? "success" : "info");
+    }
+  );
+}
+function cancelSpecialCase(caseId) {
+  if (!isAdmin()) return;
+  const idx = (state.specialCases || []).findIndex(c => c.id === caseId);
+  if (idx < 0) return;
+  showCustomConfirm("ยืนยันยกเลิกเคสพิจารณาพิเศษ", "ต้องการยกเลิกเคสนี้ (Monitoring Manager จะไม่เห็นเคสนี้อีก) ใช่หรือไม่?", () => {
+    const sc = state.specialCases[idx];
+    state.specialCases.splice(idx, 1);
+    addLog(`ยกเลิกเคสพิจารณาพิเศษ ${sc.nickname} วันที่ ${sc.day}/${sc.mKey}`);
+    saveState();
+    renderAll();
+    showToast("ยกเลิกเคสพิจารณาพิเศษแล้ว", "info");
+  });
 }
 
 function handleRequestDecision(empId, day, decision) {
@@ -4670,9 +5231,11 @@ function renderEmployeesView() {
         <td class="p-3 text-center font-bold ${e.satCount === 2 ? 'text-emerald-700' : 'text-amber-700'}">${e.satCount} เสาร์</td>
         <td class="p-3 text-center">
           <span class="px-2.5 py-0.5 rounded-lg text-xs font-semibold ${e.active === 'ปฏิบัติงาน' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">${e.active}</span>
+          ${e.locked ? `<div class="mt-1"><span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-rose-100 text-rose-700 border border-rose-200">🔒 ถูกล็อก</span></div>` : ""}
         </td>
         <td class="p-3 text-center">
           ${canEdit ? `<button onclick="openEmpModal(${originalIdx})" class="text-blue-600 hover:underline text-xs mr-2 font-semibold">${isAdmin() ? 'แก้ไข' : 'แก้ไขรูปส่วนตัว'}</button>` : '<span class="text-xs text-slate-400">-</span>'}
+          ${isAdmin() && !(state.currentUser && e.id === state.currentUser.id) ? `<button onclick="toggleEmployeeLock(${originalIdx})" class="${e.locked ? 'text-emerald-700' : 'text-amber-700'} hover:underline text-xs mr-2 font-semibold">${e.locked ? '🔓 ปลดล็อก' : '🔒 ล็อก'}</button>` : ''}
           ${isAdmin() ? `<button onclick="confirmDeleteEmployee(${originalIdx})" class="text-red-600 hover:underline text-xs font-semibold">ลบ</button>` : ''}
         </td>
       </tr>
@@ -4930,6 +5493,7 @@ function acknowledgeAllEmployees() {
 }
 
 function addTeamFeedback() {
+  if (isMonitoringManager()) return showToast("สิทธิ์ Monitoring Manager สามารถดูข้อมูลได้อย่างเดียว", "warning");
   const emp = document.getElementById("feedbackEmpSelect").value;
   const text = document.getElementById("feedbackInput").value.trim();
   if (!text) return showToast("กรุณาพิมพ์ข้อเสนอแนะก่อนส่ง", "warning");
@@ -5053,6 +5617,25 @@ function isQmAlsoOtAllowed(status) {
   return status === "OT" || status === "ทำงานวันนักขัตฤกษ์";
 }
 
+// ทำงาน(OT): ต้องระบุเวลาเริ่ม–เลิก OT ครบก่อน จึงจะกด "ยืนยันและบันทึกข้อมูล" ได้
+function isQmOtTimeMissing() {
+  const status = document.getElementById("qmStatus").value;
+  const alsoOt = isQmAlsoOtAllowed(status) && document.getElementById("qmAlsoOt").checked;
+  const isOt = status === "OT" || alsoOt;
+  return isOt && (!document.getElementById("qmOtStart").value || !document.getElementById("qmOtEnd").value);
+}
+function updateQmSaveState() {
+  const missing = isQmOtTimeMissing();
+  const btn = document.getElementById("qmSaveBtn");
+  if (btn) {
+    btn.disabled = missing;
+    btn.classList.toggle("opacity-50", missing);
+    btn.classList.toggle("cursor-not-allowed", missing);
+  }
+  const hint = document.getElementById("qmOtTimeHint");
+  if (hint) hint.classList.toggle("hidden", !missing);
+}
+
 function toggleQmFields() {
   const status = document.getElementById("qmStatus").value;
   // แสดงตัวเลือก "มีการทำ OT ในวันนี้ด้วย" เฉพาะสถานะ ทำงาน(OT) และ ทำงานวันนักขัตฤกษ์
@@ -5061,6 +5644,7 @@ function toggleQmFields() {
   const alsoOt = otOptionAllowed && document.getElementById("qmAlsoOt").checked;
   const showOt = status === "OT" || alsoOt;
   document.getElementById("qmOtTimeBox").classList.toggle("hidden", !showOt);
+  updateQmSaveState();
 
   const isLeave = ["พักร้อน", "ลากิจ", "ลาป่วย", "วันหยุดพิเศษ", "หยุดเดือนเกิด"].includes(status);
   const leaveBox = document.getElementById("qmLeavePolicyBox");
@@ -5093,8 +5677,8 @@ function openQuickModal() {
   populateHandoverSelect("qmHandoverEmp", targetEmp);
   document.getElementById("qmStatus").value = "ทำงาน";
   document.getElementById("qmAlsoOt").checked = false;
-  document.getElementById("qmOtStart").value = "18:30";
-  document.getElementById("qmOtEnd").value = state.otEndRule;
+  document.getElementById("qmOtStart").value = "";
+  document.getElementById("qmOtEnd").value = "";
   document.getElementById("qmLeaveApproval").value = isAdmin() ? "อนุมัติแล้ว" : "รออนุมัติ";
   document.getElementById("qmNote").value = "";
   syncQuickModalLockState();
@@ -5113,8 +5697,8 @@ function openCellEditor(empId, day) {
   const c = getCellData(state.currentMonth, empId, day);
   document.getElementById("qmStatus").value = c.s;
   document.getElementById("qmAlsoOt").checked = !!c.ot;
-  document.getElementById("qmOtStart").value = c.otStart || "18:30";
-  document.getElementById("qmOtEnd").value = c.otEnd || state.otEndRule;
+  document.getElementById("qmOtStart").value = c.otStart || "";
+  document.getElementById("qmOtEnd").value = c.otEnd || "";
   document.getElementById("qmHandoverEmp").value = c.handoverEmp || "";
   document.getElementById("qmLeaveApproval").value = c.approval || (isAdmin() ? "อนุมัติแล้ว" : "รออนุมัติ");
   document.getElementById("qmNote").value = c.note || "";
@@ -5131,8 +5715,8 @@ function onQmTargetChange() {
   const c = getCellData(state.currentMonth, empId, day);
   document.getElementById("qmStatus").value = c.s;
   document.getElementById("qmAlsoOt").checked = !!c.ot;
-  document.getElementById("qmOtStart").value = c.otStart || "18:30";
-  document.getElementById("qmOtEnd").value = c.otEnd || state.otEndRule;
+  document.getElementById("qmOtStart").value = c.otStart || "";
+  document.getElementById("qmOtEnd").value = c.otEnd || "";
   document.getElementById("qmHandoverEmp").value = c.handoverEmp || "";
   document.getElementById("qmLeaveApproval").value = c.approval || (isAdmin() ? "อนุมัติแล้ว" : "รออนุมัติ");
   document.getElementById("qmNote").value = c.note || "";
@@ -5164,6 +5748,10 @@ function saveQuickModal() {
   const isOt = status === "OT" || alsoOt;
   const otStart = isOt ? document.getElementById("qmOtStart").value : "";
   const otEnd = isOt ? document.getElementById("qmOtEnd").value : "";
+  if (isOt && (!otStart || !otEnd)) {
+    updateQmSaveState();
+    return showToast("กรุณาระบุเวลาเริ่ม และเวลาเลิก OT ให้ครบก่อนบันทึก", "warning");
+  }
   const otHours = isOt ? calcHoursDiff(otStart, otEnd) : 0;
   const note = document.getElementById("qmNote").value.trim();
   const handoverEmp = document.getElementById("qmHandoverEmp").value;
@@ -5187,6 +5775,7 @@ function saveQuickModal() {
       if (!state.schedules[state.currentMonth]) state.schedules[state.currentMonth] = {};
       if (!state.schedules[state.currentMonth][empId]) state.schedules[state.currentMonth][empId] = {};
 
+      const prevCell = state.schedules[state.currentMonth][empId][day];
       state.schedules[state.currentMonth][empId][day] = {
         s: status,
         ot: isOt,
@@ -5195,7 +5784,8 @@ function saveQuickModal() {
         otHours,
         approval,
         handoverEmp,
-        note
+        note,
+        requestedAt: isLeaveType ? ((prevCell && prevCell.s === status && prevCell.requestedAt) || todayIsoDate()) : ""
       };
 
       addLog(`บันทึกตารางของ ${empLabel} วันที่ ${day} เป็น "${status}"${isOt ? " (+OT)" : ""} [${approval}]`);
@@ -5315,7 +5905,8 @@ function saveBulkLeave() {
             otHours: 0,
             approval: dayApproval,
             handoverEmp,
-            note
+            note,
+            requestedAt: todayIsoDate()
           };
         }
       });
@@ -5696,8 +6287,9 @@ function applyWeeklyOffAuto() {
 
 function copyFromPrevMonth() {
   if (!isAdmin()) return showToast("เฉพาะ Admin เท่านั้นที่คัดลอกตารางได้", "error");
-  const prevMap = { "2027-01": "2026-12", "2027-02": "2027-01" };
-  const prevKey = prevMap[state.currentMonth];
+  const monthKeys = listSystemMonthKeys();
+  const curIdx = monthKeys.indexOf(state.currentMonth);
+  const prevKey = curIdx > 0 ? monthKeys[curIdx - 1] : null;
   if (!prevKey || !state.schedules[prevKey]) {
     return showToast("ไม่พบข้อมูลเดือนก่อนหน้าสำหรับคัดลอก", "warning");
   }
@@ -5840,6 +6432,18 @@ function openResetConfirmModal() {
 
 // Expose functions to global window for inline HTML handlers
 Object.assign(window, {
+  refreshDataNow,
+  toggleEmployeeLock,
+  closeAccountLockedScreen,
+  goToAcknowledge,
+  updateQmSaveState,
+  openSpecialCaseModal,
+  onSpecialCaseRuleChange,
+  onSpecialCasePenaltyChange,
+  submitSpecialCase,
+  openMmCasesModal,
+  decideSpecialCase,
+  cancelSpecialCase,
   saveFormEdit,
   resetFormEdit,
   openLabelEditor,
