@@ -24,6 +24,7 @@
     .matrix-table th, .matrix-table td { border-right: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0; padding: 5px 7px; font-size: 12px; white-space: nowrap; }
     .matrix-table thead th { position: sticky; top: 0; z-index: 20; background-color: #1e293b; color: #ffffff; font-weight: 600; }
     .matrix-table thead tr:nth-child(2) th { top: 30px; z-index: 20; background-color: #334155; }
+    .matrix-table thead tr th.col-weekend { background-color: #fee2e2; color: #dc2626; font-weight: 700; }
     .sticky-col-1 { position: sticky; left: 0; z-index: 15; background: #fff; min-width: 42px; text-align: center; }
     .sticky-col-2 { position: sticky; left: 42px; z-index: 15; background: #fff; min-width: 76px; text-align: center; }
     .sticky-col-3 { position: sticky; left: 118px; z-index: 15; background: #fff; min-width: 165px; }
@@ -3086,7 +3087,9 @@ const DASH_TONES = {
   rose:    { chip: "bg-rose-100 text-rose-700",       bar: "bg-rose-500",    ring: "border-rose-300" },
   blue:    { chip: "bg-blue-100 text-blue-700",       bar: "bg-blue-500",    ring: "border-blue-200" },
   indigo:  { chip: "bg-indigo-100 text-indigo-700",   bar: "bg-indigo-500",  ring: "border-indigo-200" },
-  amber:   { chip: "bg-amber-100 text-amber-700",     bar: "bg-amber-500",   ring: "border-amber-200" }
+  amber:   { chip: "bg-amber-100 text-amber-700",     bar: "bg-amber-500",   ring: "border-amber-200" },
+  teamA:   { chip: "bg-red-100 text-red-600",         bar: "bg-red-500",     ring: "border-red-300" },
+  teamB:   { chip: "bg-green-100 text-green-600",     bar: "bg-green-500",   ring: "border-green-300" }
 };
 const DASH_LEAVE_COLORS = {
   "วันหยุด": "bg-pink-400", "หยุดนักขัตฤกษ์": "bg-red-500", "วันหยุดพิเศษ": "bg-purple-500",
@@ -3387,14 +3390,14 @@ function renderDashboard() {
       badge: lowToday ? `ต่ำกว่าเกณฑ์ ${state.minStaffPerDay}` : `ผ่านเกณฑ์ ${state.minStaffPerDay}`
     },
     {
-      icon: "🅰️", tone: "blue",
+      icon: `<span class="font-extrabold">A</span>`, tone: "teamA",
       label: `สัดส่วนมาทำงาน ทีม A (วันที่ ${activeDay})`,
       main: `<span data-count="${todayTeamAWorking}" data-key="kpi2">${todayTeamAWorking}</span><span class="text-sm font-bold text-slate-400"> / ${teamAAll.length} คน</span>`,
       sub: `คิดเป็น ${pctOf(todayTeamAWorking, teamAAll.length)}% ของทีม A`,
       pct: pctOf(todayTeamAWorking, teamAAll.length)
     },
     {
-      icon: "🅱️", tone: "indigo",
+      icon: `<span class="font-extrabold">B</span>`, tone: "teamB",
       label: `สัดส่วนมาทำงาน ทีม B (วันที่ ${activeDay})`,
       main: `<span data-count="${todayTeamBWorking}" data-key="kpi3">${todayTeamBWorking}</span><span class="text-sm font-bold text-slate-400"> / ${teamBAll.length} คน</span>`,
       sub: `คิดเป็น ${pctOf(todayTeamBWorking, teamBAll.length)}% ของทีม B`,
@@ -3955,7 +3958,9 @@ function renderScheduleMatrix() {
       <th class="sticky-col-6" rowspan="2">วันเสาร์</th>`;
 
   for (let d = 1; d <= daysCount; d++) {
-    html += `<th class="text-center">${d}</th>`;
+    const dowHead = getDayOfWeek(mKey, d);
+    const isWeekendHead = dowHead === 0 || dowHead === 6;
+    html += `<th class="text-center${isWeekendHead ? ' col-weekend' : ''}">${d}</th>`;
   }
   html += `<th rowspan="2" class="bg-amber-700 text-white px-3 text-center">รวม OT</th>
            <th rowspan="2" class="bg-slate-900 text-white px-3 text-center min-w-[160px]">ลงชื่อรับทราบตาราง</th></tr><tr>`;
@@ -3963,7 +3968,7 @@ function renderScheduleMatrix() {
   for (let d = 1; d <= daysCount; d++) {
     const dow = getDayOfWeek(mKey, d);
     const isWeekend = dow === 0 || dow === 6;
-    html += `<th class="text-center text-[11px] ${isWeekend ? 'text-amber-300' : 'text-slate-300'}">${DAY_NAMES_EN[dow]}</th>`;
+    html += `<th class="text-center text-[11px] ${isWeekend ? 'text-amber-300 col-weekend' : 'text-slate-300'}">${DAY_NAMES_EN[dow]}</th>`;
   }
   html += `</tr></thead><tbody>`;
 
