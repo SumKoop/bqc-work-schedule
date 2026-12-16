@@ -2708,6 +2708,17 @@ function getCellData(monthKey, empId, day) {
   return state.schedules[monthKey][empId][day] || getDefaultCell(monthKey, day);
 }
 
+// นับจำนวนวันเสาร์ในเดือนที่พนักงานมาทำงานจริง (สถานะ ทำงาน หรือ ทำงาน(OT))
+function countWorkedSaturdays(mKey, empId, daysCount) {
+  let count = 0;
+  for (let d = 1; d <= daysCount; d++) {
+    if (getDayOfWeek(mKey, d) !== 6) continue;
+    const s = getCellData(mKey, empId, d).s;
+    if (s === "ทำงาน" || s === "OT") count++;
+  }
+  return count;
+}
+
 function isWorkingStatus(status) {
   return ["ทำงาน", "OT", "ทำงานวันนักขัตฤกษ์", "ไม่ทำ OT", "อื่น ๆ"].includes(status);
 }
@@ -3999,7 +4010,7 @@ function renderScheduleMatrix() {
       </td>
       <td class="sticky-col-4 text-blue-700">${emp.nickname}</td>
       <td class="sticky-col-5">${getTeamBadge(emp.team)} <span class="text-[10px]">${emp.position.replace("Branch Quality Control", "BQC")}</span></td>
-      <td class="sticky-col-6 font-semibold">${emp.satCount}</td>`;
+      <td class="sticky-col-6 font-semibold">${countWorkedSaturdays(mKey, emp.id, daysCount)}</td>`;
 
     for (let d = 1; d <= daysCount; d++) {
       const c = getCellData(mKey, emp.id, d);
