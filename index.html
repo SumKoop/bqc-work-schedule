@@ -150,6 +150,9 @@
     .label-edit-btn { display: inline-flex; align-items: center; justify-content: center; margin-left: 6px; width: 20px; height: 20px; padding: 0; font-size: 11px; font-weight: 400; line-height: 1; border-radius: 6px; border: 1px dashed #94a3b8; background: rgba(255,255,255,.9); color: #334155; cursor: pointer; vertical-align: middle; opacity: .6; transition: opacity .15s ease, background-color .15s ease; }
     .label-edit-btn:hover, .label-edit-btn:focus-visible { opacity: 1; background: #fef3c7; border-color: #f59e0b; }
     @media print { .label-edit-btn { display: none !important; } }
+    [data-fe-key].fe-editable { cursor: pointer; }
+    [data-fe-key].fe-editable:hover { outline: 2px dashed #f97316; outline-offset: -2px; }
+    @media print { [data-fe-key].fe-editable:hover { outline: none !important; } }
     @media (prefers-reduced-motion: reduce) { .dash-hero-logo img { animation: none !important; } }
     /* Single-page A4 landscape print & PDF layout for Dashboard view */
     @media print {
@@ -703,15 +706,15 @@
               </tr>
               <tr style="height:20.25pt">
                 <td></td>
-                <td colspan="7" style="text-align:left;vertical-align:middle;font-size:20pt;font-weight:bold;">ฝ่าย CCTV // Sales Operations</td>
+                <td colspan="7" data-fe-key="otwr:dept" data-fe-default="ฝ่าย CCTV // Sales Operations" style="text-align:left;vertical-align:middle;font-size:20pt;font-weight:bold;">ฝ่าย CCTV // Sales Operations</td>
                 <td style="background:#fff"></td>
-                <td colspan="3" style="text-align:center;vertical-align:middle;font-size:12pt;font-weight:bold;background:#EDEDED;border:1px solid #000;">บันทึกข้อมูลโดย Payroll</td>
+                <td colspan="3" data-fe-key="otwr:payroll" data-fe-default="บันทึกข้อมูลโดย Payroll" style="text-align:center;vertical-align:middle;font-size:12pt;font-weight:bold;background:#EDEDED;border:1px solid #000;">บันทึกข้อมูลโดย Payroll</td>
               </tr>
               <tr style="height:27.75pt;font-weight:bold;text-align:center;vertical-align:middle;">
-                <td class="otwr-h">ลำดับ</td><td class="otwr-h">รหัส</td><td class="otwr-h">ชื่อ-สกุล</td><td class="otwr-h">ตำแหน่ง</td>
-                <td class="otwr-h">OT1</td><td class="otwr-h">OT1.5</td><td class="otwr-h">OT3</td><td class="otwr-h">หมายเหตุ</td>
+                <td class="otwr-h" data-fe-key="otwr:h:seq" data-fe-default="ลำดับ">ลำดับ</td><td class="otwr-h" data-fe-key="otwr:h:id" data-fe-default="รหัส">รหัส</td><td class="otwr-h" data-fe-key="otwr:h:name" data-fe-default="ชื่อ-สกุล">ชื่อ-สกุล</td><td class="otwr-h" data-fe-key="otwr:h:pos" data-fe-default="ตำแหน่ง">ตำแหน่ง</td>
+                <td class="otwr-h" data-fe-key="otwr:h:ot1" data-fe-default="OT1">OT1</td><td class="otwr-h" data-fe-key="otwr:h:ot15" data-fe-default="OT1.5">OT1.5</td><td class="otwr-h" data-fe-key="otwr:h:ot3" data-fe-default="OT3">OT3</td><td class="otwr-h" data-fe-key="otwr:h:note" data-fe-default="หมายเหตุ">หมายเหตุ</td>
                 <td style="background:#fff"></td>
-                <td class="otwr-p">OT1</td><td class="otwr-p">OT1.5</td><td class="otwr-p">OT3</td>
+                <td class="otwr-p" data-fe-key="otwr:h:p1" data-fe-default="OT1">OT1</td><td class="otwr-p" data-fe-key="otwr:h:p15" data-fe-default="OT1.5">OT1.5</td><td class="otwr-p" data-fe-key="otwr:h:p3" data-fe-default="OT3">OT3</td>
               </tr>
             </thead>
             <tbody id="dashOtFormTableBody"></tbody>
@@ -730,9 +733,9 @@
 
         <!-- ส่วนลงชื่อท้ายฟอร์ม -->
         <div id="otSignRow" style="display:flex;justify-content:space-between;gap:36px;padding:18px 24px 6px;">
-          <div class="ot-sign-box"><div class="ot-sign-line">..............................................</div><div>สิทธิศักดิ์ ชำนาญ</div><div>ผู้จัดทำ</div></div>
-          <div class="ot-sign-box"><div class="ot-sign-line">..............................................</div><div>โกมิน ชัยเกษฤทธิ์</div><div>เห็นชอบโดย</div></div>
-          <div class="ot-sign-box"><div class="ot-sign-line">..............................................</div><div>กนกวรรณ ครองศักดิ์คีรี</div><div>ผู้อนุมัติของฝ่าย</div></div>
+          <div class="ot-sign-box"><div class="ot-sign-line">..............................................</div><div data-fe-key="otsign:1name" data-fe-default="สิทธิศักดิ์ ชำนาญ">สิทธิศักดิ์ ชำนาญ</div><div data-fe-key="otsign:1role" data-fe-default="ผู้จัดทำ">ผู้จัดทำ</div></div>
+          <div class="ot-sign-box"><div class="ot-sign-line">..............................................</div><div data-fe-key="otsign:2name" data-fe-default="โกมิน ชัยเกษฤทธิ์">โกมิน ชัยเกษฤทธิ์</div><div data-fe-key="otsign:2role" data-fe-default="เห็นชอบโดย">เห็นชอบโดย</div></div>
+          <div class="ot-sign-box"><div class="ot-sign-line">..............................................</div><div data-fe-key="otsign:3name" data-fe-default="กนกวรรณ ครองศักดิ์คีรี">กนกวรรณ ครองศักดิ์คีรี</div><div data-fe-key="otsign:3role" data-fe-default="ผู้อนุมัติของฝ่าย">ผู้อนุมัติของฝ่าย</div></div>
         </div>
         <style>
           #otSignRow .ot-sign-box{flex:1 1 0;height:88px;border:2px solid #70AD47;box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-bottom:8px;text-align:center;font-size:14px;line-height:1.3;color:#000}
@@ -775,11 +778,11 @@
 
         <div class="overflow-x-auto">
           <div id="satFormPage">
-            <div class="sf-title"><span data-label-key="satFormTitle">แบบฟอร์มเบิกค่าใช้จ่ายพิเศษ</span> <small>(กรณีทำงานวันเสาร์**)</small></div>
+            <div class="sf-title"><span data-label-key="satFormTitle">แบบฟอร์มเบิกค่าใช้จ่ายพิเศษ</span> <small data-fe-key="satf:subtitle" data-fe-default="(กรณีทำงานวันเสาร์**)">(กรณีทำงานวันเสาร์**)</small></div>
             <div class="sf-info">
               <div class="sf-date sf-nw" id="satFormDate" style="padding-right:0">วันที่ -</div>
-              <div class="sf-row" style="margin-top:8px"><span class="sf-lab">ฝ่าย</span><span class="sf-val">Sales Operations</span></div>
-              <div class="sf-row"><span class="sf-lab">แผนก</span><span class="sf-val">Sales Monitor</span><span id="satFormMonth" class="sf-nw">เดือน -</span></div>
+              <div class="sf-row" style="margin-top:8px"><span class="sf-lab" data-fe-key="satf:deptLbl" data-fe-default="ฝ่าย">ฝ่าย</span><span class="sf-val" data-fe-key="satf:dept" data-fe-default="Sales Operations">Sales Operations</span></div>
+              <div class="sf-row"><span class="sf-lab" data-fe-key="satf:secLbl" data-fe-default="แผนก">แผนก</span><span class="sf-val" data-fe-key="satf:sec" data-fe-default="Sales Monitor">Sales Monitor</span><span id="satFormMonth" class="sf-nw">เดือน -</span></div>
             </div>
             <table id="satFormTable">
               <colgroup id="satFormCols"></colgroup>
@@ -788,9 +791,9 @@
               <tfoot id="satFormFoot"></tfoot>
             </table>
             <div id="satFormSign">
-              <div class="sf-box">ผู้จัดทำ<div class="sf-line"></div></div>
-              <div class="sf-box">ผู้ตรวจสอบ<div class="sf-line"></div></div>
-              <div class="sf-box">ผู้อนุมัติ<div class="sf-line"></div></div>
+              <div class="sf-box"><span data-fe-key="satsign:1" data-fe-default="ผู้จัดทำ">ผู้จัดทำ</span><div class="sf-line"></div></div>
+              <div class="sf-box"><span data-fe-key="satsign:2" data-fe-default="ผู้ตรวจสอบ">ผู้ตรวจสอบ</span><div class="sf-line"></div></div>
+              <div class="sf-box"><span data-fe-key="satsign:3" data-fe-default="ผู้อนุมัติ">ผู้อนุมัติ</span><div class="sf-line"></div></div>
             </div>
           </div>
         </div>
@@ -1620,6 +1623,26 @@
         <div class="flex gap-2">
           <button onclick="closeModal('labelEditModal')" class="px-4 py-2 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl">ยกเลิก</button>
           <button onclick="saveLabelEdit()" class="px-4 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl">บันทึก</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Form Edit Modal (Admin: แก้ไขข้อความ/ตัวเลขในแบบฟอร์ม OT และแบบฟอร์มเบิกวันเสาร์) -->
+  <div id="formEditModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-3">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 class="font-bold text-slate-800 text-base">✏️ แก้ไขข้อความ / ตัวเลขในแบบฟอร์ม</h3>
+        <button onclick="closeModal('formEditModal')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <div class="text-xs text-slate-500">ค่าที่ระบบคำนวณ: <span id="formEditDefault" class="font-semibold text-slate-700"></span></div>
+      <textarea id="formEditInput" rows="3" class="w-full border rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300"></textarea>
+      <p class="text-[11px] text-slate-500">พิมพ์ตัวอักษรหรือตัวเลขได้อิสระ (เว้นว่างเพื่อลบข้อความในช่องนี้) การแก้ไขมีผลกับผู้ใช้ทุกคนและบันทึกอัตโนมัติ</p>
+      <div class="flex justify-between gap-2 pt-2 border-t">
+        <button onclick="resetFormEdit()" class="px-3.5 py-2 text-xs font-semibold bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-xl">คืนค่าที่ระบบคำนวณ</button>
+        <div class="flex gap-2">
+          <button onclick="closeModal('formEditModal')" class="px-4 py-2 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl">ยกเลิก</button>
+          <button onclick="saveFormEdit()" class="px-4 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl">บันทึก</button>
         </div>
       </div>
     </div>
@@ -2984,6 +3007,88 @@ function resetLabelEdit() {
   labelEditKey = null;
 }
 
+// ==================== แก้ไขข้อความ/ตัวเลขในแบบฟอร์ม OT และแบบฟอร์มเบิกวันเสาร์ (เฉพาะ Admin) ====================
+// เก็บค่าที่แก้ไว้ใน state.customLabels ด้วยคีย์ขึ้นต้น "fe:" (บันทึกขึ้นคลาวด์/เครื่องพร้อมหัวข้อที่แก้ไข)
+const FORM_EDIT_PREFIX = "fe:";
+let formEditKey = null;
+let formEditDefaultText = "";
+
+function feEsc(s) {
+  return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function feGet(key, def) {
+  const v = state.customLabels && state.customLabels[FORM_EDIT_PREFIX + key];
+  return typeof v === "string" ? v : String(def ?? "");
+}
+function feNum(key, def) {
+  const n = parseFloat(String(feGet(key, def)).replace(/,/g, ""));
+  return isNaN(n) ? 0 : n;
+}
+function feAttr(key, def) {
+  return `data-fe-key="${feEsc(key)}" data-fe-default="${feEsc(def)}"`;
+}
+function feText(key, def) {
+  return feEsc(feGet(key, def));
+}
+function feBind(el, key, def) {
+  if (!el) return;
+  el.dataset.feKey = key;
+  el.dataset.feDefault = String(def ?? "");
+  el.textContent = feGet(key, def);
+}
+function applyFormEditables() {
+  const admin = isAdmin();
+  document.querySelectorAll("[data-fe-key]").forEach(el => {
+    const text = feGet(el.dataset.feKey, el.dataset.feDefault || "");
+    if (el.textContent !== text) el.textContent = text;
+    el.classList.toggle("fe-editable", admin);
+    if (admin) el.title = "คลิกเพื่อแก้ไขข้อความ / ตัวเลข (เฉพาะ Admin)";
+    else el.removeAttribute("title");
+  });
+}
+function openFormEditor(key, def) {
+  if (!isAdmin()) return;
+  formEditKey = key;
+  formEditDefaultText = String(def ?? "");
+  document.getElementById("formEditDefault").textContent = formEditDefaultText || "(ว่าง)";
+  const input = document.getElementById("formEditInput");
+  input.value = feGet(key, def);
+  showModal("formEditModal");
+  setTimeout(() => { input.focus(); input.select(); }, 30);
+}
+function saveFormEdit() {
+  if (!isAdmin() || formEditKey === null) return;
+  const val = document.getElementById("formEditInput").value.replace(/\s+/g, " ").trim();
+  if (!state.customLabels) state.customLabels = {};
+  if (val === formEditDefaultText.replace(/\s+/g, " ").trim()) {
+    delete state.customLabels[FORM_EDIT_PREFIX + formEditKey];
+  } else {
+    state.customLabels[FORM_EDIT_PREFIX + formEditKey] = val;
+  }
+  addLog(`แก้ไขข้อความในแบบฟอร์ม (${formEditKey}) เป็น "${val}"`);
+  saveState();
+  renderAll();
+  closeModal("formEditModal");
+  showToast("บันทึกการแก้ไขในแบบฟอร์มเรียบร้อยแล้ว", "success");
+  formEditKey = null;
+}
+function resetFormEdit() {
+  if (!isAdmin() || formEditKey === null) return;
+  if (state.customLabels) delete state.customLabels[FORM_EDIT_PREFIX + formEditKey];
+  addLog(`คืนค่าที่ระบบคำนวณในแบบฟอร์ม (${formEditKey})`);
+  saveState();
+  renderAll();
+  closeModal("formEditModal");
+  showToast("คืนค่าที่ระบบคำนวณเรียบร้อยแล้ว", "success");
+  formEditKey = null;
+}
+document.addEventListener("click", ev => {
+  const el = ev.target && ev.target.closest ? ev.target.closest("[data-fe-key]") : null;
+  if (!el || !isAdmin()) return;
+  ev.preventDefault();
+  openFormEditor(el.dataset.feKey, el.dataset.feDefault || "");
+});
+
 function renderAll() {
   const mText = THAI_MONTHS[state.currentMonth] || state.currentMonth;
   document.querySelectorAll(".repMonthText").forEach(el => el.textContent = mText);
@@ -3704,45 +3809,50 @@ function buildMonthlyOtFormRows(mKey) {
 function renderDashboardOtSummaryForm() {
   const mKey = state.currentMonth;
   const roundEl = document.getElementById("otWrRound");
-  if (roundEl) roundEl.textContent = otWrRoundText(mKey);
+  feBind(roundEl, `otwr:${mKey}:round`, otWrRoundText(mKey));
 
   const rows = buildMonthlyOtFormRows(mKey);
-  const sum1 = rows.reduce((s, r) => s + r.ot1, 0);
-  const sum15 = rows.reduce((s, r) => s + r.ot15, 0);
-  const sum3 = rows.reduce((s, r) => s + r.ot3, 0);
+  const rk = (r, f) => `otwr:${mKey}:${r.id}:${f}`;
+  const sum1 = rows.reduce((s, r) => s + feNum(rk(r, "ot1"), otWrFmt(r.ot1)), 0);
+  const sum15 = rows.reduce((s, r) => s + feNum(rk(r, "ot15"), otWrFmt(r.ot15)), 0);
+  const sum3 = rows.reduce((s, r) => s + feNum(rk(r, "ot3"), otWrFmt(r.ot3)), 0);
+  const fc = (cls, key, def) => `<td class="${cls}" ${feAttr(key, def)}>${feText(key, def)}</td>`;
+  const pc = key => `<td class="otwr-w" style="text-align:center;vertical-align:middle;font-size:14pt" ${feAttr(key, "")}>${feText(key, "")}</td>`;
 
   const tbody = document.getElementById("dashOtFormTableBody");
   if (tbody) {
     tbody.innerHTML = rows.map((r, i) => `
       <tr style="height:${OT_WR_ROW_HEIGHTS[i]}pt">
-        <td class="otwr-d">${r.seq}</td>
-        <td class="otwr-d">${r.id}</td>
-        <td class="otwr-d">${r.name}</td>
-        <td class="otwr-d">${r.position}</td>
-        <td class="otwr-d">${otWrFmt(r.ot1)}</td>
-        <td class="otwr-d">${otWrFmt(r.ot15)}</td>
-        <td class="otwr-d">${otWrFmt(r.ot3)}</td>
-        <td class="otwr-d otwr-note">${r.note || ""}</td>
+        ${fc("otwr-d", rk(r, "seq"), r.seq)}
+        ${fc("otwr-d", rk(r, "id"), r.id)}
+        ${fc("otwr-d", rk(r, "name"), r.name)}
+        ${fc("otwr-d", rk(r, "pos"), r.position)}
+        ${fc("otwr-d", rk(r, "ot1"), otWrFmt(r.ot1))}
+        ${fc("otwr-d", rk(r, "ot15"), otWrFmt(r.ot15))}
+        ${fc("otwr-d", rk(r, "ot3"), otWrFmt(r.ot3))}
+        ${fc("otwr-d otwr-note", rk(r, "note"), r.note || "")}
         <td style="background:#fff"></td>
-        <td class="otwr-w"></td><td class="otwr-w"></td><td class="otwr-w"></td>
+        ${pc(rk(r, "p1"))}${pc(rk(r, "p15"))}${pc(rk(r, "p3"))}
       </tr>
     `).join("");
   }
 
   const tfoot = document.getElementById("dashOtFormTableFoot");
   if (tfoot) {
-    const sumCell = v => `<td style="background:#DEEBF7;border:1px solid #000;border-top:0;text-align:center;vertical-align:middle;font-size:18pt;font-weight:bold">${otWrFmt(v)}</td>`;
+    const sumCell = (v, f) => `<td style="background:#DEEBF7;border:1px solid #000;border-top:0;text-align:center;vertical-align:middle;font-size:18pt;font-weight:bold" ${feAttr(`otwr:${mKey}:sum:${f}`, otWrFmt(v))}>${feText(`otwr:${mKey}:sum:${f}`, otWrFmt(v))}</td>`;
+    const payCell = f => `<td class="otwr-p" style="font-size:18pt" ${feAttr(`otwr:${mKey}:sum:${f}`, "")}>${feText(`otwr:${mKey}:sum:${f}`, "")}</td>`;
     tfoot.innerHTML = `
       <tr style="height:39pt">
         <td colspan="3"></td>
-        <td style="text-align:center;vertical-align:middle;font-size:16pt;font-weight:bold;color:#FF0000">สรุปจำนวนทั้งหมด</td>
-        ${sumCell(sum1)}${sumCell(sum15)}${sumCell(sum3)}
+        <td style="text-align:center;vertical-align:middle;font-size:16pt;font-weight:bold;color:#FF0000" ${feAttr("otwr:sumLabel", "สรุปจำนวนทั้งหมด")}>${feText("otwr:sumLabel", "สรุปจำนวนทั้งหมด")}</td>
+        ${sumCell(sum1, "ot1")}${sumCell(sum15, "ot15")}${sumCell(sum3, "ot3")}
         <td style="background:#fff"></td>
         <td style="background:#fff"></td>
-        <td class="otwr-p" style="font-size:18pt"></td><td class="otwr-p" style="font-size:18pt"></td><td class="otwr-p" style="font-size:18pt"></td>
+        ${payCell("p1")}${payCell("p15")}${payCell("p3")}
       </tr>
     `;
   }
+  applyFormEditables();
 }
 
 // ==================== ฟอร์มเบิกค่าใช้จ่ายพิเศษ (กรณีทำงานวันเสาร์) ====================
@@ -3803,12 +3913,28 @@ function renderSatExtraForm() {
   const data = buildSatFormData(state.currentMonth);
   const n = data.saturdays.length;
 
-  document.getElementById("satFormDate").textContent = `วันที่ ${data.formDate}`;
-  document.getElementById("satFormMonth").textContent = `เดือน ${data.monthText}`;
-  document.getElementById("satSumMonth").textContent = data.monthText;
-  document.getElementById("satSumPeople").textContent = `${data.rows.length} คน`;
-  document.getElementById("satSumDays").textContent = `${data.totalDays} วัน`;
-  document.getElementById("satSumAmount").textContent = `${satFormMoney(data.totalAmount)} บาท`;
+  const mKey = state.currentMonth;
+  const sk = (r, f) => `satf:${mKey}:${r.id}:${f}`;
+  // จำนวนวัน/จำนวนเงิน/ยอดรวม คำนวณจากค่าที่แสดงจริงในฟอร์ม (รวมค่าที่ Admin แก้ไข)
+  const effRows = data.rows.map(r => {
+    const checks = data.saturdays.map((d, j) => feGet(sk(r, `c${j}`), r.days.includes(d) ? "✓" : ""));
+    const countDef = String(checks.filter(c => c.trim() !== "").length);
+    const count = feNum(sk(r, "count"), countDef);
+    const amountDef = (count * SAT_FORM_RATE).toLocaleString("en-US");
+    const amount = feNum(sk(r, "amount"), amountDef);
+    return { r, countDef, count, amountDef, amount };
+  });
+  const totalDaysDef = String(effRows.reduce((s, x) => s + x.count, 0));
+  const totalAmountDef = satFormMoney(effRows.reduce((s, x) => s + x.amount, 0));
+  const totalDays = feNum(`satf:${mKey}:sum:days`, totalDaysDef);
+  const totalAmount = feNum(`satf:${mKey}:sum:amount`, totalAmountDef);
+
+  feBind(document.getElementById("satFormDate"), `satf:${mKey}:date`, `วันที่ ${data.formDate}`);
+  feBind(document.getElementById("satFormMonth"), `satf:${mKey}:month`, `เดือน ${data.monthText}`);
+  feBind(document.getElementById("satSumMonth"), `satsum:${mKey}:month`, data.monthText);
+  feBind(document.getElementById("satSumPeople"), `satsum:${mKey}:people`, `${data.rows.length} คน`);
+  feBind(document.getElementById("satSumDays"), `satsum:${mKey}:days`, `${totalDays} วัน`);
+  feBind(document.getElementById("satSumAmount"), `satsum:${mKey}:amount`, `${satFormMoney(totalAmount)} บาท`);
 
   const notice = document.getElementById("satFormNotice");
   if (!data.hasData) {
@@ -3829,25 +3955,26 @@ function renderSatExtraForm() {
     <col style="width:62px"><col style="width:72px">`;
   headEl.innerHTML = `
     <tr>
-      <th>ลำดับ</th><th>รหัสพนักงาน</th><th>ชื่อ – สกุล</th>
-      ${data.satLabels.map(l => `<th>วันที่ ${l}</th>`).join("")}
-      <th>จำนวนวัน</th><th>จำนวนเงิน</th>
+      <th ${feAttr("satf:h:seq", "ลำดับ")}>${feText("satf:h:seq", "ลำดับ")}</th><th ${feAttr("satf:h:id", "รหัสพนักงาน")}>${feText("satf:h:id", "รหัสพนักงาน")}</th><th ${feAttr("satf:h:name", "ชื่อ – สกุล")}>${feText("satf:h:name", "ชื่อ – สกุล")}</th>
+      ${data.satLabels.map((l, j) => `<th ${feAttr(`satf:${mKey}:h${j}`, `วันที่ ${l}`)}>${feText(`satf:${mKey}:h${j}`, `วันที่ ${l}`)}</th>`).join("")}
+      <th ${feAttr("satf:h:days", "จำนวนวัน")}>${feText("satf:h:days", "จำนวนวัน")}</th><th ${feAttr("satf:h:amount", "จำนวนเงิน")}>${feText("satf:h:amount", "จำนวนเงิน")}</th>
     </tr>`;
 
-  document.getElementById("satFormBody").innerHTML = data.rows.map((r, i) => `
+  document.getElementById("satFormBody").innerHTML = effRows.map(({ r, countDef, amountDef }, i) => `
     <tr>
-      <td>${i + 1}</td><td>${r.id}</td><td>${r.name}</td>
-      ${data.saturdays.map(d => `<td class="sf-chk">${r.days.includes(d) ? "✓" : ""}</td>`).join("")}
-      <td>${r.count}</td><td>${r.amount.toLocaleString("en-US")}</td>
+      <td ${feAttr(sk(r, "seq"), i + 1)}>${feText(sk(r, "seq"), i + 1)}</td><td ${feAttr(sk(r, "id"), r.id)}>${feText(sk(r, "id"), r.id)}</td><td ${feAttr(sk(r, "name"), r.name)}>${feText(sk(r, "name"), r.name)}</td>
+      ${data.saturdays.map((d, j) => `<td class="sf-chk" ${feAttr(sk(r, `c${j}`), r.days.includes(d) ? "✓" : "")}>${feText(sk(r, `c${j}`), r.days.includes(d) ? "✓" : "")}</td>`).join("")}
+      <td ${feAttr(sk(r, "count"), countDef)}>${feText(sk(r, "count"), countDef)}</td><td ${feAttr(sk(r, "amount"), amountDef)}>${feText(sk(r, "amount"), amountDef)}</td>
     </tr>`).join("") || `<tr><td colspan="${5 + n}" style="height:60px">ไม่มีรายการ</td></tr>`;
 
   document.getElementById("satFormFoot").innerHTML = `
     <tr>
       <td class="sf-blank" colspan="2"></td>
-      <td class="sf-blank" colspan="${n + 1}" style="text-align:right;padding-right:10px"><span class="sf-sum">รวมทั้งสิ้น</span></td>
-      <td><span class="sf-sum">${data.totalDays}</span></td>
-      <td><span class="sf-sum">${satFormMoney(data.totalAmount)}</span></td>
+      <td class="sf-blank" colspan="${n + 1}" style="text-align:right;padding-right:10px"><span class="sf-sum" ${feAttr("satf:sumLabel", "รวมทั้งสิ้น")}>${feText("satf:sumLabel", "รวมทั้งสิ้น")}</span></td>
+      <td><span class="sf-sum" ${feAttr(`satf:${mKey}:sum:days`, totalDaysDef)}>${feText(`satf:${mKey}:sum:days`, totalDaysDef)}</span></td>
+      <td><span class="sf-sum" ${feAttr(`satf:${mKey}:sum:amount`, totalAmountDef)}>${feText(`satf:${mKey}:sum:amount`, totalAmountDef)}</span></td>
     </tr>`;
+  applyFormEditables();
 }
 
 function printSatFormOnly() {
@@ -3871,15 +3998,24 @@ function printSatFormOnly() {
 function exportOtFormExcel() {
   const mKey = state.currentMonth;
   const rows = buildMonthlyOtFormRows(mKey);
+  // ใช้ค่าที่แสดงในฟอร์มจริง (รวมค่าที่ Admin แก้ไข)
+  const xv = v => { const t = String(v ?? "").trim(); if (t === "") return ""; const num = Number(t.replace(/,/g, "")); return isNaN(num) ? t : num; };
+  const rk = (r, f) => `otwr:${mKey}:${r.id}:${f}`;
+  const H = (k, d) => feGet(`otwr:h:${k}`, d);
   const aoa = [
     ["", getLabel("otWrTitle")],
-    ["", otWrRoundText(mKey)],
-    ["", "ฝ่าย CCTV // Sales Operations", "", "", "", "", "", "", "", "บันทึกข้อมูลโดย Payroll"],
-    ["ลำดับ", "รหัส", "ชื่อ-สกุล", "ตำแหน่ง", "OT1", "OT1.5", "OT3", "หมายเหตุ", "", "OT1", "OT1.5", "OT3"]
+    ["", feGet(`otwr:${mKey}:round`, otWrRoundText(mKey))],
+    ["", feGet("otwr:dept", "ฝ่าย CCTV // Sales Operations"), "", "", "", "", "", "", "", feGet("otwr:payroll", "บันทึกข้อมูลโดย Payroll")],
+    [H("seq", "ลำดับ"), H("id", "รหัส"), H("name", "ชื่อ-สกุล"), H("pos", "ตำแหน่ง"), H("ot1", "OT1"), H("ot15", "OT1.5"), H("ot3", "OT3"), H("note", "หมายเหตุ"), "", H("p1", "OT1"), H("p15", "OT1.5"), H("p3", "OT3")]
   ];
-  rows.forEach(r => aoa.push([r.seq, Number(r.id), r.name, r.position, r.ot1 || "", r.ot15 || "", r.ot3 || "", "", "", "", "", ""]));
-  const sum = k => rows.reduce((s, r) => s + r[k], 0);
-  aoa.push(["", "", "", "สรุปจำนวนทั้งหมด", sum("ot1") || 0, sum("ot15") || 0, sum("ot3") || 0]);
+  rows.forEach(r => aoa.push([
+    xv(feGet(rk(r, "seq"), r.seq)), xv(feGet(rk(r, "id"), r.id)), feGet(rk(r, "name"), r.name), feGet(rk(r, "pos"), r.position),
+    xv(feGet(rk(r, "ot1"), otWrFmt(r.ot1))), xv(feGet(rk(r, "ot15"), otWrFmt(r.ot15))), xv(feGet(rk(r, "ot3"), otWrFmt(r.ot3))),
+    "", "", xv(feGet(rk(r, "p1"), "")), xv(feGet(rk(r, "p15"), "")), xv(feGet(rk(r, "p3"), ""))
+  ]));
+  const sum = k => rows.reduce((s, r) => s + feNum(rk(r, k), otWrFmt(r[k === "ot1" ? "ot1" : k === "ot15" ? "ot15" : "ot3"])), 0);
+  const sumOf = k => xv(feGet(`otwr:${mKey}:sum:${k}`, otWrFmt(sum(k)))) || 0;
+  aoa.push(["", "", "", feGet("otwr:sumLabel", "สรุปจำนวนทั้งหมด"), sumOf("ot1"), sumOf("ot15"), sumOf("ot3"), "", "", xv(feGet(`otwr:${mKey}:sum:p1`, "")), xv(feGet(`otwr:${mKey}:sum:p15`, "")), xv(feGet(`otwr:${mKey}:sum:p3`, ""))]);
 
   const ws = XLSX.utils.aoa_to_sheet(aoa);
   ws["!merges"] = [
@@ -5704,6 +5840,8 @@ function openResetConfirmModal() {
 
 // Expose functions to global window for inline HTML handlers
 Object.assign(window, {
+  saveFormEdit,
+  resetFormEdit,
   openLabelEditor,
   saveLabelEdit,
   resetLabelEdit,
