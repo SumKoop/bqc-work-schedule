@@ -372,11 +372,127 @@
       .matrix-wrapper { max-height: 75vh; }
     }
   </style>
+  <style id="uxPolish">
+    /* ---------- UX polish: micro-interactions ---------- */
+    body { overscroll-behavior-y: contain; }
+
+    /* Press feedback */
+    button:not(:disabled), .ux-press { transition: transform .12s ease, box-shadow .15s ease, background-color .15s ease, color .15s ease, opacity .15s ease; }
+    button:not(:disabled):active { transform: scale(.96); }
+    button:disabled { cursor: not-allowed; }
+
+    /* Focus ring (แสดงเฉพาะเมื่อใช้คีย์บอร์ด) */
+    button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
+      outline: 3px solid rgba(37, 99, 235, .55); outline-offset: 2px; border-radius: 10px;
+    }
+
+    /* Toggle switch */
+    .ui-switch { -webkit-appearance: none; appearance: none; width: 38px; height: 22px; border-radius: 999px; background: #cbd5e1; position: relative; cursor: pointer; flex-shrink: 0; transition: background-color .2s ease; border: 0; margin: 0; --sw-on: #2563eb; }
+    .ui-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(15,23,42,.35); transition: transform .22s cubic-bezier(.3,1.4,.5,1); }
+    .ui-switch:checked { background: var(--sw-on); }
+    .ui-switch:checked::after { transform: translateX(16px); }
+    .ui-switch:active::after { width: 20px; }
+    .ui-switch:checked:active::after { transform: translateX(12px); }
+    .ui-switch:disabled { opacity: .45; cursor: not-allowed; }
+    .ui-switch.sw-amber { --sw-on: #f59e0b; }
+    .ui-switch.sw-emerald { --sw-on: #10b981; }
+
+    /* Quantity stepper */
+    .ui-stepper { display: inline-flex; align-items: stretch; border: 1px solid #cbd5e1; border-radius: 12px; overflow: hidden; background: #fff; }
+    .ui-stepper.w-full { display: flex; }
+    .ui-stepper:focus-within { box-shadow: 0 0 0 3px rgba(37,99,235,.25); border-color: #93c5fd; }
+    .ui-stepper button { width: 30px; flex-shrink: 0; background: #f1f5f9; color: #334155; font-weight: 800; font-size: 15px; line-height: 1; user-select: none; }
+    .ui-stepper button:hover:not(:disabled) { background: #e2e8f0; color: #0f172a; }
+    .ui-stepper button.at-limit { opacity: .35; }
+    .ui-stepper .ui-stepper-input { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; outline: none !important; text-align: center; min-width: 44px; flex: 1; -moz-appearance: textfield; }
+    .ui-stepper .ui-stepper-input::-webkit-outer-spin-button, .ui-stepper .ui-stepper-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .ui-stepper:has(input:disabled) { background: #f8fafc; }
+    .ui-stepper:has(input:disabled) button { opacity: .35; pointer-events: none; }
+    @keyframes uxNudge { 0% { transform: scale(1); } 40% { transform: scale(1.18); } 100% { transform: scale(1); } }
+    .ui-stepper-input.ux-nudge { animation: uxNudge .2s ease-out; }
+
+    /* Inline validation + strength meter */
+    .ux-valid { border-color: #10b981 !important; box-shadow: 0 0 0 3px rgba(16,185,129,.15) !important; }
+    .ux-invalid { border-color: #f43f5e !important; box-shadow: 0 0 0 3px rgba(244,63,94,.15) !important; }
+    .ux-hint { font-size: 11px; margin-top: 4px; display: flex; align-items: center; gap: 4px; min-height: 16px; transition: color .2s ease; }
+    .ux-meter { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 6px; }
+    .ux-meter span { height: 5px; border-radius: 999px; background: #e2e8f0; transition: background-color .25s ease, transform .25s ease; }
+    .ux-meter span.on { transform: scaleY(1.25); }
+
+    /* Shake (ล็อกอินผิด) */
+    @keyframes uxShake { 0%,100% { transform: translateX(0); } 15% { transform: translateX(-9px); } 30% { transform: translateX(8px); } 45% { transform: translateX(-6px); } 60% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
+    .ux-shake { animation: uxShake .45s ease-in-out; }
+
+    /* Loading button */
+    @keyframes uxSpin { to { transform: rotate(360deg); } }
+    .ux-spinner { width: 13px; height: 13px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; display: inline-block; animation: uxSpin .7s linear infinite; vertical-align: -2px; }
+
+    /* Badge bump */
+    @keyframes uxBump { 0% { transform: scale(1); } 30% { transform: scale(1.5); } 55% { transform: scale(.88); } 80% { transform: scale(1.08); } 100% { transform: scale(1); } }
+    .ux-bump { animation: uxBump .55s cubic-bezier(.3,1.5,.5,1) !important; }
+
+    /* Toast */
+    .ux-toast { pointer-events: auto; display: flex; align-items: center; gap: 10px; min-width: 260px; max-width: 380px; padding: 10px 12px 12px; border-radius: 14px; box-shadow: 0 12px 30px -8px rgba(15,23,42,.45); position: relative; overflow: hidden; font-size: 12px; font-weight: 600; animation: uxToastIn .32s cubic-bezier(.2,1.2,.4,1) both; }
+    .ux-toast.leaving { animation: uxToastOut .22s ease-in forwards; }
+    .ux-toast .ux-toast-icon { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; flex-shrink: 0; background: rgba(255,255,255,.22); }
+    .ux-toast .ux-toast-msg { flex: 1; line-height: 1.45; }
+    .ux-toast .ux-toast-action { background: rgba(255,255,255,.95); color: #0f172a; font-weight: 800; font-size: 11px; padding: 5px 10px; border-radius: 9px; white-space: nowrap; }
+    .ux-toast .ux-toast-close { opacity: .7; font-size: 14px; padding: 0 2px; }
+    .ux-toast .ux-toast-close:hover { opacity: 1; }
+    .ux-toast .ux-toast-bar { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: rgba(255,255,255,.55); transform-origin: left; animation: uxToastBar linear forwards; }
+    .ux-toast:hover .ux-toast-bar { animation-play-state: paused; }
+    .ux-toast-success { background: #059669; color: #fff; }
+    .ux-toast-error { background: #e11d48; color: #fff; }
+    .ux-toast-warning { background: #f59e0b; color: #0f172a; }
+    .ux-toast-warning .ux-toast-bar { background: rgba(15,23,42,.35); }
+    .ux-toast-info { background: #1e293b; color: #fff; }
+    @keyframes uxToastIn { from { transform: translateX(40px) scale(.96); opacity: 0; } to { transform: none; opacity: 1; } }
+    @keyframes uxToastOut { to { transform: translateX(30px); opacity: 0; } }
+    @keyframes uxToastBar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+    /* Modal open / close */
+    @keyframes uxFadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes uxFadeOut { to { opacity: 0; } }
+    @keyframes uxPopIn { from { transform: translateY(14px) scale(.96); opacity: 0; } to { transform: none; opacity: 1; } }
+    @keyframes uxPopOut { to { transform: translateY(8px) scale(.97); opacity: 0; } }
+    .ux-modal-in { animation: uxFadeIn .18s ease-out both; }
+    .ux-modal-in > div { animation: uxPopIn .26s cubic-bezier(.2,1.1,.4,1) both; }
+    .ux-modal-out { animation: uxFadeOut .15s ease-in forwards; }
+    .ux-modal-out > div { animation: uxPopOut .15s ease-in forwards; }
+
+    /* Hold to confirm */
+    .ux-hold { position: relative; overflow: hidden; user-select: none; -webkit-user-select: none; touch-action: none; }
+    .ux-hold .ux-hold-fill { position: absolute; inset: 0; background: rgba(255,255,255,.32); transform: scaleX(0); transform-origin: left; pointer-events: none; }
+    .ux-hold.holding .ux-hold-fill { transform: scaleX(1); transition: transform 1.2s linear; }
+    .ux-hold .ux-hold-label { position: relative; }
+
+    /* Copy */
+    .ux-copy-btn { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 8px; color: #64748b; background: #f1f5f9; border: 1px solid #e2e8f0; font-size: 12px; vertical-align: middle; }
+    .ux-copy-btn:hover { background: #e0e7ff; color: #3730a3; }
+    .ux-copy-btn.copied { background: #d1fae5; color: #047857; border-color: #a7f3d0; }
+
+    /* View switch */
+    @keyframes uxViewIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    .view-section:not(.hidden) { animation: uxViewIn .24s ease-out; }
+
+    /* Pull to refresh (มือถือ) */
+    #uxPtr { position: fixed; top: 0; left: 50%; z-index: 80; width: 42px; height: 42px; margin-left: -21px; border-radius: 50%; background: #fff; box-shadow: 0 6px 18px rgba(15,23,42,.25); display: flex; align-items: center; justify-content: center; color: #2563eb; font-size: 18px; font-weight: 800; transform: translateY(-60px); opacity: 0; pointer-events: none; }
+    #uxPtr.ready { color: #059669; }
+    #uxPtr.spinning .ux-ptr-icon { animation: uxSpin .7s linear infinite; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ux-toast, .ux-toast.leaving, .ux-modal-in, .ux-modal-in > div, .ux-modal-out, .ux-modal-out > div, .ux-bump, .ux-shake, .view-section:not(.hidden), .ui-stepper-input.ux-nudge { animation-duration: .01ms !important; }
+      .ui-switch::after, .ux-hold.holding .ux-hold-fill { transition-duration: .01ms; }
+      button:not(:disabled):active { transform: none; }
+    }
+    @media print { #uxPtr, #toastContainer { display: none !important; } }
+  </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
   <!-- Toast Notification Container -->
   <div id="toastContainer" class="fixed bottom-4 right-4 z-[100] flex flex-col gap-2 pointer-events-none no-print"></div>
+  <div id="uxPtr" aria-hidden="true"><span class="ux-ptr-icon">↻</span></div>
 
   <!-- Login Overlay Screen -->
   <!-- หน้าจอแจ้งบัญชีถูกล็อก -->
@@ -437,7 +553,7 @@
 
         <div class="flex items-center justify-between text-xs">
           <label class="inline-flex items-center gap-2 cursor-pointer text-slate-600 select-none">
-            <input type="checkbox" id="rememberMeCheckbox" class="rounded border-slate-300 text-blue-600 focus:ring-blue-500">
+            <input type="checkbox" id="rememberMeCheckbox" class="ui-switch">
             <span>จดจำรหัสผ่านในเครื่องนี้</span>
           </label>
           <button type="button" onclick="openForgotPasswordModal()" class="text-blue-600 hover:text-blue-800 font-semibold hover:underline">
@@ -593,7 +709,7 @@
           </div>
           <div class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-xl border shadow-sm">
             <label class="text-xs font-semibold text-slate-600">กำลังพลขั้นต่ำต่อวัน (คน):</label>
-            <input type="number" id="minStaffInput" value="7" min="1" max="50" onchange="updateMinStaff(this.value)" class="w-16 border rounded-lg px-2 py-1 text-sm font-bold text-center text-blue-700">
+            <input type="number" data-stepper id="minStaffInput" value="7" min="1" max="50" onchange="updateMinStaff(this.value)" class="w-16 border rounded-lg px-2 py-1 text-sm font-bold text-center text-blue-700">
           </div>
           <button onclick="printDashboardPdf()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl shadow-sm">
             🖨️ พิมพ์ / บันทึก PDF ภาพรวม
@@ -1136,6 +1252,7 @@
                 <th class="p-3 text-center">Password (รหัสผ่าน)</th>
                 <th class="p-3 text-center">สิทธิ์ผู้ใช้งาน (Role)</th>
                 <th class="p-3 text-center">สถานะบัญชี</th>
+                <th class="p-3 text-center">เมนูที่มองเห็น</th>
                 <th class="p-3 text-center rounded-tr-lg">จัดการ User</th>
               </tr>
             </thead>
@@ -1321,7 +1438,7 @@
         </div>
 
         <div id="qmAlsoOtRow" class="flex items-center gap-2">
-          <input type="checkbox" id="qmAlsoOt" onchange="toggleQmFields()" class="rounded">
+          <input type="checkbox" id="qmAlsoOt" onchange="toggleQmFields()" class="ui-switch sw-amber">
           <label for="qmAlsoOt" class="text-xs font-semibold text-amber-800">มีการทำ OT ในวันนี้ด้วย (เช่น ทำงาน + OT หรือ ทำงานวันนักขัตฤกษ์ + OT)</label>
         </div>
         <div id="qmOtTimeBox" class="hidden grid grid-cols-2 gap-2 bg-amber-50 p-3 rounded-xl border border-amber-200">
@@ -1362,11 +1479,11 @@
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">ตั้งแต่วันที่</label>
-            <input type="number" id="blStartDay" min="1" max="31" value="1" onchange="checkBulkLeavePolicy()" class="w-full border rounded-xl px-3 py-2">
+            <input type="number" data-stepper id="blStartDay" min="1" max="31" value="1" onchange="checkBulkLeavePolicy()" class="w-full border rounded-xl px-3 py-2">
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">ถึงวันที่</label>
-            <input type="number" id="blEndDay" min="1" max="31" value="1" onchange="checkBulkLeavePolicy()" class="w-full border rounded-xl px-3 py-2">
+            <input type="number" data-stepper id="blEndDay" min="1" max="31" value="1" onchange="checkBulkLeavePolicy()" class="w-full border rounded-xl px-3 py-2">
           </div>
         </div>
         <div>
@@ -1425,7 +1542,7 @@
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">วันที่ทำ OT</label>
-          <input type="number" id="otDay" min="1" max="31" value="1" class="w-full border rounded-xl px-3 py-2">
+          <input type="number" data-stepper id="otDay" min="1" max="31" value="1" class="w-full border rounded-xl px-3 py-2">
         </div>
         <div class="grid grid-cols-3 gap-2">
           <div>
@@ -1551,7 +1668,7 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">จำนวนวันเสาร์ (เป้า 2)</label>
-            <input type="number" id="empSatCount" value="2" min="0" max="5" class="w-full border rounded-xl px-3 py-1.5">
+            <input type="number" data-stepper id="empSatCount" value="2" min="0" max="5" class="w-full border rounded-xl px-3 py-1.5">
           </div>
         </div>
         <div id="empMonitoringNotice" class="hidden p-2.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-900 font-medium">
@@ -1595,11 +1712,16 @@
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Password (รหัสผ่านเข้าสู่ระบบ)</label>
           <div class="relative">
-            <input type="text" id="sysUserPasswordInput" placeholder="กรอกรหัสผ่าน (อย่างน้อย 4 ตัวอักษร)" class="w-full border rounded-xl px-3 py-2 pr-20 font-mono focus:outline-none focus:ring-2 focus:ring-indigo-600">
-            <button type="button" onclick="generateRandomUserPassword()" class="absolute inset-y-0 right-1.5 my-1 px-2.5 bg-indigo-100 hover:bg-indigo-200 text-indigo-800 rounded-lg text-xs font-bold">
-              สุ่มรหัส
-            </button>
+            <input type="text" id="sysUserPasswordInput" oninput="updateStrengthMeter(this.value, 'sysUserStrengthMeter', 'sysUserStrengthHint')" placeholder="กรอกรหัสผ่าน (อย่างน้อย 4 ตัวอักษร)" class="w-full border rounded-xl px-3 py-2 pr-28 font-mono focus:outline-none focus:ring-2 focus:ring-indigo-600">
+            <div class="absolute inset-y-0 right-1.5 my-1 flex items-center gap-1">
+              <button type="button" onclick="copyToClipboard(document.getElementById('sysUserPasswordInput').value, this)" title="คัดลอกรหัสผ่าน" class="ux-copy-btn">⧉</button>
+              <button type="button" onclick="generateRandomUserPassword()" class="h-full px-2.5 bg-indigo-100 hover:bg-indigo-200 text-indigo-800 rounded-lg text-xs font-bold">
+                สุ่มรหัส
+              </button>
+            </div>
           </div>
+          <div class="ux-meter" id="sysUserStrengthMeter"><span></span><span></span><span></span><span></span></div>
+          <div class="ux-hint text-slate-400" id="sysUserStrengthHint">ความแข็งแรงของรหัสผ่าน</div>
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">สิทธิ์ผู้ใช้งาน (Role)</label>
@@ -1702,6 +1824,27 @@
     </div>
   </div>
 
+  <!-- Menu Access Modal (Admin: เพิ่ม/ซ่อนเมนูรายผู้ใช้) -->
+  <div id="menuAccessModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-3 max-h-[92vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 class="font-bold text-slate-800 text-base">🧩 กำหนดเมนูที่ผู้ใช้มองเห็น</h3>
+        <button onclick="closeModal('menuAccessModal')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <input type="hidden" id="menuAccessEmpIdx" value="-1">
+      <div id="menuAccessWho" class="text-xs font-semibold text-indigo-900 bg-indigo-50 border border-indigo-100 rounded-xl px-3 py-2"></div>
+      <p class="text-[11px] text-slate-500">ติ๊กเมนูที่ต้องการให้ผู้ใช้นี้เห็น เอาติ๊กออกเพื่อซ่อน • เมนูที่เปิดเพิ่มให้ ผู้ใช้จะดูข้อมูลและทำได้เฉพาะสิ่งที่สิทธิ์ (Role) ของตนทำได้ เช่น User ยังอนุมัติ/แก้ข้อมูลคนอื่นไม่ได้</p>
+      <div id="menuAccessList" class="space-y-1.5"></div>
+      <div class="flex justify-between gap-2 pt-2 border-t">
+        <button onclick="resetMenuAccessToRole()" class="px-3.5 py-2 text-xs font-semibold bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-xl">คืนค่าตามสิทธิ์ (Role)</button>
+        <div class="flex gap-2">
+          <button onclick="closeModal('menuAccessModal')" class="px-4 py-2 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl">ยกเลิก</button>
+          <button onclick="saveMenuAccess()" class="px-4 py-2 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl">บันทึก</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Special Case Modal (Admin → Monitoring Manager) -->
   <div id="specialCaseModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-3 max-h-[92vh] overflow-y-auto">
@@ -1780,6 +1923,9 @@
         <button onclick="closeModal('customConfirmModal')" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">ยกเลิก</button>
         <button id="confirmModalActionBtn" class="px-4 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl">ยืนยัน</button>
       </div>
+      <div id="confirmHoldHint" class="hidden -mt-2 text-right text-[10px] text-slate-400">กดปุ่มค้างไว้ประมาณ 1 วินาทีเพื่อยืนยัน</div>
+      <div class="hidden">
+      </div>
     </div>
   </div>
 
@@ -1793,20 +1939,23 @@
       <div class="space-y-3 text-sm">
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">รหัสผ่านเดิม</label>
-          <input type="password" id="cpOldPass" placeholder="กรอกรหัสผ่านปัจจุบัน" class="w-full border rounded-xl px-3 py-2">
+          <input type="password" id="cpOldPass" placeholder="กรอกรหัสผ่านปัจจุบัน" oninput="validateChangePassword(this)" class="w-full border rounded-xl px-3 py-2">
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">รหัสผ่านใหม่ (อย่างน้อย 4 ตัวอักษร)</label>
-          <input type="password" id="cpNewPass" placeholder="กรอกรหัสผ่านใหม่" class="w-full border rounded-xl px-3 py-2">
+          <input type="password" id="cpNewPass" placeholder="กรอกรหัสผ่านใหม่" oninput="validateChangePassword(this)" class="w-full border rounded-xl px-3 py-2">
+          <div class="ux-meter" id="cpStrengthMeter"><span></span><span></span><span></span><span></span></div>
+          <div class="ux-hint text-slate-400" id="cpNewHint">ความแข็งแรงของรหัสผ่าน</div>
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">ยืนยันรหัสผ่านใหม่</label>
-          <input type="password" id="cpConfirmPass" placeholder="กรอกรหัสผ่านใหม่อีกครั้ง" class="w-full border rounded-xl px-3 py-2">
+          <input type="password" id="cpConfirmPass" placeholder="กรอกรหัสผ่านใหม่อีกครั้ง" oninput="validateChangePassword(this)" class="w-full border rounded-xl px-3 py-2">
+          <div class="ux-hint text-slate-400" id="cpConfirmHint"></div>
         </div>
       </div>
       <div class="flex justify-end gap-2 pt-2 border-t">
         <button onclick="closeModal('changePasswordModal')" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">ยกเลิก</button>
-        <button onclick="saveNewPassword()" class="px-4 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl">ยืนยันรหัสผ่านใหม่</button>
+        <button id="cpSaveBtn" onclick="saveNewPassword()" class="px-4 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl">ยืนยันรหัสผ่านใหม่</button>
       </div>
     </div>
   </div>
@@ -2299,23 +2448,51 @@ function addLog(msg) {
   if (state.auditLogs.length > 100) state.auditLogs.pop();
 }
 
-function showToast(msg, type = "info") {
+// Toast: ไอคอนตามประเภท + แถบเวลา (หยุดเมื่อชี้เมาส์) + ปุ่ม action เช่น "เลิกทำ"
+function showToast(msg, type = "info", opts = {}) {
   const container = document.getElementById("toastContainer");
   if (!container) return;
-  const colors = {
-    success: "bg-emerald-600 text-white",
-    error: "bg-rose-600 text-white",
-    warning: "bg-amber-500 text-slate-950",
-    info: "bg-slate-800 text-white"
-  };
+  const icons = { success: "✓", error: "!", warning: "!", info: "i" };
+  const kind = icons[type] ? type : "info";
+  const duration = opts.duration || (opts.action ? 6000 : 3200);
   const toast = document.createElement("div");
-  toast.className = `${colors[type] || colors.info} px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold transition-opacity duration-300`;
-  toast.textContent = msg;
+  toast.className = `ux-toast ux-toast-${kind}`;
+  toast.setAttribute("role", kind === "error" ? "alert" : "status");
+  const icon = document.createElement("span");
+  icon.className = "ux-toast-icon";
+  icon.textContent = icons[kind];
+  const text = document.createElement("span");
+  text.className = "ux-toast-msg";
+  text.textContent = msg;
+  toast.append(icon, text);
+  let done = false;
+  const dismiss = () => {
+    if (done) return;
+    done = true;
+    toast.classList.add("leaving");
+    setTimeout(() => toast.remove(), 230);
+  };
+  if (opts.action) {
+    const actionBtn = document.createElement("button");
+    actionBtn.type = "button";
+    actionBtn.className = "ux-toast-action";
+    actionBtn.textContent = opts.action.label;
+    actionBtn.onclick = () => { dismiss(); opts.action.fn(); };
+    toast.appendChild(actionBtn);
+  }
+  const closeBtn = document.createElement("button");
+  closeBtn.type = "button";
+  closeBtn.className = "ux-toast-close";
+  closeBtn.setAttribute("aria-label", "ปิด");
+  closeBtn.textContent = "✕";
+  closeBtn.onclick = dismiss;
+  const bar = document.createElement("span");
+  bar.className = "ux-toast-bar";
+  bar.style.animationDuration = `${duration}ms`;
+  bar.addEventListener("animationend", dismiss);
+  toast.append(closeBtn, bar);
   container.appendChild(toast);
-  setTimeout(() => {
-    toast.style.opacity = "0";
-    setTimeout(() => toast.remove(), 300);
-  }, 3000);
+  while (container.children.length > 4) container.firstElementChild.remove();
 }
 
 // ==================== 2.5 AUTHENTICATION & ACCESS CONTROL ====================
@@ -2468,6 +2645,7 @@ function updateAdminBellBadge() {
     } else {
       badge.classList.add("hidden");
     }
+    uxBumpIfIncreased(badge, totalNotifications);
   }
 
   const tabBadge = document.getElementById("tabApprovalBadge");
@@ -2478,6 +2656,7 @@ function updateAdminBellBadge() {
     } else {
       tabBadge.classList.add("hidden");
     }
+    uxBumpIfIncreased(tabBadge, pendingApprovals);
   }
 
   const banner = document.getElementById("adminPendingApprovalBanner");
@@ -2676,20 +2855,20 @@ function handleLogin(event) {
       finishLogin();
       return;
     } else {
-      return showToast("รหัสผ่าน Admin ไม่ถูกต้อง", "error");
+      return uxLoginError("รหัสผ่าน Admin ไม่ถูกต้อง");
     }
   }
 
   const emp = state.employees.find(e => e.id === inputId);
   if (!emp || emp.hasSystemUser === false) {
-    return showToast("ไม่พบบัญชีผู้ใช้งานนี้ในระบบ", "error");
+    return uxLoginError("ไม่พบบัญชีผู้ใช้งานนี้ในระบบ");
   }
   if (emp.active !== "ปฏิบัติงาน") {
     return showToast("รหัสพนักงานนี้ถูกระงับการใช้งาน (Inactive)", "error");
   }
   const validPass = emp.password || emp.id;
   if (inputPass !== validPass) {
-    return showToast("รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง", "error");
+    return uxLoginError("รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง");
   }
   if (emp.locked) {
     showAccountLockedScreen(emp);
@@ -2746,14 +2925,18 @@ function toggleEmployeeLock(idx) {
       saveState();
       renderAll();
       showToast(willLock ? `ล็อกบัญชี ${emp.nickname} เรียบร้อยแล้ว` : `ปลดล็อกบัญชี ${emp.nickname} เรียบร้อยแล้ว`, willLock ? "warning" : "success");
-    }
+    },
+    willLock ? { hold: true, holdLabel: "🔒 กดค้างไว้เพื่อล็อกบัญชี" } : {}
   );
 }
 
 // ==================== รีเฟรชข้อมูลล่าสุด ====================
 async function refreshDataNow() {
   const btn = document.getElementById("refreshDataBtn");
-  if (btn) { btn.disabled = true; btn.classList.add("opacity-60"); }
+  if (btn && btn.disabled) return;
+  const btnHtml = btn ? btn.innerHTML : "";
+  if (btn) { btn.disabled = true; btn.innerHTML = `<span class="ux-spinner"></span> กำลังรีเฟรช…`; }
+  const startedAt = Date.now();
   const keepMonth = state.currentMonth;
   try {
     if (db) {
@@ -2773,7 +2956,8 @@ async function refreshDataNow() {
     console.warn("Refresh failed:", err);
     showToast("รีเฟรชข้อมูลไม่สำเร็จ กรุณาลองใหม่อีกครั้ง", "error");
   } finally {
-    if (btn) { btn.disabled = false; btn.classList.remove("opacity-60"); }
+    const wait = Math.max(0, 450 - (Date.now() - startedAt));   // ให้เห็นสถานะกำลังโหลดชัด ๆ ไม่กระพริบ
+    setTimeout(() => { if (btn) { btn.disabled = false; btn.innerHTML = btnHtml; } }, wait);
   }
 }
 
@@ -2834,6 +3018,8 @@ function openChangePasswordModal() {
   document.getElementById("cpOldPass").value = "";
   document.getElementById("cpNewPass").value = "";
   document.getElementById("cpConfirmPass").value = "";
+  ["cpOldPass", "cpNewPass", "cpConfirmPass"].forEach(id => { const el = document.getElementById(id); el.classList.remove("ux-valid", "ux-invalid"); el.dataset.touched = ""; });
+  validateChangePassword();
   showModal("changePasswordModal");
 }
 
@@ -2862,11 +3048,50 @@ function saveNewPassword() {
   showToast("เปลี่ยนรหัสผ่านสำเร็จ! กรุณาใช้รหัสผ่านใหม่ในการเข้าสู่ระบบครั้งถัดไป", "success");
 }
 
+// รายการเมนูทั้งหมด (ใช้กับการกำหนดเมนูที่มองเห็นรายผู้ใช้)
+const MENU_TAB_LIST = [
+  { key: "dashboard", no: "1", label: "1. Dashboard ภาพรวม" },
+  { key: "schedule", no: "2", label: "2. ตารางการทำงาน (ทีม A/B)" },
+  { key: "leave", no: "3", label: "3. ขอลา & ส่งมอบงาน (4 ขั้นตอน)" },
+  { key: "ot", no: "4", label: "4. ตาราง OT & ความสมดุล" },
+  { key: "approvals", no: "5", label: "5. ศูนย์อนุมัติคำขอ (OT/ลา)" },
+  { key: "employees", no: "6", label: "6. จัดการพนักงาน & ทีม" },
+  { key: "policy", no: "7", label: "7. กติกา BQC & ลงนามรับทราบ" },
+  { key: "reports", no: "R", label: "รายงาน & นำเข้า/ส่งออก" }
+];
+
+// เมนูเริ่มต้นตามสิทธิ์ (Role)
+function getRoleDefaultTabs(role) {
+  const adminFlag = role === "Admin";
+  return {
+    dashboard: true,
+    schedule: true,
+    leave: adminFlag,
+    ot: adminFlag,
+    approvals: adminFlag,
+    employees: adminFlag,
+    policy: true,
+    reports: adminFlag
+  };
+}
+
+// เมนูที่ผู้ใช้คนนี้มองเห็น = ค่าเริ่มต้นตาม Role + ค่าที่ Admin กำหนดเพิ่ม/ซ่อนรายบุคคล (Admin เห็นทุกเมนูเสมอ)
+function getEmployeeTabVisibility(emp) {
+  const role = emp.sysRole === "Employee" ? "User" : (emp.sysRole || "User");
+  const vis = getRoleDefaultTabs(role);
+  if (role !== "Admin" && emp.menuAccess) {
+    Object.keys(vis).forEach(k => {
+      if (typeof emp.menuAccess[k] === "boolean") vis[k] = emp.menuAccess[k];
+    });
+  }
+  return vis;
+}
+
 function getTabVisibility() {
   const adminFlag = isAdmin();
   const managerFlag = isMonitoringManager();
   const userFlag = isRegularUser();
-  return {
+  const vis = {
     dashboard: true,
     schedule: adminFlag || managerFlag || userFlag,
     leave: adminFlag,
@@ -2876,6 +3101,21 @@ function getTabVisibility() {
     policy: adminFlag || managerFlag || userFlag,
     reports: adminFlag
   };
+  if (!adminFlag && state.currentUser) {
+    const emp = state.employees.find(e => e.id === state.currentUser.id);
+    if (emp && emp.menuAccess) {
+      Object.keys(vis).forEach(k => {
+        if (typeof emp.menuAccess[k] === "boolean") vis[k] = emp.menuAccess[k];
+      });
+    }
+  }
+  return vis;
+}
+
+function getFirstVisibleTab() {
+  const vis = getTabVisibility();
+  const first = MENU_TAB_LIST.find(t => vis[t.key]);
+  return first ? first.key : "dashboard";
 }
 
 function applyRolePermissions() {
@@ -2913,16 +3153,50 @@ function applyRolePermissions() {
   const minStaffEl = document.getElementById("minStaffInput");
   if (minStaffEl) minStaffEl.disabled = !adminFlag;
   updateAdminBellBadge();
+
+  // ถ้า Admin ซ่อนเมนูที่ผู้ใช้กำลังเปิดอยู่ ให้ย้ายไปเมนูแรกที่ยังมองเห็น
+  if (state.currentUser) {
+    const activeSection = document.querySelector(".view-section:not(.hidden)");
+    const activeKey = activeSection ? activeSection.id.replace("view-", "") : null;
+    if (activeKey && tabVisibility[activeKey] === false) {
+      setTimeout(() => switchTab(getFirstVisibleTab()), 0);
+    }
+  }
 }
 
-function showCustomConfirm(title, message, onConfirm) {
+// opts.hold = true: ต้องกดปุ่มค้างไว้ ~1.2 วินาทีจึงจะยืนยัน (ใช้กับการกระทำที่มีผลรุนแรง)
+function showCustomConfirm(title, message, onConfirm, opts = {}) {
   document.getElementById("confirmModalTitle").textContent = title;
   document.getElementById("confirmModalMsg").textContent = message;
-  const btn = document.getElementById("confirmModalActionBtn");
-  btn.onclick = () => {
-    closeModal("customConfirmModal");
-    onConfirm();
-  };
+  const oldBtn = document.getElementById("confirmModalActionBtn");
+  const btn = oldBtn.cloneNode(false);          // ล้าง event เดิมทั้งหมด
+  oldBtn.replaceWith(btn);
+  const fire = () => { closeModal("customConfirmModal"); onConfirm(); };
+  const hint = document.getElementById("confirmHoldHint");
+  if (opts.hold) {
+    btn.className = "ux-hold px-4 py-2 text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white rounded-xl";
+    btn.innerHTML = `<span class="ux-hold-fill"></span><span class="ux-hold-label">${opts.holdLabel || "กดค้างไว้เพื่อยืนยัน"}</span>`;
+    if (hint) hint.classList.remove("hidden");
+    let timer = null;
+    const start = ev => {
+      if (ev.type === "keydown" && (ev.repeat || (ev.key !== "Enter" && ev.key !== " "))) return;
+      ev.preventDefault();
+      btn.classList.add("holding");
+      timer = setTimeout(() => { timer = null; btn.classList.remove("holding"); fire(); }, 1200);
+    };
+    const cancel = () => {
+      if (timer) { clearTimeout(timer); timer = null; }
+      btn.classList.remove("holding");
+    };
+    btn.addEventListener("pointerdown", start);
+    btn.addEventListener("keydown", start);
+    ["pointerup", "pointerleave", "pointercancel", "keyup", "blur"].forEach(t => btn.addEventListener(t, cancel));
+  } else {
+    btn.className = "px-4 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl";
+    btn.textContent = "ยืนยัน";
+    if (hint) hint.classList.add("hidden");
+    btn.onclick = fire;
+  }
   showModal("customConfirmModal");
 }
 
@@ -3047,8 +3321,9 @@ function calcHoursDiff(startStr, endStr) {
 // ==================== 4. NAVIGATION & GLOBAL CONTROLS ====================
 function switchTab(tabName) {
   if (state.currentUser && getTabVisibility()[tabName] === false) {
-    showToast("สิทธิ์ของคุณไม่สามารถเข้าหน้านี้ได้", "error");
-    tabName = "dashboard";
+    // หน้าเริ่มต้น (Dashboard) ถูกซ่อน: ไปเมนูแรกที่มองเห็นโดยไม่ต้องแจ้งเตือน
+    if (tabName !== "dashboard") showToast("สิทธิ์ของคุณไม่สามารถเข้าหน้านี้ได้", "error");
+    tabName = getFirstVisibleTab();
   }
   if (tabName === "dashboard") dashAnimPending = true;
   document.querySelectorAll(".view-section").forEach(el => el.classList.add("hidden"));
@@ -3389,6 +3664,7 @@ function renderGlobalNotices() {
     const n = (state.specialCases || []).filter(c => c.status === "pending").length;
     mmBadge.textContent = n;
     mmBadge.classList.toggle("hidden", !(n > 0 && isMonitoringManager()));
+    uxBumpIfIncreased(mmBadge, n);
   }
 }
 
@@ -5246,6 +5522,267 @@ function renderEmployeesView() {
   renderSystemUsersTable();
 }
 
+// ==================== UX: micro-interactions ====================
+function uxBumpIfIncreased(el, n) {
+  const prev = parseInt(el.dataset.uxCount || "0");
+  el.dataset.uxCount = String(n);
+  if (n > prev && !el.classList.contains("hidden")) {
+    el.classList.remove("ux-bump"); void el.offsetWidth; el.classList.add("ux-bump");
+  }
+}
+
+function uxLoginError(msg) {
+  const card = document.querySelector("#loginScreen > div");
+  if (card) { card.classList.remove("ux-shake"); void card.offsetWidth; card.classList.add("ux-shake"); }
+  const pw = document.getElementById("loginPassword");
+  if (pw) {
+    pw.classList.add("ux-invalid");
+    pw.addEventListener("input", () => pw.classList.remove("ux-invalid"), { once: true });
+  }
+  showToast(msg, "error");
+}
+
+// ความแข็งแรงของรหัสผ่าน 0–4
+function passwordStrength(pw) {
+  if (!pw) return { score: 0, label: "ความแข็งแรงของรหัสผ่าน", color: "#94a3b8" };
+  if (pw.length < 4) return { score: 0, label: "สั้นเกินไป (อย่างน้อย 4 ตัวอักษร)", color: "#e11d48" };
+  let score = 1;
+  if (pw.length >= 8) score++;
+  const kinds = [/[a-z]/, /[A-Z]/, /[0-9]/, /[^A-Za-z0-9]/].filter(r => r.test(pw)).length;
+  if (kinds >= 2) score++;
+  if (kinds >= 3 || pw.length >= 12) score++;
+  score = Math.min(score, 4);
+  const map = {
+    1: { label: "อ่อน — ลองเพิ่มความยาวหรือผสมตัวเลข", color: "#e11d48" },
+    2: { label: "พอใช้", color: "#f59e0b" },
+    3: { label: "ดี", color: "#22c55e" },
+    4: { label: "แข็งแรงมาก", color: "#059669" }
+  };
+  return { score, ...map[score] };
+}
+function updateStrengthMeter(pw, meterId, hintId) {
+  const st = passwordStrength(pw);
+  const meter = document.getElementById(meterId);
+  if (meter) [...meter.children].forEach((seg, i) => {
+    const on = i < st.score;
+    seg.style.backgroundColor = on ? st.color : "";
+    seg.classList.toggle("on", on);
+  });
+  const hint = document.getElementById(hintId);
+  if (hint) { hint.textContent = st.label; hint.style.color = pw ? st.color : ""; }
+  return st;
+}
+
+// ตรวจความถูกต้องแบบทันทีในหน้าต่างเปลี่ยนรหัสผ่าน
+function validateChangePassword(srcEl) {
+  if (srcEl) srcEl.dataset.touched = "1";
+  const oldEl = document.getElementById("cpOldPass");
+  const newEl = document.getElementById("cpNewPass");
+  const confEl = document.getElementById("cpConfirmPass");
+  if (!oldEl || !newEl || !confEl) return;
+  const st = updateStrengthMeter(newEl.value, "cpStrengthMeter", "cpNewHint");
+  const mark = (el, ok) => {
+    if (!el.dataset.touched) { el.classList.remove("ux-valid", "ux-invalid"); return; }
+    el.classList.toggle("ux-valid", ok);
+    el.classList.toggle("ux-invalid", !ok);
+  };
+  const oldOk = oldEl.value.length > 0;
+  const newOk = newEl.value.length >= 4;
+  const confOk = confEl.value.length > 0 && confEl.value === newEl.value;
+  mark(oldEl, oldOk);
+  mark(newEl, newOk);
+  mark(confEl, confOk);
+  const confHint = document.getElementById("cpConfirmHint");
+  if (confHint) {
+    if (!confEl.value) { confHint.textContent = ""; }
+    else if (confOk) { confHint.textContent = "✓ รหัสผ่านตรงกัน"; confHint.style.color = "#059669"; }
+    else { confHint.textContent = "✕ รหัสผ่านยังไม่ตรงกัน"; confHint.style.color = "#e11d48"; }
+  }
+  const btn = document.getElementById("cpSaveBtn");
+  if (btn) {
+    const ok = oldOk && newOk && confOk;
+    btn.disabled = !ok;
+    btn.classList.toggle("opacity-50", !ok);
+  }
+  return st;
+}
+
+// คัดลอกข้อความ
+async function copyToClipboard(text, btn) {
+  if (!text) return showToast("ไม่มีข้อความให้คัดลอก", "warning");
+  let ok = false;
+  try {
+    await navigator.clipboard.writeText(text);
+    ok = true;
+  } catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { ok = document.execCommand("copy"); } catch (e2) { ok = false; }
+    ta.remove();
+  }
+  if (!ok) return showToast("คัดลอกไม่สำเร็จ", "error");
+  if (btn) {
+    const old = btn.textContent;
+    btn.classList.add("copied"); btn.textContent = "✓";
+    setTimeout(() => { btn.classList.remove("copied"); btn.textContent = old; }, 1400);
+  }
+  showToast("คัดลอกแล้ว", "success", { duration: 1600 });
+}
+function copyFromData(btn) {
+  copyToClipboard(btn.dataset.copy || "", btn);
+}
+
+// ปุ่ม − / + สำหรับช่องตัวเลข
+function enhanceSteppers() {
+  document.querySelectorAll("input[type=number][data-stepper]").forEach(input => {
+    if (input.closest(".ui-stepper")) return;
+    const wrap = document.createElement("div");
+    wrap.className = "ui-stepper" + (input.classList.contains("w-full") ? " w-full" : "");
+    input.parentNode.insertBefore(wrap, input);
+    const mk = (txt, delta, label) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = txt; b.setAttribute("aria-label", label); b.tabIndex = -1;
+      b.addEventListener("click", () => {
+        if (input.disabled) return;
+        const min = input.min !== "" ? Number(input.min) : -Infinity;
+        const max = input.max !== "" ? Number(input.max) : Infinity;
+        const cur = Number(input.value) || 0;
+        const next = Math.min(max, Math.max(min, cur + delta));
+        if (next === cur) return;
+        input.value = next;
+        input.classList.remove("ux-nudge"); void input.offsetWidth; input.classList.add("ux-nudge");
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+        sync();
+      });
+      return b;
+    };
+    const minus = mk("−", -1, "ลด");
+    const plus = mk("+", 1, "เพิ่ม");
+    input.classList.add("ui-stepper-input");
+    wrap.append(minus, input, plus);
+    // ค่าในช่องอาจถูกเปลี่ยนจากโค้ดอื่น จึงแค่ทำปุ่มให้จางเมื่อถึงค่าต่ำสุด/สูงสุด (ไม่ disable)
+    const sync = () => {
+      const v = Number(input.value);
+      minus.classList.toggle("at-limit", input.min !== "" && v <= Number(input.min));
+      plus.classList.toggle("at-limit", input.max !== "" && v >= Number(input.max));
+    };
+    input.addEventListener("input", sync);
+    input.addEventListener("change", sync);
+    wrap.addEventListener("pointerenter", sync);
+    wrap.addEventListener("focusin", sync);
+    sync();
+  });
+}
+
+// ดึงลงเพื่อรีเฟรช (มือถือ/แท็บเล็ต)
+function setupPullToRefresh() {
+  const ind = document.getElementById("uxPtr");
+  if (!ind || !("ontouchstart" in window)) return;
+  let startY = 0, startX = 0, pulling = false, dist = 0;
+  const TH = 70;
+  const reset = () => {
+    ind.style.transition = "transform .25s ease, opacity .25s ease";
+    ind.style.transform = "translateY(-60px)"; ind.style.opacity = "0";
+    ind.classList.remove("ready", "spinning");
+  };
+  document.addEventListener("touchstart", ev => {
+    if (window.scrollY > 0 || !state.currentUser || uxOpenModals.length || ev.touches.length !== 1) { pulling = false; return; }
+    startY = ev.touches[0].clientY; startX = ev.touches[0].clientX; pulling = true; dist = 0;
+    ind.style.transition = "none";
+  }, { passive: true });
+  document.addEventListener("touchmove", ev => {
+    if (!pulling) return;
+    const dy = ev.touches[0].clientY - startY;
+    const dx = Math.abs(ev.touches[0].clientX - startX);
+    if (dy <= 0 || dx > dy) { dist = 0; ind.style.opacity = "0"; return; }
+    dist = Math.min(dy * 0.5, 110);
+    ind.style.opacity = String(Math.min(1, dist / TH));
+    ind.style.transform = `translateY(${dist - 40}px) rotate(${dist * 3}deg)`;
+    ind.classList.toggle("ready", dist >= TH);
+  }, { passive: true });
+  document.addEventListener("touchend", async () => {
+    if (!pulling) return;
+    pulling = false;
+    if (dist >= TH) {
+      ind.classList.add("spinning");
+      ind.style.transition = "transform .2s ease";
+      ind.style.transform = "translateY(24px)";
+      await refreshDataNow();
+      setTimeout(reset, 350);
+    } else {
+      reset();
+    }
+  });
+}
+
+enhanceSteppers();
+setupPullToRefresh();
+
+// ==================== กำหนดเมนูที่มองเห็นรายผู้ใช้ (Admin) ====================
+function renderMenuAccessChips(emp) {
+  const vis = getEmployeeTabVisibility(emp);
+  const custom = !!emp.menuAccess && (emp.sysRole || "User") !== "Admin";
+  const chips = MENU_TAB_LIST.filter(t => vis[t.key]).map(t =>
+    `<span title="${t.label}" class="inline-block min-w-[20px] px-1.5 py-0.5 rounded-md text-[10px] font-bold ${custom ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-700"} border">${t.no}</span>`
+  ).join(" ");
+  return `<div class="flex flex-wrap justify-center gap-1">${chips}</div>${custom ? `<div class="mt-1 text-[10px] font-bold text-emerald-700">กำหนดเองโดย Admin</div>` : `<div class="mt-1 text-[10px] text-slate-400">ตามสิทธิ์ (Role)</div>`}`;
+}
+
+function openMenuAccessModal(idx) {
+  if (!isAdmin()) return showToast("เฉพาะ Admin เท่านั้นที่กำหนดเมนูของผู้ใช้ได้", "error");
+  const emp = state.employees[idx];
+  if (!emp) return;
+  const role = emp.sysRole === "Employee" ? "User" : (emp.sysRole || "User");
+  if (role === "Admin") return showToast("สิทธิ์ Admin เห็นทุกเมนูเสมอ", "info");
+  document.getElementById("menuAccessEmpIdx").value = idx;
+  document.getElementById("menuAccessWho").textContent = `${emp.name} (${emp.nickname}) • ${emp.id} • สิทธิ์ ${role}`;
+  renderMenuAccessChecklist(getEmployeeTabVisibility(emp), getRoleDefaultTabs(role));
+  showModal("menuAccessModal");
+}
+
+function renderMenuAccessChecklist(vis, roleDefault) {
+  document.getElementById("menuAccessList").innerHTML = MENU_TAB_LIST.map(t => `
+    <label class="flex items-center justify-between gap-3 p-2.5 rounded-xl border hover:bg-slate-50 cursor-pointer">
+      <span class="flex items-center gap-2.5">
+        <input type="checkbox" class="menu-access-cb ui-switch sw-emerald" data-tab="${t.key}" ${vis[t.key] ? "checked" : ""}>
+        <span class="text-sm font-semibold text-slate-800">${t.label}</span>
+      </span>
+      <span class="text-[10px] px-2 py-0.5 rounded-full ${roleDefault[t.key] ? "bg-blue-50 text-blue-700" : "bg-slate-100 text-slate-500"}">ตาม Role: ${roleDefault[t.key] ? "เห็น" : "ไม่เห็น"}</span>
+    </label>`).join("");
+}
+
+function resetMenuAccessToRole() {
+  const idx = parseInt(document.getElementById("menuAccessEmpIdx").value);
+  const emp = state.employees[idx];
+  if (!emp) return;
+  const role = emp.sysRole === "Employee" ? "User" : (emp.sysRole || "User");
+  const def = getRoleDefaultTabs(role);
+  renderMenuAccessChecklist(def, def);
+}
+
+function saveMenuAccess() {
+  if (!isAdmin()) return;
+  const idx = parseInt(document.getElementById("menuAccessEmpIdx").value);
+  const emp = state.employees[idx];
+  if (!emp) return;
+  const role = emp.sysRole === "Employee" ? "User" : (emp.sysRole || "User");
+  const chosen = {};
+  document.querySelectorAll("#menuAccessList .menu-access-cb").forEach(cb => { chosen[cb.dataset.tab] = cb.checked; });
+  if (!Object.values(chosen).some(Boolean)) return showToast("ต้องเปิดให้มองเห็นอย่างน้อย 1 เมนู", "warning");
+  const def = getRoleDefaultTabs(role);
+  const sameAsRole = Object.keys(def).every(k => def[k] === chosen[k]);
+  if (sameAsRole) delete emp.menuAccess;
+  else emp.menuAccess = chosen;
+  const shown = MENU_TAB_LIST.filter(t => chosen[t.key]).map(t => t.no).join(", ");
+  addLog(`กำหนดเมนูที่มองเห็นของ ${emp.nickname} (${emp.id}): ${sameAsRole ? "ตามสิทธิ์ (Role)" : shown}`);
+  saveState();
+  closeModal("menuAccessModal");
+  renderAll();
+  showToast(`บันทึกเมนูที่มองเห็นของ ${emp.nickname} เรียบร้อยแล้ว`, "success");
+}
+
 function renderSystemUsersTable() {
   const tbody = document.getElementById("systemUsersTableBody");
   if (!tbody) return;
@@ -5265,15 +5802,17 @@ function renderSystemUsersTable() {
         <td class="p-3 font-mono font-bold text-indigo-900">${u.id}</td>
         <td class="p-3 font-semibold">${u.name} <span class="text-slate-500 font-normal">(${u.nickname})</span></td>
         <td class="p-3 text-center">
-          <span class="px-2.5 py-1 rounded-lg bg-slate-100 border font-mono text-xs font-bold text-slate-800">${u.password || u.id}</span>
+          <span class="inline-flex items-center gap-1.5"><span class="px-2.5 py-1 rounded-lg bg-slate-100 border font-mono text-xs font-bold text-slate-800">${u.password || u.id}</span><button type="button" title="คัดลอกรหัสผ่าน" data-copy="${scEsc(u.password || u.id)}" onclick="copyFromData(this)" class="ux-copy-btn">⧉</button></span>
         </td>
         <td class="p-3 text-center">${roleBadge}</td>
         <td class="p-3 text-center">
-          <span class="px-2 py-0.5 rounded-full text-xs font-semibold ${u.active === 'ปฏิบัติงาน' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+          <span class="px-2 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap ${u.active === 'ปฏิบัติงาน' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
             ${u.active === 'ปฏิบัติงาน' ? 'เปิดใช้งาน' : 'ปิดใช้งาน'}
           </span>
         </td>
+        <td class="p-3 text-center">${renderMenuAccessChips(u)}</td>
         <td class="p-3 text-center whitespace-nowrap">
+          ${role !== "Admin" ? `<button onclick="openMenuAccessModal(${idx})" class="text-emerald-700 hover:underline text-xs mr-2 font-semibold">🧩 กำหนดเมนู</button>` : ''}
           <button onclick="openUserModal(${idx})" class="text-indigo-600 hover:underline text-xs mr-2 font-semibold">แก้ไข User / รหัสผ่าน / สิทธิ์</button>
           ${u.id !== "1190067" ? `<button onclick="revokeSystemUserAccess(${idx})" class="text-rose-600 hover:underline text-xs font-semibold">เพิกถอนสิทธิ์</button>` : ''}
         </td>
@@ -5304,6 +5843,7 @@ function openUserModal(idx = -1) {
     document.getElementById("sysUserPasswordInput").value = "";
     document.getElementById("sysUserRoleInput").value = "User";
   }
+  updateStrengthMeter(document.getElementById("sysUserPasswordInput").value, "sysUserStrengthMeter", "sysUserStrengthHint");
   showModal("userModal");
 }
 
@@ -5321,7 +5861,10 @@ function onSysUserLinkedEmpChange() {
 
 function generateRandomUserPassword() {
   const num = Math.floor(100000 + Math.random() * 900000);
-  document.getElementById("sysUserPasswordInput").value = `bqc${num}`;
+  const input = document.getElementById("sysUserPasswordInput");
+  input.value = `bqc${num}`;
+  input.classList.remove("ux-nudge"); void input.offsetWidth; input.classList.add("ux-nudge");
+  updateStrengthMeter(input.value, "sysUserStrengthMeter", "sysUserStrengthHint");
 }
 
 function saveUserModal() {
@@ -5398,7 +5941,8 @@ function revokeSystemUserAccess(idx) {
       saveState();
       renderAll();
       showToast("เพิกถอนสิทธิ์การเข้าสู่ระบบเรียบร้อยแล้ว", "info");
-    }
+    },
+    { hold: true, holdLabel: "กดค้างไว้เพื่อเพิกถอนสิทธิ์" }
   );
 }
 
@@ -5507,9 +6051,20 @@ function addTeamFeedback() {
 
 function removeFeedback(idx) {
   if (!isAdmin()) return showToast("เฉพาะ Admin เท่านั้นที่ลบข้อเสนอแนะได้", "error");
-  state.feedbacks.splice(idx, 1);
+  const removed = state.feedbacks.splice(idx, 1)[0];
   saveState();
   renderPolicyView();
+  showToast("ลบข้อเสนอแนะแล้ว", "info", {
+    action: {
+      label: "↶ เลิกทำ",
+      fn: () => {
+        state.feedbacks.splice(Math.min(idx, state.feedbacks.length), 0, removed);
+        saveState();
+        renderPolicyView();
+        showToast("กู้คืนข้อเสนอแนะแล้ว", "success");
+      }
+    }
+  });
 }
 
 function renderReportsView() {
@@ -5522,18 +6077,37 @@ function renderReportsView() {
 }
 
 // ==================== 10. MODALS & ACTIONS (CONFIRM BEFORE SAVE + LOCK AFTER ACK + ADVANCE LEAVE RULE) ====================
+const uxOpenModals = [];
 function showModal(id) {
   const el = document.getElementById(id);
   if (!el) return;
-  el.classList.remove("hidden");
+  if (el._uxHideTimer) { clearTimeout(el._uxHideTimer); el._uxHideTimer = null; }
+  el.classList.remove("hidden", "ux-modal-out");
   el.classList.add("flex");
+  el.classList.remove("ux-modal-in"); void el.offsetWidth; el.classList.add("ux-modal-in");
+  const i = uxOpenModals.indexOf(id);
+  if (i >= 0) uxOpenModals.splice(i, 1);
+  uxOpenModals.push(id);
 }
 function closeModal(id) {
   const el = document.getElementById(id);
   if (!el) return;
-  el.classList.add("hidden");
-  el.classList.remove("flex");
+  const i = uxOpenModals.indexOf(id);
+  if (i >= 0) uxOpenModals.splice(i, 1);
+  if (el.classList.contains("hidden")) return;
+  el.classList.remove("ux-modal-in");
+  el.classList.add("ux-modal-out");
+  if (el._uxHideTimer) clearTimeout(el._uxHideTimer);
+  el._uxHideTimer = setTimeout(() => {
+    el.classList.add("hidden");
+    el.classList.remove("flex", "ux-modal-out");
+    el._uxHideTimer = null;
+  }, 150);
 }
+document.addEventListener("keydown", ev => {
+  if (ev.key !== "Escape" || uxOpenModals.length === 0) return;
+  closeModal(uxOpenModals[uxOpenModals.length - 1]);
+});
 
 function populateEmpAndDaySelects(empSelId, daySelId) {
   const activeEmps = sortEmployeesByTeam(state.employees.filter(e => e.active === "ปฏิบัติงาน" && e.sysRole !== "Monitoring Manager"));
@@ -6243,10 +6817,22 @@ function confirmDeleteEmployee(idx) {
     `ต้องการลบพนักงาน "${emp.name} (${emp.nickname})" ออกจากระบบใช่หรือไม่?`,
     () => {
       addLog(`ลบพนักงาน ${emp.nickname} (${emp.id})`);
-      state.employees.splice(idx, 1);
+      const removed = state.employees.splice(idx, 1)[0];
       saveState();
       renderAll();
-      showToast("ลบพนักงานเรียบร้อยแล้ว", "info");
+      showToast(`ลบพนักงาน ${removed.nickname} เรียบร้อยแล้ว`, "info", {
+        action: {
+          label: "↶ เลิกทำ",
+          fn: () => {
+            if (state.employees.some(e => e.id === removed.id)) return;
+            state.employees.splice(Math.min(idx, state.employees.length), 0, removed);
+            addLog(`เลิกทำการลบพนักงาน ${removed.nickname} (${removed.id})`);
+            saveState();
+            renderAll();
+            showToast(`กู้คืนพนักงาน ${removed.nickname} แล้ว`, "success");
+          }
+        }
+      });
     }
   );
 }
@@ -6432,6 +7018,13 @@ function openResetConfirmModal() {
 
 // Expose functions to global window for inline HTML handlers
 Object.assign(window, {
+  validateChangePassword,
+  updateStrengthMeter,
+  copyToClipboard,
+  copyFromData,
+  openMenuAccessModal,
+  resetMenuAccessToRole,
+  saveMenuAccess,
   refreshDataNow,
   toggleEmployeeLock,
   closeAccountLockedScreen,
