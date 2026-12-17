@@ -669,6 +669,10 @@
         </button>
         <button onclick="switchTab('employees')" id="tab-employees" class="nav-btn px-4 py-2 rounded-xl font-medium text-slate-300 hover:bg-slate-700 whitespace-nowrap transition">6. จัดการพนักงาน & ทีม</button>
         <button onclick="switchTab('policy')" id="tab-policy" class="nav-btn px-4 py-2 rounded-xl font-medium text-slate-300 hover:bg-slate-700 whitespace-nowrap transition">7. กติกา BQC & ลงนามรับทราบ</button>
+        <button onclick="switchTab('monitor')" id="tab-monitor" class="nav-btn px-4 py-2 rounded-xl font-medium text-slate-300 hover:bg-slate-700 whitespace-nowrap transition flex items-center gap-1.5">
+          <span>8. ตารางมอนิเตอร์</span>
+          <span id="tabMonitorBadge" class="hidden bg-amber-400 text-slate-950 text-[10px] font-extrabold px-1.5 py-0.2 rounded-full">0</span>
+        </button>
         <button onclick="switchTab('reports')" id="tab-reports" class="nav-btn px-4 py-2 rounded-xl font-medium text-slate-300 hover:bg-slate-700 whitespace-nowrap transition">รายงาน & นำเข้า/ส่งออก</button>
       </div>
     </nav>
@@ -1340,6 +1344,55 @@
     </section>
 
     <!-- ==================== เมนูรายงาน & นำเข้า/ส่งออก ==================== -->
+    <!-- ==================== เมนูที่ 8: ตารางมอนิเตอร์ ==================== -->
+    <section id="view-monitor" class="view-section hidden space-y-4">
+      <div class="bg-white p-4 rounded-2xl border shadow-sm space-y-3">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <div class="inline-block px-2.5 py-0.5 rounded-lg bg-blue-100 text-blue-800 text-[11px] font-bold mb-1">MONITOR SCHEDULE • WEIGHTED WORKLOAD + ROTATION</div>
+            <h2 class="text-xl font-bold text-slate-800">ตารางมอนิเตอร์ประจำเดือน <span id="monMonthLabel" class="text-blue-600"></span></h2>
+            <p class="text-xs text-slate-500">กระจายเขตตามจำนวนสาขาจริงให้ภาระงานใกล้เคียงกัน หมุนเวียนเขตไม่ให้ได้เขตเดิมซ้ำภายใน 3 วัน • <span id="monGeneratedInfo"></span></p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-1 bg-slate-50 border rounded-xl px-1 py-1">
+              <button onclick="shiftMonth(-1)" class="px-2 py-1 rounded-lg hover:bg-white text-slate-600 font-bold text-xs" title="เดือนก่อนหน้า">‹</button>
+              <button onclick="shiftMonth(1)" class="px-2 py-1 rounded-lg hover:bg-white text-slate-600 font-bold text-xs" title="เดือนถัดไป">›</button>
+            </div>
+            <button id="monRequestBtn" onclick="setMonitorSubTab('swaps')" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm">🔁 ขอสลับเขต</button>
+            <button onclick="openMonitorSettingsModal()" class="role-admin bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm">🗺️ เขต & เจ้าหน้าที่</button>
+            <button onclick="openMonitorGenerateModal()" class="role-admin bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm">⚡ สร้างตารางอัตโนมัติ</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2">
+          <div class="rounded-xl bg-slate-50 border p-2.5"><div class="text-[11px] text-slate-500">วันที่จัดตารางแล้ว</div><div id="monStatDays" class="text-lg font-extrabold text-slate-800">-</div></div>
+          <div class="rounded-xl bg-slate-50 border p-2.5"><div class="text-[11px] text-slate-500">ฐานข้อมูลเขต</div><div id="monStatZones" class="text-lg font-extrabold text-slate-800">-</div></div>
+          <div class="rounded-xl bg-slate-50 border p-2.5"><div class="text-[11px] text-slate-500">ภาระงานเฉลี่ย (ต่อคน/วัน)</div><div id="monStatAvg" class="text-lg font-extrabold text-slate-800">-</div></div>
+          <div class="rounded-xl bg-slate-50 border p-2.5"><div class="text-[11px] text-slate-500">คำขอสลับเขตรออนุมัติ</div><div id="monStatSwaps" class="text-lg font-extrabold text-amber-600">0</div></div>
+        </div>
+      </div>
+
+      <div id="monWarnings" class="hidden bg-red-50 border-l-4 border-red-500 p-3 rounded-r-xl shadow-sm">
+        <details>
+          <summary class="cursor-pointer text-xs font-bold text-red-800 select-none">⚠️ ข้อควรตรวจสอบในตารางมอนิเตอร์ <span id="monWarningsCount">0</span> รายการ (คลิกเพื่อดู)</summary>
+          <ul id="monWarningsList" class="mt-2 space-y-1 text-[11px] text-red-900 max-h-64 overflow-y-auto pr-2"></ul>
+        </details>
+      </div>
+
+      <div class="flex flex-wrap gap-1.5">
+        <button data-montab="calendar" onclick="setMonitorSubTab('calendar')" class="px-3.5 py-2 rounded-xl border text-xs font-bold">🗓️ ตารางรายเดือน</button>
+        <button data-montab="person" onclick="setMonitorSubTab('person')" class="px-3.5 py-2 rounded-xl border text-xs font-bold">👤 ตารางรายบุคคล</button>
+        <button data-montab="dashboard" onclick="setMonitorSubTab('dashboard')" class="px-3.5 py-2 rounded-xl border text-xs font-bold">📊 Dashboard ภาระงาน</button>
+        <button data-montab="swaps" onclick="setMonitorSubTab('swaps')" class="px-3.5 py-2 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5">🔁 คำขอสลับเขต <span id="monSwapTabBadge" class="hidden bg-amber-400 text-slate-950 text-[10px] font-extrabold px-1.5 rounded-full">0</span></button>
+        <button data-montab="history" onclick="setMonitorSubTab('history')" class="px-3.5 py-2 rounded-xl border text-xs font-bold">🕘 ประวัติการเปลี่ยนแปลง</button>
+      </div>
+
+      <div id="monPane-calendar"></div>
+      <div id="monPane-person" class="hidden"></div>
+      <div id="monPane-dashboard" class="hidden"></div>
+      <div id="monPane-swaps" class="hidden"></div>
+      <div id="monPane-history" class="hidden"></div>
+    </section>
+
     <section id="view-reports" class="view-section hidden space-y-5">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
         <div class="bg-white p-5 rounded-2xl border shadow-sm space-y-4">
@@ -1824,6 +1877,95 @@
     </div>
   </div>
 
+  <!-- ===== ตารางมอนิเตอร์: สร้างตารางอัตโนมัติ ===== -->
+  <div id="monGenerateModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-3">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 class="font-bold text-slate-800 text-base">⚡ สร้างตารางมอนิเตอร์อัตโนมัติ — <span id="monGenMonth"></span></h3>
+        <button onclick="closeModal('monGenerateModal')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <p class="text-xs text-slate-600">ระบบจะดึงสถานะวันทำงาน/วันหยุด/วันลา จากหน้า 2. ตารางการทำงาน แล้วกระจายเขตตามจำนวนสาขา (Weighted Workload) และหมุนเวียนเขตไม่ให้ซ้ำภายใน 3 วัน (Rotation) • เสาร์-อาทิตย์ที่มีเจ้าหน้าที่หลักน้อยกว่า 3 คน จะดึงเจ้าหน้าที่สนับสนุนที่มาทำงานเข้ามาช่วย</p>
+      <div class="space-y-2 text-xs">
+        <label class="flex items-center gap-2 p-2.5 rounded-xl border cursor-pointer"><input type="radio" name="monGenScope" id="monGenScopeAll" checked> <span class="font-semibold">สร้างใหม่ทั้งเดือน</span></label>
+        <label class="flex items-center gap-2 p-2.5 rounded-xl border cursor-pointer flex-wrap"><input type="radio" name="monGenScope" id="monGenScopeFrom"> <span class="font-semibold">สร้างใหม่ตั้งแต่</span>
+          <select id="monGenFromDay" onfocus="document.getElementById('monGenScopeFrom').checked=true" class="border rounded-lg px-2 py-1 text-xs"></select>
+          <span class="text-slate-500">เป็นต้นไป (คงตารางวันก่อนหน้าไว้)</span></label>
+      </div>
+      <div id="monGenOverwrite" class="hidden text-xs p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900"></div>
+      <div class="flex justify-end gap-2 pt-2 border-t">
+        <button onclick="closeModal('monGenerateModal')" class="px-4 py-2 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl">ยกเลิก</button>
+        <button id="monGenRunBtn" onclick="runMonitorGenerate()" class="px-4 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl">⚡ สร้างตาราง</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ตารางมอนิเตอร์: แก้ไขรายวัน ===== -->
+  <div id="monDayModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-3xl w-full p-5 shadow-2xl space-y-3 max-h-[92vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 class="font-bold text-slate-800 text-base">✏️ แก้ไขตารางมอนิเตอร์ — <span id="monDayTitle"></span></h3>
+        <button onclick="closeModal('monDayModal')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <div>
+        <div class="text-xs font-bold text-slate-700 mb-1.5">เจ้าหน้าที่ที่เข้าปฏิบัติงานมอนิเตอร์วันนี้ (เพิ่ม/ลดได้)</div>
+        <div id="monDayStaff" class="grid sm:grid-cols-3 gap-1.5"></div>
+      </div>
+      <div id="monDaySummary" class="flex flex-wrap gap-1.5"></div>
+      <div class="flex items-center justify-between">
+        <div class="text-xs font-bold text-slate-700">ผู้รับผิดชอบแต่ละเขต</div>
+        <button onclick="autoAssignMonitorDay()" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-indigo-800">🔄 จัดเขตอัตโนมัติใหม่ (ตามรายชื่อที่เลือก)</button>
+      </div>
+      <div id="monDayZones" class="grid sm:grid-cols-2 gap-1.5"></div>
+      <p class="text-[11px] text-slate-500">⚠ สีเหลือง = ได้เขตนี้แล้วภายใน 2 วันก่อนหน้า • สีแดง = ยังไม่มีผู้รับผิดชอบ</p>
+      <div class="flex justify-end gap-2 pt-2 border-t">
+        <button onclick="closeModal('monDayModal')" class="px-4 py-2 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl">ยกเลิก</button>
+        <button onclick="saveMonitorDay()" class="px-4 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl">บันทึกตารางวันนี้</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ตารางมอนิเตอร์: เขต & เจ้าหน้าที่ ===== -->
+  <div id="monSettingsModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-4xl w-full p-5 shadow-2xl space-y-3 max-h-[92vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 class="font-bold text-slate-800 text-base">🗺️ ข้อมูลเขต จำนวนสาขา และเจ้าหน้าที่มอนิเตอร์</h3>
+        <button onclick="closeModal('monSettingsModal')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <div class="grid md:grid-cols-2 gap-4">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between"><div class="text-xs font-bold text-slate-700">เขตและจำนวนสาขา <span id="monSetTotal" class="ml-1 px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[10px]"></span></div>
+            <button onclick="addMonitorZoneRow()" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700">+ เพิ่มเขต</button></div>
+          <div id="monSetZones" class="space-y-1.5 max-h-[52vh] overflow-y-auto pr-1"></div>
+        </div>
+        <div class="space-y-2">
+          <div class="text-xs font-bold text-slate-700">บทบาทในตารางมอนิเตอร์</div>
+          <p class="text-[11px] text-slate-500">มอนิเตอร์หลัก = นับในการกระจายเขตทุกวัน • สนับสนุน = ดึงมาช่วยเฉพาะเสาร์-อาทิตย์ที่เจ้าหน้าที่หลักมาไม่ถึง 3 คน</p>
+          <div id="monSetStaff" class="space-y-1.5 max-h-[52vh] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+      <div class="flex justify-between items-center gap-2 pt-2 border-t">
+        <span class="text-[11px] text-slate-500">การเปลี่ยนแปลงมีผลเมื่อสร้างตารางครั้งถัดไป ตารางที่สร้างแล้วไม่เปลี่ยน</span>
+        <div class="flex gap-2">
+          <button onclick="closeModal('monSettingsModal')" class="px-4 py-2 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl">ยกเลิก</button>
+          <button onclick="saveMonitorSettings()" class="px-4 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl">บันทึก</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ตารางมอนิเตอร์: ไม่อนุมัติคำขอสลับ ===== -->
+  <div id="monRejectModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-3">
+      <h3 class="font-bold text-slate-800 text-base">✕ ไม่อนุมัติคำขอสลับเขต</h3>
+      <label class="block text-xs space-y-1"><span class="font-semibold text-slate-600">เหตุผลที่ไม่อนุมัติ <span class="text-rose-600">*</span></span>
+        <textarea id="monRejectReason" rows="3" oninput="this.classList.toggle('ux-invalid', !this.value.trim())" class="w-full border rounded-xl px-3 py-2 text-xs" placeholder="ระบุเหตุผลเพื่อแจ้งกลับเจ้าหน้าที่"></textarea></label>
+      <div class="flex justify-end gap-2 pt-2 border-t">
+        <button onclick="closeModal('monRejectModal')" class="px-4 py-2 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl">ยกเลิก</button>
+        <button onclick="confirmMonitorReject()" class="px-4 py-2 text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white rounded-xl">ยืนยันไม่อนุมัติ</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Menu Access Modal (Admin: เพิ่ม/ซ่อนเมนูรายผู้ใช้) -->
   <div id="menuAccessModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-3 max-h-[92vh] overflow-y-auto">
@@ -2136,6 +2278,7 @@ function buildDefaultSharedData() {
     acknowledgements: buildEmptyAckMap(),
     passwordResetRequests: [],
     specialCases: [],
+    monitor: buildDefaultMonitorData(),
     feedbacks: [
       { emp: "ดุ๊ก (Senior BQC)", time: "14/12/2569 15:00", text: "ขอให้ทุกคนตรวจสอบจำนวนกำลังพลในแต่ละวันก่อนลงวันลาพักร้อน และแจ้งในกลุ่ม War Room กลุ่มเขียว (@พี่โก) ล่วงหน้า 15 วัน" }
     ],
@@ -2288,6 +2431,7 @@ function applyRemoteData(remote) {
   state.auditLogs = remote.auditLogs || [];
   state.customLabels = remote.customLabels || {};
   state.specialCases = remote.specialCases || [];
+  state.monitor = remote.monitor || buildDefaultMonitorData();
 
   state.employees.forEach(e => {
     if (!e.password) e.password = e.id;
@@ -2387,6 +2531,7 @@ async function saveState() {
     auditLogs: state.auditLogs,
     customLabels: state.customLabels || {},
     specialCases: state.specialCases || [],
+    monitor: getMonitorData(),
     updatedAt: new Date().toISOString()
   };
   saveLocalFallback(payload);
@@ -3057,6 +3202,7 @@ const MENU_TAB_LIST = [
   { key: "approvals", no: "5", label: "5. ศูนย์อนุมัติคำขอ (OT/ลา)" },
   { key: "employees", no: "6", label: "6. จัดการพนักงาน & ทีม" },
   { key: "policy", no: "7", label: "7. กติกา BQC & ลงนามรับทราบ" },
+  { key: "monitor", no: "8", label: "8. ตารางมอนิเตอร์" },
   { key: "reports", no: "R", label: "รายงาน & นำเข้า/ส่งออก" }
 ];
 
@@ -3071,6 +3217,7 @@ function getRoleDefaultTabs(role) {
     approvals: adminFlag,
     employees: adminFlag,
     policy: true,
+    monitor: true,
     reports: adminFlag
   };
 }
@@ -3099,6 +3246,7 @@ function getTabVisibility() {
     approvals: adminFlag,
     employees: adminFlag,
     policy: adminFlag || managerFlag || userFlag,
+    monitor: adminFlag || managerFlag || userFlag,
     reports: adminFlag
   };
   if (!adminFlag && state.currentUser) {
@@ -3656,6 +3804,8 @@ function renderGlobalNotices() {
         </div>`);
     }
   }
+  parts.push(...getMonitorNoticeParts());
+  updateMonitorTabBadge();
   area.innerHTML = parts.join("");
   area.classList.toggle("hidden", parts.length === 0);
 
@@ -3688,6 +3838,7 @@ function renderAll() {
   renderEmployeesView();
   renderPolicyView();
   renderReportsView();
+  renderMonitorView();
   applyCustomLabels();
   applyRolePermissions();
   renderGlobalNotices();
@@ -5522,6 +5673,996 @@ function renderEmployeesView() {
   renderSystemUsersTable();
 }
 
+// ==================== 8. ระบบจัดการตารางการมอนิเตอร์ (Monitor Schedule Management) ====================
+// หลักการ: Weighted Workload (ถ่วงน้ำหนักตามจำนวนสาขา) + Rotation (หมุนเวียนเขต ห้ามซ้ำเขตเดิมภายใน 3 วัน)
+const MONITOR_DEFAULT_ZONES = [
+  ["AUAB1", 8], ["AUAB2", 12], ["AUAB3", 9], ["AUAB4", 9], ["AUAB5", 8], ["AUAB6", 9], ["AUAB7", 10],
+  ["AUCD1", 12], ["AUCD2", 10], ["AUCD3", 12], ["AUCD4", 9], ["AUCT1", 11],
+  ["AUEA1", 10], ["AUEA2", 10], ["AUEA3", 10], ["AUEA4", 9],
+  ["AUNE1", 9], ["AUNE2", 11], ["AUNE3", 10], ["AUNO1", 8],
+  ["AUSO1", 6], ["AUSO2", 8], ["AUSO3", 7], ["AUWE1", 12]
+];
+const MONITOR_MAIN_IDS = ["1230319", "1250802", "1260493", "1261226", "1190055", "1220508", "1250524"];
+const MONITOR_SUPPORT_IDS = ["1261114", "1260491"];
+const MONITOR_MIN_WEEKEND = 3;
+const MONITOR_START_MONTH = "2027-01";
+const MONITOR_ZONE_COLORS = {
+  AB: "bg-sky-100 text-sky-800 border-sky-200",
+  CD: "bg-violet-100 text-violet-800 border-violet-200",
+  CT: "bg-amber-100 text-amber-800 border-amber-200",
+  EA: "bg-emerald-100 text-emerald-800 border-emerald-200",
+  NE: "bg-rose-100 text-rose-800 border-rose-200",
+  NO: "bg-teal-100 text-teal-800 border-teal-200",
+  SO: "bg-orange-100 text-orange-800 border-orange-200",
+  WE: "bg-indigo-100 text-indigo-800 border-indigo-200"
+};
+let monitorSubTab = "calendar";
+let monitorHighlightId = "";
+let monitorPersonId = "";
+let monitorDayDraft = null;
+let monitorRejectId = null;
+
+// ใช้ค่าคงที่ภายในฟังก์ชัน เพราะถูกเรียกตอนสร้าง state ก่อนประกาศค่าคงที่ด้านบน
+function buildDefaultMonitorData() {
+  const zones = [
+    ["AUAB1", 8], ["AUAB2", 12], ["AUAB3", 9], ["AUAB4", 9], ["AUAB5", 8], ["AUAB6", 9], ["AUAB7", 10],
+    ["AUCD1", 12], ["AUCD2", 10], ["AUCD3", 12], ["AUCD4", 9], ["AUCT1", 11],
+    ["AUEA1", 10], ["AUEA2", 10], ["AUEA3", 10], ["AUEA4", 9],
+    ["AUNE1", 9], ["AUNE2", 11], ["AUNE3", 10], ["AUNO1", 8],
+    ["AUSO1", 6], ["AUSO2", 8], ["AUSO3", 7], ["AUWE1", 12]
+  ];
+  return {
+    zones: zones.map(([code, branches]) => ({ code, branches })),
+    mainIds: ["1230319", "1250802", "1260493", "1261226", "1190055", "1220508", "1250524"],
+    supportIds: ["1261114", "1260491"],
+    schedules: {},
+    swapRequests: [],
+    history: []
+  };
+}
+function getMonitorData() {
+  if (!state.monitor || typeof state.monitor !== "object") state.monitor = buildDefaultMonitorData();
+  const m = state.monitor;
+  if (!Array.isArray(m.zones) || m.zones.length === 0) m.zones = buildDefaultMonitorData().zones;
+  if (!Array.isArray(m.mainIds)) m.mainIds = MONITOR_MAIN_IDS.slice();
+  if (!Array.isArray(m.supportIds)) m.supportIds = MONITOR_SUPPORT_IDS.slice();
+  if (!m.schedules || typeof m.schedules !== "object") m.schedules = {};
+  if (!Array.isArray(m.swapRequests)) m.swapRequests = [];
+  if (!Array.isArray(m.history)) m.history = [];
+  return m;
+}
+function monEsc(s) {
+  return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function monEmp(id) { return state.employees.find(e => e.id === id); }
+function monNick(id) { const e = monEmp(id); return e ? e.nickname : id; }
+function monZoneBranches(code) { const z = getMonitorData().zones.find(x => x.code === code); return z ? z.branches : 0; }
+function monTotalBranches() { return getMonitorData().zones.reduce((s, z) => s + z.branches, 0); }
+function monZoneChip(code, extra = "") {
+  const key = String(code).replace(/^AU/, "").slice(0, 2);
+  const cls = MONITOR_ZONE_COLORS[key] || "bg-slate-100 text-slate-700 border-slate-200";
+  return `<span class="inline-block px-1.5 py-0.5 rounded-md border text-[10px] font-bold font-mono ${cls} ${extra}" title="${monEsc(code)} • ${monZoneBranches(code)} สาขา">${monEsc(code)}</span>`;
+}
+function isMonitorStaff(id) {
+  const m = getMonitorData();
+  return m.mainIds.includes(id) || m.supportIds.includes(id);
+}
+function monitorLog(text) {
+  const m = getMonitorData();
+  m.history.unshift({ at: new Date().toLocaleString("th-TH"), by: state.currentUser ? state.currentUser.nickname : "-", text });
+  if (m.history.length > 600) m.history.length = 600;
+  addLog(`[ตารางมอนิเตอร์] ${text}`);
+}
+function monPrevMonthKey(mKey) {
+  const [y, mo] = mKey.split("-").map(Number);
+  const d = new Date(y, mo - 2, 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+}
+// สถานะวันทำงานของพนักงาน (อ้างอิงตารางการทำงานหน้า 2)
+function monIsWorking(mKey, id, d) {
+  const e = monEmp(id);
+  if (!e || e.active !== "ปฏิบัติงาน") return false;
+  return isWorkingStatus(getCellData(mKey, id, d).s);
+}
+function monStatusText(mKey, id, d) {
+  const c = getCellData(mKey, id, d);
+  return c.s === "OT" ? "ทำงาน(OT)" : c.s;
+}
+// รายชื่อผู้มอนิเตอร์ของวัน ตามเงื่อนไขข้อ 8.4
+function monitorDayStaff(mKey, d) {
+  const m = getMonitorData();
+  const dow = getDayOfWeek(mKey, d);
+  const weekend = dow === 0 || dow === 6;
+  const main = m.mainIds.filter(id => monIsWorking(mKey, id, d));
+  const support = weekend && main.length < MONITOR_MIN_WEEKEND ? m.supportIds.filter(id => monIsWorking(mKey, id, d)) : [];
+  return { main, support, staff: [...main, ...support], weekend };
+}
+
+// ---------- อัลกอริทึม: Weighted Workload + Rotation ----------
+function monitorRng(seedStr) {
+  let h = 2166136261;
+  for (let i = 0; i < seedStr.length; i++) { h ^= seedStr.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 1000000) / 1000000; };
+}
+// staff: [id]; zones: [{code, branches}]; recent: {id: Set(เขตใน 2 วันก่อนหน้า)}; usage: {id: {code: จำนวนครั้งที่ได้}}
+function monitorAssignDay(staff, zones, recent, usage, seedStr) {
+  const n = staff.length;
+  if (n === 0 || zones.length === 0) return { assign: {}, repeats: [] };
+  const total = zones.reduce((s, z) => s + z.branches, 0);
+  const target = total / n;                                   // ภาระงานเป้าหมาย (สาขา/คน)
+  const lo = Math.floor(zones.length / n), hi = Math.ceil(zones.length / n);
+  const W_LOAD = 10, W_CNT = 300, W_REPEAT = 5000, W_FAM = 0.6, W_BAND = 2000;
+  const bz = {}; zones.forEach(z => { bz[z.code] = z.branches; });
+  const personCost = (p, load, cnt, codes) => {
+    let c = W_LOAD * (load - target) ** 2;                     // ถ่วงน้ำหนักตามจำนวนสาขา
+    const dev = Math.abs(load - target), band = Math.max(6, target * 0.15);
+    if (dev > band) c += W_BAND * (dev - band);                // ห้ามภาระงานต่างจากค่าเฉลี่ยมากเกินไป (ยอมให้ซ้ำเขตแทน และแจ้งเตือน Admin)
+    if (cnt > hi) c += W_CNT * (cnt - hi);
+    if (cnt < lo) c += W_CNT * (lo - cnt);                     // จำนวนเขตต่อคนใกล้เคียงกัน
+    for (const z of codes) {
+      if (recent[p] && recent[p].has(z)) c += W_REPEAT;        // ห้ามได้เขตเดิมภายใน 3 วัน
+      c += W_FAM * ((usage[p] && usage[p][z]) || 0);           // หมุนเวียนเขตให้ทั่วถึง
+    }
+    return c;
+  };
+  const rng = monitorRng(seedStr);
+  let best = null, bestCost = Infinity;
+  for (let restart = 0; restart < 8; restart++) {
+    const owner = {}, sets = {}, load = {};
+    staff.forEach(p => { sets[p] = new Set(); load[p] = 0; });
+    const order = zones.slice().sort((a, b) => (b.branches - a.branches) || (rng() - 0.5));
+    for (const z of order) {
+      let bp = null, bc = Infinity;
+      for (const p of staff.slice().sort(() => rng() - 0.5)) {
+        const d = personCost(p, load[p] + z.branches, sets[p].size + 1, [...sets[p], z.code]) - personCost(p, load[p], sets[p].size, sets[p]);
+        if (d < bc) { bc = d; bp = p; }
+      }
+      owner[z.code] = bp; sets[bp].add(z.code); load[bp] += z.branches;
+    }
+    const pc = p => personCost(p, load[p], sets[p].size, sets[p]);
+    let improved = true, guard = 0;
+    while (improved && guard++ < 200) {
+      improved = false;
+      const codes = zones.map(z => z.code).sort(() => rng() - 0.5);
+      for (const z of codes) {
+        const a = owner[z];
+        for (const b of staff) {
+          if (b === a) continue;
+          const before = pc(a) + pc(b);
+          sets[a].delete(z); sets[b].add(z); load[a] -= bz[z]; load[b] += bz[z];
+          if (pc(a) + pc(b) < before - 1e-9) { owner[z] = b; improved = true; break; }
+          sets[b].delete(z); sets[a].add(z); load[b] -= bz[z]; load[a] += bz[z];
+        }
+      }
+      for (let i = 0; i < codes.length; i++) for (let j = i + 1; j < codes.length; j++) {
+        const z1 = codes[i], z2 = codes[j], a = owner[z1], b = owner[z2];
+        if (a === b) continue;
+        const before = pc(a) + pc(b);
+        sets[a].delete(z1); sets[b].delete(z2); sets[a].add(z2); sets[b].add(z1);
+        load[a] += bz[z2] - bz[z1]; load[b] += bz[z1] - bz[z2];
+        if (pc(a) + pc(b) < before - 1e-9) { owner[z1] = b; owner[z2] = a; improved = true; }
+        else {
+          sets[a].delete(z2); sets[b].delete(z1); sets[a].add(z1); sets[b].add(z2);
+          load[a] -= bz[z2] - bz[z1]; load[b] -= bz[z1] - bz[z2];
+        }
+      }
+    }
+    const cost = staff.reduce((s, p) => s + pc(p), 0);
+    if (cost < bestCost) { bestCost = cost; best = { ...owner }; }
+  }
+  const assign = {};
+  staff.forEach(p => { assign[p] = []; });
+  Object.entries(best).forEach(([z, p]) => assign[p].push(z));
+  staff.forEach(p => assign[p].sort());
+  const repeats = [];
+  staff.forEach(p => assign[p].forEach(z => { if (recent[p] && recent[p].has(z)) repeats.push({ empId: p, zone: z }); }));
+  return { assign, repeats };
+}
+
+// เขตที่แต่ละคนได้ใน 2 วันก่อนหน้า (ข้ามเดือนได้)
+function monitorRecentZones(mKey, d, daysOverride) {
+  const m = getMonitorData();
+  const recent = {};
+  for (let k = 1; k <= 2; k++) {
+    let key = mKey, day = d - k;
+    if (day < 1) { key = monPrevMonthKey(mKey); day = getDaysInMonth(key) + day; }
+    const src = key === mKey && daysOverride ? daysOverride : (m.schedules[key] && m.schedules[key].days) || {};
+    const rec = src[day];
+    if (!rec || !rec.assign) continue;
+    Object.entries(rec.assign).forEach(([id, zs]) => {
+      if (!recent[id]) recent[id] = new Set();
+      zs.forEach(z => recent[id].add(z));
+    });
+  }
+  return recent;
+}
+function monitorUsageBefore(days, d) {
+  const usage = {};
+  Object.keys(days).map(Number).filter(x => x < d).forEach(x => {
+    Object.entries(days[x].assign || {}).forEach(([id, zs]) => {
+      if (!usage[id]) usage[id] = {};
+      zs.forEach(z => { usage[id][z] = (usage[id][z] || 0) + 1; });
+    });
+  });
+  return usage;
+}
+
+// สร้างตารางทั้งเดือน (หรือตั้งแต่วันที่ fromDay เป็นต้นไป โดยคงวันก่อนหน้าไว้)
+function generateMonitorMonth(mKey, fromDay = 1) {
+  const m = getMonitorData();
+  const daysCount = getDaysInMonth(mKey);
+  const old = m.schedules[mKey];
+  const days = {};
+  if (old && old.days && fromDay > 1) {
+    Object.keys(old.days).map(Number).filter(d => d < fromDay).forEach(d => { days[d] = old.days[d]; });
+  }
+  for (let d = fromDay; d <= daysCount; d++) {
+    const st = monitorDayStaff(mKey, d);
+    const recent = monitorRecentZones(mKey, d, days);
+    const usage = monitorUsageBefore(days, d);
+    const r = monitorAssignDay(st.staff, m.zones, recent, usage, `${mKey}-${d}`);
+    days[d] = { staff: st.staff, support: st.support, assign: r.assign, manual: false };
+  }
+  m.schedules[mKey] = {
+    generatedAt: new Date().toLocaleString("th-TH"),
+    generatedBy: state.currentUser ? state.currentUser.nickname : "-",
+    days
+  };
+  return m.schedules[mKey];
+}
+
+// ---------- การคำนวณภาระงาน / คำเตือน ----------
+function monitorDayLoad(rec, id) {
+  const zs = (rec && rec.assign && rec.assign[id]) || [];
+  return { zones: zs.length, branches: zs.reduce((s, z) => s + monZoneBranches(z), 0) };
+}
+function computeMonitorStats(mKey) {
+  const m = getMonitorData();
+  const sch = m.schedules[mKey];
+  const ids = [...new Set([...m.mainIds, ...m.supportIds])];
+  const stats = {};
+  ids.forEach(id => { stats[id] = { id, days: 0, zones: 0, branches: 0, zoneCount: {}, history: [] }; });
+  if (sch) {
+    Object.keys(sch.days).map(Number).sort((a, b) => a - b).forEach(d => {
+      const rec = sch.days[d];
+      Object.entries(rec.assign || {}).forEach(([id, zs]) => {
+        if (!stats[id]) stats[id] = { id, days: 0, zones: 0, branches: 0, zoneCount: {}, history: [] };
+        if (!zs.length) return;
+        const br = zs.reduce((s, z) => s + monZoneBranches(z), 0);
+        const st = stats[id];
+        st.days++; st.zones += zs.length; st.branches += br;
+        zs.forEach(z => { st.zoneCount[z] = (st.zoneCount[z] || 0) + 1; });
+        st.history.push({ d, zones: zs, branches: br, manual: !!rec.manual });
+      });
+    });
+  }
+  Object.values(stats).forEach(s => { s.avg = s.days ? s.branches / s.days : 0; });
+  const mainActive = m.mainIds.map(id => stats[id]).filter(s => s && s.days > 0);
+  const mean = mainActive.length ? mainActive.reduce((a, s) => a + s.avg, 0) / mainActive.length : 0;
+  Object.values(stats).forEach(s => {
+    s.dev = mean && s.days ? (s.avg - mean) / mean : 0;
+    s.level = !s.days ? "none" : Math.abs(s.dev) <= 0.05 ? "ok" : Math.abs(s.dev) <= 0.10 ? "warn" : "bad";
+  });
+  return { stats, mean, mainActive };
+}
+function computeMonitorWarnings(mKey) {
+  const m = getMonitorData();
+  const sch = m.schedules[mKey];
+  const out = [];
+  if (!sch) return out;
+  const daysCount = getDaysInMonth(mKey);
+  for (let d = 1; d <= daysCount; d++) {
+    const rec = sch.days[d];
+    if (!rec) continue;
+    const dow = getDayOfWeek(mKey, d);
+    const weekend = dow === 0 || dow === 6;
+    const staff = Object.keys(rec.assign || {}).filter(id => (rec.assign[id] || []).length);
+    const label = `วันที่ ${d} (${DAY_NAMES_TH[dow]})`;
+    if (staff.length === 0) {
+      out.push({ d, level: "bad", type: "nostaff", text: `${label}: ไม่มีเจ้าหน้าที่มอนิเตอร์ปฏิบัติงาน — เขตทั้งหมด ${m.zones.length} เขตยังไม่มีผู้รับผิดชอบ` });
+    } else if (weekend && staff.length < MONITOR_MIN_WEEKEND) {
+      out.push({ d, level: "bad", type: "weekend", text: `${label}: กำลังคนวันเสาร์-อาทิตย์ไม่เพียงพอ มีผู้มอนิเตอร์ ${staff.length} คน (รวมเจ้าหน้าที่สนับสนุนแล้ว ต้องมีอย่างน้อย ${MONITOR_MIN_WEEKEND} คน)` });
+    }
+    // เขตที่ยังไม่มีผู้รับผิดชอบ
+    if (staff.length) {
+      const assigned = new Set(Object.values(rec.assign).flat());
+      const missing = m.zones.filter(z => !assigned.has(z.code)).map(z => z.code);
+      if (missing.length) out.push({ d, level: "warn", type: "missing", text: `${label}: ยังไม่มีผู้รับผิดชอบ ${missing.length} เขต (${missing.join(", ")})` });
+    }
+    // ได้เขตเดิมซ้ำภายใน 3 วัน
+    const recent = monitorRecentZones(mKey, d);
+    staff.forEach(id => {
+      const rep = (rec.assign[id] || []).filter(z => recent[id] && recent[id].has(z));
+      if (rep.length) out.push({ d, level: "warn", type: "repeat", empId: id, text: `${label}: ${monNick(id)} ได้เขตเดิมซ้ำภายใน 3 วัน (${rep.join(", ")})${staff.length <= 2 ? ` — เหตุผล: มีผู้มอนิเตอร์เพียง ${staff.length} คน ไม่สามารถหมุนเวียนเขตได้` : recent[id].size >= Math.ceil(m.zones.length / 2) ? " — เหตุผล: 2 วันก่อนหน้ารับผิดชอบเขตจำนวนมาก (วันที่มีผู้มอนิเตอร์น้อย) จึงหมุนเวียนได้ไม่ครบโดยไม่ทำให้ภาระงานต่างกันมาก" : rec.manual ? " — เกิดจากการแก้ไข/สลับเขตด้วยตนเอง" : ""}` });
+    });
+    // ตารางไม่ตรงกับสถานะการทำงานล่าสุด
+    staff.forEach(id => {
+      if (!monIsWorking(mKey, id, d)) out.push({ d, level: "warn", type: "mismatch", empId: id, text: `${label}: ${monNick(id)} สถานะล่าสุดคือ "${monStatusText(mKey, id, d)}" แต่ยังมีเขตที่รับผิดชอบ — แนะนำสร้างตารางใหม่ตั้งแต่วันที่ ${d}` });
+    });
+    const now = monitorDayStaff(mKey, d).staff.filter(id => !staff.includes(id));
+    if (now.length) out.push({ d, level: "warn", type: "mismatch", text: `${label}: ${now.map(monNick).join(", ")} มาปฏิบัติงานแต่ยังไม่ได้รับเขต — แนะนำสร้างตารางใหม่ตั้งแต่วันที่ ${d}` });
+  }
+  // ภาระงานผิดปกติ
+  const { stats, mean } = computeMonitorStats(mKey);
+  getMonitorData().mainIds.forEach(id => {
+    const s = stats[id];
+    if (s && s.level === "bad") out.push({ d: 0, level: "warn", type: "load", empId: id, text: `ภาระงาน ${monNick(id)} เฉลี่ย ${s.avg.toFixed(1)} สาขา/วัน ${s.dev > 0 ? "มากกว่า" : "น้อยกว่า"}ค่าเฉลี่ยทีม (${mean.toFixed(1)}) ${Math.abs(s.dev * 100).toFixed(0)}%` });
+  });
+  return out;
+}
+
+// ---------- RENDER ----------
+function renderMonitorView() {
+  const section = document.getElementById("view-monitor");
+  if (!section) return;
+  const m = getMonitorData();
+  const mKey = state.currentMonth;
+  const sch = m.schedules[mKey];
+  const daysCount = getDaysInMonth(mKey);
+  const admin = isAdmin();
+  const me = state.currentUser ? state.currentUser.id : "";
+
+  document.getElementById("monMonthLabel").textContent = THAI_MONTHS[mKey] || mKey;
+  document.getElementById("monStatDays").textContent = `${sch ? Object.keys(sch.days).length : 0}/${daysCount}`;
+  document.getElementById("monStatZones").textContent = `${m.zones.length} เขต • ${monTotalBranches()} สาขา`;
+  const { stats, mean } = computeMonitorStats(mKey);
+  document.getElementById("monStatAvg").textContent = mean ? `${mean.toFixed(1)} สาขา` : "-";
+  const pendingSwaps = m.swapRequests.filter(r => r.status === "pending" && (admin || r.fromId === me || r.toId === me)).length;
+  document.getElementById("monStatSwaps").textContent = pendingSwaps;
+  document.getElementById("monGeneratedInfo").textContent = sch ? `สร้างล่าสุดโดย ${sch.generatedBy} • ${sch.generatedAt}` : "ยังไม่ได้สร้างตารางของเดือนนี้";
+  document.getElementById("monRequestBtn").style.display = isMonitorStaff(me) && !isMonitoringManager() ? "" : "none";
+
+  const warnings = computeMonitorWarnings(mKey);
+  const wBox = document.getElementById("monWarnings");
+  if (wBox) {
+    if (admin && warnings.length) {
+      wBox.classList.remove("hidden");
+      document.getElementById("monWarningsCount").textContent = warnings.length;
+      document.getElementById("monWarningsList").innerHTML = warnings.slice(0, 60).map(w =>
+        `<li class="flex items-start gap-2"><span class="mt-0.5 w-2 h-2 rounded-full flex-shrink-0 ${w.level === "bad" ? "bg-rose-500" : "bg-amber-500"}"></span><span>${monEsc(w.text)}</span>${w.d ? `<button onclick="openMonitorDayModal(${w.d})" class="ml-auto flex-shrink-0 text-[10px] font-bold text-blue-700 hover:underline">แก้ไขวันนี้</button>` : ""}</li>`).join("") +
+        (warnings.length > 60 ? `<li class="text-slate-500">และอีก ${warnings.length - 60} รายการ</li>` : "");
+    } else wBox.classList.add("hidden");
+  }
+
+  document.querySelectorAll("[data-montab]").forEach(b => {
+    const on = b.dataset.montab === monitorSubTab;
+    b.classList.toggle("bg-slate-900", on); b.classList.toggle("text-white", on);
+    b.classList.toggle("bg-white", !on); b.classList.toggle("text-slate-600", !on);
+  });
+  const histBtn = document.querySelector('[data-montab="history"]');
+  if (histBtn) histBtn.style.display = admin ? "" : "none";
+  if (monitorSubTab === "history" && !admin) monitorSubTab = "calendar";
+  ["calendar", "person", "dashboard", "swaps", "history"].forEach(t => {
+    const el = document.getElementById(`monPane-${t}`);
+    if (el) el.classList.toggle("hidden", t !== monitorSubTab);
+  });
+  const swapBadge = document.getElementById("monSwapTabBadge");
+  if (swapBadge) { swapBadge.textContent = pendingSwaps; swapBadge.classList.toggle("hidden", pendingSwaps === 0); }
+
+  if (monitorSubTab === "calendar") renderMonitorCalendar(mKey, sch, warnings);
+  if (monitorSubTab === "person") renderMonitorPerson(mKey, stats, mean);
+  if (monitorSubTab === "dashboard") renderMonitorDashboard(mKey, stats, mean);
+  if (monitorSubTab === "swaps") renderMonitorSwaps(mKey);
+  if (monitorSubTab === "history") renderMonitorHistory();
+}
+function setMonitorSubTab(t) { monitorSubTab = t; renderMonitorView(); }
+
+function renderMonitorCalendar(mKey, sch, warnings) {
+  const el = document.getElementById("monPane-calendar");
+  const m = getMonitorData();
+  const admin = isAdmin();
+  const me = state.currentUser ? state.currentUser.id : "";
+  if (!monitorHighlightId && isMonitorStaff(me)) monitorHighlightId = me;
+  const people = [...m.mainIds, ...m.supportIds];
+  const hlSel = `<select onchange="setMonitorHighlight(this.value)" class="border rounded-lg px-2 py-1 text-xs bg-white">
+      <option value="">ทุกคน</option>${people.map(id => `<option value="${id}" ${id === monitorHighlightId ? "selected" : ""}>${monEsc(monNick(id))} (${id})</option>`).join("")}</select>`;
+  if (!sch) {
+    el.innerHTML = `
+      <div class="p-10 text-center bg-white rounded-2xl border border-dashed space-y-3">
+        <div class="text-4xl">🗓️</div>
+        <div class="font-bold text-slate-800">ยังไม่มีตารางมอนิเตอร์ของเดือน ${monEsc(THAI_MONTHS[mKey] || mKey)}</div>
+        <p class="text-xs text-slate-500">ระบบเริ่มใช้งานตั้งแต่ ${monEsc(THAI_MONTHS[MONITOR_START_MONTH])} และสร้างตารางเดือนอื่นได้</p>
+        <div class="flex justify-center gap-2 flex-wrap">
+          ${admin ? `<button onclick="openMonitorGenerateModal()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-sm">⚡ สร้างตารางอัตโนมัติทั้งเดือน</button>` : `<span class="text-xs text-slate-500">รอ Admin สร้างตาราง</span>`}
+          ${mKey < MONITOR_START_MONTH ? `<button onclick="changeMonth('${MONITOR_START_MONTH}')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold px-4 py-2 rounded-xl">ไปที่ ${monEsc(THAI_MONTHS[MONITOR_START_MONTH])} →</button>` : ""}
+        </div>
+      </div>`;
+    return;
+  }
+  const daysCount = getDaysInMonth(mKey);
+  const firstDow = getDayOfWeek(mKey, 1);
+  const lead = (firstDow + 6) % 7; // เริ่มวันจันทร์
+  const wByDay = {};
+  warnings.forEach(w => { if (w.d) (wByDay[w.d] = wByDay[w.d] || []).push(w); });
+  const today = new Date();
+  const isThisMonth = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}` === mKey;
+  let cells = "";
+  for (let i = 0; i < lead; i++) cells += `<div class="hidden lg:block"></div>`;
+  for (let d = 1; d <= daysCount; d++) {
+    const rec = sch.days[d] || { assign: {}, support: [] };
+    const dow = getDayOfWeek(mKey, d);
+    const weekend = dow === 0 || dow === 6;
+    const staff = Object.keys(rec.assign || {}).filter(id => (rec.assign[id] || []).length);
+    const dw = wByDay[d] || [];
+    const bad = dw.some(w => w.level === "bad");
+    const pill = staff.length === 0
+      ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-600">ไม่มีผู้มอนิเตอร์</span>`
+      : bad ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700">⚠ ${staff.length} คน</span>`
+        : `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">✓ ${staff.length} คน</span>`;
+    const rows = staff.map(id => {
+      const zs = rec.assign[id];
+      const ld = monitorDayLoad(rec, id);
+      const isSupport = (rec.support || []).includes(id);
+      const notWorking = !monIsWorking(mKey, id, d);
+      const dim = monitorHighlightId && monitorHighlightId !== id;
+      const hl = monitorHighlightId === id;
+      return `<div class="rounded-lg px-1.5 py-1 ${hl ? "bg-blue-50 ring-1 ring-blue-300" : ""} ${dim ? "opacity-40" : ""}">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] font-bold text-slate-800 truncate ${notWorking ? "line-through text-rose-600" : ""}">${monEsc(monNick(id))}${isSupport ? ` <span title="เจ้าหน้าที่สนับสนุนวันเสาร์-อาทิตย์" class="text-amber-500">★</span>` : ""}</span>
+            <span class="text-[10px] text-slate-500 whitespace-nowrap">${ld.zones} เขต • <b class="text-slate-700">${ld.branches}</b></span>
+          </div>
+          <div class="flex flex-wrap gap-0.5 mt-0.5">${zs.map(z => monZoneChip(z)).join("")}</div>
+        </div>`;
+    }).join("");
+    const off = getMonitorData().mainIds.filter(id => !staff.includes(id)).map(id => `${monNick(id)}${monIsWorking(mKey, id, d) ? "" : ` (${monStatusText(mKey, id, d)})`}`);
+    cells += `
+      <div class="bg-white rounded-xl border ${weekend ? "border-rose-200" : "border-slate-200"} ${bad ? "ring-2 ring-rose-300" : ""} ${isThisMonth && today.getDate() === d ? "ring-2 ring-blue-400" : ""} p-2 flex flex-col gap-1 min-h-[120px] shadow-sm">
+        <div class="flex items-center justify-between gap-1">
+          <div class="flex items-baseline gap-1">
+            <span class="text-base font-extrabold ${weekend ? "text-rose-600" : "text-slate-800"}">${d}</span>
+            <span class="text-[10px] font-semibold ${weekend ? "text-rose-500" : "text-slate-500"}">${DAY_NAMES_TH[dow]}</span>
+            ${rec.manual ? `<span title="แก้ไขด้วยตนเองโดย Admin" class="text-[9px] px-1 rounded bg-indigo-100 text-indigo-700 font-bold">แก้ไข</span>` : ""}
+          </div>
+          <div class="flex items-center gap-1">${pill}${admin ? `<button onclick="openMonitorDayModal(${d})" title="แก้ไขตารางวันนี้" class="text-slate-400 hover:text-blue-700 text-xs px-1">✏️</button>` : ""}</div>
+        </div>
+        <div class="space-y-0.5">${rows || `<div class="text-[11px] text-slate-400 py-2 text-center">—</div>`}</div>
+        ${off.length ? `<div class="mt-auto pt-1 border-t border-dashed text-[10px] text-slate-400 leading-snug">หยุด/ลา: ${monEsc(off.join(", "))}</div>` : ""}
+        ${dw.length ? `<div class="text-[10px] font-semibold ${bad ? "text-rose-600" : "text-amber-600"}" title="${monEsc(dw.map(w => w.text).join("\n"))}">⚠ ${dw.length} ข้อควรตรวจสอบ</div>` : ""}
+      </div>`;
+  }
+  const head = ["จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์", "อาทิตย์"].map((n, i) =>
+    `<div class="hidden lg:block text-center text-[11px] font-bold ${i >= 5 ? "text-rose-600" : "text-slate-500"}">${n}</div>`).join("");
+  const legend = Object.entries(MONITOR_ZONE_COLORS).map(([k, cls]) => `<span class="inline-block px-1.5 py-0.5 rounded-md border text-[10px] font-bold ${cls}">AU${k}</span>`).join(" ");
+  el.innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <div class="flex items-center gap-2 text-xs"><span class="font-semibold text-slate-600">เน้นเจ้าหน้าที่:</span>${hlSel}</div>
+      <div class="flex flex-wrap items-center gap-1">${legend} <span class="text-[10px] text-slate-500 ml-1">★ = เจ้าหน้าที่สนับสนุน • ตัวเลขตัวหนา = จำนวนสาขา</span></div>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-2">${head}${cells}</div>`;
+}
+function setMonitorHighlight(id) { monitorHighlightId = id; renderMonitorView(); }
+
+function monLevelClasses(level) {
+  return {
+    ok: { bar: "bg-emerald-500", chip: "bg-emerald-100 text-emerald-800", text: "ใกล้เคียงค่าเฉลี่ย" },
+    warn: { bar: "bg-amber-400", chip: "bg-amber-100 text-amber-800", text: "มาก/น้อยกว่าค่าเฉลี่ย" },
+    bad: { bar: "bg-rose-500", chip: "bg-rose-100 text-rose-800", text: "แตกต่างชัดเจน" },
+    none: { bar: "bg-slate-300", chip: "bg-slate-100 text-slate-500", text: "ยังไม่มีงาน" }
+  }[level];
+}
+
+function renderMonitorPerson(mKey, stats, mean) {
+  const el = document.getElementById("monPane-person");
+  const m = getMonitorData();
+  const me = state.currentUser ? state.currentUser.id : "";
+  const people = [...m.mainIds, ...m.supportIds];
+  if (!monitorPersonId || !people.includes(monitorPersonId)) monitorPersonId = isMonitorStaff(me) ? me : people[0];
+  const s = stats[monitorPersonId] || { days: 0, zones: 0, branches: 0, zoneCount: {}, history: [], avg: 0, dev: 0, level: "none" };
+  const emp = monEmp(monitorPersonId);
+  const lv = monLevelClasses(s.level);
+  const freq = m.zones.map(z => ({ code: z.code, n: s.zoneCount[z.code] || 0 }));
+  const maxN = Math.max(1, ...freq.map(f => f.n));
+  const card = (label, val, sub = "") => `<div class="bg-white rounded-xl border p-3"><div class="text-[11px] text-slate-500">${label}</div><div class="text-xl font-extrabold text-slate-800">${val}</div>${sub ? `<div class="text-[10px] text-slate-500">${sub}</div>` : ""}</div>`;
+  el.innerHTML = `
+    <div class="flex flex-wrap items-center gap-2 mb-3">
+      <span class="text-xs font-semibold text-slate-600">เลือกเจ้าหน้าที่:</span>
+      <select onchange="setMonitorPerson(this.value)" class="border rounded-lg px-2 py-1.5 text-xs bg-white font-semibold">
+        ${people.map(id => `<option value="${id}" ${id === monitorPersonId ? "selected" : ""}>${monEsc(monNick(id))} (${id})${m.supportIds.includes(id) ? " • สนับสนุน" : ""}</option>`).join("")}
+      </select>
+      <span class="text-xs text-slate-500">${emp ? monEsc(emp.name) : ""}</span>
+    </div>
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2 mb-3">
+      ${card("รหัสพนักงาน", `<span class="font-mono text-lg">${monEsc(monitorPersonId)}</span>`)}
+      ${card("วันที่ปฏิบัติงานมอนิเตอร์", `${s.days} วัน`)}
+      ${card("จำนวนเขตที่ได้รับมอบหมาย", `${s.zones} เขต`, `ไม่ซ้ำกัน ${Object.keys(s.zoneCount).length} เขต`)}
+      ${card("จำนวนสาขารวม", `${s.branches} สาขา`)}
+      ${card("สาขาเฉลี่ยต่อวัน", s.days ? s.avg.toFixed(1) : "-", mean ? `ค่าเฉลี่ยทีม ${mean.toFixed(1)}` : "")}
+      <div class="rounded-xl border p-3 ${lv.chip}"><div class="text-[11px] opacity-80">เทียบกับเจ้าหน้าที่คนอื่น</div><div class="text-xl font-extrabold">${s.days && mean ? `${s.dev >= 0 ? "+" : ""}${(s.dev * 100).toFixed(1)}%` : "-"}</div><div class="text-[10px] font-semibold">${lv.text}</div></div>
+    </div>
+    <div class="grid lg:grid-cols-5 gap-3">
+      <div class="lg:col-span-2 bg-white rounded-xl border p-3">
+        <div class="text-xs font-bold text-slate-700 mb-2">รายชื่อเขตที่รับผิดชอบ (จำนวนครั้งในเดือน)</div>
+        <div class="space-y-1">${freq.map(f => `
+          <div class="flex items-center gap-2 text-[11px]">
+            <span class="w-14">${monZoneChip(f.code)}</span>
+            <div class="flex-1 h-2 rounded-full bg-slate-100 overflow-hidden"><div class="h-full rounded-full bg-blue-500" style="width:${(f.n / maxN) * 100}%"></div></div>
+            <span class="w-6 text-right font-bold ${f.n ? "text-slate-700" : "text-slate-300"}">${f.n}</span>
+          </div>`).join("")}</div>
+      </div>
+      <div class="lg:col-span-3 bg-white rounded-xl border overflow-hidden">
+        <div class="text-xs font-bold text-slate-700 p-3 border-b">ประวัติการได้รับมอบหมายเขต</div>
+        <div class="max-h-[460px] overflow-y-auto">
+          <table class="w-full text-xs">
+            <thead class="bg-slate-50 sticky top-0"><tr><th class="p-2 text-left">วันที่</th><th class="p-2 text-left">เขตที่ได้รับ</th><th class="p-2 text-center">เขต</th><th class="p-2 text-center">สาขา</th></tr></thead>
+            <tbody class="divide-y">${s.history.length ? s.history.map(h => `
+              <tr class="hover:bg-slate-50"><td class="p-2 whitespace-nowrap font-semibold">${h.d} ${DAY_NAMES_TH[getDayOfWeek(mKey, h.d)]}${h.manual ? ` <span class="text-[9px] px-1 rounded bg-indigo-100 text-indigo-700">แก้ไข</span>` : ""}</td>
+              <td class="p-2"><div class="flex flex-wrap gap-0.5">${h.zones.map(z => monZoneChip(z)).join("")}</div></td>
+              <td class="p-2 text-center">${h.zones.length}</td><td class="p-2 text-center font-bold">${h.branches}</td></tr>`).join("") : `<tr><td colspan="4" class="p-6 text-center text-slate-400">ยังไม่มีข้อมูลการมอบหมายในเดือนนี้</td></tr>`}</tbody>
+          </table>
+        </div>
+      </div>
+    </div>`;
+}
+function setMonitorPerson(id) { monitorPersonId = id; renderMonitorView(); }
+
+function renderMonitorDashboard(mKey, stats, mean) {
+  const el = document.getElementById("monPane-dashboard");
+  const m = getMonitorData();
+  const main = m.mainIds.map(id => stats[id]).filter(Boolean);
+  const support = m.supportIds.map(id => stats[id]).filter(s => s && s.days > 0);
+  if (!m.schedules[mKey]) {
+    el.innerHTML = `<div class="p-10 text-center text-slate-400 bg-white rounded-2xl border border-dashed text-sm">ยังไม่มีตารางมอนิเตอร์ของเดือนนี้</div>`;
+    return;
+  }
+  const active = main.filter(s => s.days > 0);
+  const maxS = active.reduce((a, s) => (!a || s.avg > a.avg ? s : a), null);
+  const minS = active.reduce((a, s) => (!a || s.avg < a.avg ? s : a), null);
+  const diff = maxS && minS ? maxS.avg - minS.avg : 0;
+  const metricBlock = (title, key, unit, all) => {
+    const mx = Math.max(1, ...all.map(s => s[key]));
+    return `<div class="bg-white rounded-xl border p-3">
+      <div class="text-xs font-bold text-slate-700 mb-2">${title}</div>
+      <div class="space-y-1.5">${all.map(s => {
+        const lv = monLevelClasses(s.level);
+        return `<div class="flex items-center gap-2 text-[11px]">
+          <span class="w-16 truncate font-semibold text-slate-700">${monEsc(monNick(s.id))}</span>
+          <div class="flex-1 h-4 rounded-md bg-slate-100 overflow-hidden"><div class="h-full rounded-md ${lv.bar}" style="width:${(s[key] / mx) * 100}%"></div></div>
+          <span class="w-16 text-right font-bold text-slate-800">${key === "avg" ? s[key].toFixed(1) : s[key]} <span class="font-normal text-slate-500">${unit}</span></span>
+        </div>`;
+      }).join("")}</div></div>`;
+  };
+  const all = [...main, ...support];
+  el.innerHTML = `
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 mb-3">
+      <div class="bg-white rounded-xl border p-3"><div class="text-[11px] text-slate-500">ค่าเฉลี่ยทีม (สาขา/คน/วัน)</div><div class="text-xl font-extrabold text-slate-800">${mean ? mean.toFixed(1) : "-"}</div><div class="text-[10px] text-slate-500">เป้าหมายเมื่อมาครบ 7 คน ≈ ${(monTotalBranches() / Math.max(1, m.mainIds.length)).toFixed(1)}</div></div>
+      <div class="bg-white rounded-xl border p-3"><div class="text-[11px] text-slate-500">ภาระงานมากที่สุด</div><div class="text-xl font-extrabold text-rose-700">${maxS ? monEsc(monNick(maxS.id)) : "-"}</div><div class="text-[10px] text-slate-500">${maxS ? `${maxS.avg.toFixed(1)} สาขา/วัน` : ""}</div></div>
+      <div class="bg-white rounded-xl border p-3"><div class="text-[11px] text-slate-500">ภาระงานน้อยที่สุด</div><div class="text-xl font-extrabold text-emerald-700">${minS ? monEsc(monNick(minS.id)) : "-"}</div><div class="text-[10px] text-slate-500">${minS ? `${minS.avg.toFixed(1)} สาขา/วัน` : ""}</div></div>
+      <div class="bg-white rounded-xl border p-3"><div class="text-[11px] text-slate-500">ส่วนต่างภาระงาน (มาก − น้อย)</div><div class="text-xl font-extrabold text-slate-800">${diff.toFixed(1)} <span class="text-sm font-semibold text-slate-500">สาขา/วัน</span></div><div class="text-[10px] text-slate-500">${mean ? `${((diff / mean) * 100).toFixed(1)}% ของค่าเฉลี่ย` : ""}</div></div>
+    </div>
+    <div class="grid lg:grid-cols-2 gap-3">
+      ${metricBlock("จำนวนสาขาเฉลี่ยต่อวัน (ใช้วัดความเท่าเทียม)", "avg", "", all)}
+      ${metricBlock("จำนวนสาขารวมทั้งเดือน", "branches", "สาขา", all)}
+      ${metricBlock("จำนวนเขตรวมทั้งเดือน", "zones", "เขต", all)}
+      ${metricBlock("จำนวนวันมอนิเตอร์", "days", "วัน", all)}
+    </div>
+    <div class="mt-3 bg-white rounded-xl border overflow-x-auto">
+      <table class="w-full text-xs">
+        <thead class="bg-slate-900 text-white"><tr><th class="p-2 text-left">เจ้าหน้าที่</th><th class="p-2 text-center">วัน</th><th class="p-2 text-center">เขตรวม</th><th class="p-2 text-center">สาขารวม</th><th class="p-2 text-center">สาขา/วัน</th><th class="p-2 text-center">เทียบค่าเฉลี่ย</th><th class="p-2 text-center">สถานะ</th></tr></thead>
+        <tbody class="divide-y">${all.map(s => {
+          const lv = monLevelClasses(s.level);
+          return `<tr class="hover:bg-slate-50"><td class="p-2 font-semibold">${monEsc(monNick(s.id))} <span class="font-mono text-slate-400">${s.id}</span>${m.supportIds.includes(s.id) ? ` <span class="text-amber-500">★</span>` : ""}</td>
+            <td class="p-2 text-center">${s.days}</td><td class="p-2 text-center">${s.zones}</td><td class="p-2 text-center font-bold">${s.branches}</td>
+            <td class="p-2 text-center">${s.days ? s.avg.toFixed(1) : "-"}</td><td class="p-2 text-center">${s.days && mean ? `${s.dev >= 0 ? "+" : ""}${(s.dev * 100).toFixed(1)}%` : "-"}</td>
+            <td class="p-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${lv.chip}">${lv.text}</span></td></tr>`;
+        }).join("")}</tbody>
+      </table>
+    </div>
+    <p class="mt-2 text-[11px] text-slate-500">สีคำนวณจาก "สาขาเฉลี่ยต่อวันที่มอนิเตอร์" เทียบค่าเฉลี่ยของเจ้าหน้าที่หลัก เพื่อไม่ให้วันลา/วันหยุดทำให้ดูไม่เท่ากัน •
+      <span class="text-emerald-700 font-semibold">เขียว</span> ต่างไม่เกิน 5% • <span class="text-amber-700 font-semibold">เหลือง</span> 5–10% • <span class="text-rose-700 font-semibold">แดง</span> มากกว่า 10% • ★ = เจ้าหน้าที่สนับสนุน</p>`;
+}
+
+// ---------- คำขอสลับเขต ----------
+function renderMonitorSwaps(mKey) {
+  const el = document.getElementById("monPane-swaps");
+  const m = getMonitorData();
+  const admin = isAdmin();
+  const me = state.currentUser ? state.currentUser.id : "";
+  const canRequest = isMonitorStaff(me) && !isMonitoringManager();
+  const sch = m.schedules[mKey];
+  let form = "";
+  if (canRequest) {
+    const myDays = sch ? Object.keys(sch.days).map(Number).sort((a, b) => a - b).filter(d => (sch.days[d].assign[me] || []).length) : [];
+    form = `
+      <div class="bg-white rounded-2xl border p-4 space-y-3">
+        <div class="font-bold text-slate-800 text-sm">🔁 ส่งคำขอสลับเขต (${monEsc(THAI_MONTHS[mKey] || mKey)})</div>
+        ${myDays.length ? `
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
+          <label class="space-y-1"><span class="font-semibold text-slate-600">1. วันที่ต้องการสลับ</span>
+            <select id="swDay" onchange="onSwapFormChange('day')" class="w-full border rounded-xl px-2 py-2 bg-white">${myDays.map(d => `<option value="${d}">วันที่ ${d} (${DAY_NAMES_TH[getDayOfWeek(mKey, d)]})</option>`).join("")}</select></label>
+          <label class="space-y-1"><span class="font-semibold text-slate-600">2. เขตของฉัน</span>
+            <select id="swMyZone" class="w-full border rounded-xl px-2 py-2 bg-white"></select></label>
+          <label class="space-y-1"><span class="font-semibold text-slate-600">3. สลับกับเจ้าหน้าที่</span>
+            <select id="swPartner" onchange="onSwapFormChange('partner')" class="w-full border rounded-xl px-2 py-2 bg-white"></select></label>
+          <label class="space-y-1"><span class="font-semibold text-slate-600">4. เขตที่ต้องการ</span>
+            <select id="swPartnerZone" class="w-full border rounded-xl px-2 py-2 bg-white"></select></label>
+        </div>
+        <label class="block text-xs space-y-1"><span class="font-semibold text-slate-600">5. เหตุผลในการขอสลับ <span class="text-rose-600">*</span></span>
+          <textarea id="swReason" rows="2" oninput="this.classList.toggle('ux-invalid', !this.value.trim())" placeholder="ระบุเหตุผล เช่น ติดนัดตรวจสาขาในเขตอื่น..." class="w-full border rounded-xl px-3 py-2"></textarea></label>
+        <div class="flex justify-end"><button onclick="submitMonitorSwap()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-sm">📨 ส่งคำขอถึง Admin</button></div>
+        <p class="text-[11px] text-slate-500">ตารางจริงจะเปลี่ยนก็ต่อเมื่อ Admin อนุมัติแล้วเท่านั้น</p>` : `<p class="text-xs text-slate-500">ยังไม่มีเขตที่คุณได้รับมอบหมายในเดือนนี้</p>`}
+      </div>`;
+  }
+  const list = m.swapRequests.filter(r => admin || isMonitoringManager() || r.fromId === me || r.toId === me);
+  const statusChip = r => r.status === "approved" ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">✓ อนุมัติแล้ว</span>`
+    : r.status === "rejected" ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800">✕ ไม่อนุมัติ</span>`
+      : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400 text-slate-900">⏳ รอ Admin อนุมัติ</span>`;
+  const rows = list.map(r => `
+    <div class="bg-white rounded-xl border ${r.status === "pending" ? "border-amber-300" : ""} p-3 text-xs space-y-1.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="font-bold text-blue-800">วันที่ ${r.day} (${DAY_NAMES_TH[getDayOfWeek(r.mKey, r.day)]}) ${monEsc(THAI_MONTHS[r.mKey] || r.mKey)}</span>${statusChip(r)}
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5">
+        <b>${monEsc(monNick(r.fromId))}</b> ${monZoneChip(r.fromZone)} <span class="text-slate-400">⇄</span> <b>${monEsc(monNick(r.toId))}</b> ${monZoneChip(r.toZone)}
+        <span class="text-slate-500">(${monZoneBranches(r.fromZone)} ⇄ ${monZoneBranches(r.toZone)} สาขา)</span>
+      </div>
+      <div><span class="text-slate-500">เหตุผล:</span> ${monEsc(r.reason)}</div>
+      ${r.status === "rejected" ? `<div class="text-rose-700"><span class="font-semibold">เหตุผลที่ไม่อนุมัติ:</span> ${monEsc(r.rejectReason)}</div>` : ""}
+      <div class="text-[10px] text-slate-400">ขอโดย ${monEsc(monNick(r.fromId))} • ${monEsc(r.createdAt)}${r.decidedAt ? ` • พิจารณาโดย ${monEsc(r.decidedBy)} ${monEsc(r.decidedAt)}` : ""}</div>
+      ${admin && r.status === "pending" ? `<div class="flex justify-end gap-2 pt-1">
+        <button onclick="openMonitorRejectModal('${r.id}')" class="px-3 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold">✕ ไม่อนุมัติ</button>
+        <button onclick="approveMonitorSwap('${r.id}')" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-sm">✓ อนุมัติ</button></div>` : ""}
+    </div>`).join("");
+  el.innerHTML = `<div class="grid ${form ? "lg:grid-cols-2" : ""} gap-3">
+      ${form}
+      <div class="space-y-2"><div class="text-xs font-bold text-slate-700">${admin ? "คำขอสลับเขตทั้งหมด" : "คำขอสลับเขตที่เกี่ยวข้องกับคุณ"}</div>${rows || `<div class="p-6 text-center text-slate-400 bg-white rounded-xl border text-xs">ยังไม่มีคำขอสลับเขต</div>`}</div>
+    </div>`;
+  if (canRequest && document.getElementById("swDay")) onSwapFormChange("day");
+}
+function onSwapFormChange(src) {
+  const mKey = state.currentMonth;
+  const sch = getMonitorData().schedules[mKey];
+  const me = state.currentUser ? state.currentUser.id : "";
+  if (!sch) return;
+  const d = parseInt(document.getElementById("swDay").value);
+  const rec = sch.days[d] || { assign: {} };
+  if (src === "day") {
+    document.getElementById("swMyZone").innerHTML = (rec.assign[me] || []).map(z => `<option value="${z}">${z} (${monZoneBranches(z)} สาขา)</option>`).join("");
+    const partners = Object.keys(rec.assign).filter(id => id !== me && (rec.assign[id] || []).length);
+    document.getElementById("swPartner").innerHTML = partners.map(id => `<option value="${id}">${monEsc(monNick(id))} (${id})</option>`).join("") || `<option value="">ไม่มีเจ้าหน้าที่คนอื่นในวันนี้</option>`;
+  }
+  const partner = document.getElementById("swPartner").value;
+  document.getElementById("swPartnerZone").innerHTML = (rec.assign[partner] || []).map(z => `<option value="${z}">${z} (${monZoneBranches(z)} สาขา)</option>`).join("");
+}
+function submitMonitorSwap() {
+  const me = state.currentUser ? state.currentUser.id : "";
+  if (!isMonitorStaff(me) || isMonitoringManager()) return showToast("เฉพาะเจ้าหน้าที่มอนิเตอร์เท่านั้นที่ส่งคำขอสลับเขตได้", "error");
+  const day = parseInt(document.getElementById("swDay").value);
+  const fromZone = document.getElementById("swMyZone").value;
+  const toId = document.getElementById("swPartner").value;
+  const toZone = document.getElementById("swPartnerZone").value;
+  const reasonEl = document.getElementById("swReason");
+  const reason = reasonEl.value.trim();
+  if (!day || !fromZone || !toId || !toZone) return showToast("กรุณาเลือกข้อมูลการสลับเขตให้ครบ", "warning");
+  if (!reason) { reasonEl.classList.add("ux-invalid"); reasonEl.focus(); return showToast("กรุณากรอกเหตุผลในการขอสลับเขต", "warning"); }
+  const m = getMonitorData();
+  if (m.swapRequests.some(r => r.status === "pending" && r.mKey === state.currentMonth && r.day === day && (r.fromZone === fromZone || r.toZone === fromZone || r.fromZone === toZone || r.toZone === toZone))) {
+    return showToast("มีคำขอสลับเขตนี้ของวันดังกล่าวรออนุมัติอยู่แล้ว", "warning");
+  }
+  m.swapRequests.unshift({
+    id: `SW${Date.now()}`, mKey: state.currentMonth, day, fromId: me, fromZone, toId, toZone, reason,
+    status: "pending", rejectReason: "", createdAt: new Date().toLocaleString("th-TH"), decidedAt: "", decidedBy: "", seen: {}
+  });
+  monitorLog(`${monNick(me)} ขอสลับเขต ${fromZone} ⇄ ${toZone} กับ ${monNick(toId)} วันที่ ${day}/${state.currentMonth}`);
+  saveState();
+  renderAll();
+  showToast("ส่งคำขอสลับเขตถึง Admin เรียบร้อยแล้ว", "success");
+}
+function approveMonitorSwap(id) {
+  if (!isAdmin()) return showToast("เฉพาะ Admin เท่านั้นที่อนุมัติได้", "error");
+  const m = getMonitorData();
+  const r = m.swapRequests.find(x => x.id === id);
+  if (!r || r.status !== "pending") return;
+  const sch = m.schedules[r.mKey];
+  const rec = sch && sch.days[r.day];
+  if (!rec || !(rec.assign[r.fromId] || []).includes(r.fromZone) || !(rec.assign[r.toId] || []).includes(r.toZone)) {
+    return showToast("ตารางของวันนั้นเปลี่ยนไปแล้ว ไม่สามารถสลับตามคำขอได้ กรุณาไม่อนุมัติพร้อมระบุเหตุผล", "error");
+  }
+  showCustomConfirm("ยืนยันอนุมัติการสลับเขต", `${monNick(r.fromId)} ${r.fromZone} ⇄ ${monNick(r.toId)} ${r.toZone}\nวันที่ ${r.day} ${THAI_MONTHS[r.mKey] || r.mKey}\nระบบจะปรับตารางมอนิเตอร์ให้อัตโนมัติ`, () => {
+    rec.assign[r.fromId] = rec.assign[r.fromId].filter(z => z !== r.fromZone).concat(r.toZone).sort();
+    rec.assign[r.toId] = rec.assign[r.toId].filter(z => z !== r.toZone).concat(r.fromZone).sort();
+    rec.manual = true;
+    r.status = "approved"; r.decidedAt = new Date().toLocaleString("th-TH"); r.decidedBy = state.currentUser.nickname; r.seen = {};
+    monitorLog(`อนุมัติสลับเขต ${monNick(r.fromId)} ${r.fromZone} ⇄ ${monNick(r.toId)} ${r.toZone} วันที่ ${r.day}/${r.mKey}`);
+    saveState();
+    renderAll();
+    showToast("อนุมัติและปรับตารางมอนิเตอร์เรียบร้อยแล้ว", "success");
+  });
+}
+function openMonitorRejectModal(id) {
+  if (!isAdmin()) return;
+  monitorRejectId = id;
+  const el = document.getElementById("monRejectReason");
+  el.value = ""; el.classList.remove("ux-invalid");
+  showModal("monRejectModal");
+  setTimeout(() => el.focus(), 50);
+}
+function confirmMonitorReject() {
+  if (!isAdmin()) return;
+  const r = getMonitorData().swapRequests.find(x => x.id === monitorRejectId);
+  const el = document.getElementById("monRejectReason");
+  const reason = el.value.trim();
+  if (!reason) { el.classList.add("ux-invalid"); return showToast("กรุณาระบุเหตุผลที่ไม่อนุมัติ", "warning"); }
+  if (!r || r.status !== "pending") return closeModal("monRejectModal");
+  r.status = "rejected"; r.rejectReason = reason; r.decidedAt = new Date().toLocaleString("th-TH"); r.decidedBy = state.currentUser.nickname; r.seen = {};
+  monitorLog(`ไม่อนุมัติสลับเขต ${monNick(r.fromId)} ${r.fromZone} ⇄ ${monNick(r.toId)} ${r.toZone} วันที่ ${r.day}/${r.mKey} (${reason})`);
+  saveState();
+  closeModal("monRejectModal");
+  renderAll();
+  showToast("บันทึกไม่อนุมัติคำขอสลับเขตแล้ว", "info");
+}
+function ackMonitorSwapResult(id) {
+  const r = getMonitorData().swapRequests.find(x => x.id === id);
+  if (!r || !state.currentUser) return;
+  r.seen = r.seen || {};
+  r.seen[state.currentUser.id] = true;
+  saveState();
+  renderAll();
+}
+
+function renderMonitorHistory() {
+  const el = document.getElementById("monPane-history");
+  const h = getMonitorData().history;
+  el.innerHTML = `<div class="bg-white rounded-2xl border overflow-hidden">
+    <div class="p-3 border-b text-xs font-bold text-slate-700">ประวัติการสร้างตาราง การแก้ไข และการอนุมัติ (${h.length} รายการ)</div>
+    <div class="max-h-[560px] overflow-y-auto divide-y">${h.length ? h.map(x => `
+      <div class="p-2.5 text-xs flex flex-wrap gap-x-3"><span class="text-slate-400 font-mono whitespace-nowrap">${monEsc(x.at)}</span><span class="font-semibold text-indigo-700">${monEsc(x.by)}</span><span class="text-slate-700">${monEsc(x.text)}</span></div>`).join("") : `<div class="p-6 text-center text-slate-400 text-xs">ยังไม่มีประวัติ</div>`}</div></div>`;
+}
+
+// ---------- Admin: สร้างตาราง ----------
+function openMonitorGenerateModal() {
+  if (!isAdmin()) return showToast("เฉพาะ Admin เท่านั้นที่สร้างตารางได้", "error");
+  const mKey = state.currentMonth;
+  const sch = getMonitorData().schedules[mKey];
+  const daysCount = getDaysInMonth(mKey);
+  document.getElementById("monGenMonth").textContent = THAI_MONTHS[mKey] || mKey;
+  document.getElementById("monGenFromDay").innerHTML = Array.from({ length: daysCount }, (_, i) => `<option value="${i + 1}">วันที่ ${i + 1} (${DAY_NAMES_TH[getDayOfWeek(mKey, i + 1)]})</option>`).join("");
+  const manualDays = sch ? Object.values(sch.days).filter(r => r.manual).length : 0;
+  const warn = document.getElementById("monGenOverwrite");
+  warn.classList.toggle("hidden", !sch);
+  warn.innerHTML = sch ? `⚠️ เดือนนี้มีตารางอยู่แล้ว (สร้างเมื่อ ${monEsc(sch.generatedAt)}) การสร้างใหม่จะ<b>เขียนทับตารางเดิม</b>ในช่วงวันที่เลือก${manualDays ? ` รวมถึงวันที่ Admin แก้ไขเอง/สลับเขตแล้ว ${manualDays} วัน` : ""}` : "";
+  document.getElementById("monGenScopeAll").checked = true;
+  showModal("monGenerateModal");
+}
+function runMonitorGenerate() {
+  if (!isAdmin()) return;
+  const mKey = state.currentMonth;
+  const fromDay = document.getElementById("monGenScopeFrom").checked ? parseInt(document.getElementById("monGenFromDay").value) : 1;
+  const btn = document.getElementById("monGenRunBtn");
+  const html = btn.innerHTML;
+  btn.disabled = true; btn.innerHTML = `<span class="ux-spinner"></span> กำลังคำนวณ…`;
+  setTimeout(() => {
+    try {
+      generateMonitorMonth(mKey, fromDay);
+      monitorLog(`สร้างตารางมอนิเตอร์อัตโนมัติ ${THAI_MONTHS[mKey] || mKey}${fromDay > 1 ? ` ตั้งแต่วันที่ ${fromDay}` : " ทั้งเดือน"}`);
+      saveState();
+      closeModal("monGenerateModal");
+      monitorSubTab = "calendar";
+      renderAll();
+      const w = computeMonitorWarnings(mKey);
+      showToast(w.length ? `สร้างตารางเรียบร้อย พบข้อควรตรวจสอบ ${w.length} รายการ` : "สร้างตารางมอนิเตอร์ทั้งเดือนเรียบร้อยแล้ว", w.length ? "warning" : "success");
+    } finally {
+      btn.disabled = false; btn.innerHTML = html;
+    }
+  }, 40);
+}
+
+// ---------- Admin: แก้ไขตารางรายวัน ----------
+function openMonitorDayModal(d) {
+  if (!isAdmin()) return;
+  const mKey = state.currentMonth;
+  const m = getMonitorData();
+  const sch = m.schedules[mKey];
+  if (!sch) return showToast("กรุณาสร้างตารางของเดือนนี้ก่อน", "warning");
+  const rec = sch.days[d] || { staff: [], support: [], assign: {} };
+  const owner = {};
+  Object.entries(rec.assign || {}).forEach(([id, zs]) => zs.forEach(z => { owner[z] = id; }));
+  const staff = Object.keys(rec.assign || {}).filter(id => (rec.assign[id] || []).length);
+  monitorDayDraft = { d, owner, staff: new Set(staff.length ? staff : rec.staff || []), support: new Set(rec.support || []) };
+  document.getElementById("monDayTitle").textContent = `วันที่ ${d} (${DAY_NAMES_TH[getDayOfWeek(mKey, d)]}) ${THAI_MONTHS[mKey] || mKey}`;
+  renderMonitorDayModal();
+  showModal("monDayModal");
+}
+function renderMonitorDayModal() {
+  const dr = monitorDayDraft;
+  if (!dr) return;
+  const mKey = state.currentMonth;
+  const m = getMonitorData();
+  const people = [...m.mainIds, ...m.supportIds];
+  document.getElementById("monDayStaff").innerHTML = people.map(id => {
+    const working = monIsWorking(mKey, id, dr.d);
+    return `<label class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border text-xs cursor-pointer ${dr.staff.has(id) ? "bg-blue-50 border-blue-200" : "bg-white"}">
+      <input type="checkbox" class="ui-switch" ${dr.staff.has(id) ? "checked" : ""} onchange="toggleMonitorDayStaff('${id}', this.checked)">
+      <span class="font-semibold">${monEsc(monNick(id))}${m.supportIds.includes(id) ? ` <span class="text-amber-500">★</span>` : ""}</span>
+      <span class="ml-auto text-[10px] ${working ? "text-emerald-600" : "text-rose-500"}">${monEsc(monStatusText(mKey, id, dr.d))}</span></label>`;
+  }).join("");
+  const staff = [...dr.staff];
+  const recent = monitorRecentZones(mKey, dr.d);
+  const loads = {};
+  staff.forEach(id => { loads[id] = { z: 0, b: 0 }; });
+  m.zones.forEach(z => { const o = dr.owner[z.code]; if (o && loads[o]) { loads[o].z++; loads[o].b += z.branches; } });
+  const target = staff.length ? monTotalBranches() / staff.length : 0;
+  document.getElementById("monDaySummary").innerHTML = staff.map(id => {
+    const l = loads[id];
+    const dev = target ? Math.abs(l.b - target) / target : 0;
+    const cls = dev <= 0.05 ? "bg-emerald-100 text-emerald-800" : dev <= 0.1 ? "bg-amber-100 text-amber-800" : "bg-rose-100 text-rose-800";
+    return `<span class="px-2 py-1 rounded-lg text-[11px] font-bold ${cls}">${monEsc(monNick(id))}: ${l.z} เขต • ${l.b} สาขา</span>`;
+  }).join("") + (target ? `<span class="text-[11px] text-slate-500 self-center">เป้าหมาย ≈ ${target.toFixed(1)} สาขา/คน</span>` : "");
+  document.getElementById("monDayZones").innerHTML = m.zones.map(z => {
+    const o = dr.owner[z.code] && dr.staff.has(dr.owner[z.code]) ? dr.owner[z.code] : "";
+    const rep = o && recent[o] && recent[o].has(z.code);
+    return `<div class="flex items-center gap-2 p-1.5 rounded-lg border ${rep ? "border-amber-300 bg-amber-50" : !o ? "border-rose-200 bg-rose-50" : "bg-white"}">
+      <span class="w-14">${monZoneChip(z.code)}</span><span class="w-12 text-[11px] text-slate-500">${z.branches} สาขา</span>
+      <select onchange="setMonitorDayOwner('${z.code}', this.value)" class="flex-1 border rounded-lg px-2 py-1 text-xs bg-white">
+        <option value="">— ยังไม่มีผู้รับผิดชอบ —</option>${staff.map(id => `<option value="${id}" ${id === o ? "selected" : ""}>${monEsc(monNick(id))}</option>`).join("")}
+      </select>${rep ? `<span title="ได้เขตนี้แล้วใน 2 วันก่อนหน้า" class="text-amber-600 text-xs">⚠</span>` : ""}</div>`;
+  }).join("");
+}
+function toggleMonitorDayStaff(id, on) {
+  if (on) monitorDayDraft.staff.add(id); else monitorDayDraft.staff.delete(id);
+  const m = getMonitorData();
+  if (m.supportIds.includes(id)) { if (on) monitorDayDraft.support.add(id); else monitorDayDraft.support.delete(id); }
+  renderMonitorDayModal();
+}
+function setMonitorDayOwner(code, id) {
+  if (id) monitorDayDraft.owner[code] = id; else delete monitorDayDraft.owner[code];
+  renderMonitorDayModal();
+}
+function autoAssignMonitorDay() {
+  const dr = monitorDayDraft;
+  const mKey = state.currentMonth;
+  const m = getMonitorData();
+  const sch = m.schedules[mKey];
+  const staff = [...dr.staff];
+  if (!staff.length) return showToast("กรุณาเลือกเจ้าหน้าที่อย่างน้อย 1 คน", "warning");
+  const r = monitorAssignDay(staff, m.zones, monitorRecentZones(mKey, dr.d), monitorUsageBefore(sch.days, dr.d), `${mKey}-${dr.d}-manual-${Date.now()}`);
+  dr.owner = {};
+  Object.entries(r.assign).forEach(([id, zs]) => zs.forEach(z => { dr.owner[z] = id; }));
+  renderMonitorDayModal();
+  showToast(r.repeats.length ? `จัดเขตใหม่แล้ว (มีเขตซ้ำภายใน 3 วัน ${r.repeats.length} รายการ เนื่องจากจำนวนคนจำกัด)` : "จัดเขตใหม่ตามรายชื่อที่เลือกแล้ว (กดบันทึกเพื่อใช้งาน)", r.repeats.length ? "warning" : "info");
+}
+function saveMonitorDay() {
+  if (!isAdmin()) return;
+  const dr = monitorDayDraft;
+  const mKey = state.currentMonth;
+  const m = getMonitorData();
+  const assign = {};
+  [...dr.staff].forEach(id => { assign[id] = []; });
+  Object.entries(dr.owner).forEach(([z, id]) => { if (assign[id]) assign[id].push(z); });
+  Object.values(assign).forEach(zs => zs.sort());
+  m.schedules[mKey].days[dr.d] = { staff: [...dr.staff], support: [...dr.support].filter(id => dr.staff.has(id)), assign, manual: true };
+  monitorLog(`แก้ไขตารางมอนิเตอร์ด้วยตนเอง วันที่ ${dr.d}/${mKey} (${[...dr.staff].map(monNick).join(", ") || "ไม่มีผู้มอนิเตอร์"})`);
+  saveState();
+  closeModal("monDayModal");
+  renderAll();
+  showToast("บันทึกตารางมอนิเตอร์ของวันนี้เรียบร้อยแล้ว", "success");
+}
+
+// ---------- Admin: เขต & เจ้าหน้าที่ ----------
+function openMonitorSettingsModal() {
+  if (!isAdmin()) return showToast("เฉพาะ Admin เท่านั้น", "error");
+  const m = getMonitorData();
+  monitorDayDraft = null;
+  document.getElementById("monSetZones").innerHTML = m.zones.map((z, i) => monZoneSettingRow(z.code, z.branches, i)).join("");
+  const emps = state.employees.filter(e => e.active === "ปฏิบัติงาน" && e.sysRole !== "Monitoring Manager");
+  document.getElementById("monSetStaff").innerHTML = emps.map(e => {
+    const role = m.mainIds.includes(e.id) ? "main" : m.supportIds.includes(e.id) ? "support" : "none";
+    return `<div class="flex items-center gap-2 p-1.5 rounded-lg border bg-white text-xs">
+      <span class="font-semibold w-24 truncate">${monEsc(e.nickname)}</span><span class="font-mono text-slate-400 w-16">${e.id}</span>
+      <select data-mon-staff="${e.id}" class="ml-auto border rounded-lg px-2 py-1 text-xs">
+        <option value="main" ${role === "main" ? "selected" : ""}>มอนิเตอร์หลัก</option>
+        <option value="support" ${role === "support" ? "selected" : ""}>สนับสนุน (เสาร์-อาทิตย์)</option>
+        <option value="none" ${role === "none" ? "selected" : ""}>ไม่นับในตารางมอนิเตอร์</option>
+      </select></div>`;
+  }).join("");
+  updateMonitorZoneTotal();
+  showModal("monSettingsModal");
+  enhanceSteppers();
+}
+function monZoneSettingRow(code, branches, i) {
+  return `<div class="flex items-center gap-2" data-mon-zone-row>
+    <input type="text" value="${monEsc(code)}" data-mon-zone-code class="w-24 border rounded-lg px-2 py-1 text-xs font-mono font-bold uppercase" oninput="updateMonitorZoneTotal()">
+    <input type="number" data-stepper min="1" max="99" value="${branches}" data-mon-zone-branches class="w-14 border rounded-lg px-2 py-1 text-xs" oninput="updateMonitorZoneTotal()" onchange="updateMonitorZoneTotal()">
+    <span class="text-[11px] text-slate-500">สาขา</span>
+    <button type="button" onclick="this.closest('[data-mon-zone-row]').remove(); updateMonitorZoneTotal()" class="ml-auto text-rose-500 hover:text-rose-700 text-xs px-2" title="ลบเขต">✕</button></div>`;
+}
+function addMonitorZoneRow() {
+  const box = document.getElementById("monSetZones");
+  box.insertAdjacentHTML("beforeend", monZoneSettingRow("", 8, box.children.length));
+  enhanceSteppers();
+  updateMonitorZoneTotal();
+  const last = box.lastElementChild.querySelector("[data-mon-zone-code]");
+  if (last) last.focus();
+}
+function updateMonitorZoneTotal() {
+  const rows = [...document.querySelectorAll("#monSetZones [data-mon-zone-row]")];
+  const total = rows.reduce((s, r) => s + (parseInt(r.querySelector("[data-mon-zone-branches]").value) || 0), 0);
+  document.getElementById("monSetTotal").textContent = `${rows.length} เขต • ${total} สาขา`;
+}
+function saveMonitorSettings() {
+  if (!isAdmin()) return;
+  const m = getMonitorData();
+  const rows = [...document.querySelectorAll("#monSetZones [data-mon-zone-row]")];
+  const zones = [];
+  for (const r of rows) {
+    const code = r.querySelector("[data-mon-zone-code]").value.trim().toUpperCase();
+    const branches = parseInt(r.querySelector("[data-mon-zone-branches]").value) || 0;
+    if (!code) return showToast("กรุณากรอกรหัสเขตให้ครบ", "warning");
+    if (branches < 1) return showToast(`จำนวนสาขาของ ${code} ต้องมากกว่า 0`, "warning");
+    if (zones.some(z => z.code === code)) return showToast(`รหัสเขต ${code} ซ้ำกัน`, "warning");
+    zones.push({ code, branches });
+  }
+  if (!zones.length) return showToast("ต้องมีอย่างน้อย 1 เขต", "warning");
+  const main = [], support = [];
+  document.querySelectorAll("#monSetStaff [data-mon-staff]").forEach(sel => {
+    if (sel.value === "main") main.push(sel.dataset.monStaff);
+    if (sel.value === "support") support.push(sel.dataset.monStaff);
+  });
+  if (!main.length) return showToast("ต้องมีเจ้าหน้าที่มอนิเตอร์หลักอย่างน้อย 1 คน", "warning");
+  const before = `${m.zones.length} เขต/${monTotalBranches()} สาขา, หลัก ${m.mainIds.length} คน, สนับสนุน ${m.supportIds.length} คน`;
+  m.zones = zones; m.mainIds = main; m.supportIds = support;
+  monitorLog(`แก้ไขข้อมูลเขตและเจ้าหน้าที่: จาก ${before} เป็น ${zones.length} เขต/${monTotalBranches()} สาขา, หลัก ${main.length} คน, สนับสนุน ${support.length} คน`);
+  saveState();
+  closeModal("monSettingsModal");
+  renderAll();
+  showToast("บันทึกข้อมูลเขตและเจ้าหน้าที่แล้ว (มีผลเมื่อสร้างตารางครั้งถัดไป)", "success");
+}
+
+// ---------- แจ้งเตือน (ใช้ใน renderGlobalNotices) ----------
+function getMonitorNoticeParts() {
+  const parts = [];
+  if (!state.currentUser) return parts;
+  const m = getMonitorData();
+  const me = state.currentUser.id;
+  const btn = (label, cls, onclick) => `<button onclick="${onclick}" class="${cls} text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm whitespace-nowrap">${label}</button>`;
+  const TONES = {
+    amber: ["bg-amber-50 border-amber-500", "text-amber-900", "text-amber-800"],
+    red: ["bg-red-50 border-red-500", "text-red-900", "text-red-800"],
+    emerald: ["bg-emerald-50 border-emerald-500", "text-emerald-900", "text-emerald-800"],
+    rose: ["bg-rose-50 border-rose-500", "text-rose-900", "text-rose-800"],
+    sky: ["bg-sky-50 border-sky-500", "text-sky-900", "text-sky-800"]
+  };
+  const box = (tone, icon, title, sub, action) => `
+    <div class="${TONES[tone][0]} border-l-4 p-3 rounded-r-xl shadow-sm flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-start gap-2.5"><span class="font-bold text-base">${icon}</span>
+        <div><h3 class="text-xs md:text-sm font-bold ${TONES[tone][1]}">${monEsc(title)}</h3>${sub ? `<p class="text-[11px] ${TONES[tone][2]} mt-0.5">${monEsc(sub)}</p>` : ""}</div></div>${action}</div>`;
+  if (isAdmin()) {
+    const pend = m.swapRequests.filter(r => r.status === "pending").length;
+    if (pend) parts.push(box("amber", "🔁", `มีคำขอสลับเขตมอนิเตอร์รออนุมัติ ${pend} รายการ`, "ตรวจสอบผู้ขอ เขตเดิม เขตใหม่ และเหตุผล แล้วกดอนุมัติหรือไม่อนุมัติ",
+      btn("ตรวจสอบคำขอ", "bg-amber-600 hover:bg-amber-700", "goToMonitor('swaps')")));
+    const mKey = state.currentMonth;
+    if (m.schedules[mKey]) {
+      const w = computeMonitorWarnings(mKey);
+      const weekend = w.filter(x => x.type === "weekend" || x.type === "nostaff").length;
+      if (weekend) parts.push(box("red", "⚠️", `ตารางมอนิเตอร์ ${THAI_MONTHS[mKey] || mKey}: กำลังคนไม่เพียงพอ ${weekend} วัน`, `มีข้อควรตรวจสอบทั้งหมด ${w.length} รายการ (เขตซ้ำภายใน 3 วัน / ภาระงานผิดปกติ / ตารางไม่ตรงกับวันลา)`,
+        btn("ดูตารางมอนิเตอร์", "bg-red-600 hover:bg-red-700", "goToMonitor('calendar')")));
+    }
+  } else {
+    m.swapRequests.filter(r => r.status !== "pending" && (r.fromId === me || r.toId === me) && !(r.seen && r.seen[me])).forEach(r => {
+      const ok = r.status === "approved";
+      parts.push(box(ok ? "emerald" : "rose", ok ? "✅" : "❌",
+        `คำขอสลับเขต ${r.fromZone} ⇄ ${r.toZone} วันที่ ${r.day} ${THAI_MONTHS[r.mKey] || r.mKey} ${ok ? "ได้รับการอนุมัติแล้ว" : "ไม่ได้รับการอนุมัติ"}`,
+        `${monNick(r.fromId)} ⇄ ${monNick(r.toId)}${ok ? " • ตารางมอนิเตอร์ปรับให้อัตโนมัติแล้ว" : ` • เหตุผล: ${r.rejectReason}`}`,
+        btn("รับทราบ", ok ? "bg-emerald-600 hover:bg-emerald-700" : "bg-rose-600 hover:bg-rose-700", `ackMonitorSwapResult('${r.id}')`)));
+    });
+    const incoming = m.swapRequests.filter(r => r.status === "pending" && r.toId === me);
+    if (incoming.length) parts.push(box("sky", "🔁", `มีคำขอสลับเขตที่เกี่ยวข้องกับคุณ ${incoming.length} รายการ (รอ Admin อนุมัติ)`, incoming.map(r => `${monNick(r.fromId)} ขอ ${r.toZone} ⇄ ${r.fromZone} วันที่ ${r.day}`).join(" • "),
+      btn("ดูรายละเอียด", "bg-sky-600 hover:bg-sky-700", "goToMonitor('swaps')")));
+  }
+  return parts;
+}
+function goToMonitor(sub) {
+  monitorSubTab = sub || "calendar";
+  switchTab("monitor");
+}
+function updateMonitorTabBadge() {
+  const b = document.getElementById("tabMonitorBadge");
+  if (!b) return;
+  const n = isAdmin() ? getMonitorData().swapRequests.filter(r => r.status === "pending").length : 0;
+  b.textContent = n;
+  b.classList.toggle("hidden", n === 0);
+  uxBumpIfIncreased(b, n);
+}
+
 // ==================== UX: micro-interactions ====================
 function uxBumpIfIncreased(el, n) {
   const prev = parseInt(el.dataset.uxCount || "0");
@@ -7018,6 +8159,27 @@ function openResetConfirmModal() {
 
 // Expose functions to global window for inline HTML handlers
 Object.assign(window, {
+  setMonitorSubTab,
+  setMonitorHighlight,
+  setMonitorPerson,
+  onSwapFormChange,
+  submitMonitorSwap,
+  approveMonitorSwap,
+  openMonitorRejectModal,
+  confirmMonitorReject,
+  ackMonitorSwapResult,
+  openMonitorGenerateModal,
+  runMonitorGenerate,
+  openMonitorDayModal,
+  toggleMonitorDayStaff,
+  setMonitorDayOwner,
+  autoAssignMonitorDay,
+  saveMonitorDay,
+  openMonitorSettingsModal,
+  addMonitorZoneRow,
+  updateMonitorZoneTotal,
+  saveMonitorSettings,
+  goToMonitor,
   validateChangePassword,
   updateStrengthMeter,
   copyToClipboard,
