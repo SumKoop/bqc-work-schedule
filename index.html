@@ -136,6 +136,24 @@
     @keyframes lhStep { from { transform: rotate(-6deg) translateY(0); } to { transform: rotate(6deg) translateY(-3%); } }
     .lh-foot { position: absolute; left: 18%; right: 18%; bottom: -3px; height: 7px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.35), transparent); }
     .lh-viewonly { cursor: default; }
+    /* ระบบคลิก 3 ครั้ง: ความเร็วท่าวิ่ง / หยุดนิ่ง / กล่องข้อความ */
+    .lh-char .lh-pose-run { animation-duration: var(--lh-step, .3s); }
+    .lh-char[data-hits] { filter: drop-shadow(0 0 8px rgba(251,146,60,.9)) drop-shadow(0 6px 8px rgba(124,45,18,.35)); }
+    .lh-char[data-hits]::before { content: ""; position: absolute; top: 30%; bottom: 25%; width: 70%; right: 100%; pointer-events: none; opacity: .75;
+      background: repeating-linear-gradient(180deg, rgba(251,146,60,.85) 0 2px, transparent 2px 7px); -webkit-mask-image: linear-gradient(to left, #000, transparent); mask-image: linear-gradient(to left, #000, transparent); }
+    .lh-dir-left[data-hits]::before { right: auto; left: 100%; -webkit-mask-image: linear-gradient(to right, #000, transparent); mask-image: linear-gradient(to right, #000, transparent); }
+    .lh-char[data-hits="2"]::before { width: 95%; opacity: .85; } .lh-char[data-hits="3"]::before { width: 120%; opacity: .95; }
+    .lh-hit .lh-char-inner { animation: lhHitShake .3s ease-out; }
+    @keyframes lhHitShake { 0% { translate: 0 0; } 25% { translate: -4px -6%; } 50% { translate: 4px 0; } 75% { translate: -2px -3%; } 100% { translate: 0 0; } }
+    .lh-stopped .lh-pose-run { opacity: 0; animation: none; }
+    .lh-stopped .lh-pose-hover { opacity: 1; }
+    .lh-stopped::before { display: none; }
+    .lh-say { position: absolute; left: 50%; bottom: calc(100% + 12px); transform: translateX(calc(-50% + var(--lh-say-dx, 0px))) scale(.6); opacity: 0; pointer-events: none; white-space: normal; width: max-content; max-width: min(240px, 64vw); text-align: center;
+      background: #fff; color: #9a3412; font-size: 12px; font-weight: 800; line-height: 1.25; padding: 6px 10px; border-radius: 12px; border: 2px solid #fb923c; box-shadow: 0 8px 18px -8px rgba(124,45,18,.55); transition: opacity .18s ease, transform .22s cubic-bezier(.3,1.6,.5,1); z-index: 2; }
+    .lh-say::after { content: ""; position: absolute; left: calc(50% - var(--lh-say-dx, 0px)); top: 100%; transform: translateX(-50%); border: 7px solid transparent; border-top-color: #fb923c; }
+    .lh-say-show { opacity: 1; transform: translateX(calc(-50% + var(--lh-say-dx, 0px))) scale(1); }
+    .lh-say-final { background: linear-gradient(135deg, #fff7ed, #fde68a); color: #7c2d12; font-size: 14px; border-color: #f59e0b; }
+    .lh-say-show ~ .lh-bubble, .lh-char:has(.lh-say-show) .lh-bubble { opacity: 0; }
     .lh-dodge .lh-char-inner { animation: lhDodge .45s ease-out; }
     @keyframes lhDodge { 0% { transform: translateY(0) scale(1); } 40% { transform: translateY(-30%) scale(1.08); } 100% { transform: translateY(0) scale(1); } }
     .lh-strip-mascot img { height: 100%; width: auto; display: block; margin: 0 auto; filter: drop-shadow(0 4px 6px rgba(124,45,18,.25)); }
@@ -7649,7 +7667,7 @@ function lhOnLive() {
     const me = lhPlayer();
     if (lhCharState && lhCharState.roundId === r.id) {
       const mine = me && r.caughtBy.empId === me.id;
-      lhHideCharacter(mine ? "caught" : "taken");
+      if (!(mine && lhCharState.finalUntil > performance.now())) lhHideCharacter(mine ? "caught" : "taken");   // รอข้อความ "แล้วมาเจอกันใหม่นะ!" ให้แสดงก่อน
       if (!mine && lhLastSeenRoundId === r.id) lhToastTaken(r);
     }
     return;
@@ -7805,8 +7823,8 @@ async function lhTryCatch() {
       };
     });
     if (res && res.ok) {
-      lhHideCharacter("caught");
-      lhCelebrateCatch(res.points);
+      const wait = lhCharState && lhCharState.finalUntil ? Math.max(0, lhCharState.finalUntil - performance.now()) : 0;
+      setTimeout(() => { lhHideCharacter("caught"); lhCelebrateCatch(res.points); }, wait);
     } else if (res && res.reason === "taken") {
       lhHideCharacter("taken");
       lhToastTaken({ id: r.id, caughtBy: res.by });
@@ -7912,14 +7930,15 @@ function lhShowCharacter(round) {
   el.innerHTML = `<span class="lh-foot" aria-hidden="true"></span><span class="lh-char-inner">${lhCharImg(kind, "run", "lh-pose lh-pose-run")}${lhCharImg(kind, "hover", "lh-pose lh-pose-hover")}</span><span class="lh-bubble">${canCatch ? "!" : "👀"}</span>`;
   el.addEventListener("pointerenter", () => { if (lhCharState) { lhCharState.hover = true; el.classList.add("lh-hover"); } });
   el.addEventListener("pointerleave", () => { if (lhCharState) { lhCharState.hover = false; el.classList.remove("lh-hover"); } });
-  el.addEventListener("pointerdown", ev => { ev.preventDefault(); el.classList.add("lh-hover"); lhTryCatch(); });
+  el.addEventListener("pointerdown", ev => { ev.preventDefault(); el.classList.add("lh-hover"); lhOnCharHit(); });
   layer.appendChild(el);
   const vw = window.innerWidth;
   const rnd = (round.seed % 1000) / 1000;
   const dir = rnd < 0.5 ? 1 : -1;
   lhCharState = {
     el, roundId: round.id, size, h, dir, speed: Math.max(70, Math.min(170, vw * 0.11)) * (0.85 + rnd * 0.4),
-    x: dir === 1 ? -size : vw, y: 0, lane: 0, hover: false, last: performance.now(), hopT: 0, leaving: false
+    x: dir === 1 ? -size : vw, y: 0, lane: 0, hover: false, last: performance.now(), hopT: 0, leaving: false,
+    hits: 0, mul: 1, stopped: false, hitLockUntil: 0, escapeUntil: 0, finalUntil: 0   // ระบบคลิก 3 ครั้ง (เริ่มใหม่ทุกรอบ)
   };
   lhPickLane();
   lhCharState.y = lhCharState.lane;
@@ -7939,15 +7958,22 @@ function lhCharLoop(t) {
   s.el.style.display = visible ? "" : "none";
   const r = lhCache.live && lhCache.live.round;
   if (!s.leaving && r && r.id === s.roundId && hrNow() > r.expireAt) s.leaving = true;   // หมดเวลา → วิ่งออกนอกจอ
-  const sp = s.speed * (s.hover ? 0.3 : 1) * (s.leaving ? 1.8 : 1);
+  const slowOnHover = s.hover && performance.now() > s.escapeUntil;   // หลังโดนคลิก ไม่ชะลอช่วงหนี เพื่อให้เห็นความเร็วที่เพิ่มขึ้น
+  const sp = s.speed * (slowOnHover ? 0.3 : 1) * (s.leaving ? 1.8 : 1) * (s.mul || 1) * (s.stopped && !s.leaving ? 0 : 1);
   s.x += s.dir * sp * dt;
   s.hopT += dt;
   if (!s.leaving && ((s.dir > 0 && s.x > vw - s.size - 6) || (s.dir < 0 && s.x < 6))) { s.dir *= -1; lhPickLane(); }   // ชนขอบจอฝั่งที่กำลังวิ่งไป → กลับตัว
   if (s.leaving && (s.x > vw + s.size || s.x < -s.size * 2)) { lhHideCharacter("gone", true); return; }
   s.y += (s.lane - s.y) * Math.min(1, dt * 2.2);
-  const hop = Math.abs(Math.sin(s.hopT * (s.hover ? 9 : 5.5))) * (s.h || s.size) * (s.hover ? 0.12 : 0.06);
+  const hop = (s.stopped && !s.leaving) ? 0 : Math.abs(Math.sin(s.hopT * (s.hover ? 9 : 5.5) * (s.mul || 1))) * (s.h || s.size) * (s.hover ? 0.12 : 0.06);
   s.el.style.transform = `translate3d(${s.x.toFixed(1)}px, ${(s.y - hop).toFixed(1)}px, 0)`;
   s.el.querySelector(".lh-char-inner").style.transform = `scaleX(${s.dir})`;
+  s.el.classList.toggle("lh-dir-left", s.dir < 0);
+  if (s.sayEl && s.sayEl.classList.contains("lh-say-show")) {             // กล่องข้อความไม่ล้นขอบจอ
+    const er = s.el.getBoundingClientRect(), half = s.sayEl.offsetWidth / 2, cx = er.left + er.width / 2;
+    const dx = Math.max(8 + half - cx, Math.min(0, vw - 8 - half - cx));
+    s.sayEl.style.setProperty("--lh-say-dx", `${dx.toFixed(1)}px`);
+  }
   s.raf = requestAnimationFrame(lhCharLoop);
 }
 // mode: caught (ฉันจับได้) / taken (คนอื่นจับได้) / escape (หมดเวลา) / gone
@@ -7965,6 +7991,46 @@ function lhHideCharacter(mode, instant) {
   el.classList.add(mode === "caught" ? "lh-caught" : "lh-poof");
   setTimeout(() => el.remove(), 650);
 }
+// ---------- ระบบคลิก 3 ครั้งเพื่อจับเอโซร่า (ความเร็ว 1.1 → 1.2 → 1.3 แล้วหยุด) ----------
+const LH_HIT_LINES = ["ช่วยด้วย! ฉันกำลังโดนจับ!", "ยังจับฉันไม่ได้หรอก! ลองอีกครั้งสิ!", "แล้วมาเจอกันใหม่นะ!"];
+function lhSay(s, text, final) {
+  if (!s || !s.el) return;
+  let b = s.el.querySelector(".lh-say");
+  if (!b) { b = document.createElement("span"); b.className = "lh-say"; s.el.appendChild(b); s.sayEl = b; }
+  b.textContent = text;
+  b.classList.toggle("lh-say-final", !!final);
+  b.classList.remove("lh-say-show"); void b.offsetWidth; b.classList.add("lh-say-show");
+  clearTimeout(s.sayTimer);
+  if (!final) s.sayTimer = setTimeout(() => b.classList.remove("lh-say-show"), 1700);
+}
+function lhOnCharHit() {
+  const s = lhCharState;
+  if (!s) return;
+  if (!lhPlayer() || !lhCanCatch()) { lhTryCatch(); return; }          // ไม่ใช่ผู้เล่น / ดูอย่างเดียว → ทำงานแบบเดิม
+  const r = lhCache.live && lhCache.live.round;
+  if (!r || r.id !== s.roundId || r.caughtBy || s.leaving || lhCatching) return;
+  const now = performance.now();
+  if (s.hits >= 3 || now < s.hitLockUntil) return;                     // ครบ 3 ครั้งแล้ว / กำลังเล่นแอนิเมชัน → ไม่นับซ้ำ
+  s.hits += 1;
+  s.hitLockUntil = now + 380;
+  s.escapeUntil = now + 900;
+  s.hover = false; s.el.classList.remove("lh-hover");
+  s.mul = [1, 1.1, 1.2, 1.3][s.hits];
+  s.el.style.setProperty("--lh-step", `${(0.3 / s.mul).toFixed(3)}s`);
+  s.el.dataset.hits = String(s.hits);
+  s.el.classList.remove("lh-hit"); void s.el.offsetWidth; s.el.classList.add("lh-hit");
+  if (s.hits < 3) { lhSay(s, LH_HIT_LINES[s.hits - 1], false); return; }
+  // ครั้งที่ 3: เร่งเป็น 1.3 เท่าชั่วครู่ → หยุดนิ่ง → ข้อความสุดท้าย → บันทึกการจับตามระบบเดิม
+  s.finalUntil = now + 450 + 1700;
+  setTimeout(() => {
+    if (lhCharState !== s) return;
+    s.stopped = true;
+    s.el.classList.add("lh-stopped");
+    lhSay(s, LH_HIT_LINES[2], true);
+  }, 450);
+  lhTryCatch();
+}
+
 function lhBurst(x, y, gold) {
   const layer = document.getElementById("lhLayer");
   if (!layer) return;
