@@ -127,6 +127,16 @@
     .pres-chip.on { color: #047857; background: #ecfdf5; border-color: #a7f3d0; }
     .pres-chip.on i { background: #22c55e; box-shadow: 0 0 0 3px rgba(34,197,94,.18); }
     .pres-chip-block { display: block; margin-top: 2px; }
+    /* Dashboard: จุดสถานะมุมซ้ายล่างของรูปโปรไฟล์ */
+    .pres-ddot { position: absolute; left: 0; bottom: 0; width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; border: 1.5px solid #fff; box-shadow: 0 0 0 1px rgba(15,23,42,.35); pointer-events: none; transition: background-color .3s ease; }
+    .pres-ddot.on { background: #22c55e; }
+    .pres-dav { position: relative; display: inline-flex; flex-shrink: 0; }
+    .pres-dav-lg .pres-ddot { width: 10px; height: 10px; border-width: 2px; left: -1px; bottom: -1px; }
+    .dash-crew-photo .pres-ddot { width: 13px; height: 13px; border-width: 2px; left: 1px; bottom: 1px; box-shadow: 0 0 0 1.5px rgba(15,23,42,.9); }
+    .pres-legend { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; font-size: 10px; font-weight: 600; color: #94a3b8; }
+    .pres-legend span { display: inline-flex; align-items: center; gap: 4px; }
+    .pres-legend i { width: 7px; height: 7px; border-radius: 50%; background: #94a3b8; box-shadow: 0 0 0 1.5px #fff; }
+    .pres-legend i.on { background: #22c55e; }
     .pres-person { display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border-radius: 999px; background: #f8fafc; border: 1px solid #e2e8f0; }
     .pres-live { width: 9px; height: 9px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 0 rgba(34,197,94,.5); animation: presPulse 2s ease-out infinite; }
     @keyframes presPulse { 0% { box-shadow: 0 0 0 0 rgba(34,197,94,.5); } 100% { box-shadow: 0 0 0 8px rgba(34,197,94,0); } }
@@ -4373,7 +4383,7 @@ function renderDashHero(ctx) {
     const e = item.emp;
     return `
       <div class="dash-crew-tile" title="${crewEsc(e.name)} (${crewEsc(e.nickname)})${e.position ? ` • ${crewEsc(e.position)}` : ""}${item.ot ? " • ทำ OT วันนี้" : ""}">
-        <div class="dash-crew-photo" style="--ring:#34d399">${e.photo ? `<img src="${crewEsc(e.photo)}" alt="${crewEsc(e.nickname)}" loading="lazy">` : `<span class="dash-crew-initial">${crewEsc((e.nickname || "?").charAt(0))}</span>`}${item.ot ? `<i class="dash-crew-ot">OT</i>` : ""}</div>
+        <div class="dash-crew-photo" style="--ring:#34d399">${e.photo ? `<img src="${crewEsc(e.photo)}" alt="${crewEsc(e.nickname)}" loading="lazy">` : `<span class="dash-crew-initial">${crewEsc((e.nickname || "?").charAt(0))}</span>`}${item.ot ? `<i class="dash-crew-ot">OT</i>` : ""}${presDashDot(e.id)}</div>
         <div class="dash-crew-nick">${crewEsc(e.nickname)}</div>
         <div class="dash-crew-first">${crewEsc(crewFirst(e))}</div>
       </div>`;
@@ -4389,6 +4399,7 @@ function renderDashHero(ctx) {
         <div class="flex justify-between text-[11px] font-semibold text-slate-200 mb-1"><span>ผู้มาปฏิบัติงาน</span><span>${crewList.length}/${total} คน • ${inPct}%</span></div>
         <div class="h-1 rounded-full bg-white/10 overflow-hidden mb-2.5"><div class="h-1 rounded-full bg-emerald-400 ${anim ? "dash-grow" : ""}" style="width:${inPct}%"></div></div>
         <div class="dash-crew-row">${crewList.length ? crewList.map(crewTile).join("") : `<span class="text-[11px] text-slate-400">ยังไม่มีผู้มาปฏิบัติงาน</span>`}</div>
+        ${presDashLegend()}
       </div>
     </div>`;
 
@@ -4397,7 +4408,7 @@ function renderDashHero(ctx) {
     ? `<span class="text-xs text-emerald-200">ทุกคนมาปฏิบัติงานครบ 🎉</span>`
     : shown.map(o => `
         <span class="dash-glass inline-flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-full text-[11px] font-semibold">
-          ${renderEmpAvatar(o.emp, "w-5 h-5 text-[10px]")}
+          ${presDashAv(o.emp, renderEmpAvatar(o.emp, "w-5 h-5 text-[10px]"))}
           <span>${o.emp.nickname}</span>
           <span class="${o.pending ? "text-amber-300" : "text-rose-200"}">${o.pending ? "⏳ " : ""}${o.status}</span>
         </span>`).join("") + (offList.length > shown.length ? `<span class="dash-glass inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold">+${offList.length - shown.length} คน</span>` : "");
@@ -4726,7 +4737,7 @@ function renderDashboard() {
             return `
               <div class="dash-row ${rowCls} ${anim ? "dash-in" : ""} py-1.5 px-1 rounded-lg flex items-center justify-between gap-2 text-xs" style="--i:${cardIdx + 7 + mi * 0.4}">
                 <div class="flex items-center gap-2 min-w-0">
-                  ${renderEmpAvatar(m, "w-7 h-7 text-xs")}
+                  ${presDashAv(m, renderEmpAvatar(m, "w-7 h-7 text-xs"))}
                   <div class="truncate">
                     <div class="font-bold text-slate-800 truncate">${m.name} (${m.nickname})</div>
                     <div class="text-[11px] text-slate-400 font-mono">${m.id} • กะ ${m.timeIn}-${m.timeOut}</div>
@@ -4749,7 +4760,7 @@ function renderDashboard() {
               const bInfo = formatDashboardMemberStatus(bCell);
               return `
                 <div class="flex items-center justify-between text-xs py-0.5">
-                  <span class="font-semibold text-slate-700">${renderEmpAvatar(b, "w-5 h-5 text-[10px]")} ${b.name} (${b.nickname})</span>
+                  <span class="font-semibold text-slate-700">${presDashAv(b, renderEmpAvatar(b, "w-5 h-5 text-[10px]"))} ${b.name} (${b.nickname})</span>
                   <span class="px-2 py-0.5 rounded border text-[11px] font-semibold ${bInfo.badgeClass}">${bInfo.text}</span>
                 </div>
               `;
@@ -4777,7 +4788,7 @@ function renderDashboard() {
       <tr class="hover:bg-slate-50">
         <td class="py-1.5 px-2.5 font-medium">
           <div class="flex items-center gap-1.5">
-            ${renderEmpAvatar(e, "w-5 h-5 text-[10px]")}
+            ${presDashAv(e, renderEmpAvatar(e, "w-5 h-5 text-[10px]"))}
             <div>${e.nickname} <span class="text-[11px] text-slate-400">(${e.name.split(" ")[0]})</span> ${getTeamBadge(e.team)}</div>
           </div>
         </td>
@@ -6067,8 +6078,8 @@ function renderEmployeesView() {
 // ปิดเบราว์เซอร์ผิดปกติ / เน็ตหลุด = ไม่มีสัญญาณ → กลายเป็นออฟไลน์เองเมื่อครบเวลา (ไม่ค้าง)
 const PRES_BEAT_MS = 60000, PRES_STALE_MS = 150000, PRES_PRUNE_MS = 30 * 60000;
 const presSid = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-5);   // 1 หน้าต่าง = 1 session
-const presMine = { uid: null, since: 0, lastBeat: 0, sentAt: 0, lastOwnAt: 0, prune: false };
-let presData = {}, presOffset = 0, presUnsub = null, presLastUi = 0;
+const presMine = { uid: null, since: 0, lastBeat: 0, sentAt: 0, lastOwnAt: 0, prune: false, n: 0 };
+let presData = {}, presOffset = 0, presUnsub = null, presLastUi = 0, presLastPoll = 0, presPolling = false;
 function presRef() { return doc(db, "artifacts", appId, "public", "data", "wfm_shared", "presence"); }
 function presLocalKey() { return `BQC_PRES_${appId}`; }
 function presLocalGet() { try { return JSON.parse(localStorage.getItem(presLocalKey()) || "{}").s || {}; } catch (e) { return {}; } }
@@ -6105,6 +6116,22 @@ function presChip(e, block) {
   const n = presSessions(e.id).length;
   const chip = `<span class="pres-chip${n ? " on" : ""}" data-pres-chip="${e.id}">${presChipInner(n)}</span>`;
   return block ? `<span class="pres-chip-block">${chip}</span>` : chip;
+}
+// Dashboard: จุดเขียว/เทามุมซ้ายล่างของรูปโปรไฟล์ (ทุกคนที่ล็อกอินเห็น — อัปเดตเองโดยไม่ต้องรีเฟรช)
+function presDashOn(id) { return !!state.currentUser && presSessions(id).length > 0; }
+function presDashDot(id) {
+  if (!state.currentUser || !id) return "";
+  const on = presDashOn(id);
+  return `<i class="pres-ddot${on ? " on" : ""}" data-pres-dash="${id}" title="${on ? "ออนไลน์" : "ออฟไลน์"}"></i>`;
+}
+function presDashAv(e, avatarHtml) {
+  if (!state.currentUser || !e || !e.id) return avatarHtml;
+  const lg = /\bw-7\b/.test(avatarHtml) ? " pres-dav-lg" : "";
+  return `<span class="pres-dav${lg}">${avatarHtml}${presDashDot(e.id)}</span>`;
+}
+function presDashLegend() {
+  if (!state.currentUser) return "";
+  return `<div class="pres-legend"><span><i class="on"></i>ออนไลน์</span><span><i></i>ออฟไลน์</span></div>`;
 }
 function presRenderPanel() {
   const box = document.getElementById("presencePanel");
@@ -6149,6 +6176,13 @@ function presRefreshUI() {
     badge.classList.toggle("pres-me-on", me && presMeOnline());
     badge.classList.toggle("pres-me-off", me && !presMeOnline());
   }
+  const dashOn = {};
+  document.querySelectorAll("[data-pres-dash]").forEach(el => {
+    const id = el.getAttribute("data-pres-dash");
+    if (!(id in dashOn)) dashOn[id] = presDashOn(id);
+    el.classList.toggle("on", dashOn[id]);
+    el.title = dashOn[id] ? "ออนไลน์" : "ออฟไลน์";
+  });
   if (!presIsViewer()) { presRenderPanel(); return; }
   const counts = {};
   document.querySelectorAll("[data-pres-av],[data-pres-chip]").forEach(el => {
@@ -6172,7 +6206,8 @@ async function presBeat() {
   const u = state.currentUser;
   if (!u || presMine.uid !== u.id) return;
   presMine.lastBeat = Date.now();
-  const entry = { id: u.id, nick: u.nickname || "", role: u.role || "", dev: presDevice(), since: presMine.since };
+  presMine.n += 1;
+  const entry = { id: u.id, nick: u.nickname || "", role: u.role || "", dev: presDevice(), since: presMine.since, n: presMine.n };
   try {
     if (db) {
       const upd = { s: { [presSid]: { ...entry, at: serverTimestamp() } } };
@@ -6191,7 +6226,7 @@ async function presBeat() {
       Object.keys(m).forEach(k => { if (Date.now() - presAt(m[k]) > PRES_STALE_MS) delete m[k]; });
       m[presSid] = { ...entry, at: Date.now() };
       presLocalPut(m);
-      if (presUnsub) { presData = m; presRefreshUI(); }
+      if (presUnsub || !presIsViewer()) { presData = m; presRefreshUI(); }
     }
   } catch (e) { console.warn("Presence heartbeat:", e && e.message); }
 }
@@ -6207,11 +6242,18 @@ function presOnSnap(snap) {
   const d = snap.exists() ? (snap.data({ serverTimestamps: "estimate" }) || {}) : {};
   presData = d.s || {};
   const own = presData[presSid];
-  if (own && !meta.hasPendingWrites && presMine.sentAt) {   // เทียบเวลาเครื่องกับเวลาเซิร์ฟเวอร์ (กันนาฬิกาเครื่องเพี้ยน)
+  if (own && !meta.hasPendingWrites && presMine.sentAt && own.n === presMine.n) {   // เทียบเวลาเครื่องกับเวลาเซิร์ฟเวอร์ (กันนาฬิกาเครื่องเพี้ยน)
     const at = presAt(own);
     if (at !== presMine.lastOwnAt) { presMine.lastOwnAt = at; presOffset = at - presMine.sentAt; }
   }
   presRefreshUI();
+}
+// ผู้ใช้ทั่วไป: อ่านสถานะเป็นช่วง ๆ (ทุก 30 วินาที) เฉพาะตอนเปิดหน้า Dashboard อยู่ — ประหยัดการอ่านข้อมูลกว่าการฟังแบบเรียลไทม์
+async function presPoll() {
+  if (presPolling) return;
+  presPolling = true; presLastPoll = Date.now();
+  try { presOnSnap(await getDoc(presRef())); } catch (e) { console.warn("Presence poll:", e && e.message); }
+  finally { presPolling = false; }
 }
 function presOnStorage(ev) { if (ev.key === presLocalKey()) { presData = presLocalGet(); presRefreshUI(); } }
 function presWatch() {
@@ -6239,6 +6281,13 @@ function presTick() {
   }
   if (uid && Date.now() - presMine.lastBeat >= PRES_BEAT_MS) presBeat();
   presWatch();
+  if (uid && !presIsViewer()) {
+    const dash = document.getElementById("view-dashboard");
+    if (dash && !dash.classList.contains("hidden") && document.visibilityState === "visible") {
+      if (db) { if (Date.now() - presLastPoll >= 30000) presPoll(); }
+      else if (Date.now() - presLastPoll >= 2000) { presLastPoll = Date.now(); presData = presLocalGet(); presRefreshUI(); }
+    }
+  }
   if (Date.now() - presLastUi > 10000) presRefreshUI();   // ไล่สถานะให้เป็นออฟไลน์ตามเวลา แม้ไม่มีข้อมูลใหม่
 }
 function presInit() {
