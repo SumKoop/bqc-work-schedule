@@ -154,6 +154,32 @@
     .lh-say-show { opacity: 1; transform: translateX(calc(-50% + var(--lh-say-dx, 0px))) scale(1); }
     .lh-say-final { background: linear-gradient(135deg, #fff7ed, #fde68a); color: #7c2d12; font-size: 14px; border-color: #f59e0b; }
     .lh-say-show ~ .lh-bubble, .lh-char:has(.lh-say-show) .lh-bubble { opacity: 0; }
+    /* หลังจับสำเร็จ: เดินเข้าประตูโลโก้ */
+    .lh-walk .lh-pose-run { opacity: 1; animation: lhStep .46s ease-in-out infinite alternate; }
+    .lh-walk .lh-pose-hover { opacity: 0; }
+    .lh-walk::before { display: none; }
+    .lh-say-below { bottom: auto; top: calc(100% + 10px); }
+    .lh-say-below::after { top: auto; bottom: 100%; border-top-color: transparent; border-bottom-color: #fb923c; }
+    .lh-say.lh-say-out { opacity: 0; transition: opacity .3s ease; }
+    .lh-door { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; perspective: 240px; }
+    .lh-door-in { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; opacity: 0; transition: opacity .3s ease .45s;
+      background: radial-gradient(ellipse at 50% 58%, #fffbea 0 14%, #fde68a 26%, #fb923c 48%, #7c2d12 78%, #2a0f05 100%); box-shadow: inset 0 0 14px 2px rgba(0,0,0,.6); }
+    .lh-door-open .lh-door-in { opacity: 1; transition-delay: 0s; }
+    .lh-door-light { position: absolute; inset: -40%; mix-blend-mode: screen; opacity: .7; animation: lhDoorSpin 2.6s linear infinite;
+      background: conic-gradient(from 0deg, transparent 0 8%, rgba(255,255,255,.55) 11%, transparent 15% 33%, rgba(255,255,255,.5) 36%, transparent 40% 58%, rgba(255,255,255,.55) 61%, transparent 65% 83%, rgba(255,255,255,.5) 86%, transparent 90%); }
+    @keyframes lhDoorSpin { to { transform: rotate(360deg); } }
+    .lh-door-panel { position: absolute; top: 0; width: 50%; height: 100%; overflow: hidden; z-index: 2; transition: transform .62s cubic-bezier(.55,0,.25,1), filter .62s ease; }
+    .lh-door-l { left: 0; transform-origin: 0 50%; }
+    .lh-door-r { right: 0; transform-origin: 100% 50%; }
+    .lh-door-open .lh-door-l { transform: rotateY(80deg); filter: brightness(.55); }
+    .lh-door-open .lh-door-r { transform: rotateY(-80deg); filter: brightness(.55); }
+    .lh-door .lh-door-face { position: absolute; top: 0; left: 0; margin: 0; }
+    .lh-door-r .lh-door-face { left: -100%; }
+    .lh-door-frame { position: absolute; inset: -3px; border-radius: inherit; z-index: 4; opacity: 0; transition: opacity .35s ease; pointer-events: none;
+      border: 2px solid rgba(253,224,150,.95); box-shadow: 0 0 18px 4px rgba(251,191,36,.7), inset 0 0 10px rgba(251,146,60,.65); }
+    .lh-door-open .lh-door-frame { opacity: 1; }
+    .lh-ghost { pointer-events: none; transform-origin: 50% 100%; filter: none; }
+    @media (prefers-reduced-motion: reduce) { .lh-door-light { animation: none; } }
     .lh-dodge .lh-char-inner { animation: lhDodge .45s ease-out; }
     @keyframes lhDodge { 0% { transform: translateY(0) scale(1); } 40% { transform: translateY(-30%) scale(1.08); } 100% { transform: translateY(0) scale(1); } }
     .lh-strip-mascot img { height: 100%; width: auto; display: block; margin: 0 auto; filter: drop-shadow(0 4px 6px rgba(124,45,18,.25)); }
@@ -7667,7 +7693,7 @@ function lhOnLive() {
     const me = lhPlayer();
     if (lhCharState && lhCharState.roundId === r.id) {
       const mine = me && r.caughtBy.empId === me.id;
-      if (!(mine && lhCharState.finalUntil > performance.now())) lhHideCharacter(mine ? "caught" : "taken");   // รอข้อความ "แล้วมาเจอกันใหม่นะ!" ให้แสดงก่อน
+      if (!(mine && lhCharState.hits >= 3)) lhHideCharacter(mine ? "caught" : "taken");   // จับเองครบ 3 ครั้ง → ให้ลำดับเดินเข้าประตูโลโก้เป็นตัวจบ
       if (!mine && lhLastSeenRoundId === r.id) lhToastTaken(r);
     }
     return;
@@ -7824,7 +7850,7 @@ async function lhTryCatch() {
     });
     if (res && res.ok) {
       const wait = lhCharState && lhCharState.finalUntil ? Math.max(0, lhCharState.finalUntil - performance.now()) : 0;
-      setTimeout(() => { lhHideCharacter("caught"); lhCelebrateCatch(res.points); }, wait);
+      setTimeout(() => lhExitThroughLogo(() => lhCelebrateCatch(res.points)), wait);   // เดินเข้าประตูโลโก้ แล้วฉลองตามระบบเดิม
     } else if (res && res.reason === "taken") {
       lhHideCharacter("taken");
       lhToastTaken({ id: r.id, caughtBy: res.by });
@@ -8023,8 +8049,152 @@ function lhOnCharHit() {
   s.stopped = true;
   s.el.classList.add("lh-stopped");
   lhSay(s, LH_HIT_LINES[2], true);
-  s.finalUntil = now + 2150;
+  s.finalUntil = now + 900;
   lhTryCatch();
+}
+
+// ---------- หลังจับสำเร็จ: เอโซร่าเดินเข้าประตูโลโก้มุมขวาบน ----------
+// โลโก้ต้นฉบับไม่ถูกแก้: ใช้ชั้นซ้อนชั่วคราว (สำเนาโลโก้แบ่งเป็นบานประตูซ้าย/ขวา) แล้วลบทิ้งเมื่อจบ
+function lhExitThroughLogo(done) {
+  const s = lhCharState;
+  const logo = document.querySelector(".hdr-logo");
+  const layer = document.getElementById("lhLayer");
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const lr0 = logo && logo.getBoundingClientRect();
+  let finished = false;
+  const callDone = () => { if (!finished) { finished = true; if (done) done(); } };
+  if (!s || !s.el || !s.el.isConnected || s.el.style.display === "none" || !layer || !lr0 || !lr0.width || reduce) {
+    lhHideCharacter("caught"); callDone(); return;
+  }
+  cancelAnimationFrame(s.raf);
+  lhCharState = null;                                   // หยุดลูปวิ่งเดิม ลำดับนี้ควบคุมตัวละครเอง
+  const el = s.el, inner = el.querySelector(".lh-char-inner"), say = s.sayEl;
+  const w = el.offsetWidth, h = el.offsetHeight;
+  const L0 = layer.getBoundingClientRect(), e0 = el.getBoundingClientRect();
+  const start = { x: e0.left - L0.left + e0.width / 2, y: e0.bottom - L0.top };   // จุดกึ่งกลางเท้า
+  let dir = s.dir || 1;
+  el.classList.remove("lh-hover", "lh-stopped", "lh-hit", "lh-grabbing");
+  el.classList.add("lh-walk");
+  delete el.dataset.hits;
+  el.style.pointerEvents = "none";
+  el.style.transformOrigin = "50% 100%";
+  el.style.transition = "none";                         // ให้ตำแหน่งตรงทุกเฟรม (ไม่หน่วงตาม transition ของปุ่มทั่วไป)
+  el.style.zIndex = "3";
+  if (lr0.bottom < 0 || lr0.top > window.innerHeight) window.scrollTo({ top: 0, behavior: "smooth" });   // โลโก้อยู่นอกจอ → เลื่อนขึ้นให้เห็น
+
+  // ประตู (ซ่อนไว้ก่อน จนถึงจังหวะเปิด)
+  const door = document.createElement("div");
+  door.className = "lh-door";
+  door.innerHTML = `<div class="lh-door-in"><span class="lh-door-light"></span></div>`;
+  // หน้าบานประตู = สำเนาหน้าตาโลโก้ (คัดลอกสไตล์ที่คำนวณแล้ว ไม่ใช้คลาสของโลโก้ เพื่อไม่ให้โค้ดเดิมที่ค้นหาโลโก้สับสน)
+  const lcs = getComputedStyle(logo), logoImg = logo.querySelector("img"), ics = logoImg && getComputedStyle(logoImg);
+  const faceCss = ["background-image", "background-color", "border-top", "border-right", "border-bottom", "border-left", "border-radius", "box-shadow", "box-sizing", "display", "align-items", "justify-content"]
+    .map(k => `${k}:${lcs.getPropertyValue(k)}`).join(";");
+  const imgCss = ics ? ["width", "height", "animation-name", "animation-duration", "animation-timing-function", "animation-iteration-count", "animation-direction", "filter"]
+    .map(k => `${k}:${ics.getPropertyValue(k)}`).join(";") : "";
+  ["l", "r"].forEach(side => {
+    const panel = document.createElement("div");
+    panel.className = "lh-door-panel lh-door-" + side;
+    const face = document.createElement("div");
+    face.className = "lh-door-face";
+    face.style.cssText = faceCss;
+    if (logoImg) { const im = document.createElement("img"); im.src = logoImg.src; im.alt = ""; im.draggable = false; im.style.cssText = imgCss; face.appendChild(im); }
+    panel.appendChild(face);
+    door.appendChild(panel);
+  });
+  door.insertAdjacentHTML("beforeend", `<span class="lh-door-frame"></span>`);
+  layer.appendChild(door);
+  try {   // ให้แสงกะพริบของสำเนาโลโก้ตรงจังหวะกับของจริง เพื่อสลับได้แนบเนียน
+    const oa = logo.querySelector("img") && logo.querySelector("img").getAnimations()[0];
+    door.querySelectorAll(".lh-door-face img").forEach(im => { const a = im.getAnimations()[0]; if (a && oa) a.currentTime = oa.currentTime; });
+  } catch (_) {}
+  const hadStyle = logo.hasAttribute("style"), prevStyle = logo.getAttribute("style");
+  const restoreLogo = () => { if (hadStyle) logo.setAttribute("style", prevStyle); else logo.removeAttribute("style"); };
+  const radius = getComputedStyle(logo).borderRadius;
+  const placeDoor = () => {
+    const L = layer.getBoundingClientRect(), r = logo.getBoundingClientRect();
+    door.style.cssText = `left:${(r.left - L.left).toFixed(1)}px;top:${(r.top - L.top).toFixed(1)}px;width:${r.width}px;height:${r.height}px;border-radius:${radius};` + (door.dataset.shown ? "" : "visibility:hidden;");
+    door.querySelectorAll(".lh-door-face").forEach(f => { f.style.width = r.width + "px"; f.style.height = r.height + "px"; });
+    return { L, r };
+  };
+  const target = () => {
+    const { L, r } = placeDoor();
+    const k = Math.min(1, (r.height * 0.84) / h, (r.width * 0.78) / w);   // ย่อให้พอดีกรอบประตู
+    return { x: r.left - L.left + r.width / 2, y: r.bottom - L.top - r.height * 0.07, k };
+  };
+  const t0 = target();
+  const dist = Math.hypot(t0.x - start.x, t0.y - start.y);
+  const D = Math.max(1300, Math.min(3400, dist / 0.3));   // ความเร็วเดิน ~300px/วินาที
+  const openAt = Math.max(0, D - 650);
+  let opened = 0, phase = "walk", raf = 0, tStart = performance.now();
+  const ease = t => 0.5 - Math.cos(Math.PI * t) / 2;
+  const sm = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
+
+  const openDoor = () => {
+    opened = performance.now();
+    door.dataset.shown = "1"; placeDoor();
+    logo.style.visibility = "hidden";                   // ชั่วคราวระหว่างประตูเปิด — คืนค่าเดิมทันทีเมื่อจบ
+    void door.offsetWidth;
+    door.classList.add("lh-door-open");
+    const r = logo.getBoundingClientRect();
+    lhBurst(r.left + r.width / 2, r.top + r.height / 2, true);
+    if (say) say.classList.add("lh-say-out");
+  };
+  const finish = () => {
+    cancelAnimationFrame(raf);
+    restoreLogo();
+    door.remove(); el.remove();
+    callDone();
+  };
+  const safety = setTimeout(finish, D + 6000);           // กันค้าง: เว็บกลับสู่ปกติเสมอ
+  const enter = () => {
+    phase = "enter";
+    const tg = target(), inEl = door.querySelector(".lh-door-in");
+    const dr = inEl.getBoundingClientRect(), L = layer.getBoundingClientRect();
+    const gx = tg.x - (dr.left - L.left), gy = tg.y - (dr.top - L.top);
+    const ghost = el.cloneNode(true);
+    ghost.querySelectorAll(".lh-say, .lh-bubble, .lh-foot").forEach(n => n.remove());
+    ghost.classList.add("lh-ghost");
+    ghost.style.zIndex = "";
+    inEl.appendChild(ghost);
+    el.style.visibility = "hidden";
+    const T0 = `translate3d(${(gx - w / 2).toFixed(1)}px, ${(gy - h).toFixed(1)}px, 0) scale(${tg.k.toFixed(3)})`;
+    const T1 = `translate3d(${(dr.width / 2 - w / 2).toFixed(1)}px, ${(dr.height * 0.6 - h).toFixed(1)}px, 0) scale(${(tg.k * 0.22).toFixed(3)})`;
+    ghost.style.transform = T0;
+    const anim = ghost.animate([
+      { transform: T0, opacity: 1, filter: "brightness(1)" },
+      { opacity: 1, offset: 0.55 },
+      { transform: T1, opacity: 0, filter: "brightness(2.4)" }
+    ], { duration: 1000, easing: "cubic-bezier(.45,0,.75,1)", fill: "forwards" });
+    anim.onfinish = () => {
+      ghost.remove();
+      phase = "close";
+      door.classList.remove("lh-door-open");           // ประตูค่อย ๆ ปิด
+      setTimeout(() => { clearTimeout(safety); finish(); }, 950);
+    };
+  };
+  const tick = now => {
+    const tg = target();                               // ตามตำแหน่งโลโก้จริงทุกเฟรม (รองรับเลื่อนจอ/ย่อขยาย)
+    if (phase === "walk") {
+      const el_ = now - tStart, t = Math.min(1, el_ / D), e = ease(t);
+      const x = start.x + (tg.x - start.x) * e, y = start.y + (tg.y - start.y) * e;
+      const k = 1 + (tg.k - 1) * sm((t - 0.5) / 0.5);
+      const bob = Math.abs(Math.sin(el_ / 1000 * 7.5)) * h * 0.045 * (1 - t);
+      const dx = tg.x - x;
+      if (Math.abs(dx) > 2) dir = dx > 0 ? 1 : -1;
+      el.style.transform = `translate3d(${(x - w / 2).toFixed(1)}px, ${(y - h - bob).toFixed(1)}px, 0) scale(${k.toFixed(3)})`;
+      if (inner) inner.style.transform = `scaleX(${dir})`;
+      if (say && !say.classList.contains("lh-say-out")) {          // ข้อความอยู่ในจอเสมอ
+        const er = el.getBoundingClientRect(), half = say.offsetWidth / 2, cx = er.left + er.width / 2, vw = window.innerWidth;
+        say.style.setProperty("--lh-say-dx", `${Math.max(8 + half - cx, Math.min(0, vw - 8 - half - cx)).toFixed(1)}px`);
+        say.classList.toggle("lh-say-below", er.top - say.offsetHeight - 18 < 4);
+      }
+      if (!opened && el_ >= openAt) openDoor();
+      if (t >= 1 && opened && now - opened >= 600) enter();
+    }
+    raf = requestAnimationFrame(tick);
+  };
+  raf = requestAnimationFrame(tick);
 }
 
 function lhBurst(x, y, gold) {
