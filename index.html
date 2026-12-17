@@ -147,27 +147,6 @@
     .dash-crew-ot { position: absolute; right: -5px; bottom: -3px; font-style: normal; font-size: 8px; font-weight: 800; line-height: 1; background: #f59e0b; color: #1c1917; border-radius: 8px; padding: 2px 4px; box-shadow: 0 0 0 2px rgba(15,23,42,.9); }
     .dash-crew-nick { margin-top: 6px; max-width: 100%; font-size: 11px; font-weight: 700; color: #fff; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .dash-crew-first { max-width: 100%; font-size: 9px; color: #cbd5e1; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .dash-crew-clip { display: block; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; border: 2px solid rgba(15,23,42,.92); background: #1e293b; perspective: 300px; }
-    .dash-crew-clip > img, .dash-crew-clip > video { display: block; width: 100%; height: 100%; border: 0; border-radius: 0; object-fit: cover; object-position: 50% 15%; background: #1e293b; }
-    .dash-crew-clip > .dash-crew-initial { border: 0; }
-    .dash-crew-off .dash-crew-clip > img { filter: grayscale(.6) brightness(.8); }
-    .dash-crew-off .dash-crew-nick { color: #e2e8f0; }
-    /* ภาพเคลื่อนไหวจากรูปจริง (ไม่ดัดแปลงใบหน้า): กล้องเคลื่อนเข้าหา → หยุดกลางภาพ → หันเฉียง → ซูมครึ่งตัว → วนซ้ำ */
-    .crew-move { transform-origin: 50% 22%; will-change: transform, opacity; animation: crewWalkIn 9s cubic-bezier(.45,.05,.25,1) infinite both; }
-    @keyframes crewWalkIn {
-      0%   { opacity: .35; transform: scale(1); filter: brightness(.7) blur(1px); }
-      6%   { opacity: 1; filter: brightness(.85); }
-      14%  { transform: translateY(-2%) scale(1.05); filter: none; }
-      22%  { transform: translateY(0) scale(1.1); }
-      30%  { transform: translateY(-2%) scale(1.15); }
-      40%  { transform: translateY(0) scale(1.2); }
-      50%  { transform: translate(2%, 1%) scale(1.26) rotateY(-12deg); }
-      60%  { transform: translate(2%, 1%) scale(1.26) rotateY(-12deg); }
-      74%  { transform: translate(1%, 7%) scale(1.42) rotateY(-7deg); }
-      92%  { opacity: 1; transform: translate(1%, 7%) scale(1.44) rotateY(-7deg); }
-      100% { opacity: .35; transform: translate(1%, 7%) scale(1.46) rotateY(-7deg); }
-    }
-    @media (prefers-reduced-motion: reduce) { .crew-move { animation: none; opacity: 1; } }
     .label-edit-btn { display: inline-flex; align-items: center; justify-content: center; margin-left: 6px; width: 20px; height: 20px; padding: 0; font-size: 11px; font-weight: 400; line-height: 1; border-radius: 6px; border: 1px dashed #94a3b8; background: rgba(255,255,255,.9); color: #334155; cursor: pointer; vertical-align: middle; opacity: .6; transition: opacity .15s ease, background-color .15s ease; }
     .label-edit-btn:hover, .label-edit-btn:focus-visible { opacity: 1; background: #fef3c7; border-color: #f59e0b; }
     @media print { .label-edit-btn { display: none !important; } }
@@ -2060,26 +2039,6 @@
     </div>
   </div>
 
-  <!-- ===== Dashboard: ตั้งค่าภาพเคลื่อนไหวพนักงาน (Admin) ===== -->
-  <div id="dashMotionModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
-    <div class="bg-white rounded-2xl max-w-3xl w-full p-5 shadow-2xl space-y-3 max-h-[92vh] overflow-y-auto">
-      <div class="flex justify-between items-center border-b pb-2">
-        <h3 class="font-bold text-slate-800 text-base">🎬 ภาพเคลื่อนไหวพนักงานบน Dashboard</h3>
-        <button onclick="closeModal('dashMotionModal')" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
-      </div>
-      <p class="text-xs text-slate-600 leading-relaxed">ใส่ที่อยู่ไฟล์ภาพเคลื่อนไหวของแต่ละคน (GIF, WebP, MP4 หรือ WebM) เช่น วางไฟล์ไว้ในโฟลเดอร์ <code class="bg-slate-100 px-1 rounded">motion</code> ข้างไฟล์ index.html แล้วใส่ <code class="bg-slate-100 px-1 rounded">motion/1230319.mp4</code> หรือใส่ลิงก์ https ที่เปิดไฟล์ได้โดยตรง •
-        <b>คนที่ยังไม่มีไฟล์</b> ระบบจะใช้ภาพเคลื่อนไหวจากรูปพนักงานเดิมให้อัตโนมัติ (ไม่ดัดแปลงใบหน้า) • แนะนำ MP4/WebP ขนาดไม่เกิน ~500 KB ต่อคน เพื่อให้หน้า Dashboard โหลดเร็ว</p>
-      <div class="grid md:grid-cols-[1fr_auto] gap-3">
-        <div id="dashMotionList" class="space-y-1.5 max-h-[55vh] overflow-y-auto pr-1"></div>
-        <div class="md:w-44 flex flex-col items-center justify-start gap-2 p-2 rounded-xl bg-slate-50 border"><div class="text-[11px] font-bold text-slate-600">ตัวอย่าง</div><div id="dashMotionPreview" class="text-center"></div></div>
-      </div>
-      <div class="flex justify-end gap-2 pt-2 border-t">
-        <button onclick="closeModal('dashMotionModal')" class="px-4 py-2 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl">ยกเลิก</button>
-        <button onclick="saveDashMotion()" class="px-4 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl">บันทึก</button>
-      </div>
-    </div>
-  </div>
-
   <!-- Menu Access Modal (Admin: เพิ่ม/ซ่อนเมนูรายผู้ใช้) -->
   <div id="menuAccessModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-3 max-h-[92vh] overflow-y-auto">
@@ -2395,7 +2354,6 @@ function buildDefaultSharedData() {
     monitor: buildDefaultMonitorData(),
     hrReminders: buildDefaultHrReminderSettings(),
     hrReminderAcks: {},
-    dashMotion: {},
     feedbacks: [
       { emp: "ดุ๊ก (Senior BQC)", time: "14/12/2569 15:00", text: "ขอให้ทุกคนตรวจสอบจำนวนกำลังพลในแต่ละวันก่อนลงวันลาพักร้อน และแจ้งในกลุ่ม War Room กลุ่มเขียว (@พี่โก) ล่วงหน้า 15 วัน" }
     ],
@@ -2551,7 +2509,6 @@ function applyRemoteData(remote) {
   state.monitor = remote.monitor || buildDefaultMonitorData();
   state.hrReminders = remote.hrReminders || buildDefaultHrReminderSettings();
   state.hrReminderAcks = remote.hrReminderAcks || {};
-  state.dashMotion = remote.dashMotion || {};
 
   state.employees.forEach(e => {
     if (!e.password) e.password = e.id;
@@ -2654,7 +2611,6 @@ async function saveState() {
     monitor: getMonitorData(),
     hrReminders: getHrReminderSettings(),
     hrReminderAcks: getHrReminderAcks(),
-    dashMotion: getDashMotion(),
     updatedAt: new Date().toISOString()
   };
   saveLocalFallback(payload);
@@ -4096,11 +4052,11 @@ function renderDashHero(ctx) {
   // ---- แผงผู้มาปฏิบัติงานวันนี้: รวมทุกทีมในกลุ่มเดียว (ผู้หยุดแสดงที่รายการ "วันนี้ใครไม่อยู่ / หยุด" ด้านซ้ายตามเดิม) ----
   const crewList = workingList || [];
   const crewFirst = e => (e.name || "").trim().split(/\s+/)[0] || "";
-  const crewTile = (item, idx) => {
+  const crewTile = item => {
     const e = item.emp;
     return `
       <div class="dash-crew-tile" title="${crewEsc(e.name)} (${crewEsc(e.nickname)})${e.position ? ` • ${crewEsc(e.position)}` : ""}${item.ot ? " • ทำ OT วันนี้" : ""}">
-        <div class="dash-crew-photo" style="--ring:#34d399"><span class="dash-crew-clip">${crewMediaHtml(e, idx)}</span>${item.ot ? `<i class="dash-crew-ot">OT</i>` : ""}</div>
+        <div class="dash-crew-photo" style="--ring:#34d399">${e.photo ? `<img src="${crewEsc(e.photo)}" alt="${crewEsc(e.nickname)}" loading="lazy">` : `<span class="dash-crew-initial">${crewEsc((e.nickname || "?").charAt(0))}</span>`}${item.ot ? `<i class="dash-crew-ot">OT</i>` : ""}</div>
         <div class="dash-crew-nick">${crewEsc(e.nickname)}</div>
         <div class="dash-crew-first">${crewEsc(crewFirst(e))}</div>
       </div>`;
@@ -4110,15 +4066,12 @@ function renderDashHero(ctx) {
     <div class="order-last xl:order-none lg:col-span-3 xl:col-span-1 flex flex-col gap-3 dash-glass rounded-2xl p-3.5 self-stretch justify-center">
       <div class="flex items-center justify-between gap-2">
         <div class="text-[11px] font-bold text-slate-100">👥 ผู้มาปฏิบัติงานวันที่ ${activeDay}</div>
-        <div class="flex items-center gap-1.5">
-          <div class="text-[10px] text-slate-300">${working}/${total} คน • เกณฑ์ ${minStaff}</div>
-          <button type="button" onclick="openDashMotionModal()" title="ตั้งค่าภาพเคลื่อนไหวพนักงาน" class="role-admin dash-btn text-[10px] leading-none px-1.5 py-1 rounded-md bg-white/10 hover:bg-white/20">🎬</button>
-        </div>
+        <div class="text-[10px] text-slate-300">${working}/${total} คน • เกณฑ์ ${minStaff}</div>
       </div>
       <div>
         <div class="flex justify-between text-[11px] font-semibold text-slate-200 mb-1"><span>ผู้มาปฏิบัติงาน</span><span>${crewList.length}/${total} คน • ${inPct}%</span></div>
         <div class="h-1 rounded-full bg-white/10 overflow-hidden mb-2.5"><div class="h-1 rounded-full bg-emerald-400 ${anim ? "dash-grow" : ""}" style="width:${inPct}%"></div></div>
-        <div class="dash-crew-row">${crewList.length ? crewList.map((it, i) => crewTile(it, i)).join("") : `<span class="text-[11px] text-slate-400">ยังไม่มีผู้มาปฏิบัติงาน</span>`}</div>
+        <div class="dash-crew-row">${crewList.length ? crewList.map(crewTile).join("") : `<span class="text-[11px] text-slate-400">ยังไม่มีผู้มาปฏิบัติงาน</span>`}</div>
       </div>
     </div>`;
 
@@ -7285,68 +7238,8 @@ function previewHrReminderPopup() {
   requestAnimationFrame(() => ov.classList.add("hr-show"));
 }
 
-// ==================== Dashboard: ผู้มาปฏิบัติงาน / ผู้หยุดปฏิบัติงาน (ไม่แบ่งทีม) ====================
-// สถานะอ้างอิงตารางการทำงานจริง (workingList / offList ที่ Dashboard คำนวณอยู่แล้ว) • ไม่แก้ไขข้อมูลพนักงาน
-// ภาพเคลื่อนไหวจริง (GIF / MP4 / WebM / WebP) ตั้งค่าแยกใน state.dashMotion = { รหัสพนักงาน: ที่อยู่ไฟล์ }
-function getDashMotion() {
-  if (!state.dashMotion || typeof state.dashMotion !== "object") state.dashMotion = {};
-  return state.dashMotion;
-}
+// ==================== Dashboard: แผงผู้มาปฏิบัติงาน (ไม่แบ่งทีม) ====================
 function crewEsc(s) { return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
-function crewIsVideo(url) { return /\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(url); }
-function crewMediaHtml(e, idx) {
-  const url = (getDashMotion()[e.id] || "").trim();
-  if (url) {
-    return crewIsVideo(url)
-      ? `<video src="${crewEsc(url)}" autoplay muted loop playsinline preload="metadata" ${e.photo ? `poster="${crewEsc(e.photo)}"` : ""} aria-label="${crewEsc(e.nickname)}"></video>`
-      : `<img src="${crewEsc(url)}" alt="${crewEsc(e.nickname)}" loading="lazy" decoding="async">`;
-  }
-  const delay = `animation-delay:-${((idx * 1.3) % 9).toFixed(1)}s`;
-  if (e.photo) return `<img class="crew-move" style="${delay}" src="${crewEsc(e.photo)}" alt="${crewEsc(e.nickname)}" loading="lazy" decoding="async">`;
-  return `<span class="dash-crew-initial crew-move" style="${delay}">${crewEsc((e.nickname || "?").charAt(0))}</span>`;
-}
-// ---------- Admin: กำหนดไฟล์ภาพเคลื่อนไหวรายบุคคล ----------
-function openDashMotionModal() {
-  if (!isAdmin()) return showToast("เฉพาะ Admin เท่านั้น", "error");
-  const motion = getDashMotion();
-  const emps = sortEmployeesByTeam(state.employees.filter(e => e.active === "ปฏิบัติงาน"));
-  document.getElementById("dashMotionList").innerHTML = emps.map(e => `
-    <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 p-2 rounded-xl border bg-white">
-      ${renderEmpAvatar(e, "w-9 h-9 text-sm")}
-      <div class="w-28 shrink-0 min-w-0"><div class="text-sm font-bold text-slate-800 truncate">${crewEsc(e.nickname)}</div><div class="text-[11px] font-mono text-slate-400">${crewEsc(e.id)}</div></div>
-      <input type="text" data-motion-id="${crewEsc(e.id)}" value="${crewEsc(motion[e.id] || "")}" placeholder="เช่น motion/${crewEsc(e.id)}.mp4 หรือ https://.../${crewEsc(e.id)}.gif" class="flex-1 min-w-[12rem] border rounded-lg px-2.5 py-1.5 text-xs font-mono">
-      <button type="button" onclick="previewDashMotion('${crewEsc(e.id)}')" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200">ดู</button>
-    </div>`).join("");
-  document.getElementById("dashMotionPreview").innerHTML = `<span class="text-xs text-slate-400">กด "ดู" เพื่อทดสอบไฟล์</span>`;
-  showModal("dashMotionModal");
-}
-function previewDashMotion(id) {
-  const inp = document.querySelector(`#dashMotionList [data-motion-id="${id}"]`);
-  const url = inp ? inp.value.trim() : "";
-  const box = document.getElementById("dashMotionPreview");
-  if (!url) { box.innerHTML = `<span class="text-xs text-slate-400">ยังไม่ได้กำหนดไฟล์ — ระบบจะใช้ภาพเคลื่อนไหวจากรูปพนักงานเดิม</span>`; return; }
-  box.innerHTML = crewIsVideo(url)
-    ? `<video src="${crewEsc(url)}" autoplay muted loop playsinline class="h-40 rounded-xl bg-slate-900" onerror="this.outerHTML='<span class=&quot;text-xs text-rose-600&quot;>เปิดไฟล์ไม่ได้ ตรวจสอบที่อยู่ไฟล์</span>'"></video>`
-    : `<img src="${crewEsc(url)}" class="h-40 rounded-xl bg-slate-900 object-contain" onerror="this.outerHTML='<span class=&quot;text-xs text-rose-600&quot;>เปิดไฟล์ไม่ได้ ตรวจสอบที่อยู่ไฟล์</span>'">`;
-}
-function saveDashMotion() {
-  if (!isAdmin()) return;
-  const motion = getDashMotion();
-  let bad = null, changed = 0;
-  document.querySelectorAll("#dashMotionList [data-motion-id]").forEach(inp => {
-    const v = inp.value.trim();
-    inp.classList.remove("ux-invalid");
-    if (v && (v.length > 500 || /^data:/i.test(v) || /^javascript:/i.test(v) || /\s/.test(v))) { inp.classList.add("ux-invalid"); bad = bad || inp; return; }
-    if ((motion[inp.dataset.motionId] || "") !== v) changed++;
-    if (v) motion[inp.dataset.motionId] = v; else delete motion[inp.dataset.motionId];
-  });
-  if (bad) { bad.focus(); return showToast("ที่อยู่ไฟล์ไม่ถูกต้อง (ใส่เป็นลิงก์หรือชื่อไฟล์ ไม่รองรับการฝังไฟล์ในฐานข้อมูล)", "warning"); }
-  addLog(`ตั้งค่าภาพเคลื่อนไหวพนักงานบน Dashboard (${changed} รายการ)`);
-  saveState();
-  closeModal("dashMotionModal");
-  renderAll();
-  showToast("บันทึกภาพเคลื่อนไหวพนักงานแล้ว", "success");
-}
 
 // ==================== UX: micro-interactions ====================
 function uxBumpIfIncreased(el, n) {
@@ -8846,9 +8739,6 @@ function openResetConfirmModal() {
 Object.assign(window, {
   dismissHrReminder,
   markHrReminderDone,
-  openDashMotionModal,
-  previewDashMotion,
-  saveDashMotion,
   onHrLinkOpened,
   saveHrReminderSettings,
   previewHrReminderPopup,
