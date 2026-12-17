@@ -120,6 +120,38 @@
     .hdr-logo img { height: 54px; width: auto; animation: dashLogoGlow 3.2s ease-in-out infinite; }
     @media (max-width: 767px) { .hdr-logo { width: 56px; height: 56px; border-radius: 17px; right: 12px; top: 8px; } .hdr-logo img { height: 37px; } }
     @media (prefers-reduced-motion: reduce) { .hdr-logo img { animation: none !important; } }
+
+    /* ===== Responsive fit: PC / Notebook / Tablet / Mobile (เฉพาะการแสดงผลบนจอ ไม่กระทบการพิมพ์) ===== */
+    @media screen {
+      /* หน้าเข้าสู่ระบบ + หน้าต่าง Pop-up: ถ้าสูงกว่าจอให้เลื่อนดูได้ ไม่ถูกตัดหัว-ท้าย */
+      #loginScreen, [id$="Modal"].fixed.inset-0, #hrReminderOverlay { overflow-y: auto; overscroll-behavior: contain; }
+      #loginScreen > *, [id$="Modal"].fixed.inset-0 > * { margin-top: auto; margin-bottom: auto; }
+      img, video { max-width: 100%; }
+    }
+    @media screen and (max-width: 640px) {
+      /* ช่องลงชื่อท้ายฟอร์มสรุป OT: ตัดบรรทัดได้บนมือถือ ไม่ดันหน้าเว็บให้กว้างเกินจอ */
+      #otSignRow { flex-wrap: wrap; gap: 10px !important; padding: 14px 6px 4px !important; }
+      #otSignRow .ot-sign-box { flex: 1 1 140px; min-width: 0; height: auto; min-height: 84px; padding: 10px 6px 8px; font-size: 12.5px; }
+      #otSignRow .ot-sign-line { max-width: 100%; overflow: hidden; white-space: nowrap; }
+    }
+    @media screen {
+      /* ตารางพนักงาน / ผู้ใช้ระบบ: จอเล็กให้เลื่อนด้านข้างแทนการบีบคอลัมน์จนแถวสูงผิดปกติ */
+      #view-employees table:has(#employeeTableBody) { min-width: 1080px; }
+      #view-employees table:has(#systemUsersTableBody) { min-width: 1240px; }
+    }
+    @media screen and (min-width: 768px) and (max-width: 1535px) {
+      /* หัวเว็บ (Notebook/Tablet): ย่อโลโก้ให้อยู่เหนือแถวปุ่ม ปุ่มจะไม่ถูกโลโก้ทับ (จอ PC คงขนาดเดิม) */
+      .hdr-logo { width: 62px; height: 62px; border-radius: 19px; top: 6px; }
+      .hdr-logo img { height: 40px; }
+    }
+    @media screen and (min-width: 1024px) {
+      /* ภาพทีมใน Dashboard: จำกัดความกว้าง ไม่ให้ทับปุ่มเมื่อกรอบสูงขึ้นบนจอแคบ */
+      #dashHero .dash-hero-photo img { max-width: 240px; }
+    }
+    @media screen and (min-width: 1280px) and (max-width: 1535px) {
+      /* Notebook: แบ่งพื้นที่ระหว่างสรุปสถานะกับแผงผู้มาปฏิบัติงานให้เท่ากัน (จอ ≥1536 คงสัดส่วนเดิม) */
+      #dashHeroBody > .grid { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto; column-gap: 1rem; }
+    }
     /* ===== Hero team photo ===== */
     @keyframes dashPhotoRise { from { opacity: 0; transform: translateY(46px) scale(.97); } to { opacity: 1; transform: none; } }
     .dash-hero-photo { display: none; position: absolute; right: 0; top: 12px; bottom: 0; z-index: 5; pointer-events: none; align-items: flex-end; }
