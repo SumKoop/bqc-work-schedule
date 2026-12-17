@@ -7997,11 +7997,10 @@ function lhSay(s, text, final) {
   if (!s || !s.el) return;
   let b = s.el.querySelector(".lh-say");
   if (!b) { b = document.createElement("span"); b.className = "lh-say"; s.el.appendChild(b); s.sayEl = b; }
+  // ข้อความแบบค้าง (Persistent): ไม่มีตัวจับเวลาให้หาย — แทนที่ข้อความเดิมทันทีในกล่องเดียวกัน จนกว่าจะคลิกครั้งถัดไป / จบรอบ / เริ่มรอบใหม่
   b.textContent = text;
   b.classList.toggle("lh-say-final", !!final);
-  b.classList.remove("lh-say-show"); void b.offsetWidth; b.classList.add("lh-say-show");
-  clearTimeout(s.sayTimer);
-  if (!final) s.sayTimer = setTimeout(() => b.classList.remove("lh-say-show"), 1700);
+  b.classList.add("lh-say-show");
 }
 function lhOnCharHit() {
   const s = lhCharState;
@@ -8020,13 +8019,13 @@ function lhOnCharHit() {
   s.el.dataset.hits = String(s.hits);
   s.el.classList.remove("lh-hit"); void s.el.offsetWidth; s.el.classList.add("lh-hit");
   if (s.hits < 3) { lhSay(s, LH_HIT_LINES[s.hits - 1], false); return; }
-  // ครั้งที่ 3: เร่งเป็น 1.3 เท่าชั่วครู่ → หยุดนิ่ง → ข้อความสุดท้าย → บันทึกการจับตามระบบเดิม
+  // ครั้งที่ 3: ข้อความสุดท้ายทันที → เร่งเป็น 1.3 เท่าชั่วครู่ → หยุดนิ่ง → บันทึกการจับตามระบบเดิม
+  lhSay(s, LH_HIT_LINES[2], true);
   s.finalUntil = now + 450 + 1700;
   setTimeout(() => {
     if (lhCharState !== s) return;
     s.stopped = true;
     s.el.classList.add("lh-stopped");
-    lhSay(s, LH_HIT_LINES[2], true);
   }, 450);
   lhTryCatch();
 }
