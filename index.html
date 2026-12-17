@@ -132,6 +132,9 @@
     .pres-ddot.on { background: #22c55e; }
     .pres-dav { position: relative; display: inline-flex; flex-shrink: 0; }
     .pres-dav-lg .pres-ddot { width: 10px; height: 10px; border-width: 2px; left: -1px; bottom: -1px; }
+    /* สีกรอบรูปตามสถานะ: ตามจุดสถานะเดิมโดยตรง (ไม่แตะจุด / ขนาด / ตำแหน่ง) */
+    .dash-crew-photo:has(> .pres-ddot.on) { background: #16a34a; }
+    .dash-crew-photo:has(> .pres-ddot:not(.on)) { background: rgba(134,239,172,.38); }
     .dash-crew-photo .pres-ddot { width: 13px; height: 13px; border-width: 2px; left: 1px; bottom: 1px; box-shadow: 0 0 0 1.5px rgba(15,23,42,.9); }
     .pres-legend { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; font-size: 10px; font-weight: 600; color: #94a3b8; }
     .pres-legend span { display: inline-flex; align-items: center; gap: 4px; }
