@@ -113,6 +113,24 @@
     }
 
 
+    /* ===== สถานะออนไลน์ (ONLINE / OFFLINE) ===== */
+    #headerUserAvatar { position: relative; display: inline-flex; }
+    #currentUserBadge.pres-me-on #headerUserAvatar::after, #currentUserBadge.pres-me-off #headerUserAvatar::after { content: ""; position: absolute; right: -2px; bottom: -2px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid #1e293b; background: #22c55e; }
+    #currentUserBadge.pres-me-off #headerUserAvatar::after { background: #94a3b8; }
+    #currentUserBadge.pres-me-on #headerUserRole::after { content: " · ออนไลน์"; color: #4ade80; }
+    #currentUserBadge.pres-me-off #headerUserRole::after { content: " · ออฟไลน์"; color: #94a3b8; }
+    .pres-av { position: relative; display: inline-flex; flex-shrink: 0; }
+    .pres-dot { position: absolute; right: -1px; bottom: -1px; width: 11px; height: 11px; border-radius: 50%; background: #94a3b8; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(15,23,42,.08); transition: background-color .3s ease; }
+    .pres-dot.on { background: #22c55e; }
+    .pres-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; line-height: 1.5; font-weight: 700; color: #64748b; background: #f1f5f9; border: 1px solid #e2e8f0; padding: 0 8px 0 6px; border-radius: 999px; white-space: nowrap; vertical-align: middle; transition: background-color .3s ease, color .3s ease, border-color .3s ease; }
+    .pres-chip i { width: 7px; height: 7px; border-radius: 50%; background: #94a3b8; flex-shrink: 0; }
+    .pres-chip.on { color: #047857; background: #ecfdf5; border-color: #a7f3d0; }
+    .pres-chip.on i { background: #22c55e; box-shadow: 0 0 0 3px rgba(34,197,94,.18); }
+    .pres-chip-block { display: block; margin-top: 2px; }
+    .pres-person { display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border-radius: 999px; background: #f8fafc; border: 1px solid #e2e8f0; }
+    .pres-live { width: 9px; height: 9px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 0 rgba(34,197,94,.5); animation: presPulse 2s ease-out infinite; }
+    @keyframes presPulse { 0% { box-shadow: 0 0 0 0 rgba(34,197,94,.5); } 100% { box-shadow: 0 0 0 8px rgba(34,197,94,0); } }
+    @media (prefers-reduced-motion: reduce) { .pres-live { animation: none; } }
     /* ===== Header logo (top-right) ===== */
     .hdr-logo { position: absolute; top: 8px; right: 16px; z-index: 30; width: 83px; height: 83px; border-radius: 26px; display: flex; align-items: center; justify-content: center;
       background: linear-gradient(145deg, rgba(255,255,255,.14), rgba(255,255,255,.05)); border: 1px solid rgba(255,255,255,.22);
@@ -152,6 +170,7 @@
       background: #fff; color: #9a3412; font-size: 12px; font-weight: 800; line-height: 1.25; padding: 6px 10px; border-radius: 12px; border: 2px solid #fb923c; box-shadow: 0 8px 18px -8px rgba(124,45,18,.55); transition: opacity .18s ease, transform .22s cubic-bezier(.3,1.6,.5,1); z-index: 2; }
     .lh-say::after { content: ""; position: absolute; left: calc(50% - var(--lh-say-dx, 0px)); top: 100%; transform: translateX(-50%); border: 7px solid transparent; border-top-color: #fb923c; }
     .lh-say-show { opacity: 1; transform: translateX(calc(-50% + var(--lh-say-dx, 0px))) scale(1); }
+    .lh-say-name { font-weight: 900; font-size: 1.1em; color: #c2410c; }
     .lh-say-final { background: linear-gradient(135deg, #fff7ed, #fde68a); color: #7c2d12; font-size: 14px; border-color: #f59e0b; }
     .lh-say-show ~ .lh-bubble, .lh-char:has(.lh-say-show) .lh-bubble { opacity: 0; }
     /* หลังจับสำเร็จ: เดินเข้าประตูโลโก้ */
@@ -1402,6 +1421,9 @@
         </button>
       </div>
 
+      <!-- สถานะออนไลน์: รายชื่อผู้ใช้งานที่เข้าสู่ระบบอยู่ (แสดงเฉพาะ Admin / Monitoring Manager) -->
+      <div id="presencePanel" class="hidden bg-white p-4 rounded-2xl border shadow-sm"></div>
+
       <div class="bg-white p-4 rounded-2xl border shadow-sm overflow-x-auto">
         <table class="w-full text-xs md:text-sm text-left border-collapse">
           <thead>
@@ -2534,7 +2556,7 @@ service cloud.firestore {
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
 import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, onSnapshot, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, onSnapshot, runTransaction, serverTimestamp, deleteField } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
 // ==================== 0. EMBEDDED FIREBASE CONFIG ====================
 const EMBEDDED_FIREBASE_CONFIG = {
@@ -6012,8 +6034,8 @@ function renderEmployeesView() {
         <td class="p-3 font-mono font-bold text-slate-700">${e.id}</td>
         <td class="p-3 font-semibold">
           <div class="flex items-center gap-2.5">
-            ${renderEmpAvatar(e, "w-8 h-8 text-xs")}
-            <span>${e.name}</span>
+            ${presAv(e, renderEmpAvatar(e, "w-8 h-8 text-xs"))}
+            <span>${e.name}${presChip(e, true)}</span>
           </div>
         </td>
         <td class="p-3 text-center text-blue-700 font-bold">${e.nickname}</td>
@@ -6038,6 +6060,199 @@ function renderEmployeesView() {
 
   renderSystemUsersTable();
 }
+
+// ==================== สถานะออนไลน์ (ONLINE STATUS / Presence) ====================
+// แต่ละหน้าต่างที่ล็อกอินอยู่ = 1 session ส่งสัญญาณ (heartbeat) ทุก 60 วินาที ลงเอกสารแยก "presence" (ไม่แตะข้อมูลหลัก)
+// ออนไลน์ = มี session ที่ส่งสัญญาณล่าสุดไม่เกิน 150 วินาที • Logout / ปิดหน้า = ลบ session ทันที
+// ปิดเบราว์เซอร์ผิดปกติ / เน็ตหลุด = ไม่มีสัญญาณ → กลายเป็นออฟไลน์เองเมื่อครบเวลา (ไม่ค้าง)
+const PRES_BEAT_MS = 60000, PRES_STALE_MS = 150000, PRES_PRUNE_MS = 30 * 60000;
+const presSid = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-5);   // 1 หน้าต่าง = 1 session
+const presMine = { uid: null, since: 0, lastBeat: 0, sentAt: 0, lastOwnAt: 0, prune: false };
+let presData = {}, presOffset = 0, presUnsub = null, presLastUi = 0;
+function presRef() { return doc(db, "artifacts", appId, "public", "data", "wfm_shared", "presence"); }
+function presLocalKey() { return `BQC_PRES_${appId}`; }
+function presLocalGet() { try { return JSON.parse(localStorage.getItem(presLocalKey()) || "{}").s || {}; } catch (e) { return {}; } }
+function presLocalPut(m) { try { localStorage.setItem(presLocalKey(), JSON.stringify({ s: m })); } catch (e) {} }
+function presAt(v) {
+  const a = v && v.at;
+  if (typeof a === "number") return a;
+  if (a && typeof a.toMillis === "function") return a.toMillis();
+  if (a && typeof a.seconds === "number") return a.seconds * 1000;
+  return Date.now() + presOffset;                     // ยังรอเวลาจากเซิร์ฟเวอร์ = เพิ่งส่ง
+}
+function presDevice() {
+  const ua = navigator.userAgent || "";
+  return /iPad|Tablet/i.test(ua) ? "แท็บเล็ต" : /Mobi|Android|iPhone/i.test(ua) ? "มือถือ" : "คอมพิวเตอร์";
+}
+function presIsViewer() { return !!state.currentUser && (isAdmin() || isMonitoringManager()); }
+function presMeOnline() { return !!(state.currentUser && presMine.uid === state.currentUser.id && navigator.onLine !== false); }
+function presSessions(id) {
+  const now = Date.now() + presOffset;
+  const list = Object.entries(presData).filter(([, v]) => v && v.id === id && now - presAt(v) < PRES_STALE_MS);
+  if (id === presMine.uid && presMeOnline() && !list.some(([k]) => k === presSid)) list.push([presSid, { id, dev: presDevice() }]);
+  return list.map(([, v]) => v);
+}
+function presAv(e, avatarHtml) {
+  if (!presIsViewer() || !e || e.hasSystemUser === false) return avatarHtml;
+  const on = presSessions(e.id).length > 0;
+  return `<span class="pres-av" data-pres-av="${e.id}" title="${on ? "ออนไลน์" : "ออฟไลน์"}">${avatarHtml}<i class="pres-dot${on ? " on" : ""}"></i></span>`;
+}
+function presChipInner(n) {
+  return `<i></i>${n > 0 ? "ออนไลน์" : "ออฟไลน์"}${n > 1 ? ` · ${n} อุปกรณ์` : ""}`;
+}
+function presChip(e, block) {
+  if (!presIsViewer() || !e || e.hasSystemUser === false) return "";
+  const n = presSessions(e.id).length;
+  const chip = `<span class="pres-chip${n ? " on" : ""}" data-pres-chip="${e.id}">${presChipInner(n)}</span>`;
+  return block ? `<span class="pres-chip-block">${chip}</span>` : chip;
+}
+function presRenderPanel() {
+  const box = document.getElementById("presencePanel");
+  if (!box) return;
+  if (!presIsViewer()) { box.classList.add("hidden"); box.innerHTML = ""; return; }
+  box.classList.remove("hidden");
+  const byUser = {};
+  const now = Date.now() + presOffset;
+  Object.values(presData).forEach(v => { if (v && v.id && now - presAt(v) < PRES_STALE_MS) (byUser[v.id] = byUser[v.id] || []).push(v); });
+  if (presMeOnline() && !byUser[presMine.uid]) byUser[presMine.uid] = [{ id: presMine.uid, nick: state.currentUser.nickname, role: state.currentUser.role, dev: presDevice() }];
+  const roleTh = r => r === "Admin" ? "Admin" : r === "Monitoring Manager" ? "Monitoring Manager" : "User";
+  const people = Object.entries(byUser).map(([id, ss]) => {
+    const emp = state.employees.find(x => x.id === id);
+    const nick = (emp && emp.nickname) || ss[0].nick || id;
+    const devs = [...new Set(ss.map(x => x.dev).filter(Boolean))].join(", ");
+    return { id, nick, emp, role: roleTh(ss[0].role), n: ss.length, devs };
+  }).sort((a, b) => a.nick.localeCompare(b.nick, "th"));
+  const list = people.length ? people.map(p => `
+      <div class="pres-person" title="${p.devs}">
+        <span class="pres-av">${renderEmpAvatar(p.emp || { nickname: p.nick, id: "00" }, "w-7 h-7 text-xs")}<i class="pres-dot on"></i></span>
+        <div class="leading-tight">
+          <div class="text-xs font-bold text-slate-800">${p.nick} <span class="font-mono font-normal text-slate-400">${p.id === "admin" ? "" : p.id}</span></div>
+          <div class="text-[10px] text-slate-500">${p.role} · ${p.n > 1 ? `${p.n} อุปกรณ์` : (p.devs || "ออนไลน์")}</div>
+        </div>
+      </div>`).join("") : `<div class="text-xs text-slate-400 py-1">ยังไม่มีผู้ใช้งานออนไลน์ในขณะนี้</div>`;
+  box.innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <div class="flex items-center gap-2">
+        <span class="pres-live"></span>
+        <h3 class="text-sm font-bold text-slate-800">ผู้ใช้งานที่ออนไลน์อยู่ตอนนี้</h3>
+        <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">${people.length} คน</span>
+      </div>
+      <span class="text-[11px] text-slate-400">อัปเดตอัตโนมัติ • ขาดการเชื่อมต่อเกิน 2 นาทีครึ่ง จะแสดงเป็นออฟไลน์</span>
+    </div>
+    <div class="flex flex-wrap gap-2">${list}</div>`;
+}
+function presRefreshUI() {
+  presLastUi = Date.now();
+  const badge = document.getElementById("currentUserBadge");
+  if (badge) {
+    const me = !!state.currentUser;
+    badge.classList.toggle("pres-me-on", me && presMeOnline());
+    badge.classList.toggle("pres-me-off", me && !presMeOnline());
+  }
+  if (!presIsViewer()) { presRenderPanel(); return; }
+  const counts = {};
+  document.querySelectorAll("[data-pres-av],[data-pres-chip]").forEach(el => {
+    const id = el.getAttribute("data-pres-av") || el.getAttribute("data-pres-chip");
+    if (!(id in counts)) counts[id] = presSessions(id).length;
+  });
+  document.querySelectorAll("[data-pres-av]").forEach(el => {
+    const on = counts[el.getAttribute("data-pres-av")] > 0;
+    el.title = on ? "ออนไลน์" : "ออฟไลน์";
+    const d = el.querySelector(".pres-dot"); if (d) d.classList.toggle("on", on);
+  });
+  document.querySelectorAll("[data-pres-chip]").forEach(el => {
+    const n = counts[el.getAttribute("data-pres-chip")];
+    el.classList.toggle("on", n > 0);
+    const html = presChipInner(n);
+    if (el.innerHTML !== html) el.innerHTML = html;
+  });
+  presRenderPanel();
+}
+async function presBeat() {
+  const u = state.currentUser;
+  if (!u || presMine.uid !== u.id) return;
+  presMine.lastBeat = Date.now();
+  const entry = { id: u.id, nick: u.nickname || "", role: u.role || "", dev: presDevice(), since: presMine.since };
+  try {
+    if (db) {
+      const upd = { s: { [presSid]: { ...entry, at: serverTimestamp() } } };
+      if (presMine.prune) {                             // ครั้งแรกหลังล็อกอิน: ล้าง session เก่าที่ค้างจากการปิดแบบผิดปกติ
+        presMine.prune = false;
+        try {
+          const snap = await getDoc(presRef());
+          const all = (snap.exists() && snap.data().s) || {};
+          Object.entries(all).forEach(([k, v]) => { if (k !== presSid && Date.now() - presAt(v) > PRES_PRUNE_MS) upd.s[k] = deleteField(); });
+        } catch (e) {}
+      }
+      presMine.sentAt = Date.now();
+      await setDoc(presRef(), upd, { merge: true });
+    } else {
+      const m = presLocalGet();
+      Object.keys(m).forEach(k => { if (Date.now() - presAt(m[k]) > PRES_STALE_MS) delete m[k]; });
+      m[presSid] = { ...entry, at: Date.now() };
+      presLocalPut(m);
+      if (presUnsub) { presData = m; presRefreshUI(); }
+    }
+  } catch (e) { console.warn("Presence heartbeat:", e && e.message); }
+}
+function presRemove() {
+  delete presData[presSid];
+  try {
+    if (db) setDoc(presRef(), { s: { [presSid]: deleteField() } }, { merge: true }).catch(() => {});
+    else { const m = presLocalGet(); delete m[presSid]; presLocalPut(m); }
+  } catch (e) {}
+}
+function presOnSnap(snap) {
+  const meta = snap.metadata || {};
+  const d = snap.exists() ? (snap.data({ serverTimestamps: "estimate" }) || {}) : {};
+  presData = d.s || {};
+  const own = presData[presSid];
+  if (own && !meta.hasPendingWrites && presMine.sentAt) {   // เทียบเวลาเครื่องกับเวลาเซิร์ฟเวอร์ (กันนาฬิกาเครื่องเพี้ยน)
+    const at = presAt(own);
+    if (at !== presMine.lastOwnAt) { presMine.lastOwnAt = at; presOffset = at - presMine.sentAt; }
+  }
+  presRefreshUI();
+}
+function presOnStorage(ev) { if (ev.key === presLocalKey()) { presData = presLocalGet(); presRefreshUI(); } }
+function presWatch() {
+  const want = presIsViewer();   // ฟังสถานะเฉพาะผู้ดูแล (Admin / Monitoring Manager) — ผู้ใช้ทั่วไปส่งสัญญาณอย่างเดียว ไม่อ่าน (ประหยัดการอ่านข้อมูล)
+  if (want && !presUnsub) {
+    if (db) {
+      const un = onSnapshot(presRef(), presOnSnap, err => console.warn("Presence listen:", err && err.message));
+      presUnsub = () => { try { un(); } catch (e) {} };
+    } else {
+      presData = presLocalGet();
+      window.addEventListener("storage", presOnStorage);
+      presUnsub = () => window.removeEventListener("storage", presOnStorage);
+      presRefreshUI();
+    }
+  } else if (!want && presUnsub) {
+    presUnsub(); presUnsub = null;
+  }
+}
+function presTick() {
+  const uid = state.currentUser ? state.currentUser.id : null;
+  if (presMine.uid && presMine.uid !== uid) { presRemove(); presMine.uid = null; presRefreshUI(); }   // Logout / ถูกออกจากระบบ
+  if (uid && presMine.uid !== uid) {                                                                 // Login สำเร็จ
+    Object.assign(presMine, { uid, since: Date.now(), lastBeat: 0, prune: true });
+    presRefreshUI();
+  }
+  if (uid && Date.now() - presMine.lastBeat >= PRES_BEAT_MS) presBeat();
+  presWatch();
+  if (Date.now() - presLastUi > 10000) presRefreshUI();   // ไล่สถานะให้เป็นออฟไลน์ตามเวลา แม้ไม่มีข้อมูลใหม่
+}
+function presInit() {
+  setInterval(presTick, 2000);
+  window.addEventListener("pagehide", () => { if (presMine.uid) presRemove(); });          // ปิดแท็บ / ปิดเบราว์เซอร์
+  window.addEventListener("pageshow", ev => { if (ev.persisted && presMine.uid) { presMine.lastBeat = 0; presTick(); } });
+  window.addEventListener("online", () => { if (presMine.uid) presMine.lastBeat = 0; presTick(); });
+  window.addEventListener("offline", () => presRefreshUI());
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && presMine.uid && Date.now() - presMine.lastBeat > 30000) presMine.lastBeat = 0;
+    if (document.visibilityState === "visible") presTick();
+  });
+}
+presInit();
 
 // ==================== 8. ระบบจัดการตารางการมอนิเตอร์ (Monitor Schedule Management) ====================
 // หลักการ: Weighted Workload (ถ่วงน้ำหนักตามจำนวนสาขา) + Rotation (หมุนเวียนเขต ห้ามซ้ำเขตเดิมภายใน 3 วัน)
@@ -8019,14 +8234,23 @@ function lhHideCharacter(mode, instant) {
 }
 // ---------- ระบบคลิก 3 ครั้งเพื่อจับเอโซร่า (ความเร็ว 1.2 → 1.4 → คลิกครั้งที่ 3 หยุดทันที) ----------
 const LH_HIT_LINES = ["ช่วยด้วย! ฉันกำลังโดนจับ!", "ยังจับฉันไม่ได้หรอก! ลองอีกครั้งสิ!", "แล้วมาเจอกันใหม่นะ!"];
-function lhSay(s, text, final) {
+function lhSay(s, text, final, who) {
   if (!s || !s.el) return;
   let b = s.el.querySelector(".lh-say");
   if (!b) { b = document.createElement("span"); b.className = "lh-say"; s.el.appendChild(b); s.sayEl = b; }
   // ข้อความแบบค้าง (Persistent): ไม่มีตัวจับเวลาให้หาย — แทนที่ข้อความเดิมทันทีในกล่องเดียวกัน จนกว่าจะคลิกครั้งถัดไป / จบรอบ / เริ่มรอบใหม่
   b.textContent = text;
+  if (who) { const n = document.createElement("span"); n.className = "lh-say-name"; n.textContent = who; b.append(" ", n); }   // ชื่อผู้จับ (ข้อความล้วน กันโค้ดแปลกปลอม)
   b.classList.toggle("lh-say-final", !!final);
   b.classList.add("lh-say-show");
+}
+// ชื่อผู้จับ = บัญชีที่ล็อกอินอยู่บนเครื่องนี้ (ชื่อเล่น → ชื่อ → รหัสผู้ใช้งาน เป็นข้อมูลสำรองตามลำดับ)
+function lhCatcherName() {
+  const u = state.currentUser;
+  if (!u) return "";
+  const e = state.employees.find(x => x.id === u.id);
+  const pick = [e && e.nickname, u.nickname, e && e.name, u.name, u.id].find(v => typeof v === "string" && v.trim());
+  return pick ? pick.trim() : "";
 }
 function lhOnCharHit() {
   const s = lhCharState;
@@ -8048,7 +8272,7 @@ function lhOnCharHit() {
   // ครั้งที่ 3: หยุดวิ่งทันที → ท่ายืนนิ่ง → ข้อความสุดท้าย → บันทึกการจับตามระบบเดิม
   s.stopped = true;
   s.el.classList.add("lh-stopped");
-  lhSay(s, LH_HIT_LINES[2], true);
+  lhSay(s, "แล้วมาเจอกันใหม่นะ", true, lhCatcherName());
   s.finalUntil = now + 900;
   lhTryCatch();
 }
@@ -8797,7 +9021,7 @@ function renderSystemUsersTable() {
     return `
       <tr class="hover:bg-slate-50">
         <td class="p-3 font-mono font-bold text-indigo-900">${u.id}</td>
-        <td class="p-3 font-semibold">${u.name} <span class="text-slate-500 font-normal">(${u.nickname})</span></td>
+        <td class="p-3 font-semibold">${u.name} <span class="text-slate-500 font-normal">(${u.nickname})</span> ${presChip(u)}</td>
         <td class="p-3 text-center">
           <span class="inline-flex items-center gap-1.5"><span class="px-2.5 py-1 rounded-lg bg-slate-100 border font-mono text-xs font-bold text-slate-800">${u.password || u.id}</span><button type="button" title="คัดลอกรหัสผ่าน" data-copy="${scEsc(u.password || u.id)}" onclick="copyFromData(this)" class="ux-copy-btn">⧉</button></span>
         </td>
