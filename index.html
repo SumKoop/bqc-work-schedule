@@ -1430,7 +1430,7 @@
           </div>
         </div>
         <div>
-          <div class="text-xs font-bold text-slate-700 mb-1.5">พนักงานที่จะเห็น Pop-up เมื่อเข้าสู่ระบบตอนนี้ (ตรวจรายบุคคลจากตารางการทำงาน)</div>
+          <div class="text-xs font-bold text-slate-700 mb-1.5">พนักงานที่เข้าเงื่อนไขแจ้งเตือนตอนนี้ (ตรวจรายบุคคลจากตารางการทำงาน) • <span class="text-emerald-700">✓ ลงแล้ว</span> = พนักงานกด "ลงในระบบแล้ว" จะไม่ถูกเตือนอีก</div>
           <div id="hrSetList" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-1.5"></div>
         </div>
       </div>
@@ -2352,6 +2352,7 @@ function buildDefaultSharedData() {
     specialCases: [],
     monitor: buildDefaultMonitorData(),
     hrReminders: buildDefaultHrReminderSettings(),
+    hrReminderAcks: {},
     feedbacks: [
       { emp: "ดุ๊ก (Senior BQC)", time: "14/12/2569 15:00", text: "ขอให้ทุกคนตรวจสอบจำนวนกำลังพลในแต่ละวันก่อนลงวันลาพักร้อน และแจ้งในกลุ่ม War Room กลุ่มเขียว (@พี่โก) ล่วงหน้า 15 วัน" }
     ],
@@ -2506,6 +2507,7 @@ function applyRemoteData(remote) {
   state.specialCases = remote.specialCases || [];
   state.monitor = remote.monitor || buildDefaultMonitorData();
   state.hrReminders = remote.hrReminders || buildDefaultHrReminderSettings();
+  state.hrReminderAcks = remote.hrReminderAcks || {};
 
   state.employees.forEach(e => {
     if (!e.password) e.password = e.id;
@@ -2607,6 +2609,7 @@ async function saveState() {
     specialCases: state.specialCases || [],
     monitor: getMonitorData(),
     hrReminders: getHrReminderSettings(),
+    hrReminderAcks: getHrReminderAcks(),
     updatedAt: new Date().toISOString()
   };
   saveLocalFallback(payload);
@@ -6908,6 +6911,16 @@ function getHrReminderSettings() {
   Object.keys(def).forEach(k => { if (state.hrReminders[k] === undefined) state.hrReminders[k] = def[k]; });
   return state.hrReminders;
 }
+// บันทึกว่าพนักงานยืนยัน "ลงในระบบแล้ว" รายการไหน (รหัสพนักงาน → "ot:2027-01-07" / "swap:2027-01-10" → เวลาที่กด)
+function getHrReminderAcks() {
+  if (!state.hrReminderAcks || typeof state.hrReminderAcks !== "object") state.hrReminderAcks = {};
+  return state.hrReminderAcks;
+}
+function hrAckKey(type, dt) { return `${type}:${hrMonthKey(dt)}-${String(dt.d).padStart(2, "0")}`; }
+function hrIsAcked(empId, type, dt) {
+  const a = getHrReminderAcks()[empId];
+  return !!(a && a[hrAckKey(type, dt)]);
+}
 const HR_TZ_OFFSET_MS = 7 * 3600 * 1000; // Asia/Bangkok (UTC+7 ไม่มีเวลาออมแสง)
 let hrPopupItems = [];
 let hrPopupDismissed = new Set();
@@ -6975,7 +6988,7 @@ function hrSwapKind(c, dt) {
 }
 
 // ตรวจเงื่อนไขรายบุคคล ด้วยรหัสพนักงาน ณ เวลาปัจจุบัน (ข้อมูลล่าสุดในระบบ)
-function computeHrReminders(empId, nowMs = hrNow()) {
+function computeHrReminders(empId, nowMs = hrNow(), includeAcked = false) {
   const cfg = getHrReminderSettings();
   const emp = state.employees.find(e => e.id === empId);
   if (!emp || emp.active !== "ปฏิบัติงาน") return [];
@@ -6991,7 +7004,9 @@ function computeHrReminders(empId, nowMs = hrNow()) {
       if (nowMs < hrDayStart(dt) || nowMs > deadline) continue;
       const c = hrReadCell(empId, dt);
       if (!hrIsOtCell(c, cfg)) continue;
-      ots.push({ dt, deadline, otStart: c.otStart || "", otEnd: c.otEnd || "", otHours: Number(c.otHours) || 0, status: c.s === "OT" ? "ทำงาน(OT)" : `${c.s} + OT`, approval: c.approval || "อนุมัติแล้ว" });
+      const acked = hrIsAcked(empId, "ot", dt);
+      if (acked && !includeAcked) continue;
+      ots.push({ acked, dt, deadline, otStart: c.otStart || "", otEnd: c.otEnd || "", otHours: Number(c.otHours) || 0, status: c.s === "OT" ? "ทำงาน(OT)" : `${c.s} + OT`, approval: c.approval || "อนุมัติแล้ว" });
     }
     if (ots.length) items.push({ type: "ot", key: `ot:${empId}:${ots.map(o => hrMonthKey(o.dt) + "-" + o.dt.d).join(",")}`, entries: ots, deadline: Math.min(...ots.map(o => o.deadline)) });
   }
@@ -7008,7 +7023,9 @@ function computeHrReminders(empId, nowMs = hrNow()) {
       const c = hrReadCell(empId, dt);
       const kind = hrSwapKind(c, dt);
       if (!kind) continue;
-      swaps.push({ dt, dueDt, deadline, kind, status: c.s === "OT" ? "ทำงาน(OT)" : c.s });
+      const acked = hrIsAcked(empId, "swap", dt);
+      if (acked && !includeAcked) continue;
+      swaps.push({ acked, dt, dueDt, deadline, kind, status: c.s === "OT" ? "ทำงาน(OT)" : c.s });
     }
     swaps.sort((a, b) => a.deadline - b.deadline || a.dt.d - b.dt.d);
     if (swaps.length) items.push({ type: "swap", key: `swap:${empId}:${swaps.map(o => hrMonthKey(o.dt) + "-" + o.dt.d).join(",")}`, entries: swaps, deadline: swaps[0].deadline, dueDt: swaps[0].dueDt });
@@ -7040,6 +7057,9 @@ function hrCardHtml(item) {
             <a href="${url}" target="_blank" rel="noopener noreferrer" onclick="onHrLinkOpened(this)" class="hr-go hr-go-orange flex-1 inline-flex items-center justify-center gap-2 min-h-[48px] px-4 rounded-xl text-white font-extrabold text-base shadow-md shadow-orange-600/30">เข้าไปลงระบบ HR <span aria-hidden="true">↗</span></a>
             <button type="button" onclick="dismissHrReminder('${item.type}')" class="flex-1 min-h-[48px] px-4 rounded-xl border-2 border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold text-sm">ปิด ยังไม่ลงในระบบ</button>
           </div>
+          <div class="flex justify-center">
+            <button type="button" onclick="markHrReminderDone('${item.type}')" class="hr-done inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold">✓ ลงในระบบแล้ว</button>
+          </div>
           <p class="hr-opened hidden text-xs text-slate-500 text-center">เปิดเว็บไซต์ HR ในแท็บใหม่แล้ว • การแจ้งเตือนจะยังแสดงทุกครั้งที่เข้าสู่ระบบจนกว่าจะพ้นกำหนด</p>
         </div>
       </div>`;
@@ -7062,6 +7082,9 @@ function hrCardHtml(item) {
           <div class="flex flex-col sm:flex-row gap-2 pt-1">
             <a href="${url}" target="_blank" rel="noopener noreferrer" onclick="onHrLinkOpened(this)" class="hr-go hr-go-blue flex-1 inline-flex items-center justify-center gap-2 min-h-[48px] px-4 rounded-xl text-white font-extrabold text-base shadow-md shadow-blue-600/30">เข้าไปลงระบบ HR <span aria-hidden="true">↗</span></a>
             <button type="button" onclick="dismissHrReminder('${item.type}')" class="flex-1 min-h-[48px] px-4 rounded-xl border-2 border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold text-sm">ปิด ยังไม่ลงในระบบ</button>
+          </div>
+          <div class="flex justify-center">
+            <button type="button" onclick="markHrReminderDone('${item.type}')" class="hr-done inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold">✓ ลงในระบบแล้ว</button>
           </div>
           <p class="hr-opened hidden text-xs text-slate-500 text-center">เปิดเว็บไซต์ HR ในแท็บใหม่แล้ว • การแจ้งเตือนจะยังแสดงทุกครั้งที่เข้าสู่ระบบจนกว่าจะพ้นกำหนด</p>
         </div>
@@ -7123,6 +7146,48 @@ function closeHrReminderPopup() {
   ov.classList.remove("hr-show");
   setTimeout(() => { ov.classList.add("hidden"); ov.classList.remove("flex"); }, 220);
 }
+// กด "ลงในระบบแล้ว" → ไม่เตือนรายการของวันนั้นอีก (บันทึกในฐานข้อมูล ใช้ได้ทุกเครื่อง) มีปุ่มเลิกทำ
+function markHrReminderDone(type) {
+  if (!state.currentUser) return;
+  const item = hrPopupItems.find(it => it.type === type);
+  if (!item) return;
+  if (String(item.key).startsWith("preview")) { dismissHrReminder(type); return showToast("ตัวอย่าง: พนักงานกดปุ่มนี้แล้วจะไม่ถูกเตือนรายการของวันนั้นอีก", "info"); }
+  const empId = state.currentUser.id;
+  const acks = getHrReminderAcks();
+  if (!acks[empId]) acks[empId] = {};
+  const keys = item.entries.map(o => hrAckKey(type, o.dt));
+  const at = new Date().toISOString();
+  keys.forEach(k => { acks[empId][k] = at; });
+  // ล้างรายการเก่ากว่า 90 วัน ไม่ให้ข้อมูลสะสมเกินจำเป็น
+  const limit = Date.now() - 90 * 86400000;
+  Object.keys(acks[empId]).forEach(k => { if (Date.parse(acks[empId][k]) < limit) delete acks[empId][k]; });
+  const label = `${type === "ot" ? "OT" : "สลับวันหยุด"} ${item.entries.map(o => hrFmtDate(o.dt, false)).join(", ")}`;
+  addLog(`ยืนยันลงระบบ HR แล้ว: ${label}`);
+  saveState();
+  dismissHrReminder(type);
+  showToast(`บันทึกแล้ว: ลงระบบ HR (${label}) • จะไม่เตือนรายการนี้อีก`, "success", {
+    action: { label: "เลิกทำ", fn: () => undoHrReminderDone(empId, keys, label) }
+  });
+}
+function undoHrReminderDone(empId, keys, label) {
+  const a = getHrReminderAcks()[empId];
+  if (a) keys.forEach(k => delete a[k]);
+  addLog(`ยกเลิกการยืนยันลงระบบ HR: ${label}`);
+  saveState();
+  if (state.currentUser && state.currentUser.id === empId) {
+    hrPopupItems = computeHrReminders(empId);
+    hrPopupItems.forEach(it => hrPopupDismissed.delete(it.type));
+    const ov = document.getElementById("hrReminderOverlay");
+    if (hrPopupItems.length && ov) {
+      hrRenderPopup(); hrFitViewport();
+      ov.classList.remove("hidden"); ov.classList.add("flex");
+      requestAnimationFrame(() => ov.classList.add("hr-show"));
+      clearInterval(hrPopupTimer);
+      hrPopupTimer = setInterval(refreshHrReminderPopup, 30000);
+    }
+  }
+  renderHrReminderSettings();
+}
 function onHrLinkOpened(a) {
   const p = a.closest(".hr-card") && a.closest(".hr-card").querySelector(".hr-opened");
   if (p) p.classList.remove("hidden");
@@ -7138,14 +7203,14 @@ function renderHrReminderSettings() {
   set("hrSetSwapOn", cfg.swapEnabled); set("hrSetSwapTime", cfg.swapDeadline); set("hrSetSwapDue", cfg.swapDueOffsetDays); set("hrSetSwapLead", cfg.swapLeadDays);
   const now = hrNow();
   const t = hrBkkDate(now);
-  const rows = state.employees.filter(e => e.active === "ปฏิบัติงาน").map(e => ({ e, items: computeHrReminders(e.id, now) })).filter(r => r.items.length);
+  const rows = state.employees.filter(e => e.active === "ปฏิบัติงาน").map(e => ({ e, items: computeHrReminders(e.id, now, true) })).filter(r => r.items.length);
   document.getElementById("hrSetNow").textContent = `${hrFmtDate(t)} เวลา ${new Date(now + HR_TZ_OFFSET_MS).toISOString().slice(11, 16)} น. (เวลาประเทศไทย)`;
   document.getElementById("hrSetList").innerHTML = rows.length ? rows.map(r => `
     <div class="flex flex-wrap items-center gap-1.5 p-2 rounded-lg border bg-white text-xs">
       <span class="font-bold text-slate-800">${monEsc(r.e.nickname)}</span><span class="font-mono text-slate-400">${monEsc(r.e.id)}</span>
       ${r.items.map(it => it.type === "ot"
-        ? `<span class="px-2 py-0.5 rounded-full bg-orange-100 text-orange-800 font-bold">OT ${it.entries.map(o => hrFmtDate(o.dt, false)).join(", ")}</span>`
-        : `<span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-bold">สลับวันหยุด ${it.entries.map(o => hrFmtDate(o.dt, false)).join(", ")}</span>`).join("")}
+        ? it.entries.map(o => `<span class="px-2 py-0.5 rounded-full font-bold ${o.acked ? "bg-emerald-100 text-emerald-800" : "bg-orange-100 text-orange-800"}">OT ${hrFmtDate(o.dt, false)}${o.acked ? " ✓ ลงแล้ว" : ""}</span>`).join("")
+        : it.entries.map(o => `<span class="px-2 py-0.5 rounded-full font-bold ${o.acked ? "bg-emerald-100 text-emerald-800" : "bg-blue-100 text-blue-800"}">สลับวันหยุด ${hrFmtDate(o.dt, false)}${o.acked ? " ✓ ลงแล้ว" : ""}</span>`).join("")).join("")}
     </div>`).join("") : `<div class="text-xs text-slate-400 p-2">ขณะนี้ไม่มีพนักงานที่เข้าเงื่อนไขการแจ้งเตือน</div>`;
 }
 function saveHrReminderSettings() {
@@ -8682,6 +8747,7 @@ function openResetConfirmModal() {
 // Expose functions to global window for inline HTML handlers
 Object.assign(window, {
   dismissHrReminder,
+  markHrReminderDone,
   onHrLinkOpened,
   saveHrReminderSettings,
   previewHrReminderPopup,
