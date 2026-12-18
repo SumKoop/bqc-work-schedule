@@ -3071,50 +3071,10 @@ const EMBEDDED_FIREBASE_CONFIG = {
 };
 
 // ==================== 1. INITIAL DATA ====================
-const DEFAULT_EMPLOYEES = [
-  { id: "1190067", name: "สิทธิศักดิ์ ชำนาญ", nickname: "ดุ๊ก", team: "ทีม A", position: "Senior Branch Quality Control", timeIn: "09:00", timeOut: "19:00", weeklyOff: "อาทิตย์", satCount: 2, active: "ปฏิบัติงาน", photo: "", sysRole: "Admin", hasSystemUser: true },
-  { id: "1230319", name: "ณัฐวุฒิ ศิริธรรมาภิรมย์", nickname: "นัท", team: "ทีม A", position: "Branch Quality Control", timeIn: "09:30", timeOut: "18:30", weeklyOff: "อาทิตย์", satCount: 2, active: "ปฏิบัติงาน", photo: "", sysRole: "User", hasSystemUser: true },
-  { id: "1261114", name: "เฉลิมชัย เลิศปิยะกรชัย", nickname: "มานะ", team: "ทีม A", position: "Branch Quality Control", timeIn: "09:30", timeOut: "18:30", weeklyOff: "อาทิตย์", satCount: 2, active: "ปฏิบัติงาน", photo: "", sysRole: "User", hasSystemUser: true },
-  { id: "1250802", name: "มูฮัมหมัดอัยมัณ สีนำนุง", nickname: "อัยมัณ", team: "ทีม B", position: "Branch Quality Control", timeIn: "09:30", timeOut: "18:30", weeklyOff: "อาทิตย์", satCount: 2, active: "ปฏิบัติงาน", photo: "", sysRole: "User", hasSystemUser: true },
-  { id: "1261226", name: "บดินทร์ อุปชัย", nickname: "บาส", team: "ทีม B", position: "Branch Quality Control", timeIn: "09:30", timeOut: "18:30", weeklyOff: "อาทิตย์", satCount: 2, active: "ปฏิบัติงาน", photo: "", sysRole: "User", hasSystemUser: true },
-  { id: "1250005", name: "ธีระศักดิ์ เสาวยงค์", nickname: "พี่ต้อม", team: "ทีม B", position: "Branch Quality Control", timeIn: "09:30", timeOut: "18:30", weeklyOff: "อาทิตย์", satCount: 2, active: "ปฏิบัติงาน", photo: "", sysRole: "User", hasSystemUser: true },
-  { id: "1190055", name: "วัฒนา สยามนต์", nickname: "วัฒ", team: "ทีม B", position: "Branch Quality Control", timeIn: "09:30", timeOut: "19:30", weeklyOff: "อาทิตย์", satCount: 2, active: "ปฏิบัติงาน", photo: "", sysRole: "User", hasSystemUser: true },
-  { id: "1220508", name: "ศุภนัฐ อินทร์นวน", nickname: "โอ๊ต", team: "ทีม B", position: "Branch Quality Control", timeIn: "09:30", timeOut: "18:30", weeklyOff: "อาทิตย์", satCount: 2, active: "ปฏิบัติงาน", photo: "", sysRole: "User", hasSystemUser: true },
-  { id: "1250524", name: "อนุวัฒน์ คงแก้ว", nickname: "โยธิน", team: "ทีม B", position: "Branch Quality Control", timeIn: "09:30", timeOut: "18:30", weeklyOff: "อาทิตย์", satCount: 2, active: "ปฏิบัติงาน", photo: "", sysRole: "User", hasSystemUser: true },
-  { id: "1260493", name: "ศิขรินทร์ พัฒนาวิจารย์", nickname: "เบส", team: "ทีม B", position: "Branch Quality Control", timeIn: "09:30", timeOut: "18:30", weeklyOff: "อาทิตย์", satCount: 2, active: "ปฏิบัติงาน", photo: "", sysRole: "User", hasSystemUser: true },
-  { id: "1260491", name: "มงคล คำวงษา", nickname: "เจมส์", team: "สำรอง", position: "Branch Quality Control", timeIn: "09:30", timeOut: "18:30", weeklyOff: "อาทิตย์", satCount: 2, active: "ปฏิบัติงาน", photo: "", sysRole: "User", hasSystemUser: true },
-  { id: "1234567", name: "ผู้ใช้งานตัวอย่าง (Demo User)", nickname: "ตัวอย่าง", team: "ทีม A", position: "Branch Quality Control", timeIn: "09:30", timeOut: "18:30", weeklyOff: "อาทิตย์", satCount: 2, active: "ปฏิบัติงาน", photo: "", sysRole: "User", hasSystemUser: true },
-  { id: "MGR001", name: "ผู้จัดการฝ่ายตรวจสอบ (Monitoring Manager)", nickname: "Manager", team: "สำรอง", position: "Monitoring Manager", timeIn: "09:00", timeOut: "18:00", weeklyOff: "อาทิตย์", satCount: 0, active: "ปฏิบัติงาน", photo: "", sysRole: "Monitoring Manager", hasSystemUser: true }
-];
+// รายชื่อพนักงานจริงไม่ถูกฝังในไฟล์นี้ — เก็บใน Firestore (wfm_shared/main) และโหลดหลังเข้าสู่ระบบเท่านั้น
+const DEFAULT_EMPLOYEES = [];
 
-const SEED_SCHEDULES = {
-  "2026-12": {
-    "1190055": { 1:{s:"OT",ot:1},2:{s:"OT",ot:1},3:{s:"OT",ot:1},4:{s:"OT",ot:1},5:{s:"OT",ot:1},6:{s:"วันหยุด"},7:{s:"หยุดนักขัตฤกษ์"},10:{s:"หยุดนักขัตฤกษ์"},14:{s:"OT",ot:1},16:{s:"OT",ot:1},17:{s:"OT",ot:1},18:{s:"OT",ot:1},19:{s:"OT",ot:1},20:{s:"วันหยุด"},27:{s:"OT",ot:1},28:{s:"วันหยุดพิเศษ"},29:{s:"พักร้อน"},30:{s:"พักร้อน"},31:{s:"หยุดนักขัตฤกษ์"} },
-    "1190067": { 6:{s:"OT",ot:1},7:{s:"ทำงานวันนักขัตฤกษ์",ot:1},8:{s:"OT",ot:1},9:{s:"OT",ot:1},10:{s:"ทำงานวันนักขัตฤกษ์"},11:{s:"OT",ot:1},13:{s:"วันหยุด"},17:{s:"OT",ot:1},20:{s:"OT",ot:1},23:{s:"OT",ot:1},25:{s:"OT",ot:1},26:{s:"ไม่ทำ OT",note:"เดินทางไปประเทศกัมพูชา"},27:{s:"วันหยุด"},28:{s:"วันหยุดพิเศษ"},29:{s:"พักร้อน"},30:{s:"พักร้อน"},31:{s:"หยุดนักขัตฤกษ์"} },
-    "1220508": { 6:{s:"OT",ot:1},7:{s:"ทำงานวันนักขัตฤกษ์",ot:1},9:{s:"วันหยุดพิเศษ"},10:{s:"หยุดนักขัตฤกษ์"},11:{s:"OT",ot:1},13:{s:"OT",ot:1},18:{s:"OT",ot:1},19:{s:"OT",ot:1},20:{s:"วันหยุด"},22:{s:"พักร้อน"},25:{s:"OT",ot:1},26:{s:"OT",ot:1},27:{s:"วันหยุด"},28:{s:"พักร้อน"},29:{s:"พักร้อน"},30:{s:"OT",ot:1},31:{s:"หยุดนักขัตฤกษ์"} },
-    "1230319": { 2:{s:"OT",ot:1},3:{s:"ลาป่วย"},6:{s:"วันหยุด"},7:{s:"หยุดนักขัตฤกษ์"},9:{s:"OT",ot:1},10:{s:"หยุดนักขัตฤกษ์"},11:{s:"วันหยุดพิเศษ"},12:{s:"พักร้อน"},13:{s:"วันหยุด"},16:{s:"OT",ot:1},21:{s:"OT",ot:1},23:{s:"OT",ot:1},24:{s:"OT",ot:1},27:{s:"OT",ot:1},28:{s:"วันหยุดพิเศษ"},30:{s:"OT",ot:1},31:{s:"ทำงานวันนักขัตฤกษ์",ot:1} },
-    "1250005": { 6:{s:"วันหยุด"},7:{s:"ทำงานวันนักขัตฤกษ์"},10:{s:"ทำงานวันนักขัตฤกษ์"},13:{s:"วันหยุด"},14:{s:"หยุดเดือนเกิด"},15:{s:"วันหยุดพิเศษ"},16:{s:"ลากิจ"},17:{s:"ลากิจ"},18:{s:"ลากิจ"},24:{s:"พักร้อน"},25:{s:"พักร้อน"},26:{s:"พักร้อน"},27:{s:"วันหยุด"},31:{s:"ทำงานวันนักขัตฤกษ์"} },
-    "1250524": { 1:{s:"OT",ot:1},2:{s:"วันหยุดพิเศษ"},3:{s:"OT",ot:1},4:{s:"ทำงาน"},6:{s:"OT",ot:1},7:{s:"ทำงานวันนักขัตฤกษ์",ot:1},10:{s:"ทำงานวันนักขัตฤกษ์",ot:1},13:{s:"วันหยุด"},15:{s:"OT",ot:1},16:{s:"OT",ot:1},20:{s:"วันหยุด"},22:{s:"OT",ot:1},23:{s:"OT",ot:1},26:{s:"OT",ot:1},27:{s:"วันหยุด"},28:{s:"OT",ot:1},29:{s:"พักร้อน"},30:{s:"ลากิจ"},31:{s:"หยุดนักขัตฤกษ์"} },
-    "1250802": { 1:{s:"OT",ot:1},5:{s:"วันหยุดพิเศษ"},6:{s:"วันหยุด"},7:{s:"หยุดนักขัตฤกษ์"},10:{s:"ทำงานวันนักขัตฤกษ์",ot:1},12:{s:"OT",ot:1},13:{s:"วันหยุด"},14:{s:"OT",ot:1},15:{s:"OT",ot:1},18:{s:"หยุดเดือนเกิด"},19:{s:"OT",ot:1},20:{s:"วันหยุด"},21:{s:"OT",ot:1},22:{s:"OT",ot:1},27:{s:"วันหยุด"},29:{s:"OT",ot:1},31:{s:"ทำงานวันนักขัตฤกษ์",ot:1} },
-    "1260493": { 2:{s:"วันหยุดพิเศษ"},3:{s:"OT",ot:1},5:{s:"OT",ot:1},6:{s:"วันหยุด"},7:{s:"หยุดนักขัตฤกษ์"},8:{s:"OT",ot:1},10:{s:"ทำงานวันนักขัตฤกษ์",ot:1},11:{s:"ลาป่วย"},13:{s:"OT",ot:1},14:{s:"OT",ot:1},15:{s:"OT",ot:1},20:{s:"OT",ot:1},21:{s:"OT",ot:1},24:{s:"OT",ot:1},26:{s:"OT",ot:1},27:{s:"วันหยุด"},28:{s:"พักร้อน"},29:{s:"พักร้อน"},30:{s:"พักร้อน"},31:{s:"หยุดนักขัตฤกษ์"} },
-    "1260491": { 2:{s:"พักร้อน"},4:{s:"OT",ot:1},5:{s:"OT",ot:1},6:{s:"วันหยุด"},7:{s:"หยุดนักขัตฤกษ์"},10:{s:"หยุดนักขัตฤกษ์"},11:{s:"OT",ot:1},12:{s:"OT",ot:1},13:{s:"วันหยุด"},17:{s:"วันหยุดพิเศษ"},18:{s:"พักร้อน"},20:{s:"OT",ot:1},22:{s:"OT",ot:1},25:{s:"OT",ot:1},27:{s:"OT",ot:1},29:{s:"OT",ot:1},31:{s:"หยุดนักขัตฤกษ์"} },
-    "1261114": { 2:{s:"OT",ot:1},4:{s:"OT",ot:1},7:{s:"หยุดนักขัตฤกษ์"},8:{s:"OT",ot:1},9:{s:"OT",ot:1},10:{s:"หยุดนักขัตฤกษ์"},11:{s:"วันหยุดพิเศษ"},13:{s:"OT",ot:1},17:{s:"OT",ot:1},18:{s:"OT",ot:1},20:{s:"วันหยุด"},24:{s:"OT",ot:1},27:{s:"วันหยุด"},28:{s:"OT",ot:1},29:{s:"OT",ot:1},31:{s:"ทำงานวันนักขัตฤกษ์",ot:1} },
-    "1261226": { 7:{s:"หยุดนักขัตฤกษ์"},10:{s:"หยุดนักขัตฤกษ์"},13:{s:"วันหยุด"},20:{s:"วันหยุด"},30:{s:"วันหยุดพิเศษ"},31:{s:"หยุดนักขัตฤกษ์"} }
-  },
-  "2027-01": {
-    "1190067": { 1:{s:"หยุดนักขัตฤกษ์"},3:{s:"พักร้อน"},10:{s:"OT",ot:1},11:{s:"OT",ot:1},12:{s:"OT",ot:1},13:{s:"OT",ot:1},15:{s:"OT",ot:1},17:{s:"วันหยุด"},20:{s:"OT",ot:1},21:{s:"OT",ot:1},22:{s:"OT",ot:1},24:{s:"วันหยุด"},27:{s:"OT",ot:1},29:{s:"OT",ot:1},31:{s:"วันหยุด"} },
-    "1230319": { 1:{s:"ทำงานวันนักขัตฤกษ์",ot:1},4:{s:"OT",ot:1},6:{s:"OT",ot:1},8:{s:"OT",ot:1},11:{s:"OT",ot:1},13:{s:"OT",ot:1},15:{s:"OT",ot:1},19:{s:"OT",ot:1},26:{s:"OT",ot:1},31:{s:"วันหยุด"} },
-    "1250802": { 1:{s:"ทำงานวันนักขัตฤกษ์"},10:{s:"วันหยุด"},17:{s:"วันหยุด"},24:{s:"วันหยุด"},31:{s:"วันหยุด"} },
-    "1261114": { 1:{s:"ทำงานวันนักขัตฤกษ์",ot:1},3:{s:"วันหยุด"},5:{s:"OT",ot:1},7:{s:"OT",ot:1},9:{s:"OT",ot:1},10:{s:"วันหยุด"},12:{s:"OT",ot:1},14:{s:"OT",ot:1},17:{s:"วันหยุด"},19:{s:"OT",ot:1},21:{s:"OT",ot:1},24:{s:"วันหยุด"},26:{s:"OT",ot:1},28:{s:"OT",ot:1},31:{s:"วันหยุด"} },
-    "1261226": { 1:{s:"หยุดนักขัตฤกษ์"},},
-    "1250005": { 1:{s:"ทำงานวันนักขัตฤกษ์"},3:{s:"วันหยุด"},},
-    "1190055": { 1:{s:"หยุดนักขัตฤกษ์"},2:{s:"พักร้อน"},3:{s:"วันหยุด"},4:{s:"พักร้อน"},5:{s:"วันหยุดพิเศษ"},10:{s:"วันหยุด"},17:{s:"วันหยุด"},},
-    "1220508": { 1:{s:"หยุดนักขัตฤกษ์"},3:{s:"วันหยุด"},4:{s:"ลากิจ",note:"ทำเอกสารย้ายทะเบียนบ้าน"},5:{s:"ลากิจ",note:"ทำเอกสารย้ายทะเบียนบ้าน"},6:{s:"ลากิจ",note:"ทำเอกสารย้ายทะเบียนบ้าน"},10:{s:"OT",ot:1},12:{s:"OT",ot:1},14:{s:"OT",ot:1},17:{s:"วันหยุด"},24:{s:"วันหยุด"},31:{s:"วันหยุด"} },
-    "1250524": { 1:{s:"หยุดนักขัตฤกษ์"},3:{s:"วันหยุด"},31:{s:"วันหยุด"} },
-    "1260493": { 1:{s:"หยุดนักขัตฤกษ์"},3:{s:"วันหยุด"},10:{s:"วันหยุด"},17:{s:"วันหยุด"},24:{s:"วันหยุด"},31:{s:"วันหยุด"} },
-    "1260491": { 1:{s:"หยุดนักขัตฤกษ์"},3:{s:"วันหยุด"},5:{s:"OT",ot:1},7:{s:"OT",ot:1},10:{s:"วันหยุด"},13:{s:"OT",ot:1},17:{s:"วันหยุด"},21:{s:"OT",ot:1},24:{s:"วันหยุด"},31:{s:"วันหยุด"} }
-  }
-};
+const SEED_SCHEDULES = {};
 
 // รายการเดือนทั้งหมดในระบบ (ธ.ค. 2026 – ธ.ค. 2027)
 function listSystemMonthKeys() {
@@ -3166,9 +3126,7 @@ function buildDefaultSharedData() {
     monitor: buildDefaultMonitorData(),
     hrReminders: buildDefaultHrReminderSettings(),
     hrReminderAcks: {},
-    feedbacks: [
-      { emp: "ดุ๊ก (Senior BQC)", time: "14/12/2569 15:00", text: "ขอให้ทุกคนตรวจสอบจำนวนกำลังพลในแต่ละวันก่อนลงวันลาพักร้อน และแจ้งในกลุ่ม War Room กลุ่มเขียว (@พี่โก) ล่วงหน้า 15 วัน" }
-    ],
+    feedbacks: [],
     auditLogs: [`[${new Date().toLocaleString("th-TH")}] [System] เริ่มต้นฐานข้อมูลทีม BQC AURORA`]
   };
 }
@@ -3361,21 +3319,10 @@ async function initCloudDatabase() {
     if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
       await signInWithCustomToken(auth, __initial_auth_token);
     } else {
-      // ถ้า Firebase ปิด Anonymous sign-in (admin-restricted-operation) จะจำไว้ 24 ชม. ไม่ยิงซ้ำให้เกิด error 400 ทุกครั้งที่เปิดหน้า
-      let skipAnon = false;
       try {
-        const t = parseInt(localStorage.getItem("bqcAnonAuthDisabledAt") || "0", 10);
-        skipAnon = t && (Date.now() - t) < 24 * 60 * 60 * 1000;
-      } catch (e) {}
-      if (!skipAnon) {
-        try {
-          await signInAnonymously(auth);
-        } catch (authErr) {
-          if (authErr && authErr.code === "auth/admin-restricted-operation") {
-            try { localStorage.setItem("bqcAnonAuthDisabledAt", String(Date.now())); } catch (e) {}
-          }
-          console.warn("Anonymous auth skipped:", authErr.message);
-        }
+        await signInAnonymously(auth);
+      } catch (authErr) {
+        console.warn("Anonymous auth skipped:", authErr.message);
       }
     }
     cloudUser = auth.currentUser || { uid: "open-rule-client" };
@@ -5837,24 +5784,21 @@ function renderDashboard() {
 }
 
 // รายชื่อ/ตำแหน่งตามที่ผู้ใช้กำหนด (9 คน)
-const OT_WR_ROSTER = [
-  { id: "1190055", name: "วัฒนา สายมนต์ ", position: "Branch Quality Control Executive" },
-  { id: "1190067", name: "สิทธิศักดิ์ ชำนาญ", position: "Senior Branch Quality Control Executive" },
-  { id: "1220508", name: "ศุภนัฐ  อินทร์นวน", position: "Branch Quality Control Executive" },
-  { id: "1230319", name: "ณัฐวุฒิ ศิริธรรมาภิรมย์", position: "Branch Quality Control Executive" },
-  { id: "1250524", name: "อนุวัฒน์ คงแก้ว", position: "Branch Quality Control Executive" },
-  { id: "1250802", name: "มูฮัมหมัดอัยมัณ สีนำนุง", position: "Branch Quality Control Executive" },
-  { id: "1260493", name: "ศิขรินทร์ พัฒนาวิจารย์", position: "Branch Quality Control Executive" },
-  { id: "1260491", name: "มงคล คำวงษา", position: "Branch Quality Control Executive" },
-  { id: "1261114", name: "เฉลิมชัย เลิศปิยะกรชัย", position: "Branch Quality Control Executive" }
-];
+// ลำดับรหัสพนักงานในแบบฟอร์ม OT (ชื่อ/ตำแหน่งดึงจากข้อมูลในระบบหลังเข้าสู่ระบบ ไม่ฝังชื่อจริงในไฟล์)
+const OT_WR_ROSTER_IDS = ["1190055", "1190067", "1220508", "1230319", "1250524", "1250802", "1260493", "1260491", "1261114"];
+function otWrRoster() {
+  return OT_WR_ROSTER_IDS.map(id => {
+    const e = (state.employees || []).find(x => x && x.id === id);
+    return { id, name: e && e.name ? String(e.name).replace(/\s+/g, " ").trim() : id, position: (e && e.position) || "" };
+  });
+}
 // ความสูงแถวตามไฟล์ Excel (หน่วย pt) แถวข้อมูลลำดับ 1–10 = แถว 5–14
 const OT_WR_ROW_HEIGHTS = [59.25, 51, 50.25, 50.25, 51, 51, 51, 51, 51];
 
 // พนักงานนอกรายชื่อมาตรฐาน 9 คน (ตัดผู้ดูแลระบบ ผู้จัดการมอนิเตอร์ และบัญชีตัวอย่างออก)
 // จะถูกเพิ่มต่อท้ายตารางเฉพาะเมื่อมีข้อมูลทำงานจริงในเดือนนั้น (ดูเงื่อนไขในแต่ละฟอร์ม) • ฟอร์ม OT ตัดทุกคนที่ไม่มี OT ออก
 function otWrExtraEmployees() {
-  const inRoster = new Set(OT_WR_ROSTER.map(r => r.id));
+  const inRoster = new Set(otWrRoster().map(r => r.id));
   return (state.employees || [])
     .filter(e => e && e.id && !inRoster.has(e.id) && e.id !== "admin" && e.sysRole !== "Monitoring Manager" && !/demo/i.test(e.name || ""))
     .sort((a, b) => String(a.id).localeCompare(String(b.id)));
@@ -5907,7 +5851,7 @@ function otWrShiftHours(emp) {
 function buildMonthlyOtFormRows(mKey) {
   const daysCount = getDaysInMonth(mKey);
   const people = [
-    ...OT_WR_ROSTER,
+    ...otWrRoster(),
     ...otWrExtraEmployees().map(e => ({ id: e.id, name: String(e.name || e.id).replace(/\s+/g, " ").trim(), position: e.position || "", extra: true }))
   ];
   const rowsAll = people.map((r, idx) => {
@@ -6049,7 +5993,7 @@ function buildSatFormData(mKey) {
   const rows = [];
   if (hasData) {
     const satPeople = [
-      ...OT_WR_ROSTER,
+      ...otWrRoster(),
       ...otWrExtraEmployees().map(e => ({ id: e.id, name: String(e.name || e.id), extra: true }))
     ].sort((a, b) => a.id.localeCompare(b.id));
     satPeople.forEach(r => {
