@@ -3621,11 +3621,19 @@ async function secLogin(inputId, inputPass, remember) {
     if (a.locked) { showAccountLockedScreen({ id, nickname: a.nick || id, lockedAt: a.la || "" }); return; }
     let proof;
     try { proof = await secProof(id, inputPass); } catch (e) { return showToast(e.message, "error"); }
-    try { await secStartSession(id, proof, remember); }
-    catch (e) {
-      if (secIsDenied(e)) return wrong();
-      console.warn("Session:", e);
-      return showToast("เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง", "error");
+     if (!(await secLocalProofCheck(id, proof))) {
+      return wrong();
+    }
+
+    // สร้าง Session หลังตรวจสอบผ่านเท่านั้น
+    try {
+      await secStartSession(id, proof, remember);
+    } catch (e) {
+      console.error("Session creation failed:", e);
+      return showToast(
+        "เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง",
+        "error"
+      );
     }
     if (!(await secLocalProofCheck(id, proof))) { try { await deleteDoc(secSessRef()); } catch (e) {} return wrong(); }
     try {
