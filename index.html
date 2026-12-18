@@ -1349,7 +1349,7 @@
       <div id="dashSatFormSection" class="bg-white p-4 rounded-2xl border-2 border-slate-800 shadow-sm space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-300 pb-2 no-print">
           <div class="text-xs font-bold text-slate-700">
-            <span data-label-key="dashSatFormHeading">📝 แบบฟอร์มเบิกค่าใช้จ่ายพิเศษ (กรณีทำงานวันเสาร์) — วันที่ 1 ของเดือนปัจจุบัน / เบิกย้อนหลังเดือนก่อนหน้า</span>
+            <span data-label-key="dashSatFormHeading">📝 แบบฟอร์มเบิกค่าใช้จ่ายพิเศษ (กรณีทำงานวันเสาร์) — เดือนที่เลือก / วันที่จัดทำ = วันที่ 1 ของเดือนถัดไป</span>
           </div>
           <button onclick="printSatFormOnly()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold px-3.5 py-1.5 rounded-xl shadow-sm">
             🖨️ พิมพ์แบบฟอร์มเบิกค่าทำงานวันเสาร์
@@ -1363,7 +1363,7 @@
             <span class="text-[11px] font-semibold text-slate-500">เลือกเดือนที่เบิก</span>
             <select id="satClaimMonthSel" class="sat-sel" onchange="satClaimChanged()" aria-label="เลือกเดือนที่เบิก"></select>
             <select id="satClaimYearSel" class="sat-sel" onchange="satClaimChanged()" aria-label="เลือกปี พ.ศ."></select>
-            <button type="button" id="satClaimReset" class="hidden text-[11px] font-bold text-blue-600 hover:text-blue-800 px-1.5 py-1" onclick="satClaimReset()" title="กลับไปใช้เดือนก่อนหน้าของเดือนที่ดูอยู่">↺ ค่าเริ่มต้น</button>
+            <button type="button" id="satClaimReset" class="hidden text-[11px] font-bold text-blue-600 hover:text-blue-800 px-1.5 py-1" onclick="satClaimReset()" title="กลับไปใช้เดือนปัจจุบันที่ดูอยู่">↺ ค่าเริ่มต้น</button>
           </div>
         </div>
         <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5 no-print">
@@ -4873,7 +4873,7 @@ const LABEL_DEFAULTS = {
   dashLeaveTypeTitle: "สรุปวันลาและวันหยุดแยกตามประเภท (ประจำเดือนที่เลือก)",
   dashOtFormHeading: "📋 แบบฟอร์มสรุปการทำงานล่วงเวลา (OT) ประจำเดือน — ยึดตามฟอร์มมาตรฐาน OT War Room",
   otWrTitle: "สรุปค่าทำงานล่วงเวลา",
-  dashSatFormHeading: "📝 แบบฟอร์มเบิกค่าใช้จ่ายพิเศษ (กรณีทำงานวันเสาร์) — วันที่ 1 ของเดือนปัจจุบัน / เบิกย้อนหลังเดือนก่อนหน้า",
+  dashSatFormHeading: "📝 แบบฟอร์มเบิกค่าใช้จ่ายพิเศษ (กรณีทำงานวันเสาร์) — เดือนที่เลือก / วันที่จัดทำ = วันที่ 1 ของเดือนถัดไป",
   satSumTitle: "สรุปค่าทำงานวันเสาร์",
   satSumMonthLbl: "เดือนที่เบิก",
   satSumPeopleLbl: "จำนวนพนักงานที่ทำงานวันเสาร์",
@@ -5922,13 +5922,12 @@ function satFormPrevMonthKey(mKey) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 }
 
-// เดือนที่เบิก: ค่าเริ่มต้น = เดือนก่อนหน้าของเดือนที่ดูอยู่ (เหมือนเดิม) / ผู้ใช้เลือกเองได้จากตัวเลือกในส่วนสรุป
+// เดือนที่เบิก: ค่าเริ่มต้น = เดือนปัจจุบันที่ดูอยู่ / ผู้ใช้เลือกเดือน-ปีเองได้จากตัวเลือกในส่วนสรุป
 let satClaimOverride = null;   // "YYYY-MM" หรือ null
-function satClaimKey() { return satClaimOverride || satFormPrevMonthKey(state.currentMonth); }
-// เดือนของเอกสาร (วันที่ 1 ของเดือนถัดจากเดือนที่เบิก) — เมื่อใช้ค่าเริ่มต้นจะเท่ากับ state.currentMonth จึงใช้คีย์ข้อมูลที่ Admin แก้ไขไว้เดิมได้ต่อเนื่อง
+function satClaimKey() { return satClaimOverride || state.currentMonth; }
+// เดือนของเอกสาร = เดือนถัดจากเดือนที่เบิก (วันที่จัดทำ = วันที่ 1 ของเดือนนี้)
 function satDocMonthKey() {
-  if (!satClaimOverride) return state.currentMonth;
-  const [y, m] = satClaimOverride.split("-").map(Number);
+  const [y, m] = satClaimKey().split("-").map(Number);
   const d = new Date(y, m, 1);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 }
@@ -5949,7 +5948,7 @@ function satClaimChanged() {
   const y = parseInt(document.getElementById("satClaimYearSel").value, 10);
   if (!m || !y) return;
   const key = `${y}-${String(m).padStart(2, "0")}`;
-  satClaimOverride = (key === satFormPrevMonthKey(state.currentMonth)) ? null : key;
+  satClaimOverride = (key === state.currentMonth) ? null : key;
   renderSatExtraForm();
 }
 function satClaimReset() { satClaimOverride = null; renderSatExtraForm(); }
