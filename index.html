@@ -168,6 +168,34 @@
     .dash-crew-photo:has(> .pres-ddot.on) { background: #16a34a; }
     .dash-crew-photo:has(> .pres-ddot:not(.on)) { background: rgba(134,239,172,.38); }
     .dash-crew-photo .pres-ddot { width: 13px; height: 13px; border-width: 2px; left: 1px; bottom: 1px; box-shadow: 0 0 0 1.5px rgba(15,23,42,.9); }
+    /* ===== ปุ่มแชต + ข้อความลอย (Status Note) บนรูปโปรไฟล์ผู้มาปฏิบัติงาน ===== */
+    .dash-crew-row { position: relative; }
+    .crew-chat-btn { display: none; position: absolute; left: 17px; bottom: -3px; width: 17px; height: 17px; padding: 0; border-radius: 50%; border: 1.5px solid #34d399; background: #0f172a; color: #d1fae5; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 0 0 1.5px rgba(15,23,42,.9); z-index: 2; transition: transform .15s, background .15s; }
+    .crew-chat-btn::before { content: ""; position: absolute; inset: -7px; }
+    .crew-chat-btn svg { width: 10px; height: 10px; display: block; }
+    .crew-chat-btn:hover, .crew-chat-btn:focus-visible { transform: scale(1.12); background: #065f46; outline: none; }
+    .dash-crew-photo:has(> .pres-ddot.on) .crew-chat-btn { display: flex; }   /* แสดงเฉพาะตอนจุดสถานะเป็นสีเขียว (ออนไลน์) */
+    .crew-bubble { position: absolute; z-index: 6; box-sizing: border-box; width: max-content; padding: 6px 9px 7px; border-radius: 12px; background: #0f172a; color: #f8fafc; border: 1.5px solid #34d399; box-shadow: 0 8px 18px -6px rgba(0,0,0,.7); font-size: 12.5px; line-height: 1.4; font-weight: 500; text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; transition: opacity 1.1s ease; }
+    .crew-bubble:hover { z-index: 40 !important; }
+    .crew-bubble b { display: block; font-size: 11px; line-height: 1.3; color: #6ee7b7; font-weight: 800; margin-bottom: 1px; }
+    .crew-bubble::after { content: ""; position: absolute; left: var(--ax, 50%); bottom: -7px; width: 10px; height: 10px; margin-left: -5px; background: #0f172a; border-right: 1.5px solid #34d399; border-bottom: 1.5px solid #34d399; transform: rotate(45deg); }
+    .crew-bubble.crew-bubble-up::after { display: none; }
+    .crew-bubble.out { opacity: 0; }
+    .crew-bubble.fresh { animation: crewBubbleIn .28s cubic-bezier(.2,.9,.3,1.2) both; }
+    @keyframes crewBubbleIn { from { opacity: 0; transform: translateY(6px) scale(.85); } to { opacity: 1; transform: none; } }
+    .crew-pop { position: fixed; z-index: 9999; width: 264px; max-width: calc(100vw - 16px); box-sizing: border-box; padding: 10px; border-radius: 14px; background: #0f172a; color: #f1f5f9; border: 1px solid rgba(148,163,184,.35); box-shadow: 0 18px 40px -10px rgba(0,0,0,.75); }
+    .crew-pop-title { font-size: 12px; font-weight: 800; color: #e2e8f0; margin-bottom: 6px; }
+    .crew-pop textarea { width: 100%; box-sizing: border-box; resize: none; border-radius: 10px; border: 1px solid rgba(148,163,184,.4); background: #1e293b; color: #f8fafc; padding: 8px 10px; font-size: 14px; line-height: 1.4; font-family: inherit; }
+    .crew-pop textarea:focus { outline: 2px solid #34d399; outline-offset: 1px; }
+    .crew-pop-foot { display: flex; align-items: center; gap: 6px; margin-top: 7px; }
+    .crew-pop-count { font-size: 12px; font-weight: 700; color: #94a3b8; flex: 1; }
+    .crew-pop-count.max { color: #fbbf24; }
+    .crew-pop button { border: 0; border-radius: 9px; padding: 6px 11px; font-size: 12.5px; font-weight: 800; cursor: pointer; font-family: inherit; }
+    .crew-pop .cp-send { background: #10b981; color: #052e16; }
+    .crew-pop .cp-send:disabled { opacity: .4; cursor: not-allowed; }
+    .crew-pop .cp-cancel { background: #334155; color: #e2e8f0; }
+    .crew-pop .cp-del { background: transparent; color: #fda4af; padding: 6px 6px; }
+    @media (prefers-reduced-motion: reduce) { .crew-bubble.fresh { animation: none; } .crew-bubble { transition: none; } }
     .pres-legend { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; font-size: 10px; font-weight: 600; color: #94a3b8; }
     .pres-legend span { display: inline-flex; align-items: center; gap: 4px; }
     .pres-legend i { width: 7px; height: 7px; border-radius: 50%; background: #94a3b8; box-shadow: 0 0 0 1.5px #fff; }
@@ -1448,7 +1476,6 @@
         <span class="px-2.5 py-1 rounded-lg border st-sick">ลาป่วย</span>
         <span class="px-2.5 py-1 rounded-lg border st-personal">ลากิจ</span>
         <span class="px-2.5 py-1 rounded-lg border st-birthday">หยุดเดือนเกิด</span>
-        <span class="px-2.5 py-1 rounded-lg border st-no-ot">ไม่ทำ OT</span>
         <span class="px-2.5 py-1 rounded-lg border border-dashed border-amber-600 st-pending-leave">⏳ รออนุมัตการลา</span>
       </div>
 
@@ -4179,18 +4206,9 @@ function handleAdminApprovalDecision(mKey, empId, day, action) {
     showToast(`อนุมัติคำขอของ ${empLabel} วันที่ ${day} เรียบร้อยแล้ว`, "success");
   } else {
     const prevType = cell.s;
-    state.schedules[mKey][empId][day] = {
-      s: "ทำงาน",
-      ot: false,
-      otStart: "",
-      otEnd: "",
-      otHours: 0,
-      approval: "อนุมัติแล้ว",
-      handoverEmp: "",
-      note: `[ไม่อนุมัติคำขอ ${prevType}]`
-    };
+    revertCellBeforeRequest(mKey, empId, day);
     addLog(`Admin ไม่อนุมัติคำขอ (${prevType}) ของ ${empLabel} วันที่ ${day}/${mKey}`);
-    showToast(`ปฏิเสธคำขอของ ${empLabel} วันที่ ${day} และปรับเป็นทำงานแล้ว`, "info");
+    showToast(`ไม่อนุมัติคำขอของ ${empLabel} วันที่ ${day} และย้อนกลับเป็นสถานะก่อนขอแล้ว`, "info");
   }
 
   saveState();
@@ -4675,6 +4693,35 @@ function getCellData(monthKey, empId, day) {
   if (!state.schedules[monthKey]) state.schedules[monthKey] = {};
   if (!state.schedules[monthKey][empId]) state.schedules[monthKey][empId] = {};
   return state.schedules[monthKey][empId][day] || getDefaultCell(monthKey, day);
+}
+
+// เก็บสถานะ "ก่อนขอ" ไว้ในรายการที่รออนุมัติ เพื่อย้อนกลับเมื่อ Admin ไม่อนุมัติ
+function attachPrevRequestCell(newCell, oldCell) {
+  if (isApprovedStatus(newCell.approval)) return newCell;
+  if (oldCell && isPendingApprovalStatus(oldCell.approval)) {
+    if (oldCell.prev !== undefined) newCell.prev = oldCell.prev;
+  } else if (oldCell) {
+    const snap = Object.assign({}, oldCell);
+    delete snap.prev;
+    newCell.prev = snap;
+  } else {
+    newCell.prev = null;
+  }
+  return newCell;
+}
+
+// ย้อนช่องตารางกลับเป็นสถานะก่อนขอ (เช่น ทำงาน / ทำงาน(OT)); ไม่มีข้อมูลเดิม → ค่าเริ่มต้นของวันนั้น
+function revertCellBeforeRequest(mKey, empId, day) {
+  const cur = state.schedules[mKey][empId][day];
+  let restored;
+  if (cur && cur.prev) {
+    restored = Object.assign({}, cur.prev);
+  } else {
+    restored = Object.assign({}, getDefaultCell(mKey, day));
+  }
+  delete restored.prev;
+  restored.approval = "อนุมัติแล้ว";
+  state.schedules[mKey][empId][day] = restored;
 }
 
 // นับจำนวนวันเสาร์ในเดือนที่พนักงานมาทำงานจริง (สถานะ ทำงาน หรือ ทำงาน(OT))
@@ -5261,8 +5308,8 @@ function renderDashHero(ctx) {
   const crewTile = item => {
     const e = item.emp;
     return `
-      <div class="dash-crew-tile" title="${crewEsc(e.name)} (${crewEsc(e.nickname)})${e.position ? ` • ${crewEsc(e.position)}` : ""}${item.ot ? " • ทำ OT วันนี้" : ""}">
-        <div class="dash-crew-photo" style="--ring:#34d399">${e.photo ? `<img src="${crewEsc(e.photo)}" alt="${crewEsc(e.nickname)}" loading="lazy">` : `<span class="dash-crew-initial">${crewEsc((e.nickname || "?").charAt(0))}</span>`}${item.ot ? `<i class="dash-crew-ot">OT</i>` : ""}${presDashDot(e.id)}</div>
+      <div class="dash-crew-tile" data-crew-id="${crewEsc(e.id)}" title="${crewEsc(e.name)} (${crewEsc(e.nickname)})${e.position ? ` • ${crewEsc(e.position)}` : ""}${item.ot ? " • ทำ OT วันนี้" : ""}">
+        <div class="dash-crew-photo" style="--ring:#34d399">${e.photo ? `<img src="${crewEsc(e.photo)}" alt="${crewEsc(e.nickname)}" loading="lazy">` : `<span class="dash-crew-initial">${crewEsc((e.nickname || "?").charAt(0))}</span>`}${item.ot ? `<i class="dash-crew-ot">OT</i>` : ""}${presDashDot(e.id)}${crewChatBtn(e.id)}</div>
         <div class="dash-crew-nick">${crewEsc(e.nickname)}</div>
         <div class="dash-crew-first">${crewEsc(crewFirst(e))}</div>
       </div>`;
@@ -5362,6 +5409,7 @@ function renderDashHero(ctx) {
     }));
   }
   dashAnimateCounts(bodyEl, anim);
+  crewBubblesApply(true);   // วาดข้อความลอยของผู้ที่ส่งไว้ซ้ำหลังวาดแผงใหม่
 }
 
 function renderDashTimeline(ctx) {
@@ -6927,23 +6975,11 @@ function handleRequestDecision(empId, day, decision) {
       "ยืนยันการไม่อนุมัติคำขอ",
       `ต้องการไม่อนุมัติคำขอ "${c.s}" ของ ${empLabel} วันที่ ${day}/${THAI_MONTHS[mKey] || mKey} ใช่หรือไม่?`,
       () => {
-        c.approval = "ไม่อนุมัติ";
-        if (c.s === "OT") {
-          c.s = "ทำงาน";
-          c.ot = false;
-          c.otStart = "";
-          c.otEnd = "";
-          c.otHours = 0;
-        } else if (c.ot) {
-          c.ot = false;
-          c.otStart = "";
-          c.otEnd = "";
-          c.otHours = 0;
-        }
+        revertCellBeforeRequest(mKey, empId, day);
         addLog(`ไม่อนุมัติคำขอของ ${empLabel} วันที่ ${day}/${mKey}`);
         saveState();
         renderAll();
-        showToast(`บันทึกสถานะ "ไม่อนุมัติ" เรียบร้อยแล้ว`, "info");
+        showToast(`ไม่อนุมัติคำขอ และย้อนกลับเป็นสถานะก่อนขอแล้ว`, "info");
       }
     );
   }
@@ -7125,6 +7161,7 @@ function presRefreshUI() {
     el.classList.toggle("on", dashOn[id]);
     el.title = dashOn[id] ? "ออนไลน์" : "ออฟไลน์";
   });
+  crewBubblesApply();   // ผู้ที่ออฟไลน์ → ซ่อนข้อความลอยทันที
   if (!presIsViewer()) { presRenderPanel(); return; }
   const counts = {};
   document.querySelectorAll("[data-pres-av],[data-pres-chip]").forEach(el => {
@@ -7173,6 +7210,7 @@ async function presBeat() {
   } catch (e) { console.warn("Presence heartbeat:", e && e.message); }
 }
 function presRemove() {
+  if (presMine.uid) crewNoteDeleteRemote(presMine.uid);   // Logout / ปิดหน้า = ลบข้อความลอยของตัวเองทันที
   delete presData[presSid];
   try {
     if (db) setDoc(presRef(), { s: { [presSid]: deleteField() } }, { merge: true }).catch(() => {});
@@ -7223,6 +7261,7 @@ function presTick() {
   }
   if (uid && Date.now() - presMine.lastBeat >= PRES_BEAT_MS) presBeat();
   presWatch();
+  crewNotesWatch();
   if (uid && !presIsViewer()) {
     const dash = document.getElementById("view-dashboard");
     if (dash && !dash.classList.contains("hidden") && document.visibilityState === "visible") {
@@ -7244,6 +7283,253 @@ function presInit() {
   });
 }
 presInit();
+
+// ==================== ปุ่มแชต / ข้อความลอย (Status Note) บนรูปโปรไฟล์ผู้มาปฏิบัติงาน ====================
+// • ปุ่มแชตโผล่เฉพาะบนรูปของตัวเองเมื่อจุดสถานะเป็นสีเขียว (ออนไลน์) • พิมพ์ได้ไม่เกิน 20 คำ • ข้อความลอยอยู่ 30 วินาทีแล้วจางหาย (ส่งใหม่ = นับ 30 วินาทีใหม่)
+// • เก็บในเอกสารแยก wfm_shared/status_notes (ไม่แตะข้อมูลหลัก/presence) แล้วทุกคนฟังแบบเรียลไทม์ • ออฟไลน์/Logout = ซ่อนทันที
+var CREW_NOTE_TTL_MS = 30000, CREW_NOTE_MAX_WORDS = 20, CREW_NOTE_MAX_CHARS = 200;   // ใช้ var เพื่อกันเรียกก่อนประกาศ (TDZ)
+var crewNotes = {};   // { รหัสพนักงาน: { t: ข้อความ, at: เวลาส่ง(ms ตามเวลาเซิร์ฟเวอร์) } }
+var crewNotesUnsub = null, crewNotesUid = null, crewBubbleTimer = null, crewBubbleSig = "", crewBubbleRow = null, crewSeg = null, crewWarned = false;
+function crewNotesRef() { return doc(db, "artifacts", appId, "public", "data", "wfm_shared", "status_notes"); }
+function crewNotesLocalKey() { return `BQC_NOTES_${appId}`; }
+function crewNow() { return Date.now() + presOffset; }
+
+// นับ/ตัดคำ: ภาษาไทยไม่มีช่องว่างคั่นคำ จึงใช้ Intl.Segmenter (ถ้าเบราว์เซอร์ไม่รองรับ ใช้ช่องว่างแทน)
+function crewSegmenter() {
+  if (crewSeg === null) { try { crewSeg = new Intl.Segmenter("th", { granularity: "word" }); } catch (e) { crewSeg = false; } }
+  return crewSeg;
+}
+function crewWordCut(text, max) {   // → { count (ไม่เกิน max), text (ตัดส่วนเกินแล้ว), over }
+  const str = String(text ?? "");
+  const seg = crewSegmenter();
+  let count = 0;
+  if (seg) {
+    for (const part of seg.segment(str)) {
+      if (part.isWordLike) { count++; if (count > max) return { count: max, text: str.slice(0, part.index).replace(/\s+$/, ""), over: true }; }
+    }
+    return { count, text: str, over: false };
+  }
+  const re = /\S+/g; let m;
+  while ((m = re.exec(str))) { count++; if (count > max) return { count: max, text: str.slice(0, m.index).replace(/\s+$/, ""), over: true }; }
+  return { count, text: str, over: false };
+}
+function crewCleanNote(t) {
+  const one = String(t ?? "").replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, CREW_NOTE_MAX_CHARS);
+  return crewWordCut(one, CREW_NOTE_MAX_WORDS).text;
+}
+function crewNotesFromData(n) {
+  const out = {}, now = crewNow();
+  Object.entries(n || {}).forEach(([id, v]) => {
+    if (!v || typeof v.t !== "string") return;
+    const at = Math.min(presAt(v), now);
+    if (now - at >= CREW_NOTE_TTL_MS) return;
+    const t = crewCleanNote(v.t);   // ตรวจซ้ำฝั่งผู้รับ (ไม่เชื่อข้อมูลที่ส่งมา)
+    if (t) out[id] = { t, at };
+  });
+  return out;
+}
+function crewNotesOnSnap(snap) {
+  const d = snap.exists() ? (snap.data({ serverTimestamps: "estimate" }) || {}) : {};
+  crewNotes = crewNotesFromData(secClean(d.n || {}));
+  crewBubblesApply();
+}
+function crewNotesLocalGet() { try { return crewNotesFromData(secClean(JSON.parse(localStorage.getItem(crewNotesLocalKey()) || "{}").n || {})); } catch (e) { return {}; } }
+function crewNotesLocalPut(id, note) {
+  try {
+    const cur = JSON.parse(localStorage.getItem(crewNotesLocalKey()) || "{}").n || {};
+    if (note) cur[id] = { t: note.t, at: Date.now() }; else delete cur[id];
+    localStorage.setItem(crewNotesLocalKey(), JSON.stringify({ n: cur }));
+  } catch (e) {}
+}
+function crewNotesOnStorage(ev) { if (ev.key === crewNotesLocalKey()) { crewNotes = crewNotesLocalGet(); crewBubblesApply(); } }
+function crewNotesWatch() {   // ฟังข้อความเฉพาะตอนล็อกอินอยู่ (อ่านเฉพาะเมื่อมีคนส่งข้อความ จึงเบามาก)
+  const uid = state.currentUser ? state.currentUser.id : null;
+  if (crewNotesUnsub && crewNotesUid !== uid) { crewNotesUnsub(); crewNotesUnsub = null; crewNotes = {}; crewNotesUid = null; crewBubblesApply(); }
+  if (uid && !crewNotesUnsub) {
+    crewNotesUid = uid;
+    if (db) {
+      const un = onSnapshot(crewNotesRef(), crewNotesOnSnap, err => console.warn("Status notes listen:", err && err.message));
+      crewNotesUnsub = () => { try { un(); } catch (e) {} };
+    } else {
+      crewNotes = crewNotesLocalGet();
+      window.addEventListener("storage", crewNotesOnStorage);
+      crewNotesUnsub = () => window.removeEventListener("storage", crewNotesOnStorage);
+    }
+  }
+}
+async function crewNoteSend(text) {
+  const u = state.currentUser;
+  if (!u || !presDashOn(u.id)) return false;
+  const t = crewCleanNote(text);
+  if (!t) return false;
+  crewNotes[u.id] = { t, at: crewNow() };   // แสดงทันที (รีเซ็ตเวลานับ 30 วินาทีใหม่)
+  crewBubblesApply();
+  try {
+    if (db) await setDoc(crewNotesRef(), { n: { [u.id]: { t, nick: u.nickname || "", at: serverTimestamp() } } }, { merge: true });
+    else crewNotesLocalPut(u.id, { t });
+  } catch (e) {
+    console.warn("Status note send:", e && e.message);
+    if (!crewWarned) { crewWarned = true; showToast("ส่งข้อความไม่สำเร็จ — คนอื่นอาจยังไม่เห็น (ตรวจสอบสิทธิ์ Firestore ของเอกสาร wfm_shared/status_notes)", "error"); }
+  }
+  return true;
+}
+function crewNoteDeleteRemote(id) {
+  if (!id) return;
+  delete crewNotes[id];
+  try {
+    if (db) setDoc(crewNotesRef(), { n: { [id]: deleteField() } }, { merge: true }).catch(() => {});
+    else crewNotesLocalPut(id, null);
+  } catch (e) {}
+}
+
+// ---- ปุ่มแชตบนรูป (เฉพาะรูปของตัวเอง — จุดเขียวเป็นตัวควบคุมการแสดงผ่าน CSS) ----
+function crewChatBtn(id) {
+  if (!state.currentUser || state.currentUser.id !== id) return "";
+  return `<button type="button" class="crew-chat-btn" onclick="crewNoteOpen(event)" title="พิมพ์ข้อความลอยบนรูปของคุณ (ไม่เกิน 20 คำ)" aria-label="พิมพ์ข้อความสถานะ"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9.5L5 21v-4H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/></svg></button>`;
+}
+function crewNoteClose() {
+  const pop = document.getElementById("crewNotePop");
+  if (pop) pop.remove();
+  document.removeEventListener("pointerdown", crewNoteOutside, true);
+  document.removeEventListener("keydown", crewNoteKey, true);
+}
+function crewNoteOutside(ev) { const pop = document.getElementById("crewNotePop"); if (pop && !pop.contains(ev.target) && !(ev.target.closest && ev.target.closest(".crew-chat-btn"))) crewNoteClose(); }
+function crewNoteKey(ev) { if (ev.key === "Escape") crewNoteClose(); }
+function crewNoteOpen(ev) {
+  if (ev) { ev.stopPropagation(); ev.preventDefault(); }
+  const u = state.currentUser;
+  if (!u || !presDashOn(u.id)) { showToast("ต้องออนไลน์ (จุดสีเขียว) ก่อนจึงจะพิมพ์ข้อความได้", "info"); return; }
+  const wasOpen = !!document.getElementById("crewNotePop");
+  crewNoteClose();
+  if (wasOpen) return;
+  const btn = ev && ev.currentTarget;
+  const cur = crewNotes[u.id] && crewNow() - crewNotes[u.id].at < CREW_NOTE_TTL_MS ? crewNotes[u.id] : null;
+  const pop = document.createElement("div");
+  pop.id = "crewNotePop"; pop.className = "crew-pop"; pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", "ข้อความสถานะลอยบนรูปโปรไฟล์");
+  pop.innerHTML = `
+    <div class="crew-pop-title">💬 ข้อความลอยบนรูปของคุณ <span style="font-weight:600;color:#94a3b8">(หายใน 30 วินาที)</span></div>
+    <textarea rows="3" maxlength="${CREW_NOTE_MAX_CHARS}" placeholder="พิมพ์ได้ไม่เกิน ${CREW_NOTE_MAX_WORDS} คำ"></textarea>
+    <div class="crew-pop-foot">
+      <span class="crew-pop-count">0/${CREW_NOTE_MAX_WORDS} คำ</span>
+      ${cur ? '<button type="button" class="cp-del">ลบข้อความ</button>' : ""}
+      <button type="button" class="cp-cancel">ยกเลิก</button>
+      <button type="button" class="cp-send" disabled>ส่ง</button>
+    </div>`;
+  document.body.appendChild(pop);
+  const ta = pop.querySelector("textarea"), cnt = pop.querySelector(".crew-pop-count"), send = pop.querySelector(".cp-send");
+  let composing = false;
+  const fit = () => {
+    const r = crewWordCut(ta.value, CREW_NOTE_MAX_WORDS);
+    if (r.over) ta.value = r.text;   // เกิน 20 คำ → ตัดอัตโนมัติ
+    cnt.textContent = `${r.count}/${CREW_NOTE_MAX_WORDS} คำ`;
+    cnt.classList.toggle("max", r.count >= CREW_NOTE_MAX_WORDS);
+    send.disabled = r.count === 0;
+  };
+  const doSend = async () => { if (send.disabled) return; const ok = await crewNoteSend(ta.value); if (ok) crewNoteClose(); };
+  ta.addEventListener("compositionstart", () => { composing = true; });
+  ta.addEventListener("compositionend", () => { composing = false; fit(); });
+  ta.addEventListener("input", () => { if (!composing) fit(); });
+  ta.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); doSend(); } });
+  send.addEventListener("click", doSend);
+  pop.querySelector(".cp-cancel").addEventListener("click", crewNoteClose);
+  const del = pop.querySelector(".cp-del");
+  if (del) del.addEventListener("click", () => { crewNoteDeleteRemote(u.id); crewBubblesApply(); crewNoteClose(); });
+  // วางตำแหน่งใกล้ปุ่ม (ไม่ล้นจอ)
+  const r = btn && btn.getBoundingClientRect ? btn.getBoundingClientRect() : { left: 20, bottom: 80, top: 60 };
+  const pw = pop.offsetWidth, ph = pop.offsetHeight;
+  let left = Math.max(8, Math.min(r.left - 16, window.innerWidth - pw - 8));
+  let top = r.bottom + 10;
+  if (top + ph > window.innerHeight - 8) top = Math.max(8, r.top - ph - 10);
+  pop.style.left = left + "px"; pop.style.top = top + "px";
+  document.addEventListener("pointerdown", crewNoteOutside, true);
+  document.addEventListener("keydown", crewNoteKey, true);
+  ta.focus();
+}
+
+// ---- วาดกล่องข้อความ: จัดตำแหน่งไม่ให้ซ้อนทับ ----
+// แต่ละแถวของรูปโปรไฟล์จะถูกเว้นระยะด้านบนเท่าความสูงของกล่องที่ลอยอยู่ • กล่องในแถวเดียวกันที่จะชนกันจะถูกวางซ้อนเป็นชั้นขึ้นไป
+// กล่องที่ส่งล่าสุดอยู่ชั้นบนสุด และกล่องที่เมาส์ชี้จะถูกยกขึ้นบนสุดเสมอ
+function crewPlan(items, rowW) {
+  const groups = {};
+  items.forEach(it => { (groups[it.rowTop] = groups[it.rowTop] || []).push(it); });
+  const reserve = {};
+  Object.keys(groups).forEach(top => {
+    const list = groups[top], placed = [], levelH = [];
+    list.forEach(it => {
+      it.left = Math.max(0, Math.min(it.cx - it.w / 2, rowW - it.w));
+      let lv = 0;
+      while (placed.some(p => p.lv === lv && it.left < p.left + p.w + 6 && it.left + it.w + 6 > p.left)) lv++;
+      it.lv = lv; placed.push(it);
+      levelH[lv] = Math.max(levelH[lv] || 0, it.h);
+    });
+    const base = []; let acc = 0;
+    levelH.forEach((h, i) => { base[i] = acc; acc += h + 6; });
+    list.forEach(it => { it.base = base[it.lv]; });
+    reserve[top] = acc + 8;
+  });
+  return reserve;
+}
+function crewBubbleTimerSync(active) {
+  if (active && !crewBubbleTimer) crewBubbleTimer = setInterval(crewBubbleTick, 1000);
+  else if (!active && crewBubbleTimer) { clearInterval(crewBubbleTimer); crewBubbleTimer = null; }
+}
+function crewBubbleTick() {
+  const now = crewNow();
+  let expired = false;
+  document.querySelectorAll(".crew-bubble").forEach(el => {
+    const n = crewNotes[el.dataset.crewBubble];
+    const left = n ? CREW_NOTE_TTL_MS - (now - n.at) : 0;
+    if (left <= 0) expired = true; else el.classList.toggle("out", left < 1200);   // 1.2 วินาทีสุดท้าย → จางหาย
+  });
+  if (expired) crewBubblesApply();
+}
+function crewBubblesApply(force) {
+  if (!crewNotes) return;   // ยังโหลดโมดูลไม่ครบ
+  const row = document.querySelector(".dash-crew-row");
+  if (crewBubbleRow !== row) { crewBubbleRow = row; crewBubbleSig = ""; }   // แผงถูกวาดใหม่
+  if (!row || !row.offsetParent) { crewBubbleTimerSync(false); return; }
+  const now = crewNow();
+  const tiles = {};
+  row.querySelectorAll(".dash-crew-tile[data-crew-id]").forEach(t => { tiles[t.dataset.crewId] = t; });
+  const items = Object.entries(crewNotes)
+    .filter(([id, n]) => tiles[id] && now - n.at < CREW_NOTE_TTL_MS && presDashOn(id))   // ต้องออนไลน์เท่านั้น
+    .map(([id, n]) => ({ id, t: n.t, at: n.at }))
+    .sort((a, b) => a.at - b.at);
+  const sig = items.map(i => `${i.id}:${i.at}:${i.t}`).join("|") + "@" + row.clientWidth + "#" + Object.keys(tiles).join(",");
+  if (!force && sig === crewBubbleSig) { crewBubbleTimerSync(items.length > 0); return; }
+  crewBubbleSig = sig;
+  row.querySelectorAll(".crew-bubble").forEach(b => b.remove());
+  Object.values(tiles).forEach(t => { t.style.marginTop = ""; });
+  crewBubbleTimerSync(items.length > 0);
+  if (!items.length) return;
+
+  const rowW = row.clientWidth, maxW = Math.max(96, Math.min(150, rowW));
+  const tileTops = Object.values(tiles).map(t => ({ t, top: t.offsetTop }));
+  items.forEach(it => {   // 1) สร้างกล่อง (ซ่อนไว้ก่อน) แล้ววัดขนาด
+    const tile = tiles[it.id];
+    const el = document.createElement("div");
+    el.className = "crew-bubble"; el.dataset.crewBubble = it.id; el.style.maxWidth = maxW + "px"; el.style.visibility = "hidden";
+    const nick = tile.querySelector(".dash-crew-nick");
+    const b = document.createElement("b"); b.textContent = nick ? nick.textContent : "";
+    el.appendChild(b); el.appendChild(document.createTextNode(it.t));   // textContent ล้วน ไม่ใช้ innerHTML (กัน XSS)
+    row.appendChild(el);
+    Object.assign(it, { el, tile, w: el.offsetWidth, h: el.offsetHeight, rowTop: tile.offsetTop, cx: tile.offsetLeft + tile.offsetWidth / 2 });
+  });
+  const reserve = crewPlan(items, rowW);   // 2) คำนวณตำแหน่ง/ชั้น และพื้นที่ที่ต้องเว้นเหนือแต่ละแถว
+  tileTops.forEach(({ t, top }) => { if (reserve[top]) t.style.marginTop = reserve[top] + "px"; });
+  items.forEach((it, i) => {   // 3) วางกล่องหลังแถวขยับแล้ว
+    const bottomEdge = it.tile.offsetTop - 8 - it.base;
+    it.el.style.left = it.left + "px";
+    it.el.style.top = (bottomEdge - it.h) + "px";
+    it.el.style.zIndex = String(6 + i);   // ส่งล่าสุดอยู่บนสุด
+    it.el.style.setProperty("--ax", Math.max(14, Math.min(it.cx - it.left, it.w - 14)) + "px");
+    if (it.lv > 0) it.el.classList.add("crew-bubble-up");
+    if (now - it.at < 1500) it.el.classList.add("fresh");
+    it.el.style.visibility = "";
+  });
+}
+var crewResizeT = null;
+window.addEventListener("resize", () => { clearTimeout(crewResizeT); crewResizeT = setTimeout(() => crewBubblesApply(), 150); });
 
 // ==================== 8. ระบบจัดการตารางการมอนิเตอร์ (Monitor Schedule Management) ====================
 // หลักการ: Weighted Workload (ถ่วงน้ำหนักตามจำนวนสาขา) + Rotation (หมุนเวียนเขต ห้ามซ้ำเขตเดิมภายใน 3 วัน)
@@ -10348,8 +10634,15 @@ function populateEmpAndDaySelects(empSelId, daySelId) {
   }
 }
 
-function populateHandoverSelect(selId, excludeEmpId = "") {
-  const activeEmps = sortEmployeesByTeam(state.employees.filter(e => e.active === "ปฏิบัติงาน" && e.sysRole !== "Monitoring Manager" && e.id !== excludeEmpId));
+const HANDOVER_OFF_STATUSES = ["วันหยุด", "หยุดนักขัตฤกษ์", "วันหยุดพิเศษ", "พักร้อน", "ลาป่วย", "ลากิจ", "หยุดเดือนเกิด"];
+
+function populateHandoverSelect(selId, excludeEmpId = "", day = null) {
+  const activeEmps = sortEmployeesByTeam(state.employees.filter(e => {
+    if (e.active !== "ปฏิบัติงาน" || e.sysRole === "Monitoring Manager" || e.id === excludeEmpId) return false;
+    // คนที่หยุด/ลาในวันนั้นไม่ต้องแสดงในรายชื่อผู้รับมอบงาน
+    if (day && HANDOVER_OFF_STATUSES.includes(getCellData(state.currentMonth, e.id, day).s)) return false;
+    return true;
+  }));
   const sel = document.getElementById(selId);
   if (sel) {
     sel.innerHTML = `<option value="">-- เลือกเพื่อนร่วมทีมที่รับมอบงานแทน --</option>` +
@@ -10468,7 +10761,7 @@ function openQuickModal() {
   }
   populateEmpAndDaySelects("qmEmp", "qmDay");
   const targetEmp = document.getElementById("qmEmp").value;
-  populateHandoverSelect("qmHandoverEmp", targetEmp);
+  populateHandoverSelect("qmHandoverEmp", targetEmp, parseInt(document.getElementById("qmDay").value) || null);
   document.getElementById("qmStatus").value = "ทำงาน";
   document.getElementById("qmAlsoOt").checked = false;
   document.getElementById("qmOtStart").value = "";
@@ -10485,7 +10778,7 @@ function openCellEditor(empId, day) {
     return showToast("คุณสามารถแก้ไขข้อมูลได้เฉพาะตารางของตนเองเท่านั้น", "warning");
   }
   populateEmpAndDaySelects("qmEmp", "qmDay");
-  populateHandoverSelect("qmHandoverEmp", empId);
+  populateHandoverSelect("qmHandoverEmp", empId, parseInt(day) || null);
   document.getElementById("qmEmp").value = empId;
   document.getElementById("qmDay").value = day;
   const c = getCellData(state.currentMonth, empId, day);
@@ -10505,7 +10798,7 @@ function onQmTargetChange() {
   const empId = document.getElementById("qmEmp").value;
   const day = parseInt(document.getElementById("qmDay").value);
   if (!empId || !day) return;
-  populateHandoverSelect("qmHandoverEmp", empId);
+  populateHandoverSelect("qmHandoverEmp", empId, day);
   const c = getCellData(state.currentMonth, empId, day);
   document.getElementById("qmStatus").value = c.s;
   document.getElementById("qmAlsoOt").checked = !!c.ot;
@@ -10570,7 +10863,7 @@ function saveQuickModal() {
       if (!state.schedules[state.currentMonth][empId]) state.schedules[state.currentMonth][empId] = {};
 
       const prevCell = state.schedules[state.currentMonth][empId][day];
-      state.schedules[state.currentMonth][empId][day] = {
+      state.schedules[state.currentMonth][empId][day] = attachPrevRequestCell({
         s: status,
         ot: isOt,
         otStart,
@@ -10580,7 +10873,7 @@ function saveQuickModal() {
         handoverEmp,
         note,
         requestedAt: isLeaveType ? ((prevCell && prevCell.s === status && prevCell.requestedAt) || todayIsoDate()) : ""
-      };
+      }, prevCell);
 
       addLog(`บันทึกตารางของ ${empLabel} วันที่ ${day} เป็น "${status}"${isOt ? " (+OT)" : ""} [${approval}]`);
       saveState();
@@ -10691,7 +10984,7 @@ function saveBulkLeave() {
         if (!state.schedules[state.currentMonth][id]) state.schedules[state.currentMonth][id] = {};
         for (let d = startD; d <= endD; d++) {
           const dayApproval = resolveLeaveApprovalStatus(state.currentMonth, d, type, selectedApproval);
-          state.schedules[state.currentMonth][id][d] = {
+          state.schedules[state.currentMonth][id][d] = attachPrevRequestCell({
             s: type,
             ot: false,
             otStart: "",
@@ -10701,7 +10994,7 @@ function saveBulkLeave() {
             handoverEmp,
             note,
             requestedAt: todayIsoDate()
-          };
+          }, state.schedules[state.currentMonth][id][d]);
         }
       });
 
@@ -10768,7 +11061,7 @@ function saveOtModal() {
       const existing = state.schedules[state.currentMonth][empId][day];
       const baseStatus = (existing && existing.s === "ทำงานวันนักขัตฤกษ์") ? "ทำงานวันนักขัตฤกษ์" : "OT";
 
-      state.schedules[state.currentMonth][empId][day] = {
+      state.schedules[state.currentMonth][empId][day] = attachPrevRequestCell({
         s: baseStatus,
         ot: true,
         otStart: start,
@@ -10777,7 +11070,7 @@ function saveOtModal() {
         approval,
         handoverEmp: existing?.handoverEmp || "",
         note: reason || (baseStatus === "ทำงานวันนักขัตฤกษ์" ? "ทำงานวันนักขัตฤกษ์ + OT" : `ทำงาน(OT) เลิก ${end} น.`)
-      };
+      }, existing);
 
       addLog(`บันทึก OT ให้ ${empLabel} วันที่ ${day} (${start}-${end} น., ${hrs} ชม.) [${approval}]`);
       saveState();
@@ -11843,6 +12136,9 @@ if (document.readyState === "loading") document.addEventListener("DOMContentLoad
 
 // Expose functions to global window for inline HTML handlers
 Object.assign(window, {
+  crewNoteOpen,
+  satClaimChanged,
+  satClaimReset,
   lhSelectWeek,
   lhSaveSettings,
   lhSpawnNow,
