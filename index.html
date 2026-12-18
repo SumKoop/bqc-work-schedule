@@ -4918,7 +4918,7 @@ function labelSpan(key) {
 }
 // ใส่ข้อความที่ Admin แก้ไขลงทุกหัวข้อ และแสดงปุ่ม ✏️ เฉพาะ Admin
 function applyCustomLabels() {
-  const admin = isAdmin();
+  const admin = false;   // ปิดปุ่ม ✏️ แก้ไขหัวข้อ: ไม่ให้ใครแก้ไขข้อความหัวข้อได้ (ข้อความที่เคยบันทึกไว้ยังแสดงตามเดิม)
   document.querySelectorAll("[data-label-key]").forEach(el => {
     const key = el.dataset.labelKey;
     const text = getLabel(key);
@@ -4940,7 +4940,7 @@ function applyCustomLabels() {
   });
 }
 function openLabelEditor(key) {
-  if (!isAdmin()) return showToast("เฉพาะ Admin เท่านั้นที่แก้ไขหัวข้อได้", "error");
+  return showToast("ปิดการแก้ไขข้อความหัวข้อแล้ว", "warning");
   if (!(key in LABEL_DEFAULTS)) return;
   labelEditKey = key;
   document.getElementById("labelEditDefault").textContent = LABEL_DEFAULTS[key];
@@ -4950,7 +4950,7 @@ function openLabelEditor(key) {
   setTimeout(() => { input.focus(); input.select(); }, 30);
 }
 function saveLabelEdit() {
-  if (!isAdmin() || !labelEditKey) return;
+  return;
   const val = document.getElementById("labelEditInput").value.replace(/\s+/g, " ").trim();
   if (!state.customLabels) state.customLabels = {};
   if (!val || val === LABEL_DEFAULTS[labelEditKey]) {
@@ -4966,7 +4966,7 @@ function saveLabelEdit() {
   labelEditKey = null;
 }
 function resetLabelEdit() {
-  if (!isAdmin() || !labelEditKey) return;
+  return;
   if (state.customLabels) delete state.customLabels[labelEditKey];
   addLog(`คืนค่าเริ่มต้นหัวข้อ "${LABEL_DEFAULTS[labelEditKey]}"`);
   saveState();
