@@ -3530,9 +3530,15 @@ async function secStartSession(id, proof, remember) {
 async function secLocalProofCheck(id, proof) {
   try {
     const c = await getDoc(secCredRef(id));
+
     if (!c.exists()) return false;
+
     return c.data().p === proof;
-  } catch (e) { return true; }   // อ่านไม่ได้ = Rules ใหม่ทำงานแล้ว และเซิร์ฟเวอร์ตรวจให้แล้ว
+
+  } catch (e) {
+    console.error("Credential verification failed:", e);
+    return false;
+  }
 }
 async function secDetect() {
   try {
