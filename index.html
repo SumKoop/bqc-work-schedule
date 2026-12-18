@@ -5765,6 +5765,15 @@ const OT_WR_ROSTER = [
 // ความสูงแถวตามไฟล์ Excel (หน่วย pt) แถวข้อมูลลำดับ 1–10 = แถว 5–14
 const OT_WR_ROW_HEIGHTS = [59.25, 51, 50.25, 50.25, 51, 51, 51, 51, 51];
 
+// พนักงานนอกรายชื่อมาตรฐาน 9 คน (ตัดผู้ดูแลระบบ ผู้จัดการมอนิเตอร์ และบัญชีตัวอย่างออก)
+// จะถูกเพิ่มต่อท้ายตารางเฉพาะเมื่อมีข้อมูลทำงานจริงในเดือนนั้น (ดูเงื่อนไขในแต่ละฟอร์ม) • ฟอร์ม OT ตัดทุกคนที่ไม่มี OT ออก
+function otWrExtraEmployees() {
+  const inRoster = new Set(OT_WR_ROSTER.map(r => r.id));
+  return (state.employees || [])
+    .filter(e => e && e.id && !inRoster.has(e.id) && e.id !== "admin" && e.sysRole !== "Monitoring Manager" && !/demo/i.test(e.name || ""))
+    .sort((a, b) => String(a.id).localeCompare(String(b.id)));
+}
+
 function otWrFmt(n) {
   return n ? String(Number(n.toFixed(2))) : "";
 }
@@ -5811,7 +5820,11 @@ function otWrShiftHours(emp) {
 
 function buildMonthlyOtFormRows(mKey) {
   const daysCount = getDaysInMonth(mKey);
-  return OT_WR_ROSTER.map((r, idx) => {
+  const people = [
+    ...OT_WR_ROSTER,
+    ...otWrExtraEmployees().map(e => ({ id: e.id, name: String(e.name || e.id).replace(/\s+/g, " ").trim(), position: e.position || "", extra: true }))
+  ];
+  const rowsAll = people.map((r, idx) => {
     const emp = state.employees.find(e => e.id === r.id);
     let ot1 = 0, ot15 = 0, ot3 = 0;
     const days1 = [], days15 = [], days3 = [];
@@ -5833,8 +5846,10 @@ function buildMonthlyOtFormRows(mKey) {
     if (days1.length) noteParts.push(`OT1 วันที่ ${days1.join(",")}`);
     if (days15.length) noteParts.push(`OT1.5 วันที่ ${days15.join(",")}`);
     if (days3.length) noteParts.push(`OT3 วันที่ ${days3.join(",")}`);
-    return { seq: idx + 1, id: r.id, name: r.name, position: r.position, ot1, ot15, ot3, note: noteParts.join("  ") };
+    return { seq: idx + 1, extra: !!r.extra, id: r.id, name: r.name, position: r.position, ot1, ot15, ot3, note: noteParts.join("  ") };
   });
+  // แสดงเฉพาะคนที่มี OT / ทำงานวันนักขัตฤกษ์จริงในเดือนนี้ (ทั้งรายชื่อมาตรฐานและคนนอกรายชื่อ) แล้วเรียงลำดับใหม่
+  return rowsAll.filter(r => r.ot1 || r.ot15 || r.ot3).map((r, i) => ({ ...r, seq: i + 1 }));
 }
 
 function renderDashboardOtSummaryForm() {
@@ -5853,7 +5868,7 @@ function renderDashboardOtSummaryForm() {
   const tbody = document.getElementById("dashOtFormTableBody");
   if (tbody) {
     tbody.innerHTML = rows.map((r, i) => `
-      <tr style="height:${OT_WR_ROW_HEIGHTS[i]}pt">
+      <tr style="height:${OT_WR_ROW_HEIGHTS[i] ?? 51}pt">
         ${fc("otwr-d", rk(r, "seq"), r.seq)}
         ${fc("otwr-d", rk(r, "id"), r.id)}
         ${fc("otwr-d", rk(r, "name"), r.name)}
@@ -5916,11 +5931,16 @@ function buildSatFormData(mKey) {
 
   const rows = [];
   if (hasData) {
-    [...OT_WR_ROSTER].sort((a, b) => a.id.localeCompare(b.id)).forEach(r => {
+    const satPeople = [
+      ...OT_WR_ROSTER,
+      ...otWrExtraEmployees().map(e => ({ id: e.id, name: String(e.name || e.id), extra: true }))
+    ].sort((a, b) => a.id.localeCompare(b.id));
+    satPeople.forEach(r => {
       const emp = state.employees.find(e => e.id === r.id);
       if (!emp) return;
       const worked = saturdays.filter(d => {
         const cell = prevData && prevData[emp.id] && prevData[emp.id][d];
+        if (r.extra && !(cell && cell.s)) return false;   // นอกรายชื่อมาตรฐาน: นับเฉพาะวันเสาร์ที่มีบันทึกสถานะจริง (ไม่ใช้ค่าเริ่มต้น)
         const st = cell && cell.s ? cell.s : getDefaultCell(prevKey, d).s;
         return SAT_FORM_WORK_STATUSES.includes(st);
       }).slice(0, maxSat);
