@@ -10,7 +10,24 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="format-detection" content="telephone=no">
   <!-- PWA / ปักหมุดแอปลงเดสก์ท็อป : ใช้ภาพทีมเป็นไอคอน/หน้าปกแอป -->
-  <link rel="manifest" href="manifest.webmanifest">
+  <!-- manifest สร้างในหน้าเอง (ไม่ต้องมีไฟล์ manifest.webmanifest แยก จึงไม่เกิด 404) -->
+  <script>
+    (function () {
+      try {
+        var ic = document.querySelector('link[rel="icon"]');
+        var m = {
+          name: "BQC AURORA", short_name: "BQC AURORA",
+          start_url: location.href.split("#")[0], scope: location.href.split("#")[0].replace(/[^\/]*$/, ""),
+          display: "standalone", background_color: "#0f172a", theme_color: "#0f172a",
+          icons: ic && ic.href ? [{ src: ic.href, sizes: "64x64", type: "image/png" }] : []
+        };
+        var l = document.createElement("link");
+        l.rel = "manifest";
+        l.href = URL.createObjectURL(new Blob([JSON.stringify(m)], { type: "application/manifest+json" }));
+        document.head.appendChild(l);
+      } catch (e) {}
+    })();
+  </script>
   <meta name="theme-color" content="#0f172a">
   <meta name="application-name" content="BQC AURORA">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3344,10 +3361,21 @@ async function initCloudDatabase() {
     if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
       await signInWithCustomToken(auth, __initial_auth_token);
     } else {
+      // ถ้า Firebase ปิด Anonymous sign-in (admin-restricted-operation) จะจำไว้ 24 ชม. ไม่ยิงซ้ำให้เกิด error 400 ทุกครั้งที่เปิดหน้า
+      let skipAnon = false;
       try {
-        await signInAnonymously(auth);
-      } catch (authErr) {
-        console.warn("Anonymous auth skipped:", authErr.message);
+        const t = parseInt(localStorage.getItem("bqcAnonAuthDisabledAt") || "0", 10);
+        skipAnon = t && (Date.now() - t) < 24 * 60 * 60 * 1000;
+      } catch (e) {}
+      if (!skipAnon) {
+        try {
+          await signInAnonymously(auth);
+        } catch (authErr) {
+          if (authErr && authErr.code === "auth/admin-restricted-operation") {
+            try { localStorage.setItem("bqcAnonAuthDisabledAt", String(Date.now())); } catch (e) {}
+          }
+          console.warn("Anonymous auth skipped:", authErr.message);
+        }
       }
     }
     cloudUser = auth.currentUser || { uid: "open-rule-client" };
