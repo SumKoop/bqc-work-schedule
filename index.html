@@ -9130,7 +9130,7 @@ function lhHideCharacter(mode, instant) {
   el.classList.add(mode === "caught" ? "lh-caught" : "lh-poof");
   setTimeout(() => el.remove(), 650);
 }
-// ---------- ระบบคลิก 3 ครั้งเพื่อจับเอโซร่า (ความเร็ว 1.2 → 1.4 → คลิกครั้งที่ 3 หยุดทันที) ----------
+// ---------- ระบบคลิก 3 ครั้งเพื่อจับเอโซร่า (ความเร็ว ×1.5 → ×1.7 ของความเร็วเดิม → คลิกครั้งที่ 3 หยุดทันที) ----------
 const LH_HIT_LINES = ["ช่วยด้วย! ฉันกำลังโดนจับ!", "ยังจับฉันไม่ได้หรอก! ลองอีกครั้งสิ!", "แล้วมาเจอกันใหม่นะ!"];
 function lhSay(s, text, final, who) {
   if (!s || !s.el) return;
@@ -9162,7 +9162,7 @@ function lhOnCharHit() {
   s.hitLockUntil = now + 380;
   s.escapeUntil = now + 900;
   s.hover = false; s.el.classList.remove("lh-hover");
-  s.mul = [1, 1.2, 1.4, 1.4][s.hits];
+  s.mul = [1, 1.5, 1.7, 1.7][s.hits];   // จับครั้งที่ 1 = ×1.5 (+50%) • ครั้งที่ 2 = ×1.7 (+70%) ของความเร็วฐานเดิม (ไม่ทบกัน)
   s.el.style.setProperty("--lh-step", `${(0.3 / s.mul).toFixed(3)}s`);
   s.el.dataset.hits = String(s.hits);
   s.el.classList.remove("lh-hit"); void s.el.offsetWidth; s.el.classList.add("lh-hit");
