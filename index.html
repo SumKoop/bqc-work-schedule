@@ -3061,8 +3061,8 @@ import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.g
 import { getFirestore, doc, getDoc, setDoc, onSnapshot, runTransaction, serverTimestamp, deleteField, deleteDoc, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
 // ==================== 0. EMBEDDED FIREBASE CONFIG ====================
-// Firebase App Check (reCAPTCHA v3): ใส่ Site Key ที่สร้างจาก Google reCAPTCHA แล้วระบบจะเปิดใช้เอง (ปล่อยว่าง = ไม่เปิด)
-const APP_CHECK_SITE_KEY = "";
+// Firebase App Check (reCAPTCHA Enterprise / Fraud Defense): ใส่ Site Key ของ reCAPTCHA Enterprise แล้วระบบจะเปิดใช้เอง (ปล่อยว่าง = ไม่เปิด)
+const APP_CHECK_SITE_KEY = "6Ld-20ouAAAAAOSCpa6PN5QkfWPpcrKfQZEOVqch";
 const EMBEDDED_FIREBASE_CONFIG = {
   apiKey: "AIzaSyBfMcJoYV-SOharBIjj0l88r-NipIWRX_A",
   authDomain: "bqc-aurora-wfm-916d3.firebaseapp.com",
@@ -3319,7 +3319,7 @@ async function initCloudDatabase() {
     if (APP_CHECK_SITE_KEY) {
       try {
         const ac = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app-check.js");
-        ac.initializeAppCheck(app, { provider: new ac.ReCaptchaV3Provider(APP_CHECK_SITE_KEY), isTokenAutoRefreshEnabled: true });
+        ac.initializeAppCheck(app, { provider: new ac.ReCaptchaEnterpriseProvider(APP_CHECK_SITE_KEY), isTokenAutoRefreshEnabled: true });
       } catch (acErr) { console.warn("App Check init:", acErr && acErr.message); }
     }
     auth = getAuth(app);
