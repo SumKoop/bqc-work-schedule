@@ -125,6 +125,9 @@
       background: #1d4ed8; transform: rotate(45deg); border-radius: 1px;
     }
     .dash-tl-col.is-today .dash-tl-day { box-shadow: inset 0 0 0 1.5px #2563eb; color: #2563eb; }
+    /* เสาร์-อาทิตย์: ตัวอักษรวัน/วันที่เป็นสีชมพูเข้ม */
+    .dash-tl-day.is-weekend, .dash-tl-dow.is-weekend { color: #be185d; font-weight: 800; }
+    .dash-tl-col.is-today .dash-tl-day.is-weekend { color: #be185d; }
     .dash-tl-col.is-today.is-active .dash-tl-day { color: #fff; }
     .dash-minline { z-index: 2; position: absolute; left: 0; right: 0; border-top: 2px dashed rgba(244,63,94,.7); pointer-events: none; }
     .dash-chip-day { transition: transform .15s ease, background-color .15s ease; }
@@ -5362,7 +5365,8 @@ function renderDashTimeline(ctx) {
   const cols = dayStats.map((s, i) => {
     const h = total ? Math.max(6, (s.working / total) * 100) : 6;
     const cls = s.working < minStaff ? "from-rose-600 to-rose-400" : s.working === minStaff ? "from-amber-500 to-amber-300" : "from-emerald-600 to-emerald-400";
-    const dayCls = (s.dow === 0 || s.dow === 6) ? "text-rose-500" : "";
+    const isWeekend = (s.dow === 0 || s.dow === 6);
+    const dayCls = isWeekend ? "is-weekend" : "";
     const isToday = s.d === realToday;
     return `
       <button type="button" class="dash-tl-col ${s.d === activeDay ? "is-active" : ""} ${isToday ? "is-today" : ""}" onclick="selectDashDay(${s.d})" title="${isToday ? "[วันนี้] " : ""}วันที่ ${s.d} (${DAY_NAMES_TH[s.dow]}) • มาทำงาน ${s.working}/${total} คน • OT ${s.ot} คน • ลา/หยุด ${s.off} คน">
@@ -5373,7 +5377,7 @@ function renderDashTimeline(ctx) {
           <div class="dash-tl-bar bg-gradient-to-t ${cls} ${anim ? "dash-bar-grow" : ""}" style="height:${h}%;--i:${i}"></div>
         </div>
         <div class="dash-tl-day ${dayCls}">${s.d}</div>
-        <div class="text-[9px] text-slate-400 -mt-1">${DAY_SHORT_TH[s.dow]}</div>
+        <div class="dash-tl-dow ${dayCls} text-[9px] text-slate-400 -mt-1">${DAY_SHORT_TH[s.dow]}</div>
       </button>`;
   }).join("");
 
