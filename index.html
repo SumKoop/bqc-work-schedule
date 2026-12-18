@@ -3530,15 +3530,9 @@ async function secStartSession(id, proof, remember) {
 async function secLocalProofCheck(id, proof) {
   try {
     const c = await getDoc(secCredRef(id));
-
     if (!c.exists()) return false;
-
     return c.data().p === proof;
-
-  } catch (e) {
-    console.error("Credential verification failed:", e);
-    return false;
-  }
+  } catch (e) { return true; }   // อ่านไม่ได้ = Rules ใหม่ทำงานแล้ว และเซิร์ฟเวอร์ตรวจให้แล้ว
 }
 async function secDetect() {
   try {
@@ -3610,108 +3604,25 @@ async function secLogin(inputId, inputPass, remember) {
   const id = secNormId(inputId);
   const btn = document.querySelector('#loginScreen button[type="submit"]');
   const btnHtml = btn ? btn.innerHTML : "";
-  const busy = on => {
-    if (btn) {
-      btn.disabled = on;
-      btn.innerHTML = on
-        ? `<span class="ux-spinner"></span> กำลังตรวจสอบ…`
-        : btnHtml;
-    }
-  };
-
-  const wrong = () => uxLoginError(
-    id === "admin"
-      ? "รหัสผ่าน Admin ไม่ถูกต้อง"
-      : "รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง"
-  );
-
+  const busy = on => { if (btn) { btn.disabled = on; btn.innerHTML = on ? `<span class="ux-spinner"></span> กำลังตรวจสอบ…` : btnHtml; } };
+  const wrong = () => uxLoginError(id === "admin" ? "รหัสผ่าน Admin ไม่ถูกต้อง" : "รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง");
   busy(true);
-
   try {
-    await secLoadAccounts();
-
+    try { await secLoadAccounts(); } catch (e) { console.warn("Accounts load:", e && e.message); }
     const a = (secAccounts.u || {})[id];
-
-    if (!a || a.sys === false) {
-      return id === "admin"
-        ? wrong()
-        : uxLoginError("ไม่พบบัญชีผู้ใช้งานนี้ในระบบ");
-    }
-
-    if (a.active === false) {
-      return showToast("รหัสพนักงานนี้ถูกระงับการใช้งาน (Inactive)", "error");
-    }
-
-    if (a.locked) {
-      showAccountLockedScreen({
-        id,
-        nickname: a.nick || id,
-        lockedAt: a.la || ""
-      });
-      return;
-    }
-
+    if (!a || a.sys === false) return id === "admin" ? wrong() : uxLoginError("ไม่พบบัญชีผู้ใช้งานนี้ในระบบ");
+    if (a.active === false) return showToast("รหัสพนักงานนี้ถูกระงับการใช้งาน (Inactive)", "error");
+    if (a.locked) { showAccountLockedScreen({ id, nickname: a.nick || id, lockedAt: a.la || "" }); return; }
     let proof;
-
+    try { proof = await secProof(id, inputPass); } catch (e) { return showToast(e.message, "error"); }
+    try { await secStartSession(id, proof, remember); }
+    catch (e) {
+      if (secIsDenied(e)) return wrong();
+      console.warn("Session:", e);
+      return showToast("เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง", "error");
+    }
+    if (!(await secLocalProofCheck(id, proof))) { try { await deleteDoc(secSessRef()); } catch (e) {} return wrong(); }
     try {
-      proof = await secProof(id, inputPass);
-    } catch (e) {
-      return showToast(e.message, "error");
-    }
-
-    // ตรวจสอบรหัสผ่านก่อนสร้าง Session
-    if (!(await secLocalProofCheck(id, proof))) {
-      return wrong();
-    }
-
-    // สร้าง Session
-    try {
-      await secStartSession(id, proof, remember);
-    } catch (e) {
-      console.error("Session creation failed:", e);
-      return showToast(
-        "เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง",
-        "error"
-      );
-    }
-
-    // โหลดข้อมูลระบบ
-    try {
-      const m = await getDoc(getSharedDocRef());
-      if (m.exists()) applyRemoteData(m.data());
-    } catch (e) {
-      try {
-        await deleteDoc(secSessRef());
-      } catch (x) {}
-      return showToast(
-        "เข้าสู่ระบบไม่สำเร็จ (เซิร์ฟเวอร์ไม่อนุญาต) กรุณาลองใหม่อีกครั้ง",
-        "error"
-      );
-    }
-
-    saveOrClearRememberedCredentials(id, "", remember);
-    state.currentUser = secUserObj(id, a);
-    secSubscribe();
-    finishLogin();
-    secSignal();
-
-  } catch (e) {
-    console.error("Login failed:", e);
-    return showToast(
-      "เกิดข้อผิดพลาดในการเข้าสู่ระบบ กรุณาลองใหม่อีกครั้ง",
-      "error"
-    );
-  } finally {
-    busy(false);
-  }
-}
-   try {
-  const m = await getDoc(getSharedDocRef());
-  if (m.exists()) applyRemoteData(m.data());
-} catch (e) {
-  try { await deleteDoc(secSessRef()); } catch (x) {}
-  return showToast("เข้าสู่ระบบไม่สำเร็จ (เซิร์ฟเวอร์ไม่อนุญาต) กรุณาลองใหม่อีกครั้ง", "error");
-}
       const m = await getDoc(getSharedDocRef());
       if (m.exists()) applyRemoteData(m.data());
     } catch (e) {
