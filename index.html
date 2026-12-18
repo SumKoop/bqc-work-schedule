@@ -399,6 +399,8 @@
     .label-edit-btn:hover, .label-edit-btn:focus-visible { opacity: 1; background: #fef3c7; border-color: #f59e0b; }
     @media print { .label-edit-btn { display: none !important; } }
     [data-fe-key].fe-editable { cursor: pointer; }
+    .sat-sel { border: 1px solid #cbd5e1; border-radius: 10px; padding: 4px 8px; font-size: 12px; font-weight: 700; color: #1e293b; background: #fff; max-width: 100%; }
+    .sat-sel:focus { outline: 2px solid #93c5fd; outline-offset: 1px; }
     [data-fe-key].fe-editable:hover { outline: 2px dashed #f97316; outline-offset: -2px; }
     @media print { [data-fe-key].fe-editable:hover { outline: none !important; } }
     @media (prefers-reduced-motion: reduce) { .dash-hero-logo img { animation: none !important; } }
@@ -1355,7 +1357,15 @@
         </div>
 
         <!-- สรุปค่าทำงานวันเสาร์ -->
-        <div class="text-xs font-bold text-slate-700 no-print"><span data-label-key="satSumTitle">สรุปค่าทำงานวันเสาร์</span></div>
+        <div class="flex flex-wrap items-center justify-between gap-2 no-print">
+          <div class="text-xs font-bold text-slate-700"><span data-label-key="satSumTitle">สรุปค่าทำงานวันเสาร์</span></div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] font-semibold text-slate-500">เลือกเดือนที่เบิก</span>
+            <select id="satClaimMonthSel" class="sat-sel" onchange="satClaimChanged()" aria-label="เลือกเดือนที่เบิก"></select>
+            <select id="satClaimYearSel" class="sat-sel" onchange="satClaimChanged()" aria-label="เลือกปี พ.ศ."></select>
+            <button type="button" id="satClaimReset" class="hidden text-[11px] font-bold text-blue-600 hover:text-blue-800 px-1.5 py-1" onclick="satClaimReset()" title="กลับไปใช้เดือนก่อนหน้าของเดือนที่ดูอยู่">↺ ค่าเริ่มต้น</button>
+          </div>
+        </div>
         <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5 no-print">
           <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
             <div class="text-[11px] text-slate-500 font-semibold"><span data-label-key="satSumMonthLbl">เดือนที่เบิก</span></div>
@@ -5912,6 +5922,38 @@ function satFormPrevMonthKey(mKey) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 }
 
+// เดือนที่เบิก: ค่าเริ่มต้น = เดือนก่อนหน้าของเดือนที่ดูอยู่ (เหมือนเดิม) / ผู้ใช้เลือกเองได้จากตัวเลือกในส่วนสรุป
+let satClaimOverride = null;   // "YYYY-MM" หรือ null
+function satClaimKey() { return satClaimOverride || satFormPrevMonthKey(state.currentMonth); }
+// เดือนของเอกสาร (วันที่ 1 ของเดือนถัดจากเดือนที่เบิก) — เมื่อใช้ค่าเริ่มต้นจะเท่ากับ state.currentMonth จึงใช้คีย์ข้อมูลที่ Admin แก้ไขไว้เดิมได้ต่อเนื่อง
+function satDocMonthKey() {
+  if (!satClaimOverride) return state.currentMonth;
+  const [y, m] = satClaimOverride.split("-").map(Number);
+  const d = new Date(y, m, 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+}
+function satSyncClaimSelectors(claimKey) {
+  const msel = document.getElementById("satClaimMonthSel"), ysel = document.getElementById("satClaimYearSel");
+  if (!msel || !ysel) return;
+  const [cy, cm] = claimKey.split("-").map(Number);
+  const years = new Set([cy, new Date().getFullYear(), new Date().getFullYear() + 1]);
+  Object.keys(state.schedules || {}).forEach(k => { const y = parseInt(k, 10); if (y > 2000 && y < 2200) years.add(y); });
+  const yl = [...years].sort((a, b) => a - b);
+  msel.innerHTML = SAT_FORM_MONTHS_TH.map((n, i) => `<option value="${i + 1}"${i + 1 === cm ? " selected" : ""}>${n}</option>`).join("");
+  ysel.innerHTML = yl.map(y => `<option value="${y}"${y === cy ? " selected" : ""}>${y + 543}</option>`).join("");
+  const rb = document.getElementById("satClaimReset");
+  if (rb) rb.classList.toggle("hidden", !satClaimOverride);
+}
+function satClaimChanged() {
+  const m = parseInt(document.getElementById("satClaimMonthSel").value, 10);
+  const y = parseInt(document.getElementById("satClaimYearSel").value, 10);
+  if (!m || !y) return;
+  const key = `${y}-${String(m).padStart(2, "0")}`;
+  satClaimOverride = (key === satFormPrevMonthKey(state.currentMonth)) ? null : key;
+  renderSatExtraForm();
+}
+function satClaimReset() { satClaimOverride = null; renderSatExtraForm(); }
+
 function satFormMoney(n) {
   return n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
@@ -5961,10 +6003,10 @@ function buildSatFormData(mKey) {
 function renderSatExtraForm() {
   const headEl = document.getElementById("satFormHead");
   if (!headEl) return;
-  const data = buildSatFormData(state.currentMonth);
+  const mKey = satDocMonthKey();
+  const data = buildSatFormData(mKey);
   const n = data.saturdays.length;
-
-  const mKey = state.currentMonth;
+  satSyncClaimSelectors(data.prevKey);
   const sk = (r, f) => `satf:${mKey}:${r.id}:${f}`;
   // จำนวนวัน/จำนวนเงิน/ยอดรวม คำนวณจากค่าที่แสดงจริงในฟอร์ม (รวมค่าที่ Admin แก้ไข)
   const effRows = data.rows.map(r => {
@@ -5973,8 +6015,12 @@ function renderSatExtraForm() {
     const count = feNum(sk(r, "count"), countDef);
     const amountDef = (count * SAT_FORM_RATE).toLocaleString("en-US");
     const amount = feNum(sk(r, "amount"), amountDef);
-    return { r, countDef, count, amountDef, amount };
+    return { r, countDef, count, amountDef, amount, ticks: checks.filter(c => c.trim() !== "").length };
   });
+  // สรุปค่าทำงานวันเสาร์: คำนวณจากช่องที่ติ๊กถูก (✓) ของเดือนที่เลือกเท่านั้น — เพิ่ม/ลบ ✓ แล้วยอดเปลี่ยนตามอัตโนมัติ
+  const tickPeople = effRows.filter(x => x.ticks > 0).length;     // พนักงานที่ติ๊กอย่างน้อย 1 วัน นับ 1 คน
+  const tickDays = effRows.reduce((s, x) => s + x.ticks, 0);      // จำนวนช่องที่ติ๊กทั้งหมด
+  const tickAmount = tickDays * SAT_FORM_RATE;
   const totalDaysDef = String(effRows.reduce((s, x) => s + x.count, 0));
   const totalAmountDef = satFormMoney(effRows.reduce((s, x) => s + x.amount, 0));
   const totalDays = feNum(`satf:${mKey}:sum:days`, totalDaysDef);
@@ -5983,15 +6029,15 @@ function renderSatExtraForm() {
   feBind(document.getElementById("satFormDate"), `satf:${mKey}:date`, `วันที่ ${data.formDate}`);
   feBind(document.getElementById("satFormMonth"), `satf:${mKey}:month`, `เดือน ${data.monthText}`);
   feBind(document.getElementById("satSumMonth"), `satsum:${mKey}:month`, data.monthText);
-  feBind(document.getElementById("satSumPeople"), `satsum:${mKey}:people`, `${data.rows.length} คน`);
-  feBind(document.getElementById("satSumDays"), `satsum:${mKey}:days`, `${totalDays} วัน`);
-  feBind(document.getElementById("satSumAmount"), `satsum:${mKey}:amount`, `${satFormMoney(totalAmount)} บาท`);
+  feBind(document.getElementById("satSumPeople"), `satsum:${mKey}:people`, `${tickPeople} คน`);
+  feBind(document.getElementById("satSumDays"), `satsum:${mKey}:days`, `${tickDays} วัน`);
+  feBind(document.getElementById("satSumAmount"), `satsum:${mKey}:amount`, `${satFormMoney(tickAmount)} บาท`);
 
   const notice = document.getElementById("satFormNotice");
   if (!data.hasData) {
     notice.classList.remove("hidden");
     notice.textContent = `⚠️ ยังไม่มีข้อมูลตารางทำงานของเดือน ${data.monthText} ในระบบ จึงยังไม่สามารถสรุปรายชื่อผู้ทำงานวันเสาร์ได้ (ลองเลือกเดือนถัดไปที่มีข้อมูลเดือนก่อนหน้า)`;
-  } else if (!data.rows.length) {
+  } else if (!tickPeople) {
     notice.classList.remove("hidden");
     notice.textContent = `ℹ️ เดือน ${data.monthText} ไม่มีพนักงานที่ทำงานวันเสาร์`;
   } else {
