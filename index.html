@@ -5765,7 +5765,7 @@ function renderDashboard() {
     dayStats, teamA: [todayTeamAWorking, teamAAll.length], teamB: [todayTeamBWorking, teamBAll.length],
     backup: [todayBackupWorking, teamBackupAll.length], workingList
   });
-  renderDashTimeline({ dayStats, total: activeEmps.length, minStaff: state.minStaffPerDay, activeDay, anim });
+  renderDashTimeline({ dayStats, total: activeEmps.length, minStaff: state.minStaffPerDay, activeDay, anim, mKey });
   applyCustomLabels();
   if (anim && !dashPrefersReduced()) {
     dashReplayIn(document.getElementById("dashHero"), 0);
