@@ -943,43 +943,45 @@
     .ann-custombox[hidden] { display: none; }
   </style>
   <style id="cam-notify-css">
-    /* ===== [CAM-NOTIFY] กล่องแจ้งเตือนขอดูกล้องย้อนหลัง ===== */
-    #camNotifyOverlay { position: fixed; inset: 0; z-index: 10000; display: none; align-items: center; justify-content: center; padding: 14px;
-      background: rgba(15,23,42,.78); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
-    #camNotifyOverlay.camn-open { display: flex; }
-    .camn-card { width: 100%; max-width: 460px; max-height: calc(100vh - 28px); overflow-y: auto; background: #fff; border-radius: 22px;
-      box-shadow: 0 30px 70px -18px rgba(0,0,0,.65); outline: none; animation: camnIn .28s cubic-bezier(.2,.9,.3,1.2) both; }
-    @keyframes camnIn { from { opacity: 0; transform: translateY(14px) scale(.96); } to { opacity: 1; transform: none; } }
-    .camn-head { position: relative; padding: 18px 20px 14px; color: #fff; border-radius: 22px 22px 0 0;
+    /* ===== [CAM-NOTIFY] กล่องแจ้งเตือนขอดูกล้องย้อนหลัง (มุมขวาล่าง • ไม่บล็อกหน้าจอ • ขนาด 75% ของเดิม: กว้าง 460→345px) ===== */
+    #camNotifyOverlay { position: fixed; right: 16px; bottom: 16px; z-index: 95; display: none; width: 345px; max-width: calc(100vw - 24px); }
+    #camNotifyOverlay.camn-open { display: block; }
+    .camn-card { display: flex; flex-direction: column; max-height: min(70vh, 480px); background: #fff; border-radius: 16px;
+      box-shadow: 0 18px 44px -14px rgba(0,0,0,.6); border: 1px solid #fecaca; outline: none; animation: camnIn .28s cubic-bezier(.2,.9,.3,1.2) both; }
+    @keyframes camnIn { from { opacity: 0; transform: translateY(10px) scale(.96); } to { opacity: 1; transform: none; } }
+    .camn-head { position: relative; flex: none; padding: 12px 15px 10px; color: #fff; border-radius: 16px 16px 0 0;
       background: linear-gradient(135deg, #dc2626, #b91c1c 60%, #991b1b); }
-    .camn-head h2 { margin: 0; font-size: 20px; font-weight: 800; line-height: 1.25; }
-    .camn-head p { margin: 4px 0 0; font-size: 13px; opacity: .92; }
-    .camn-queue { position: absolute; top: 14px; right: 16px; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 99px; background: rgba(255,255,255,.2); }
-    .camn-body { padding: 16px 20px 6px; display: grid; gap: 12px; }
-    .camn-info { border: 1px solid #e2e8f0; border-radius: 14px; background: #f8fafc; overflow: hidden; }
-    .camn-row { display: grid; grid-template-columns: 112px 1fr; gap: 8px; padding: 9px 12px; font-size: 13px; }
+    .camn-head h2 { margin: 0; font-size: 16px; font-weight: 800; line-height: 1.25; }
+    .camn-head p { margin: 3px 0 0; font-size: 11.5px; opacity: .92; }
+    .camn-queue { position: absolute; top: 10px; right: 12px; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 99px; background: rgba(255,255,255,.2); }
+    .camn-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 11px 15px 4px; display: grid; gap: 9px; align-content: start; }
+    .camn-info { border: 1px solid #e2e8f0; border-radius: 11px; background: #f8fafc; overflow: hidden; }
+    .camn-row { display: grid; grid-template-columns: 84px 1fr; gap: 6px; padding: 7px 9px; font-size: 12px; }
     .camn-row + .camn-row { border-top: 1px solid #e2e8f0; }
-    .camn-k { color: #64748b; font-weight: 600; font-size: 12px; }
-    .camn-k small { display: block; font-weight: 500; font-size: 10px; color: #94a3b8; }
-    .camn-v { color: #0f172a; font-weight: 700; word-break: break-word; white-space: pre-wrap; }
-    .camn-owner { border: 2px solid #f59e0b; border-radius: 16px; padding: 12px 14px; background: linear-gradient(180deg, #fffbeb, #fef3c7); text-align: center;
+    .camn-k { color: #64748b; font-weight: 600; font-size: 11px; }
+    .camn-v { color: #0f172a; font-weight: 700; overflow-wrap: anywhere; word-break: break-word; white-space: pre-wrap; }
+    .camn-req { border: 1px solid #fecaca; border-radius: 11px; background: #fff7f7; padding: 8px 10px; }
+    .camn-req .camn-k { color: #b91c1c; font-weight: 800; margin-bottom: 3px; }
+    .camn-req .camn-v { font-size: 12.5px; line-height: 1.5; font-weight: 600; }
+    .camn-owner { border: 2px solid #f59e0b; border-radius: 12px; padding: 8px 10px; background: linear-gradient(180deg, #fffbeb, #fef3c7); text-align: center;
       animation: camnGlow 1.8s ease-in-out infinite; }
-    @keyframes camnGlow { 0%,100% { box-shadow: 0 0 0 0 rgba(245,158,11,.45); } 50% { box-shadow: 0 0 0 7px rgba(245,158,11,0); } }
-    .camn-owner-lab { font-size: 11px; font-weight: 800; letter-spacing: .04em; color: #92400e; }
-    .camn-owner-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 8px; }
-    .camn-person { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 84px; }
-    .camn-av { width: 76px; height: 76px; border-radius: 50%; object-fit: cover; border: 3px solid #f59e0b; background: #fde68a; box-shadow: 0 6px 14px -6px rgba(0,0,0,.45);
-      display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 800; color: #92400e; }
-    .camn-name { font-size: 18px; font-weight: 800; color: #7c2d12; line-height: 1.2; }
-    .camn-zone { display: inline-block; font-family: ui-monospace, monospace; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 8px; background: #fff; border: 1px solid #fcd34d; color: #92400e; }
-    .camn-none { font-size: 13px; font-weight: 700; color: #b45309; padding: 6px 0; }
-    .camn-foot { padding: 6px 20px 20px; display: grid; gap: 8px; }
-    .camn-btn { width: 100%; padding: 13px 16px; border: 0; border-radius: 14px; font-size: 16px; font-weight: 800; cursor: pointer; color: #fff;
-      background: linear-gradient(135deg, #16a34a, #15803d); box-shadow: 0 10px 20px -10px rgba(22,163,74,.9); transition: transform .12s, filter .12s; }
+    @keyframes camnGlow { 0%,100% { box-shadow: 0 0 0 0 rgba(245,158,11,.45); } 50% { box-shadow: 0 0 0 5px rgba(245,158,11,0); } }
+    .camn-owner-lab { font-size: 10px; font-weight: 800; letter-spacing: .04em; color: #92400e; }
+    .camn-owner-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; margin-top: 5px; }
+    .camn-person { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 63px; }
+    .camn-av { width: 57px; height: 57px; border-radius: 50%; object-fit: cover; border: 2px solid #f59e0b; background: #fde68a; box-shadow: 0 5px 10px -5px rgba(0,0,0,.45);
+      display: flex; align-items: center; justify-content: center; font-size: 23px; font-weight: 800; color: #92400e; }
+    .camn-name { font-size: 15px; font-weight: 800; color: #7c2d12; line-height: 1.2; }
+    .camn-zone { display: inline-block; font-family: ui-monospace, monospace; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 7px; background: #fff; border: 1px solid #fcd34d; color: #92400e; }
+    .camn-none { font-size: 12px; font-weight: 700; color: #b45309; padding: 4px 0; }
+    .camn-foot { flex: none; padding: 6px 15px 13px; display: grid; gap: 6px; }
+    .camn-btn { width: 100%; padding: 10px 12px; border: 0; border-radius: 11px; font-size: 14px; font-weight: 800; cursor: pointer; color: #fff;
+      background: linear-gradient(135deg, #16a34a, #15803d); box-shadow: 0 8px 16px -8px rgba(22,163,74,.9); transition: transform .12s, filter .12s; }
     .camn-btn:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
     .camn-btn:focus-visible { outline: 3px solid #86efac; outline-offset: 2px; }
     .camn-btn:disabled { cursor: not-allowed; background: #cbd5e1; color: #64748b; box-shadow: none; }
-    .camn-wait { text-align: center; font-size: 12.5px; font-weight: 700; color: #b45309; }
+    .camn-wait { text-align: center; font-size: 11.5px; font-weight: 700; color: #b45309; }
+    @media (max-width: 640px) { #camNotifyOverlay { right: 10px; bottom: 10px; width: 345px; max-width: calc(100vw - 20px); } .camn-card { max-height: 42vh; } }
     @media (prefers-reduced-motion: reduce) { .camn-card, .camn-owner { animation: none !important; } }
     @media print { #camNotifyOverlay { display: none !important; } }
   </style>
@@ -12457,22 +12459,14 @@ function camEnsureDom() {
   let ov = document.getElementById("camNotifyOverlay");
   if (ov) return ov;
   ov = document.createElement("div");
-  ov.id = "camNotifyOverlay"; ov.className = "no-print";
-  ov.innerHTML = `<div class="camn-card" role="alertdialog" aria-modal="true" aria-labelledby="camnTitle" aria-describedby="camnSub" tabindex="-1">
+  ov.id = "camNotifyOverlay"; ov.className = "no-print";   // กล่องเล็กมุมขวาล่าง ไม่มี overlay เต็มจอ → คลิกส่วนอื่นของเว็บได้ตามปกติ
+  ov.innerHTML = `<div class="camn-card" role="alert" aria-live="assertive" aria-labelledby="camnTitle" aria-describedby="camnSub">
     <div class="camn-head"><h2 id="camnTitle">🚨 ประกาศแจ้งเตือน</h2><p id="camnSub">การขอตรวจสอบภาพจากกล้องวงจรปิดย้อนหลัง</p><span class="camn-queue" id="camnQueue" hidden></span></div>
-    <div class="camn-body"><div class="camn-info" id="camnInfo"></div><div class="camn-owner"><div class="camn-owner-lab">👤 ผู้รับผิดชอบ</div><div id="camnOwners"></div></div></div>
+    <div class="camn-body"><div class="camn-info" id="camnInfo"></div><div class="camn-owner"><div class="camn-owner-lab">👤 ผู้รับผิดชอบ</div><div id="camnOwners"></div></div><div class="camn-req" id="camnReq"></div></div>
     <div class="camn-foot"><button type="button" class="camn-btn" id="camnBtn">✅ รับเรื่องแล้ว</button><div class="camn-wait" id="camnWait" hidden>รอผู้รับผิดชอบกดรับเรื่อง</div></div></div>`;
   document.body.appendChild(ov);
   document.getElementById("camnBtn").addEventListener("click", camAck);
-  // ห้ามปิดด้วย Esc / คลิกนอกกรอบ (ไม่ผูก event คลิกที่ overlay) + ล็อกการ Tab ไว้ในกล่อง
-  document.addEventListener("keydown", e => {
-    if (!ov.classList.contains("camn-open")) return;
-    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); return; }
-    if (e.key === "Tab") {
-      const btn = document.getElementById("camnBtn"), card = ov.firstElementChild;
-      e.preventDefault(); (btn.disabled ? card : btn).focus();
-    }
-  }, true);
+  // ปิดกล่องได้ด้วยการกด "รับเรื่องแล้ว" เท่านั้น (ไม่มีปุ่มปิด / Esc / คลิกนอกกรอบ) และไม่ล็อกหน้าจอ
   return ov;
 }
 function camAvatar(p) {
@@ -12486,10 +12480,15 @@ function camShow(row, count) {
   camShownId = row.id;
   if (sig !== camSig) {
     camSig = sig;
-    document.getElementById("camnInfo").innerHTML = CAM_NOTIFY.showCols.map(ci => {
-      const lab = (camSheet && String(camSheet.header[ci] || "").trim()) || `คอลัมน์ ${camColName(ci)}`;
-      return `<div class="camn-row"><div class="camn-k">${escH(lab)}<small>คอลัมน์ ${camColName(ci)}</small></div><div class="camn-v">${escH(row.cells[ci]) || "-"}</div></div>`;
-    }).join("");
+    // ห้ามแสดงชื่อคอลัมน์ Excel: ใช้ชื่อหัวข้อภาษาไทยของระบบเอง (หัวตารางจากชีตใช้เฉพาะช่อง F และต้องไม่ใช่ชื่อคอลัมน์)
+    const hdrF = camSheet ? String(camSheet.header[5] || "").trim() : "";
+    const labF = hdrF && !/คอลัมน์|column|^[A-Za-z]$|^col\s*\d*$/i.test(hdrF) ? hdrF : "ข้อมูลเพิ่มเติม";
+    const cell = i => (row.cells[i] || "").trim() || "-";
+    document.getElementById("camnInfo").innerHTML =
+      `<div class="camn-row"><div class="camn-k">รหัสเขต/พื้นที่</div><div class="camn-v">${escH(cell(4))}</div></div>` +
+      `<div class="camn-row"><div class="camn-k">${escH(labF)}</div><div class="camn-v">${escH(cell(5))}</div></div>`;
+    // ช่อง "ขออนุญาตดูกล้อง" = ข้อมูลจากคอลัมน์ G เท่านั้น แสดงครบทุกตัวอักษร (ตัดบรรทัดอัตโนมัติ + เลื่อนดูในกล่อง) ไม่ตัดทอนและไม่ใช้คอลัมน์อื่นแทน
+    document.getElementById("camnReq").innerHTML = `<div class="camn-k">ขออนุญาตดูกล้อง</div><div class="camn-v">${escH(cell(6))}</div>`;
     document.getElementById("camnOwners").innerHTML = info.people.length
       ? `<div class="camn-owner-list">${info.people.map(p => `<div class="camn-person">${camAvatar(p)}<div class="camn-name">${escH(p.nick)}</div><span class="camn-zone">${escH(info.code)}</span></div>`).join("")}</div>`
       : `<div class="camn-none">ไม่พบผู้รับผิดชอบรหัส “${escH(info.code || "-")}” ในตารางมอนิเตอร์ของวันนี้<br>(Admin รับเรื่องแทนได้)</div>`;
@@ -12498,13 +12497,12 @@ function camShow(row, count) {
     document.getElementById("camnWait").hidden = info.canAck;
   }
   if (!ov.classList.contains("camn-open")) {
-    ov.classList.add("camn-open"); document.documentElement.style.overflow = "hidden";
-    const btn = document.getElementById("camnBtn"); (btn.disabled ? ov.firstElementChild : btn).focus();
+    ov.classList.add("camn-open");   // ไม่ย้าย focus / ไม่ล็อกการเลื่อนหน้า (Non-blocking)
   }
 }
 function camHide() {
   const ov = document.getElementById("camNotifyOverlay");
-  if (ov && ov.classList.contains("camn-open")) { ov.classList.remove("camn-open"); document.documentElement.style.overflow = ""; }
+  if (ov && ov.classList.contains("camn-open")) { ov.classList.remove("camn-open"); }
   camSig = ""; camShownId = null;
 }
 
