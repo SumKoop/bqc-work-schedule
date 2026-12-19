@@ -256,6 +256,32 @@
     .lh-stopped .lh-pose-run { opacity: 0; animation: none; }
     .lh-stopped .lh-pose-hover { opacity: 1; }
     .lh-stopped::before { display: none; }
+    /* ===== [AESORA-FLEE] พฤติกรรมหลบหนีตามจำนวนครั้งที่จับ: ครั้งที่ 1 = ขึ้นมอเตอร์ไซค์ • ครั้งที่ 2 = ลงรถ+มุดดิน ===== */
+    .lh-bike { position: absolute; left: -12%; bottom: -4px; width: 165%; pointer-events: auto; opacity: 0; }
+    .lh-bike svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .lh-bike-wheel { transform-box: fill-box; transform-origin: center; animation: lhWheel .22s linear infinite; }
+    @keyframes lhWheel { to { transform: rotate(360deg); } }
+    .lh-char.lh-bike-on .lh-bike { opacity: 1; }
+    .lh-char.lh-bike-on .lh-bike svg { animation: lhRide .28s ease-in-out infinite alternate; }
+    @keyframes lhRide { from { transform: translateY(0); } to { transform: translateY(-2px); } }
+    .lh-char.lh-bike-on .lh-pose { translate: 0 -42%; }
+    .lh-char.lh-bike-on.lh-run .lh-pose-run { animation: none; }
+    .lh-char.lh-mounting .lh-pose { animation: lhMount .65s cubic-bezier(.3,.7,.4,1) both; }
+    .lh-char.lh-mounting .lh-bike { animation: lhBikeIn .4s ease-out both; }
+    @keyframes lhMount { 0% { translate: -75% 0; rotate: 0deg; } 45% { translate: -30% -95%; rotate: -12deg; } 100% { translate: 0 -42%; rotate: 0deg; } }
+    @keyframes lhBikeIn { from { opacity: 0; translate: -45% 0; } to { opacity: 1; translate: 0 0; } }
+    .lh-char.lh-dismount .lh-pose { animation: lhDismount .6s ease-out both; }
+    @keyframes lhDismount { 0% { translate: 0 -42%; rotate: 0deg; } 50% { translate: -12% -95%; rotate: 14deg; } 100% { translate: 0 0; rotate: 0deg; } }
+    .lh-bike.lh-bike-leave { opacity: 1; animation: lhBikeLeave 1s ease-in forwards; }
+    @keyframes lhBikeLeave { from { translate: 0 0; opacity: 1; } to { translate: 280% 0; opacity: 0; } }
+    .lh-hole { position: absolute; left: 4%; right: 4%; bottom: -5px; height: 10px; border-radius: 50%; pointer-events: none; opacity: 0;
+      background: radial-gradient(closest-side, #2b1a0e 55%, #5b3a22 80%, transparent); }
+    .lh-sinking .lh-hole, .lh-emerging .lh-hole { opacity: 1; }
+    .lh-char.lh-sinking .lh-char-inner { animation: lhSink .45s ease-in forwards; }
+    @keyframes lhSink { 0% { translate: 0 0; scale: 1 1; opacity: 1; } 100% { translate: 0 60%; scale: 1 .3; opacity: 0; } }
+    .lh-char.lh-emerging .lh-char-inner { animation: lhEmerge .35s ease-out backwards; }
+    @keyframes lhEmerge { 0% { translate: 0 60%; scale: 1 .3; opacity: 0; } 100% { translate: 0 0; scale: 1 1; opacity: 1; } }
+    .lh-char.lh-under { visibility: hidden; pointer-events: none; }
     .lh-say { position: absolute; left: 50%; bottom: calc(100% + 12px); transform: translateX(calc(-50% + var(--lh-say-dx, 0px))) scale(.6); opacity: 0; pointer-events: none; white-space: normal; width: max-content; max-width: min(240px, 64vw); text-align: center;
       background: #fff; color: #9a3412; font-size: 12px; font-weight: 800; line-height: 1.25; padding: 6px 10px; border-radius: 12px; border: 2px solid #fb923c; box-shadow: 0 8px 18px -8px rgba(124,45,18,.55); transition: opacity .18s ease, transform .22s cubic-bezier(.3,1.6,.5,1); z-index: 2; }
     .lh-say::after { content: ""; position: absolute; left: calc(50% - var(--lh-say-dx, 0px)); top: 100%; transform: translateX(-50%); border: 7px solid transparent; border-top-color: #fb923c; }
@@ -958,6 +984,8 @@
     .camn-info { border: 1px solid #e2e8f0; border-radius: 11px; background: #f8fafc; overflow: hidden; }
     .camn-row { display: grid; grid-template-columns: 84px 1fr; gap: 6px; padding: 7px 9px; font-size: 12px; }
     .camn-row + .camn-row { border-top: 1px solid #e2e8f0; }
+    .camn-row .camn-v { font-size: 14.4px; }   /* +20% จาก 12px: รหัสเขต/พื้นที่ และชื่อเขต */
+    .camn-row, .camn-req, .camn-owner { min-width: 0; }
     .camn-k { color: #64748b; font-weight: 600; font-size: 11px; }
     .camn-v { color: #0f172a; font-weight: 700; overflow-wrap: anywhere; word-break: break-word; white-space: pre-wrap; }
     .camn-req { border: 1px solid #fecaca; border-radius: 11px; background: #fff7f7; padding: 8px 10px; }
@@ -967,12 +995,13 @@
       animation: camnGlow 1.8s ease-in-out infinite; }
     @keyframes camnGlow { 0%,100% { box-shadow: 0 0 0 0 rgba(245,158,11,.45); } 50% { box-shadow: 0 0 0 5px rgba(245,158,11,0); } }
     .camn-owner-lab { font-size: 10px; font-weight: 800; letter-spacing: .04em; color: #92400e; }
-    .camn-owner-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; margin-top: 5px; }
-    .camn-person { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 63px; }
-    .camn-av { width: 57px; height: 57px; border-radius: 50%; object-fit: cover; border: 2px solid #f59e0b; background: #fde68a; box-shadow: 0 5px 10px -5px rgba(0,0,0,.45);
-      display: flex; align-items: center; justify-content: center; font-size: 23px; font-weight: 800; color: #92400e; }
-    .camn-name { font-size: 15px; font-weight: 800; color: #7c2d12; line-height: 1.2; }
-    .camn-zone { display: inline-block; font-family: ui-monospace, monospace; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 7px; background: #fff; border: 1px solid #fcd34d; color: #92400e; }
+    .camn-owner-list { display: flex; flex-direction: column; gap: 7px; margin-top: 6px; }
+    .camn-person { display: flex; align-items: center; justify-content: center; gap: 12px; text-align: left; }
+    .camn-av { flex: none; width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 3px solid #f59e0b; background: #fde68a; box-shadow: 0 5px 10px -5px rgba(0,0,0,.45);
+      display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 800; color: #92400e; }
+    .camn-pinfo { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .camn-name { font-size: 20px; font-weight: 800; color: #7c2d12; line-height: 1.2; overflow-wrap: anywhere; }
+    .camn-zone { align-self: flex-start; font-family: ui-monospace, monospace; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 7px; background: #fff; border: 1px solid #fcd34d; color: #92400e; }
     .camn-none { font-size: 12px; font-weight: 700; color: #b45309; padding: 4px 0; }
     .camn-foot { flex: none; padding: 6px 15px 13px; display: grid; gap: 6px; }
     .camn-btn { width: 100%; padding: 10px 12px; border: 0; border-radius: 11px; font-size: 14px; font-weight: 800; cursor: pointer; color: #fff;
@@ -9506,7 +9535,8 @@ function lhShowCharacter(round) {
   lhCharState = {
     el, roundId: round.id, size, h, dir, speed: Math.max(70, Math.min(170, vw * 0.11)) * (0.85 + rnd * 0.4),
     x: dir === 1 ? -size : vw, y: 0, lane: 0, hover: false, last: performance.now(), hopT: 0, leaving: false,
-    hits: 0, mul: 1, stopped: false, hitLockUntil: 0, escapeUntil: 0, finalUntil: 0   // ระบบคลิก 3 ครั้ง (เริ่มใหม่ทุกรอบ)
+    hits: 0, mul: 1, stopped: false, hitLockUntil: 0, escapeUntil: 0, finalUntil: 0,   // ระบบคลิก 3 ครั้ง (เริ่มใหม่ทุกรอบ)
+    phase: "run", gen: 0, phaseTimer: 0, under: false, emerges: 0, holdUntil: 0, fleeDone: false   // [AESORA-FLEE] ขั้นพฤติกรรมหลบหนี (run → bike → dig) + ตัวจับเวลาเดียวต่อตัวละคร
   };
   lhPickLane();
   lhCharState.y = lhCharState.lane;
@@ -9526,14 +9556,15 @@ function lhCharLoop(t) {
   s.el.style.display = visible ? "" : "none";
   const r = lhCache.live && lhCache.live.round;
   if (!s.leaving && r && r.id === s.roundId && hrNow() > r.expireAt) s.leaving = true;   // หมดเวลา → วิ่งออกนอกจอ
+  if (s.leaving && s.phase === "dig" && !s.fleeDone) { s.fleeDone = true; lhFleeCancel(s); }   // [AESORA-FLEE] หมดเวลารอบ → เลิกมุดดิน โผล่มาวิ่งออกนอกจอตามระบบเดิม
   const slowOnHover = s.hover && performance.now() > s.escapeUntil;   // หลังโดนคลิก ไม่ชะลอช่วงหนี เพื่อให้เห็นความเร็วที่เพิ่มขึ้น
-  const sp = s.speed * (slowOnHover ? 0.3 : 1) * (s.leaving ? 1.8 : 1) * (s.mul || 1) * (s.stopped && !s.leaving ? 0 : 1);
+  const sp = s.speed * (slowOnHover ? 0.3 : 1) * (s.leaving ? 1.8 : 1) * (s.mul || 1) * (s.stopped && !s.leaving ? 0 : 1) * ((s.under || performance.now() < s.holdUntil) && !s.leaving ? 0 : 1);
   s.x += s.dir * sp * dt;
   s.hopT += dt;
   if (!s.leaving && ((s.dir > 0 && s.x > vw - s.size - 6) || (s.dir < 0 && s.x < 6))) { s.dir *= -1; lhPickLane(); }   // ชนขอบจอฝั่งที่กำลังวิ่งไป → กลับตัว
   if (s.leaving && (s.x > vw + s.size || s.x < -s.size * 2)) { lhHideCharacter("gone", true); return; }
   s.y += (s.lane - s.y) * Math.min(1, dt * 2.2);
-  const hop = (s.stopped && !s.leaving) ? 0 : Math.abs(Math.sin(s.hopT * (s.hover ? 9 : 5.5) * (s.mul || 1))) * (s.h || s.size) * (s.hover ? 0.12 : 0.06);
+  const hop = ((s.stopped || s.under || performance.now() < s.holdUntil) && !s.leaving) || s.phase === "bike" ? 0 : Math.abs(Math.sin(s.hopT * (s.hover ? 9 : 5.5) * (s.mul || 1))) * (s.h || s.size) * (s.hover ? 0.12 : 0.06);
   s.el.style.transform = `translate3d(${s.x.toFixed(1)}px, ${(s.y - hop).toFixed(1)}px, 0)`;
   s.el.querySelector(".lh-char-inner").style.transform = `scaleX(${s.dir})`;
   s.el.classList.toggle("lh-dir-left", s.dir < 0);
@@ -9549,6 +9580,7 @@ function lhHideCharacter(mode, instant) {
   const s = lhCharState;
   if (!s) return;
   if (mode === "escape" && !instant) { s.leaving = true; return; }
+  lhFleeClear(s);   // [AESORA-FLEE] หยุด Timer หลบหนีทั้งหมดเมื่อรอบจบ/ถูกยกเลิก
   cancelAnimationFrame(s.raf);
   lhCharState = null;
   const el = s.el;
@@ -9579,6 +9611,83 @@ function lhCatcherName() {
   const pick = [e && e.nickname, u.nickname, e && e.name, u.name, u.id].find(v => typeof v === "string" && v.trim());
   return pick ? pick.trim() : "";
 }
+// ---------- [AESORA-FLEE] พฤติกรรมหลบหนีตามจำนวนครั้งที่จับ ----------
+// ครั้งที่ 1: กระโดดขึ้นมอเตอร์ไซค์ แล้วขับหนีเร็วขึ้น • ครั้งที่ 2: กระโดดลงจากรถ → มุดดิน (หายตัว 2 วิ → โผล่ 3 วิ → วนซ้ำ ความเร็วเพิ่มทุกครั้งที่โผล่)
+// ครั้งที่ 3: ใช้ระบบเดิมทั้งหมด (หยุดทันที → ข้อความสุดท้าย → บันทึกการจับ/รางวัลตามเดิม) — ไม่แตะเงื่อนไขการจับ คะแนน หรือระบบจบรอบ
+const LH_BIKE_MOUNT_MS = 650, LH_DISMOUNT_MS = 600, LH_SINK_MS = 450, LH_UNDER_MS = 2000, LH_UP_MS = 3000;
+const LH_DIG_MUL0 = 2.15, LH_DIG_MUL_STEP = 0.3, LH_DIG_MUL_MAX = 4.2;   // ความเร็วขั้นที่ 2 เริ่ม ×2.15 (เดิม) แล้ว +0.3 ทุกครั้งที่โผล่ (เพดาน ×4.2 เพื่อให้ยังจับได้)
+const LH_BIKE_SVG = '<svg viewBox="0 0 120 70" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true">'
+  + '<g class="lh-bike-wheel"><circle cx="27" cy="52" r="14" fill="#1f2937"/><circle cx="27" cy="52" r="8" fill="#cbd5e1"/><path d="M27 44v16M19 52h16" stroke="#475569" stroke-width="2"/></g>'
+  + '<g class="lh-bike-wheel"><circle cx="96" cy="52" r="14" fill="#1f2937"/><circle cx="96" cy="52" r="8" fill="#cbd5e1"/><path d="M96 44v16M88 52h16" stroke="#475569" stroke-width="2"/></g>'
+  + '<path d="M27 52L48 31H72L96 52" fill="none" stroke="#991b1b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>'
+  + '<path d="M46 29h30l9 10H40z" fill="#ef4444"/><rect x="30" y="23" width="28" height="7" rx="3.5" fill="#111827"/>'
+  + '<path d="M85 41L92 21H103" fill="none" stroke="#374151" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'
+  + '<circle cx="107" cy="25" r="5" fill="#fde047" stroke="#f59e0b" stroke-width="1.5"/><rect x="8" y="42" width="22" height="5" rx="2.5" fill="#94a3b8"/></svg>';
+// Timer เดียวต่อตัวละคร: ตั้งใหม่ = ยกเลิกของเดิมก่อน + ตรวจรุ่น (gen) ว่ายังเป็นตัวเดิมและยังไม่ถูกยกเลิก → ไม่มี Timer/Animation ทำงานซ้ำหรือค้าง
+function lhFleeTimer(s, ms, fn) {
+  clearTimeout(s.phaseTimer);
+  const g = ++s.gen;
+  s.phaseTimer = setTimeout(() => { if (lhCharState === s && s.gen === g && !s.stopped) fn(); }, ms);
+}
+function lhFleeClear(s) { clearTimeout(s.phaseTimer); s.phaseTimer = 0; s.gen++; }
+function lhFleeCancel(s) {
+  lhFleeClear(s);
+  s.under = false; s.holdUntil = 0;
+  if (s.el) s.el.classList.remove("lh-under", "lh-sinking", "lh-emerging", "lh-dismount", "lh-mounting", "lh-bike-on");
+}
+function lhFleeBike(s) {   // ครั้งที่ 1
+  if (s.phase !== "run") return;
+  s.phase = "bike";
+  const inner = s.el.querySelector(".lh-char-inner");
+  if (inner && !inner.querySelector(".lh-bike")) { const b = document.createElement("span"); b.className = "lh-bike"; b.innerHTML = LH_BIKE_SVG; inner.appendChild(b); }
+  const now = performance.now();
+  s.el.classList.add("lh-bike-on", "lh-mounting");
+  s.holdUntil = now + LH_BIKE_MOUNT_MS;                 // ยืนรอจังหวะกระโดดขึ้นรถ แล้วขับหนี (ความเร็ว ×1.95 ตั้งโดยระบบเดิม)
+  s.hitLockUntil = now + LH_BIKE_MOUNT_MS + 150;
+  lhFleeTimer(s, LH_BIKE_MOUNT_MS, () => s.el.classList.remove("lh-mounting"));
+}
+function lhFleeDig(s) {    // ครั้งที่ 2
+  if (s.phase === "dig" || s.phase === "done") return;
+  s.phase = "dig";
+  const now = performance.now();
+  const bike = s.el.querySelector(".lh-bike");
+  s.el.classList.remove("lh-mounting", "lh-bike-on"); s.el.classList.add("lh-dismount");   // กระโดดลงจากรถ
+  if (bike) { bike.classList.add("lh-bike-leave"); setTimeout(() => bike.remove(), 1100); }   // รถวิ่งต่อไปเองแล้วจางหาย
+  s.holdUntil = now + LH_DISMOUNT_MS + LH_SINK_MS;
+  s.hitLockUntil = now + LH_DISMOUNT_MS + LH_SINK_MS + 100;
+  lhFleeTimer(s, LH_DISMOUNT_MS, () => lhFleeSink(s));
+}
+function lhFleeHole(s) {
+  if (!s.el.querySelector(".lh-hole")) { const h = document.createElement("span"); h.className = "lh-hole"; h.setAttribute("aria-hidden", "true"); s.el.appendChild(h); }
+}
+function lhFleeSink(s) {   // มุดลงดิน
+  lhFleeHole(s);
+  const now = performance.now();
+  s.el.classList.remove("lh-dismount", "lh-emerging"); s.el.classList.add("lh-sinking");
+  s.hover = false; s.el.classList.remove("lh-hover");
+  s.holdUntil = now + LH_SINK_MS; s.hitLockUntil = Math.max(s.hitLockUntil, now + LH_SINK_MS + 50);
+  lhFleeTimer(s, LH_SINK_MS, () => {
+    s.el.classList.remove("lh-sinking"); s.el.classList.add("lh-under"); s.under = true;   // หายตัว (ซ่อนและคลิกไม่ได้) 2 วินาที
+    lhFleeTimer(s, LH_UNDER_MS, () => lhFleeEmerge(s));
+  });
+}
+function lhFleeEmerge(s) { // โผล่ขึ้นมาแสดงตัว 3 วินาที (ความเร็วเพิ่มทุกครั้งที่โผล่) แล้วมุดอีก
+  s.emerges += 1;
+  s.mul = Math.min(LH_DIG_MUL_MAX, LH_DIG_MUL0 + LH_DIG_MUL_STEP * s.emerges);
+  s.el.style.setProperty("--lh-step", `${(0.3 / s.mul).toFixed(3)}s`);
+  const vw = window.innerWidth;
+  s.dir = Math.random() < 0.5 ? 1 : -1;
+  s.x = 6 + Math.random() * Math.max(1, vw - s.size - 12);
+  lhPickLane(); s.y = s.lane;
+  s.under = false; s.holdUntil = 0;
+  lhFleeHole(s);
+  s.el.classList.remove("lh-under"); s.el.classList.add("lh-emerging");
+  lhFleeTimer(s, LH_UP_MS - LH_SINK_MS, () => lhFleeSink(s));   // แสดงตัวรวม 3 วินาที (นับรวมแอนิเมชันมุดลง 0.45 วิ) แล้วหายตัวครบ 2 วินาที
+}
+function lhFleeStop(s) {   // ครั้งที่ 3: หยุดพฤติกรรมหลบหนีทั้งหมด แล้วปล่อยให้ระบบเดิมทำงานต่อ
+  s.phase = "done"; s.fleeDone = true;
+  lhFleeCancel(s);
+}
 function lhOnCharHit() {
   const s = lhCharState;
   if (!s) return;
@@ -9586,7 +9695,7 @@ function lhOnCharHit() {
   const r = lhCache.live && lhCache.live.round;
   if (!r || r.id !== s.roundId || r.caughtBy || s.leaving || lhCatching) return;
   const now = performance.now();
-  if (s.hits >= 3 || now < s.hitLockUntil) return;                     // ครบ 3 ครั้งแล้ว / กำลังเล่นแอนิเมชัน → ไม่นับซ้ำ
+  if (s.under || s.hits >= 3 || now < s.hitLockUntil) return;   // [AESORA-FLEE] ขณะอยู่ใต้ดินไม่นับ                     // ครบ 3 ครั้งแล้ว / กำลังเล่นแอนิเมชัน → ไม่นับซ้ำ
   s.hits += 1;
   s.hitLockUntil = now + 380;
   s.escapeUntil = now + 900;
@@ -9595,6 +9704,7 @@ function lhOnCharHit() {
   s.el.style.setProperty("--lh-step", `${(0.3 / s.mul).toFixed(3)}s`);
   s.el.dataset.hits = String(s.hits);
   s.el.classList.remove("lh-hit"); void s.el.offsetWidth; s.el.classList.add("lh-hit");
+  if (s.hits === 1) lhFleeBike(s); else if (s.hits === 2) lhFleeDig(s); else lhFleeStop(s);   // [AESORA-FLEE] 1 = ขึ้นมอเตอร์ไซค์ • 2 = ลงรถ+มุดดิน • 3 = หยุดหลบหนี ใช้ระบบเดิม
   if (s.hits < 3) { lhSay(s, LH_HIT_LINES[s.hits - 1], false); return; }
   // ครั้งที่ 3: หยุดวิ่งทันที → ท่ายืนนิ่ง → ข้อความสุดท้าย → บันทึกการจับตามระบบเดิม
   s.stopped = true;
@@ -12335,7 +12445,7 @@ const CAM_NOTIFY = {
   sheetName: "ขอดูกล้องย้อนหลัง",
   pollMs: 20000,                    // ความถี่ตรวจชีต (มิลลิวินาที) — แนะนำ 15000–30000
   zoneCol: 4,                       // คอลัมน์ E (นับจาก 0: A=0, B=1, ... E=4)
-  showCols: [4, 5, 6],              // คอลัมน์ E, F, G ที่แสดงในกล่อง
+  showCols: [4, 5, 7],              // คอลัมน์ E, F, H ที่แสดงในกล่อง (ใช้อ้างอิงเท่านั้น)
   ackUrl: "https://docs.google.com/spreadsheets/d/1EIGst5R87HUmFP-oidTGQIz5kXHmIcmHEW7fS7Of7fs/edit?resourcekey=&gid=2025154928#gid=2025154928"
 };
 let camSheet = null, camShared = { loaded: false, base: null, acks: {} }, camLocal = { base: null, acks: {} };
@@ -12373,8 +12483,8 @@ function camBuildSheet(grid) {
   const header = grid[0] || [], rows = []; let last = 1;
   for (let i = 1; i < grid.length; i++) {
     const cells = grid[i].map(v => String(v ?? "").trim());
-    if (!cells.slice(0, 7).some(Boolean)) continue;
-    rows.push({ no: i + 1, id: `r${i + 1}_${camHash(cells[0] || cells.slice(0, 7).join("|"))}`, cells });
+    if (!cells.slice(0, 8).some(Boolean)) continue;
+    rows.push({ no: i + 1, id: `r${i + 1}_${camHash(cells[0] || cells.slice(0, 8).join("|"))}`, cells });
     last = i + 1;
   }
   return { header, rows, last };
@@ -12487,10 +12597,10 @@ function camShow(row, count) {
     document.getElementById("camnInfo").innerHTML =
       `<div class="camn-row"><div class="camn-k">รหัสเขต/พื้นที่</div><div class="camn-v">${escH(cell(4))}</div></div>` +
       `<div class="camn-row"><div class="camn-k">${escH(labF)}</div><div class="camn-v">${escH(cell(5))}</div></div>`;
-    // ช่อง "ขออนุญาตดูกล้อง" = ข้อมูลจากคอลัมน์ G เท่านั้น แสดงครบทุกตัวอักษร (ตัดบรรทัดอัตโนมัติ + เลื่อนดูในกล่อง) ไม่ตัดทอนและไม่ใช้คอลัมน์อื่นแทน
-    document.getElementById("camnReq").innerHTML = `<div class="camn-k">ขออนุญาตดูกล้อง</div><div class="camn-v">${escH(cell(6))}</div>`;
+    // ช่อง "ขออนุญาตดูกล้อง" = ข้อมูลจากคอลัมน์ H (index 7) เท่านั้น แสดงครบทุกตัวอักษร (ตัดบรรทัดอัตโนมัติ + เลื่อนดูในกล่อง) ไม่ตัดทอนและไม่ใช้คอลัมน์อื่นแทน
+    document.getElementById("camnReq").innerHTML = `<div class="camn-k">ขออนุญาตดูกล้อง</div><div class="camn-v">${escH(cell(7))}</div>`;
     document.getElementById("camnOwners").innerHTML = info.people.length
-      ? `<div class="camn-owner-list">${info.people.map(p => `<div class="camn-person">${camAvatar(p)}<div class="camn-name">${escH(p.nick)}</div><span class="camn-zone">${escH(info.code)}</span></div>`).join("")}</div>`
+      ? `<div class="camn-owner-list">${info.people.map(p => `<div class="camn-person">${camAvatar(p)}<div class="camn-pinfo"><div class="camn-name">${escH(p.nick)}</div><span class="camn-zone">${escH(info.code)}</span></div></div>`).join("")}</div>`
       : `<div class="camn-none">ไม่พบผู้รับผิดชอบรหัส “${escH(info.code || "-")}” ในตารางมอนิเตอร์ของวันนี้<br>(Admin รับเรื่องแทนได้)</div>`;
     const q = document.getElementById("camnQueue"); q.hidden = count < 2; q.textContent = `ค้างรับอีก ${count - 1} เรื่อง`;
     const btn = document.getElementById("camnBtn"); btn.disabled = !info.canAck;
@@ -12527,7 +12637,7 @@ function camAck() {
 // ทดสอบจาก Console (เฉพาะ Admin):  camNotifyDemo("AUAB1")
 window.camNotifyDemo = function (code) {
   if (!isAdmin()) return console.warn("เฉพาะ Admin");
-  const c = []; c[CAM_NOTIFY.zoneCol] = code || "AUAB1"; c[5] = "สาขาตัวอย่าง"; c[6] = "วันที่/เวลาตัวอย่าง";
+  const c = []; c[CAM_NOTIFY.zoneCol] = code || "AUAB1"; c[5] = "สาขาตัวอย่าง"; c[7] = "รายละเอียดตัวอย่าง";
   camDemo = { id: "demo", no: 0, cells: c.map(v => v || "") }; camEvaluate();
 };
 
