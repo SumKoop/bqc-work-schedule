@@ -942,6 +942,47 @@
     .ann-custombox { margin-top: 10px; padding: 12px; border-radius: 12px; background: #f8fafc; border: 1px solid #e2e8f0; }
     .ann-custombox[hidden] { display: none; }
   </style>
+  <style id="cam-notify-css">
+    /* ===== [CAM-NOTIFY] กล่องแจ้งเตือนขอดูกล้องย้อนหลัง ===== */
+    #camNotifyOverlay { position: fixed; inset: 0; z-index: 10000; display: none; align-items: center; justify-content: center; padding: 14px;
+      background: rgba(15,23,42,.78); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+    #camNotifyOverlay.camn-open { display: flex; }
+    .camn-card { width: 100%; max-width: 460px; max-height: calc(100vh - 28px); overflow-y: auto; background: #fff; border-radius: 22px;
+      box-shadow: 0 30px 70px -18px rgba(0,0,0,.65); outline: none; animation: camnIn .28s cubic-bezier(.2,.9,.3,1.2) both; }
+    @keyframes camnIn { from { opacity: 0; transform: translateY(14px) scale(.96); } to { opacity: 1; transform: none; } }
+    .camn-head { position: relative; padding: 18px 20px 14px; color: #fff; border-radius: 22px 22px 0 0;
+      background: linear-gradient(135deg, #dc2626, #b91c1c 60%, #991b1b); }
+    .camn-head h2 { margin: 0; font-size: 20px; font-weight: 800; line-height: 1.25; }
+    .camn-head p { margin: 4px 0 0; font-size: 13px; opacity: .92; }
+    .camn-queue { position: absolute; top: 14px; right: 16px; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 99px; background: rgba(255,255,255,.2); }
+    .camn-body { padding: 16px 20px 6px; display: grid; gap: 12px; }
+    .camn-info { border: 1px solid #e2e8f0; border-radius: 14px; background: #f8fafc; overflow: hidden; }
+    .camn-row { display: grid; grid-template-columns: 112px 1fr; gap: 8px; padding: 9px 12px; font-size: 13px; }
+    .camn-row + .camn-row { border-top: 1px solid #e2e8f0; }
+    .camn-k { color: #64748b; font-weight: 600; font-size: 12px; }
+    .camn-k small { display: block; font-weight: 500; font-size: 10px; color: #94a3b8; }
+    .camn-v { color: #0f172a; font-weight: 700; word-break: break-word; white-space: pre-wrap; }
+    .camn-owner { border: 2px solid #f59e0b; border-radius: 16px; padding: 12px 14px; background: linear-gradient(180deg, #fffbeb, #fef3c7); text-align: center;
+      animation: camnGlow 1.8s ease-in-out infinite; }
+    @keyframes camnGlow { 0%,100% { box-shadow: 0 0 0 0 rgba(245,158,11,.45); } 50% { box-shadow: 0 0 0 7px rgba(245,158,11,0); } }
+    .camn-owner-lab { font-size: 11px; font-weight: 800; letter-spacing: .04em; color: #92400e; }
+    .camn-owner-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 8px; }
+    .camn-person { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 84px; }
+    .camn-av { width: 76px; height: 76px; border-radius: 50%; object-fit: cover; border: 3px solid #f59e0b; background: #fde68a; box-shadow: 0 6px 14px -6px rgba(0,0,0,.45);
+      display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 800; color: #92400e; }
+    .camn-name { font-size: 18px; font-weight: 800; color: #7c2d12; line-height: 1.2; }
+    .camn-zone { display: inline-block; font-family: ui-monospace, monospace; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 8px; background: #fff; border: 1px solid #fcd34d; color: #92400e; }
+    .camn-none { font-size: 13px; font-weight: 700; color: #b45309; padding: 6px 0; }
+    .camn-foot { padding: 6px 20px 20px; display: grid; gap: 8px; }
+    .camn-btn { width: 100%; padding: 13px 16px; border: 0; border-radius: 14px; font-size: 16px; font-weight: 800; cursor: pointer; color: #fff;
+      background: linear-gradient(135deg, #16a34a, #15803d); box-shadow: 0 10px 20px -10px rgba(22,163,74,.9); transition: transform .12s, filter .12s; }
+    .camn-btn:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+    .camn-btn:focus-visible { outline: 3px solid #86efac; outline-offset: 2px; }
+    .camn-btn:disabled { cursor: not-allowed; background: #cbd5e1; color: #64748b; box-shadow: none; }
+    .camn-wait { text-align: center; font-size: 12.5px; font-weight: 700; color: #b45309; }
+    @media (prefers-reduced-motion: reduce) { .camn-card, .camn-owner { animation: none !important; } }
+    @media print { #camNotifyOverlay { display: none !important; } }
+  </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -12278,6 +12319,228 @@ Object.assign(window, {
   openResetConfirmModal,
   closeModal
 });
+
+// ==================== [CAM-NOTIFY] ระบบแจ้งเตือนขอดูกล้องย้อนหลัง (Real-time Notification Modal) ====================
+// ทำงานอย่างไร
+//  1) ดึง Google Sheet "ขอดูกล้องย้อนหลัง" ทุก CAM_NOTIFY.pollMs (ผ่าน gviz CSV — ชีตต้อง "ทุกคนที่มีลิงก์ดูได้")
+//  2) แถวที่เกิน "แถวฐาน" (base) และยังไม่มีใครกดรับเรื่อง = แจ้งเตือนใหม่ → แสดง Modal ให้ทุก User ที่ล็อกอินอยู่
+//  3) จับคู่ค่าคอลัมน์ E (รหัสเขต) กับตารางมอนิเตอร์ "ของวันนี้" → ได้ชื่อ/รูปผู้รับผิดชอบ
+//  4) สถานะ (base + รายการรับเรื่อง) เก็บใน Firestore เอกสารแยก wfm_shared/cam_notify → ทุกเครื่องปิด Modal พร้อมกันแบบเรียลไทม์
+//     (ถ้าคลาวด์ใช้ไม่ได้ จะเก็บใน localStorage ของเครื่องนั้นแทน)
+//  จุดเชื่อมกับแอปเดิม:  state.currentUser (ผู้ใช้ปัจจุบัน) • isAdmin() • getMonitorData() (ตารางมอนิเตอร์) • state.employees (ชื่อ/รูป) • db
+const CAM_NOTIFY = {
+  sheetId: "12Ac7c925P60AOVaes1DmMd1ugua_vlF9H9Mhg0LT1k0",
+  sheetName: "ขอดูกล้องย้อนหลัง",
+  pollMs: 20000,                    // ความถี่ตรวจชีต (มิลลิวินาที) — แนะนำ 15000–30000
+  zoneCol: 4,                       // คอลัมน์ E (นับจาก 0: A=0, B=1, ... E=4)
+  showCols: [4, 5, 6],              // คอลัมน์ E, F, G ที่แสดงในกล่อง
+  ackUrl: "https://docs.google.com/spreadsheets/d/1EIGst5R87HUmFP-oidTGQIz5kXHmIcmHEW7fS7Of7fs/edit?resourcekey=&gid=2025154928#gid=2025154928"
+};
+let camSheet = null, camShared = { loaded: false, base: null, acks: {} }, camLocal = { base: null, acks: {} };
+let camUnsub = null, camCloudOff = false, camPolling = false, camLastUid = null, camSig = "", camShownId = null, camDemo = null, camWarned = false, camBaseWriting = false;
+const camLocalKey = () => `BQC_CAMNOTIFY_${appId}`;
+function camRef() { return doc(db, "artifacts", appId, "public", "data", "wfm_shared", "cam_notify"); }
+function camColName(i) { return String.fromCharCode(65 + i); }
+function camHash(s) { let h = 5381; s = String(s); for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
+try { const l = JSON.parse(localStorage.getItem(camLocalKey()) || "{}"); camLocal = { base: Number.isFinite(l.base) ? l.base : null, acks: l.acks && typeof l.acks === "object" ? l.acks : {} }; } catch (e) {}
+function camLocalSave() { try { localStorage.setItem(camLocalKey(), JSON.stringify(camLocal)); } catch (e) {} }
+
+// ---------- อ่าน Google Sheet ----------
+function camParseCsv(text) {
+  const rows = []; let row = [], cur = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+    else if (c === '"') q = true;
+    else if (c === ",") { row.push(cur); cur = ""; }
+    else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(cur); rows.push(row); row = []; cur = ""; }
+    else cur += c;
+  }
+  if (cur !== "" || row.length) { row.push(cur); rows.push(row); }
+  return rows;
+}
+async function camFetchGrid() {
+  const url = `https://docs.google.com/spreadsheets/d/${CAM_NOTIFY.sheetId}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(CAM_NOTIFY.sheetName)}&_=${Date.now()}`;
+  const res = await fetch(url, { cache: "no-store" });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  const text = await res.text();
+  if (/^\s*<(!doctype|html)/i.test(text)) throw new Error("ชีตไม่ได้เปิดสิทธิ์ให้ทุกคนที่มีลิงก์ดู");
+  return camParseCsv(text);
+}
+function camBuildSheet(grid) {
+  const header = grid[0] || [], rows = []; let last = 1;
+  for (let i = 1; i < grid.length; i++) {
+    const cells = grid[i].map(v => String(v ?? "").trim());
+    if (!cells.slice(0, 7).some(Boolean)) continue;
+    rows.push({ no: i + 1, id: `r${i + 1}_${camHash(cells[0] || cells.slice(0, 7).join("|"))}`, cells });
+    last = i + 1;
+  }
+  return { header, rows, last };
+}
+async function camPoll() {
+  if (camPolling || !state.currentUser) return;
+  camPolling = true;
+  try { camSheet = camBuildSheet(await camFetchGrid()); camEvaluate(); }
+  catch (e) {
+    console.warn("[CAM-NOTIFY] อ่านชีตไม่สำเร็จ:", e && e.message);
+    if (!camWarned && isAdmin()) { camWarned = true; showToast("ระบบแจ้งเตือนขอดูกล้อง: อ่าน Google Sheet ไม่ได้ — ตรวจสอบว่าชีตแชร์แบบ 'ทุกคนที่มีลิงก์ดูได้'", "warning", { duration: 7000 }); }
+  } finally { camPolling = false; }
+}
+
+// ---------- สถานะร่วม (Firestore เอกสารแยก) ----------
+function camSubscribe() {
+  if (!db || camUnsub || camCloudOff) return;
+  try {
+    const un = onSnapshot(camRef(), snap => {
+      const d = snap.exists() ? secClean(snap.data() || {}) : {};
+      camShared = { loaded: true, base: Number.isFinite(d.base) ? d.base : null, acks: d.acks && typeof d.acks === "object" ? d.acks : {} };
+      camEvaluate();
+    }, err => {
+      console.warn("[CAM-NOTIFY] ฟังคลาวด์ไม่ได้ ใช้โหมดในเครื่องแทน:", err && err.message);
+      camCloudOff = true; camUnsub = null; camEvaluate();
+    });
+    camUnsub = () => { try { un(); } catch (e) {} };
+  } catch (e) { camCloudOff = true; }
+}
+const camCloud = () => !!db && !!camUnsub && !camCloudOff;
+function camBase() { const b = camCloud() ? camShared.base : camLocal.base; return b; }
+function camIsAcked(id) { return !!(camShared.acks[id] || camLocal.acks[id]); }
+async function camInitBase(n) {   // ครั้งแรกที่ใช้งาน: ตั้งแถวฐาน = แถวล่าสุดตอนนี้ (ไม่แจ้งเตือนข้อมูลเก่า)
+  if (!camCloud()) { camLocal.base = n; camLocalSave(); return; }
+  if (camBaseWriting) return;
+  camBaseWriting = true;
+  try {
+    await runTransaction(db, async tx => {
+      const s = await tx.get(camRef());
+      if (!s.exists() || !Number.isFinite((s.data() || {}).base)) tx.set(camRef(), { base: n }, { merge: true });
+    });
+  } catch (e) { console.warn("[CAM-NOTIFY] ตั้งแถวฐานไม่สำเร็จ:", e && e.message); camCloudOff = true; camLocal.base = n; camLocalSave(); }
+  finally { camBaseWriting = false; }
+}
+
+// ---------- จับคู่ผู้รับผิดชอบจากตารางมอนิเตอร์ของ "วันนี้" ----------
+function camResolve(row) {
+  const raw = String(row.cells[CAM_NOTIFY.zoneCol] || "").trim(), up = raw.toUpperCase();
+  const m = getMonitorData();
+  const hit = m.zones.map(z => z.code).sort((a, b) => b.length - a.length).find(c => up.includes(String(c).toUpperCase()));
+  const code = hit || raw;
+  const dt = hrBkkDate(Date.now()), sch = m.schedules[hrMonthKey(dt)], rec = sch && sch.days && sch.days[dt.d];
+  const owners = [];
+  if (hit && rec && rec.assign) Object.keys(rec.assign).forEach(id => { if ((rec.assign[id] || []).includes(hit)) owners.push(String(id)); });
+  const people = owners.map(id => { const e = state.employees.find(x => String(x.id) === id); return { id, nick: (e && (e.nickname || e.name)) || id, photo: e && e.photo || "" }; });
+  const me = state.currentUser ? String(state.currentUser.id) : "";
+  return { code, people, canAck: isAdmin() || owners.includes(me) };
+}
+
+// ---------- ตัดสินใจว่าจะแสดงอะไร ----------
+function camEvaluate() {
+  const ov = document.getElementById("camNotifyOverlay");
+  if (!state.currentUser) { camHide(); return; }
+  if (camDemo) { camShow(camDemo, 1); return; }
+  if (!camSheet || (camCloud() && !camShared.loaded)) return;
+  let base = camBase();
+  if (base == null) { camInitBase(camSheet.last); if (camCloud()) return; base = camBase(); if (base == null) return; }
+  base = Math.min(base, camSheet.last);
+  const pending = camSheet.rows.filter(r => r.no > base && !camIsAcked(r.id));
+  if (!pending.length) {
+    if (camShownId && ov && ov.classList.contains("camn-open")) {
+      const by = camShared.acks[camShownId] && camShared.acks[camShownId].name;
+      if (by && !(camLocal.acks[camShownId])) showToast(`${by} รับเรื่องขอดูกล้องย้อนหลังแล้ว`, "info");
+    }
+    camHide(); return;
+  }
+  camShow(pending[0], pending.length);
+}
+
+// ---------- แสดง / ซ่อน Modal ----------
+function camEnsureDom() {
+  let ov = document.getElementById("camNotifyOverlay");
+  if (ov) return ov;
+  ov = document.createElement("div");
+  ov.id = "camNotifyOverlay"; ov.className = "no-print";
+  ov.innerHTML = `<div class="camn-card" role="alertdialog" aria-modal="true" aria-labelledby="camnTitle" aria-describedby="camnSub" tabindex="-1">
+    <div class="camn-head"><h2 id="camnTitle">🚨 ประกาศแจ้งเตือน</h2><p id="camnSub">การขอตรวจสอบภาพจากกล้องวงจรปิดย้อนหลัง</p><span class="camn-queue" id="camnQueue" hidden></span></div>
+    <div class="camn-body"><div class="camn-info" id="camnInfo"></div><div class="camn-owner"><div class="camn-owner-lab">👤 ผู้รับผิดชอบ</div><div id="camnOwners"></div></div></div>
+    <div class="camn-foot"><button type="button" class="camn-btn" id="camnBtn">✅ รับเรื่องแล้ว</button><div class="camn-wait" id="camnWait" hidden>รอผู้รับผิดชอบกดรับเรื่อง</div></div></div>`;
+  document.body.appendChild(ov);
+  document.getElementById("camnBtn").addEventListener("click", camAck);
+  // ห้ามปิดด้วย Esc / คลิกนอกกรอบ (ไม่ผูก event คลิกที่ overlay) + ล็อกการ Tab ไว้ในกล่อง
+  document.addEventListener("keydown", e => {
+    if (!ov.classList.contains("camn-open")) return;
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); return; }
+    if (e.key === "Tab") {
+      const btn = document.getElementById("camnBtn"), card = ov.firstElementChild;
+      e.preventDefault(); (btn.disabled ? card : btn).focus();
+    }
+  }, true);
+  return ov;
+}
+function camAvatar(p) {
+  const ok = /^(data:image\/|https?:\/\/)/i.test(p.photo || "");
+  return ok ? `<img class="camn-av" src="${escH(p.photo)}" alt="${escH(p.nick)}">` : `<div class="camn-av" aria-hidden="true">${escH(String(p.nick).trim().charAt(0) || "?")}</div>`;
+}
+function camShow(row, count) {
+  const info = camResolve(row);
+  const sig = [row.id, info.code, info.people.map(p => p.id + p.nick + (p.photo ? p.photo.length : 0)).join(","), info.canAck, count, state.currentUser.id].join("|");
+  const ov = camEnsureDom();
+  camShownId = row.id;
+  if (sig !== camSig) {
+    camSig = sig;
+    document.getElementById("camnInfo").innerHTML = CAM_NOTIFY.showCols.map(ci => {
+      const lab = (camSheet && String(camSheet.header[ci] || "").trim()) || `คอลัมน์ ${camColName(ci)}`;
+      return `<div class="camn-row"><div class="camn-k">${escH(lab)}<small>คอลัมน์ ${camColName(ci)}</small></div><div class="camn-v">${escH(row.cells[ci]) || "-"}</div></div>`;
+    }).join("");
+    document.getElementById("camnOwners").innerHTML = info.people.length
+      ? `<div class="camn-owner-list">${info.people.map(p => `<div class="camn-person">${camAvatar(p)}<div class="camn-name">${escH(p.nick)}</div><span class="camn-zone">${escH(info.code)}</span></div>`).join("")}</div>`
+      : `<div class="camn-none">ไม่พบผู้รับผิดชอบรหัส “${escH(info.code || "-")}” ในตารางมอนิเตอร์ของวันนี้<br>(Admin รับเรื่องแทนได้)</div>`;
+    const q = document.getElementById("camnQueue"); q.hidden = count < 2; q.textContent = `ค้างรับอีก ${count - 1} เรื่อง`;
+    const btn = document.getElementById("camnBtn"); btn.disabled = !info.canAck;
+    document.getElementById("camnWait").hidden = info.canAck;
+  }
+  if (!ov.classList.contains("camn-open")) {
+    ov.classList.add("camn-open"); document.documentElement.style.overflow = "hidden";
+    const btn = document.getElementById("camnBtn"); (btn.disabled ? ov.firstElementChild : btn).focus();
+  }
+}
+function camHide() {
+  const ov = document.getElementById("camNotifyOverlay");
+  if (ov && ov.classList.contains("camn-open")) { ov.classList.remove("camn-open"); document.documentElement.style.overflow = ""; }
+  camSig = ""; camShownId = null;
+}
+
+// ---------- กด "รับเรื่องแล้ว" ----------
+function camAck() {
+  const demo = !!camDemo;
+  const row = camDemo || (camSheet && camSheet.rows.find(r => r.id === camShownId));
+  if (!row || !camResolve(row).canAck) return;                      // ตรวจสิทธิ์ซ้ำ (ผู้รับผิดชอบ/Admin เท่านั้น)
+  if (demo) { camDemo = null; camEvaluate(); showToast("ปิดกล่องทดสอบแล้ว (ไม่ได้บันทึก/ไม่เปิดลิงก์)", "info"); return; }
+  window.open(CAM_NOTIFY.ackUrl, "_blank", "noopener,noreferrer");  // เปิดทันทีในจังหวะคลิก (กัน popup blocker)
+  const rec = { by: String(state.currentUser.id), name: state.currentUser.nickname || String(state.currentUser.id), at: new Date().toISOString() };
+  camLocal.acks[row.id] = rec; camLocalSave();
+  camEvaluate();
+  if (camCloud()) {
+    setDoc(camRef(), { acks: { [row.id]: rec } }, { merge: true }).catch(e => {
+      console.error("[CAM-NOTIFY] บันทึกสถานะรับเรื่องไม่สำเร็จ:", e);
+      showToast("บันทึกสถานะรับเรื่องขึ้นคลาวด์ไม่สำเร็จ — เครื่องอื่นอาจยังเห็นการแจ้งเตือน", "error");
+    });
+  }
+}
+
+// ทดสอบจาก Console (เฉพาะ Admin):  camNotifyDemo("AUAB1")
+window.camNotifyDemo = function (code) {
+  if (!isAdmin()) return console.warn("เฉพาะ Admin");
+  const c = []; c[CAM_NOTIFY.zoneCol] = code || "AUAB1"; c[5] = "สาขาตัวอย่าง"; c[6] = "วันที่/เวลาตัวอย่าง";
+  camDemo = { id: "demo", no: 0, cells: c.map(v => v || "") }; camEvaluate();
+};
+
+// ---------- เริ่มทำงาน ----------
+setInterval(() => {
+  const uid = state.currentUser ? String(state.currentUser.id) : null;
+  if (uid !== camLastUid) { camLastUid = uid; camSig = ""; if (uid) { camSubscribe(); camPoll(); } }
+  if (uid) camEvaluate(); else camHide();
+}, 1500);
+setInterval(camPoll, CAM_NOTIFY.pollMs);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) camPoll(); });
 
 // Start App
 window.addEventListener("DOMContentLoaded", () => {
