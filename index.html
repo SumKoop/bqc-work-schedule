@@ -13774,6 +13774,17 @@ window.addEventListener("DOMContentLoaded", () => {
   .br-info { position: absolute; left: 10px; right: 10px; top: 10px; z-index: 2; padding: 12px 14px; border-radius: 12px; background: #fffbeb; border: 1px solid #fcd34d; color: #78350f; font-size: 12.5px; line-height: 1.55; box-shadow: 0 10px 24px -12px rgba(120,53,15,.45); }
   .br-info[hidden] { display: none; }
   .br-info-x { display: inline-block; margin-top: 8px; padding: 5px 12px; border: 0; border-radius: 8px; background: #b45309; color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .br-fallback { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 10px; background: linear-gradient(90deg, #fff7ed, #fffbeb); border-bottom: 1px solid #fed7aa; }
+  .br-fb-ico { flex: none; font-size: 16px; }
+  .br-fb-txt { flex: 1 1 220px; min-width: 0; margin: 0; font-size: 11.5px; line-height: 1.45; color: #7c2d12; }
+  .br-fb-btn { flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 7px 12px; border: 0; border-radius: 10px; cursor: pointer; font-size: 12.5px; font-weight: 800; color: #fff;
+    background: linear-gradient(135deg, #f59e0b, #ea580c); box-shadow: 0 6px 14px -8px rgba(234,88,12,.8); transition: transform .12s ease, filter .15s ease; }
+  .br-fb-btn:hover { filter: brightness(1.07); transform: translateY(-1px); } .br-fb-btn:active { transform: scale(.96); }
+  .br-fb-btn:focus-visible { outline: 3px solid #fdba74; outline-offset: 2px; }
+  .br-fb-status { flex: 1 1 100%; margin: 0; padding: 6px 8px; border-radius: 8px; font-size: 11.5px; line-height: 1.4; background: #fff; border: 1px solid #fde68a; color: #92400e; }
+  .br-fb-status[hidden] { display: none; }
+  .br-fb-status.br-fb-err { border-color: #fecdd3; background: #fff1f2; color: #9f1239; }
+  .br-win.br-min .br-fallback { display: none; }
   .br-body { position: relative; flex: 1; min-height: 0; background: #f1f5f9; }
   .br-frame { display: block; width: 100%; height: 100%; border: 0; background: #fff; }
   .br-win.br-drag .br-frame { pointer-events: none; }   /* ระหว่างลาก/ปรับขนาด ไม่ให้ iframe แย่งเมาส์ */
@@ -13826,11 +13837,19 @@ window.addEventListener("DOMContentLoaded", () => {
     <button type="button" id="brUrlCancel" class="br-url-act br-url-cancel" onclick="brUrlCancel()" hidden aria-label="ยกเลิกการแก้ไข">ยกเลิก</button>
     <button type="button" class="br-bbtn" id="brInfoBtn" onclick="brToggleInfo()" aria-expanded="false" aria-controls="brInfo" aria-label="ข้อมูลการใช้งาน" title="แบบฟอร์มไม่แสดงคำถาม?">ⓘ</button>
   </div>
+  <div class="br-fallback" id="brFallback">
+    <span class="br-fb-ico" aria-hidden="true">📎</span>
+    <p class="br-fb-txt"><b>เห็นปุ่ม “กรอกข้อมูลฟอร์ม” หรือหน้าว่างในกรอบด้านล่าง?</b> แบบฟอร์มนี้มีช่องแนบรูป/ไฟล์หลักฐาน Google จึงให้ลงชื่อเข้าใช้และอัปโหลดไฟล์ได้เฉพาะในหน้าต่างของ Google เอง — กดปุ่มนี้เพื่อกรอกในหน้าต่างแยก (หน้า BQC อยู่ที่เดิม)</p>
+    <button type="button" id="brPopupBtn" class="br-fb-btn" onclick="brOpenPopup()">↗ เปิดแบบฟอร์มสำหรับบันทึกข้อมูล</button>
+    <p id="brFbStatus" class="br-fb-status" aria-live="polite" hidden></p>
+  </div>
   <div class="br-body">
     <div id="brInfo" class="br-info" hidden>
-      <b>ถ้าเห็นหน้า “War Room” ที่มีปุ่ม “กรอกข้อมูลฟอร์ม” แทนคำถาม</b><br>
-      แปลว่าแบบฟอร์มยังตั้งค่าให้ต้องลงชื่อเข้าใช้ Google (มีคำถามแบบอัปโหลดไฟล์ หรือเก็บอีเมลแบบ “ยืนยันแล้ว”) ซึ่ง Google ไม่อนุญาตให้กรอกในหน้าต่างที่ฝังในเว็บอื่น
-      — ต้องให้เจ้าของแบบฟอร์มปรับการตั้งค่า จากนั้นกด ↻ เพื่อโหลดใหม่
+      <b>ทำไมบางครั้งกรอกในกรอบไม่ได้</b><br>
+      แบบฟอร์มที่มีช่องอัปโหลดไฟล์ Google บังคับให้ลงชื่อเข้าใช้บัญชี Google และไม่อนุญาตให้ลงชื่อเข้าใช้หรือแนบไฟล์ในกรอบที่ฝังในเว็บอื่น (รวมถึงเมื่อเบราว์เซอร์บล็อกคุกกี้ของบุคคลที่สาม)
+      เว็บ BQC ตรวจสถานะการลงชื่อเข้าใช้ Google ของคุณไม่ได้ตามหลักความปลอดภัยของเบราว์เซอร์<br>
+      <b>วิธีบันทึก:</b> กด “เปิดแบบฟอร์มสำหรับบันทึกข้อมูล” → ถ้ายังไม่ได้ลงชื่อเข้าใช้ Google จะพาไปลงชื่อเข้าใช้ในหน้าต่างนั้น (ใช้บัญชีที่เจ้าของแบบฟอร์มอนุญาต) → กรอก แนบไฟล์ แล้วกด “ส่ง” → ปิดหน้าต่างเพื่อกลับมาใช้ BQC
+      • หากเบราว์เซอร์บล็อกป๊อปอัป ให้กดอนุญาตป๊อปอัปสำหรับเว็บนี้
       <button type="button" class="br-info-x" onclick="brToggleInfo()">รับทราบ</button>
     </div>
     <div id="brLoading" class="br-loading" aria-live="polite"><div class="br-spin"></div><span id="brLoadingTxt">กำลังโหลดแบบฟอร์ม…</span></div>
@@ -13977,6 +13996,43 @@ window.addEventListener("DOMContentLoaded", () => {
     var el = win(); if (!el || !el.classList.contains("br-show")) return;
     el.classList.remove("br-show", "br-under"); clearInterval(underTimer);
     var b = $("brOpenBtn"); if (b && b.offsetParent) { try { b.focus({ preventScroll: true }); } catch (e) { } }
+  };
+  // ทางสำรอง: เปิด Google Forms (URL เดิม แบบไม่ฝัง) ในหน้าต่าง Browser Popup แยก — ไม่เปิดแท็บ ไม่เปลี่ยน/รีเฟรชหน้า BQC
+  var popWin = null, popTimer = 0;
+  function popupUrl() {
+    var u = curUrl();
+    try { var x = new URL(u); if (x.hostname === "docs.google.com" && /^\/forms\//.test(x.pathname)) { x.searchParams.delete("embedded"); u = x.toString(); } } catch (e) { }
+    return u;
+  }
+  function fbStatus(msg, err) { var el = $("brFbStatus"); if (!el) return; el.hidden = !msg; el.textContent = msg || ""; el.classList.toggle("br-fb-err", !!err); }
+  function popOpen() { try { return !!(popWin && !popWin.closed); } catch (e) { return false; } }
+  function popWatch() {
+    clearInterval(popTimer);
+    popTimer = setInterval(function () {
+      if (popOpen()) return;
+      clearInterval(popTimer); popWin = null;
+      $("brPopupBtn").textContent = "↗ เปิดแบบฟอร์มสำหรับบันทึกข้อมูล";
+      fbStatus("ปิดหน้าต่างแบบฟอร์มแล้ว — ถ้ากด “ส่ง” และ Google แสดงข้อความยืนยัน ข้อมูลจะถูกบันทึกลง Google Sheets ตามระบบเดิม", false);
+    }, 800);
+  }
+  window.brOpenPopup = function () {
+    if (popOpen()) { try { popWin.focus(); } catch (e) { } fbStatus("หน้าต่างแบบฟอร์มเปิดอยู่แล้ว — สลับไปที่หน้าต่างนั้นเพื่อกรอกต่อ", false); return; }   // ไม่เปิดซ้ำ (ข้อมูลที่กรอกค้างไม่หาย)
+    var sw = window.screen.availWidth || 1280, sh = window.screen.availHeight || 800;
+    var w = Math.min(760, sw - 40), h = Math.min(900, sh - 60);
+    var left = Math.max(0, Math.round((window.screenX || 0) + ((window.outerWidth || sw) - w) / 2)), top = Math.max(0, Math.round((window.screenY || 0) + ((window.outerHeight || sh) - h) / 2));
+    var feat = "popup=yes,width=" + w + ",height=" + h + ",left=" + left + ",top=" + top + ",resizable=yes,scrollbars=yes";
+    var win = null;
+    try { win = window.open(popupUrl(), "bqcBehaviorFormPopup", feat); } catch (e) { win = null; }
+    if (!win) {   // ถูกบล็อก: ไม่แอบเปิดเป็นแท็บใหม่ — แจ้งวิธีอนุญาตแทน
+      fbStatus("เบราว์เซอร์บล็อกหน้าต่างป๊อปอัป — กดไอคอนป๊อปอัปที่ถูกบล็อกในแถบที่อยู่ของเบราว์เซอร์ เลือก “อนุญาตเสมอ” สำหรับเว็บนี้ แล้วกดปุ่มอีกครั้ง", true);
+      return;
+    }
+    try { win.opener = null; } catch (e) { }   // หน้าแบบฟอร์มเข้าถึง/เปลี่ยนหน้า BQC ไม่ได้
+    try { win.focus(); } catch (e) { }
+    popWin = win;
+    $("brPopupBtn").textContent = "↗ สลับไปหน้าต่างแบบฟอร์ม";
+    fbStatus("เปิดหน้าต่างแบบฟอร์มแล้ว — ลงชื่อเข้าใช้ Google (ถ้าระบบขอ) กรอกข้อมูล แนบไฟล์ แล้วกด “ส่ง” • ใช้งาน BQC ต่อได้ตามปกติ", false);
+    popWatch();
   };
   window.brToggleInfo = function () { var i = $("brInfo"), open = i.hidden; i.hidden = !open; $("brInfoBtn").setAttribute("aria-expanded", String(open)); };
   window.brToggleMax = function () { maxed = !maxed; minned = false; apply(); };
