@@ -1662,6 +1662,7 @@
         <button onclick="switchTab('lucky')" id="tab-lucky" class="nav-btn px-4 py-2 rounded-xl font-medium text-slate-300 hover:bg-slate-700 whitespace-nowrap transition">9. Lucky Hunt 🏆</button>
         <button onclick="switchTab('reports')" id="tab-reports" class="nav-btn px-4 py-2 rounded-xl font-medium text-slate-300 hover:bg-slate-700 whitespace-nowrap transition">รายงาน & นำเข้า/ส่งออก</button>
         <button onclick="switchTab('announce')" id="tab-announce" class="role-admin nav-btn px-4 py-2 rounded-xl font-medium text-slate-300 hover:bg-slate-700 whitespace-nowrap transition">📢 จัดการประกาศ</button>
+        <button onclick="switchTab('sound')" id="tab-sound" class="role-admin nav-btn px-4 py-2 rounded-xl font-medium text-slate-300 hover:bg-slate-700 whitespace-nowrap transition">🔊 Aurora Sound Center</button>
       </div>
     </nav>
   </header>
@@ -2506,6 +2507,7 @@
     </section>
 
     <!-- ==================== เมนูจัดการประกาศ (เฉพาะ Admin): ระบบประกาศข้อความวิ่ง ==================== -->
+    <section id="view-sound" class="view-section hidden" aria-label="Aurora Sound Center"><div id="ascCenter"></div></section>
     <section id="view-announce" class="view-section hidden space-y-4">
 
       <div class="ann-card ann-hero">
@@ -5124,7 +5126,8 @@ function getTabVisibility() {
     monitor: adminFlag || managerFlag || userFlag,
     lucky: adminFlag || managerFlag || userFlag,
     reports: adminFlag,
-    announce: adminFlag   // [ประกาศ] เมนูจัดการประกาศ: เฉพาะ Admin
+    announce: adminFlag,  // [ประกาศ] เมนูจัดการประกาศ: เฉพาะ Admin
+    sound: adminFlag      // [AURORA-SOUND] Aurora Sound Center: เฉพาะ Admin
   };
   if (!adminFlag && state.currentUser) {
     const emp = state.employees.find(e => e.id === state.currentUser.id);
@@ -8045,6 +8048,7 @@ function grHandle(raw, how) {
 }
 function grStartCountdown(c, ms) {
   grShowOverlay(c, "count");
+  setTimeout(() => { try { ascPlay("admin.refreshStart"); } catch (e) {} }, 700);
   const st = document.getElementById("grStatus");
   if (st) st.textContent = "กำลังเตรียมระบบใหม่... กรุณารอสักครู่";
   grScheduleReload(c, ms);
@@ -8226,6 +8230,7 @@ async function grSend() {
   try { await Promise.race([saveState(), grSleep(3000)]); } catch (e) {}
   grCloseDlg();
   gr.busy = false;
+  try { ascPlay("admin.refresh"); } catch (e) {}
   grHandle({ ...cmd, triggeredAt: grNow() }, "live");             // เครื่อง Admin ที่สั่งงานก็รีเฟรชด้วย
 }
 // สรุปผลคำสั่งที่ผ่านมาลงประวัติ (Admin) + ล้างรายงานผลรายเครื่องของคำสั่งเก่า (ไม่ลบประวัติ)
@@ -8344,6 +8349,934 @@ function grCloseDlg() {
   try { if (gr.dlgReturn && gr.dlgReturn.focus) gr.dlgReturn.focus(); } catch (e) {}
 }
 grInit();
+
+// ==================== [AURORA-SOUND] Aurora Sound Center — ระบบเสียงแจ้งเตือนกลางของ BQC AURORA ====================
+// • Module กลาง: ascPlay("<กิจกรรม>") เรียกได้จากทุกหน้า • เสียงมาตรฐานสังเคราะห์ด้วย Web Audio (ไม่ Hotlink / ไม่มีปัญหาลิขสิทธิ์)
+//   แต่ละกิจกรรมมีเสียงเฉพาะตัว • Admin อัปโหลดไฟล์ (MP3/WAV/OGG เช่นจาก Pixabay) มาแทนได้จาก Aurora Sound Center
+// • ตรวจจับกิจกรรมแบบ "สังเกตการณ์" (คลิก / หน้าต่าง / Toast / ข้อมูลที่เปลี่ยน) → ไม่แก้ Business Logic เดิม
+// • การตั้งค่าส่วนกลาง: wfm_shared/sound_config (Mapping กิจกรรม ↔ เสียง, ระดับเสียง, เปิด/ปิด, คลังไฟล์ + แหล่งที่มา/สิทธิ์)
+//   ไฟล์เสียง: wfm_shared/sound_file_<id> (base64 + เวอร์ชัน SHA-256) • แคชไฟล์ใน IndexedDB ตามเวอร์ชัน → ไม่ดาวน์โหลดซ้ำ ไม่เล่นเสียงเก่า
+// • การตั้งค่าส่วนตัว (Mute / ระดับเสียงหลัก / รายหมวด) แยกตามผู้ใช้แต่ละคนในเครื่อง ไม่กระทบคนอื่น
+const ASC_CFG_DOC = "sound_config", ASC_FILE_PREFIX = "sound_file_";
+const ASC_MAX_BYTES = 700 * 1024, ASC_MAX_SEC = 10;
+const ASC_PIXABAY_URL = "https://pixabay.com/th/sound-effects/search/%E0%B9%80%E0%B8%AA%E0%B8%B5%E0%B8%A2%E0%B8%87%E0%B9%81%E0%B8%88%E0%B9%89%E0%B8%87%E0%B9%80%E0%B8%95%E0%B8%B7%E0%B8%AD%E0%B8%99/";
+const ASC_CATS = {
+  A: { name: "การใช้งานทั่วไป", ico: "🖱️", vol: 45 },
+  B: { name: "เข้าสู่ระบบและบัญชีผู้ใช้", ico: "🔐", vol: 100 },
+  C: { name: "การบันทึกข้อมูล", ico: "💾", vol: 100 },
+  D: { name: "การแจ้งเตือนระบบ", ico: "🔔", vol: 100 },
+  E: { name: "ตารางงานและ OT", ico: "📅", vol: 100 },
+  F: { name: "Lucky Hunt", ico: "🏆", vol: 100 },
+  G: { name: "มอนิเตอร์ BQC", ico: "🛰️", vol: 100 },
+  H: { name: "กิจกรรมพิเศษ Admin", ico: "🛡️", vol: 100 }
+};
+// ---------- เสียงมาตรฐาน: สูตรสังเคราะห์เฉพาะของแต่ละกิจกรรม ----------
+// v = เสียงย่อย { t เริ่ม(วิ), d ยาว(วิ), f ความถี่ หรือ [เริ่ม, จบ], w รูปคลื่น, g ความดัง, lp/hp ตัวกรอง, h ฮาร์มอนิก [[อัตราส่วน, ดัง]] }
+const ascN = n => { const m = /^([A-G])(#?)(\d)$/.exec(n); const i = { C: -9, D: -7, E: -5, F: -4, G: -2, A: 0, B: 2 }[m[1]] + (m[2] ? 1 : 0) + (+m[3] - 4) * 12; return +(440 * Math.pow(2, i / 12)).toFixed(2); };
+const ascSeq = (notes, step, d, w, g, extra) => notes.map((n, i) => Object.assign({ t: i * step, d, f: typeof n === "number" ? n : ascN(n), w, g }, extra || {}));
+const ASC_BELL = [[2.01, .35], [3.02, .18], [4.1, .08]];
+const ASC_EVENTS = [
+  // A — การใช้งานทั่วไป
+  { id: "ui.click", cat: "A", name: "คลิกปุ่ม", type: "คลิกสั้น", p: 0, gap: 40, v: [{ t: 0, d: .012, w: "noise", g: .5, hp: 2500 }, { t: 0, d: .03, f: 2100, w: "sine", g: .18 }] },
+  { id: "ui.menu", cat: "A", name: "เปิดเมนู / หน้าต่าง", type: "Pop เบา ๆ", p: 0, gap: 80, v: [{ t: 0, d: .07, f: [380, 980], w: "sine", g: .32 }] },
+  { id: "ui.close", cat: "A", name: "ปิดหน้าต่าง (Modal)", type: "ปิดนุ่มนวล", p: 0, gap: 80, v: [{ t: 0, d: .12, f: [720, 300], w: "sine", g: .28, lp: 2200 }] },
+  { id: "ui.page", cat: "A", name: "เปลี่ยนหน้าเมนู", type: "Transition", p: 0, gap: 120, v: [{ t: 0, d: .09, f: [330, 660], w: "triangle", g: .2 }, { t: .07, d: .12, f: [660, 990], w: "sine", g: .16 }, { t: 0, d: .16, w: "noise", g: .05, lp: 1800, hp: 400 }] },
+  { id: "ui.select", cat: "A", name: "เลือก Dropdown", type: "Tick", p: 0, gap: 40, v: [{ t: 0, d: .008, f: 3200, w: "square", g: .1, lp: 5000 }] },
+  { id: "ui.check", cat: "A", name: "เลือก Checkbox / สวิตช์", type: "Click เฉพาะ", p: 0, gap: 40, v: [{ t: 0, d: .018, f: 1800, w: "triangle", g: .22 }, { t: .035, d: .02, f: 2500, w: "triangle", g: .2 }] },
+  { id: "ui.tab", cat: "A", name: "เปลี่ยนแท็บย่อย", type: "สั้น ๆ", p: 0, gap: 80, v: [{ t: 0, d: .055, f: [1180, 1520], w: "sine", g: .22 }] },
+  // B — เข้าสู่ระบบและบัญชี
+  { id: "auth.login", cat: "B", name: "เข้าสู่ระบบสำเร็จ", type: "Welcome", p: 2, v: ascSeq(["C5", "E5", "G5", "C6"], .09, .32, "triangle", .3).concat([{ t: .27, d: .7, f: ascN("C6"), w: "sine", g: .16, h: ASC_BELL }]) },
+  { id: "auth.logout", cat: "B", name: "ออกจากระบบ", type: "Logout", p: 1, v: ascSeq(["G5", "E5", "C5"], .11, .28, "sine", .3) },
+  { id: "auth.fail", cat: "B", name: "เข้าสู่ระบบไม่สำเร็จ", type: "Error", p: 2, v: [{ t: 0, d: .13, f: 196, w: "square", g: .16, lp: 1400 }, { t: .17, d: .2, f: 175, w: "square", g: .16, lp: 1400 }] },
+  { id: "auth.password", cat: "B", name: "เปลี่ยนรหัสผ่านสำเร็จ", type: "Secure Success", p: 2, v: [{ t: 0, d: .02, w: "noise", g: .3, hp: 3000 }].concat(ascSeq(["A5", "E6", "A6"], .07, .1, "triangle", .22, { t0: .04 }), [{ t: .26, d: .35, f: ascN("E7"), w: "sine", g: .07 }]) },
+  { id: "auth.locked", cat: "B", name: "บัญชีถูกล็อก", type: "เตือนพิเศษ", p: 3, v: ascSeq([880, 660, 880, 660, 880, 660], .13, .12, "triangle", .26) },
+  { id: "auth.session", cat: "B", name: "Session หมดอายุ", type: "แจ้งเตือน + ข้อความ", p: 2, v: [{ t: 0, d: .45, f: [920, 320], w: "sine", g: .28 }, { t: .48, d: .02, w: "noise", g: .3, hp: 1500 }] },
+  // C — การบันทึกข้อมูล
+  { id: "data.save", cat: "C", name: "บันทึกข้อมูลสำเร็จ", type: "Success", p: 1, v: [{ t: 0, d: .12, f: ascN("C6"), w: "sine", g: .24 }, { t: 0, d: .12, f: ascN("E6"), w: "sine", g: .18 }, { t: .1, d: .35, f: ascN("G6"), w: "sine", g: .22 }] },
+  { id: "data.add", cat: "C", name: "เพิ่มข้อมูลสำเร็จ", type: "Add", p: 1, v: [{ t: 0, d: .09, f: [ascN("D5"), ascN("A5")], w: "triangle", g: .3 }, { t: .09, d: .25, f: ascN("D6"), w: "sine", g: .2 }] },
+  { id: "data.update", cat: "C", name: "แก้ไขข้อมูลสำเร็จ", type: "Update", p: 1, v: ascSeq(["A5", "A5"], .1, .09, "triangle", .28).concat([{ t: .2, d: .22, f: ascN("E6"), w: "sine", g: .14 }]) },
+  { id: "data.delete", cat: "C", name: "ลบข้อมูลสำเร็จ", type: "Delete", p: 1, v: [{ t: 0, d: .22, w: "noise", g: .22, lp: 2600, hp: 300 }, { t: .05, d: .25, f: [420, 140], w: "sine", g: .32 }] },
+  { id: "data.submit", cat: "C", name: "ส่งข้อมูลสำเร็จ", type: "Confirm", p: 1, v: [{ t: 0, d: .12, f: ascN("F5"), w: "sine", g: .28 }, { t: .11, d: .55, f: ascN("C6"), w: "sine", g: .26, h: [[2, .15]] }] },
+  { id: "data.error", cat: "C", name: "บันทึกข้อมูลไม่สำเร็จ", type: "Error", p: 2, v: [{ t: 0, d: .28, f: [233, 165], w: "sawtooth", g: .16, lp: 1100 }] },
+  { id: "data.warn", cat: "C", name: "ข้อมูลไม่ครบ / กรอกผิด", type: "Warning", p: 1, v: ascSeq([740, 740], .14, .08, "triangle", .26) },
+  // D — การแจ้งเตือนระบบ
+  { id: "notify.announce", cat: "D", name: "มีประกาศใหม่", type: "Announcement", p: 2, v: [{ t: 0, d: .9, f: 880, w: "sine", g: .26, h: [[2.5, .25], [4.2, .1]] }, { t: .22, d: .9, f: 1174.66, w: "sine", g: .18, h: [[2.5, .2]] }] },
+  { id: "notify.new", cat: "D", name: "มีการแจ้งเตือนใหม่", type: "Notification", p: 1, v: [{ t: 0, d: .35, f: 1046.5, w: "sine", g: .26, h: ASC_BELL }, { t: .16, d: .5, f: 784, w: "sine", g: .24, h: ASC_BELL }] },
+  { id: "notify.task", cat: "D", name: "มีงานใหม่เข้ามา", type: "Task Alert", p: 2, v: ascSeq([660, 880, 1100], .085, .07, "square", .1, { lp: 3000 }) },
+  { id: "notify.approval", cat: "D", name: "มีคำขออนุมัติใหม่", type: "Approval Alert", p: 2, v: ascSeq(["E6", "G6", "C7"], .12, .45, "sine", .2, { h: ASC_BELL }) },
+  { id: "notify.reminder", cat: "D", name: "มีรายการรอดำเนินการ", type: "Reminder", p: 1, v: ascSeq([523.25, 523.25], .32, .22, "sine", .26, { h: [[2, .12]] }) },
+  { id: "notify.critical", cat: "D", name: "แจ้งเตือนความผิดปกติ", type: "Critical Alert", p: 3, v: [{ t: 0, d: .3, f: [600, 920], w: "sawtooth", g: .13, lp: 1800 }, { t: .3, d: .3, f: [920, 600], w: "sawtooth", g: .13, lp: 1800 }, { t: .62, d: .3, f: [600, 920], w: "sawtooth", g: .13, lp: 1800 }] },
+  // E — ตารางงานและ OT
+  { id: "sched.submit", cat: "E", name: "ส่ง / บันทึกตารางงานสำเร็จ", type: "Success (ตาราง)", p: 1, v: ascSeq(["C5", "G5", "C6"], .08, .2, "triangle", .26) },
+  { id: "sched.received", cat: "E", name: "มีพนักงานส่ง / ลงนามตารางงาน", type: "Marimba", p: 1, v: [{ t: 0, d: .18, f: 784, w: "sine", g: .3, h: [[4, .2]] }, { t: .12, d: .26, f: 987.77, w: "sine", g: .3, h: [[4, .2]] }] },
+  { id: "sched.leaveReq", cat: "E", name: "มีคำขอลาใหม่", type: "Soft Bell", p: 2, v: [{ t: 0, d: .5, f: 698.46, w: "sine", g: .24, h: ASC_BELL }, { t: .2, d: .6, f: 880, w: "sine", g: .2, h: ASC_BELL }] },
+  { id: "sched.otReq", cat: "E", name: "มีคำขอ OT ใหม่", type: "Double Ping", p: 2, v: ascSeq([1174.66, 1396.91, 1174.66, 1396.91], .075, .06, "triangle", .2) },
+  { id: "sched.otApprove", cat: "E", name: "อนุมัติ OT / คำขอสำเร็จ", type: "Approve", p: 2, v: [{ t: 0, d: .6, f: ascN("C5"), w: "triangle", g: .18 }, { t: .07, d: .55, f: ascN("E5"), w: "triangle", g: .18 }, { t: .14, d: .55, f: ascN("G5"), w: "triangle", g: .2 }] },
+  { id: "sched.otReject", cat: "E", name: "ไม่อนุมัติ OT / คำขอ", type: "Reject", p: 2, v: [{ t: 0, d: .25, f: ascN("A4"), w: "triangle", g: .26 }, { t: .2, d: .4, f: ascN("F4"), w: "triangle", g: .26 }] },
+  { id: "sched.deadline", cat: "E", name: "แจ้งเตือนกำหนดส่งตารางงาน", type: "Tick-Tock", p: 2, v: ascSeq([1250, 900, 1250, 900], .22, .04, "sine", .32, { hp: 400 }) },
+  // F — Lucky Hunt
+  { id: "lh.start", cat: "F", name: "เริ่มกิจกรรม / เอโซร่าปรากฏ", type: "Magic Sparkle", p: 1, v: ascSeq(["C6", "D6", "E6", "G6", "A6", "C7", "D7", "E7"], .045, .12, "sine", .14) },
+  { id: "lh.catch", cat: "F", name: "จับตัวละครลับสำเร็จ", type: "Coin", p: 2, v: [{ t: 0, d: .08, f: ascN("B5"), w: "square", g: .13, lp: 4000 }, { t: .08, d: .35, f: ascN("E6"), w: "square", g: .13, lp: 4000 }] },
+  { id: "lh.points", cat: "F", name: "ได้รับคะแนน", type: "Blips", p: 1, v: ascSeq([1320, 1568, 1760], .06, .05, "triangle", .2) },
+  { id: "lh.rankup", cat: "F", name: "ขึ้นอันดับใหม่", type: "Fanfare", p: 2, v: ascSeq(["G4", "C5", "E5"], .1, .1, "sawtooth", .1, { lp: 2400 }).concat([{ t: .3, d: .5, f: ascN("G5"), w: "sawtooth", g: .12, lp: 2400 }]) },
+  { id: "lh.reward", cat: "F", name: "ได้รับรางวัล / ประกาศผู้ชนะ", type: "Victory", p: 2, v: [{ t: 0, d: 1.2, f: ascN("C5"), w: "triangle", g: .14 }, { t: 0, d: 1.2, f: ascN("E5"), w: "triangle", g: .13 }, { t: 0, d: 1.2, f: ascN("G5"), w: "triangle", g: .13 }].concat(ascSeq(["C7", "G6", "E7", "C7", "G7"], .11, .18, "sine", .08, { t0: .3 })) },
+  { id: "lh.reset", cat: "F", name: "รีเซ็ตคะแนนประจำสัปดาห์", type: "Rewind", p: 2, gap: 6000, v: [{ t: 0, d: .6, f: [1300, 220], w: "triangle", g: .24 }, { t: 0, d: .6, w: "noise", g: .06, lp: 1500 }] },
+  // G — มอนิเตอร์ BQC
+  { id: "mon.save", cat: "G", name: "บันทึกผลการมอนิเตอร์สำเร็จ", type: "Soft Confirm", p: 1, v: [{ t: 0, d: .3, f: 880, w: "sine", g: .24 }, { t: .06, d: .3, f: 1320, w: "sine", g: .18 }] },
+  { id: "mon.violation", cat: "G", name: "พบพฤติกรรมผิดมาตรฐาน (ส่งเคสพิเศษ)", type: "Dissonant Alert", p: 2, v: [{ t: 0, d: .34, f: 466.16, w: "triangle", g: .22 }, { t: 0, d: .34, f: 493.88, w: "triangle", g: .22 }, { t: .4, d: .3, f: 466.16, w: "triangle", g: .2 }] },
+  { id: "mon.branch", cat: "G", name: "แจ้งเตือนสาขา / เขต", type: "Radar Ping", p: 1, v: [{ t: 0, d: .9, f: 1500, w: "sine", g: .22 }, { t: .45, d: .5, f: 1500, w: "sine", g: .07 }] },
+  { id: "mon.report", cat: "G", name: "ส่งรายงาน / ส่งออกสำเร็จ", type: "Whoosh + Ding", p: 1, v: [{ t: 0, d: .25, w: "noise", g: .16, hp: 800, lp: 5000 }, { t: .2, d: .5, f: 1568, w: "sine", g: .2, h: ASC_BELL }] },
+  { id: "mon.pending", cat: "G", name: "มีรายการรอตรวจสอบ", type: "Knock", p: 1, v: ascSeq([587.33, 587.33], .16, .07, "sine", .34, { lp: 1200 }) },
+  // H — กิจกรรมพิเศษ Admin
+  { id: "admin.refresh", cat: "H", name: "Admin สั่งรีเฟรชเว็บไซต์ทุกเครื่อง", type: "Power Up", p: 2, v: [{ t: 0, d: .5, f: [200, 1200], w: "sawtooth", g: .1, lp: 2600 }, { t: .45, d: .2, f: 1200, w: "sine", g: .2 }] },
+  { id: "admin.refreshStart", cat: "H", name: "ระบบเริ่มรีเฟรช", type: "Loading Blips", p: 2, v: ascSeq([880, 880, 880, 1175], .11, .05, "sine", .22) },
+  { id: "admin.refreshDone", cat: "H", name: "ระบบรีเฟรชสำเร็จ", type: "Chord Chime", p: 1, v: [{ t: 0, d: .8, f: 1046.5, w: "sine", g: .16 }, { t: .04, d: .8, f: 1318.5, w: "sine", g: .14 }, { t: .08, d: .8, f: 1568, w: "sine", g: .13 }] },
+  { id: "admin.error", cat: "H", name: "ระบบมีข้อผิดพลาด", type: "Buzzer", p: 3, v: [{ t: 0, d: .42, f: 150, w: "square", g: .14, lp: 900 }] },
+  { id: "admin.perm", cat: "H", name: "มีการเปลี่ยนแปลงสิทธิ์ผู้ใช้งาน", type: "Key Turn", p: 2, v: [{ t: 0, d: .015, w: "noise", g: .4, hp: 2000 }, { t: .06, d: .015, w: "noise", g: .4, hp: 2000 }, { t: .1, d: .3, f: 600, w: "triangle", g: .22 }] }
+];
+ASC_EVENTS.forEach(e => e.v.forEach(x => { if (x.t0) { x.t += x.t0; delete x.t0; } }));
+const ASC_BY_ID = Object.fromEntries(ASC_EVENTS.map(e => [e.id, e]));
+function ascRecipeDur(v) { return Math.max(...v.map(x => x.t + x.d)) + .06; }
+
+// ---------- สถานะภายใน ----------
+const asc = {
+  ctx: null, master: null, comp: null, unlocked: false, cfg: { v: 0, lib: {}, map: {} }, unsub: null, errAt: 0, errUser: null,
+  bufs: {}, loading: {}, last: {}, keys: {}, queue: [], busy: false, uiActive: 0, pending: [], clickT: null,
+  preview: null, draft: null, dirty: false, filter: { q: "", cat: "" }, base: null, baseUser: undefined, modalVis: new Map(), log: []
+};
+window.__ascLog = asc.log;
+
+// ---------- การตั้งค่าส่วนตัว (แยกตามผู้ใช้) ----------
+function ascPrefKey() { return `BQC_SOUND_PREF_${appId}_${state.currentUser ? secNormId(state.currentUser.id) : "guest"}`; }
+function ascPrefDefault() { return { mute: false, master: 70, cat: Object.fromEntries(Object.entries(ASC_CATS).map(([k, c]) => [k, c.vol])) }; }
+function ascPref() {
+  const d = ascPrefDefault();
+  try { const p = JSON.parse(localStorage.getItem(ascPrefKey()) || "null"); if (p) return { mute: !!p.mute, master: ascClamp(p.master, d.master), cat: Object.fromEntries(Object.keys(ASC_CATS).map(k => [k, ascClamp(p.cat && p.cat[k], d.cat[k])])) }; } catch (e) {}
+  return d;
+}
+function ascSavePref(p) { try { localStorage.setItem(ascPrefKey(), JSON.stringify(p)); } catch (e) {} ascUpdateHdr(); }
+function ascClamp(v, def) { v = Number(v); return Number.isFinite(v) ? Math.max(0, Math.min(100, Math.round(v))) : def; }
+
+// ---------- Mapping (ส่วนกลาง) ----------
+function ascMapOf(id, map) { const m = (map || asc.cfg.map || {})[id] || {}; return { s: typeof m.s === "string" ? m.s : "def", vol: ascClamp(m.vol, 80), on: m.on !== false }; }
+function ascSoundKey(id, m) { return m.s === "def" ? `syn:${id}` : m.s; }
+function ascSoundLabel(ref, selfId) {
+  if (!ref || ref === "def") return `เสียงมาตรฐาน: ${ASC_BY_ID[selfId] ? ASC_BY_ID[selfId].type : "-"}`;
+  if (ref.startsWith("syn:")) { const e = ASC_BY_ID[ref.slice(4)]; return e ? `เสียงมาตรฐานของ "${e.name}"` : "เสียงมาตรฐาน"; }
+  if (ref.startsWith("file:")) { const f = (asc.cfg.lib || {})[ref.slice(5)]; return f ? `ไฟล์: ${f.name}` : "ไฟล์ (ถูกลบแล้ว → ใช้เสียงมาตรฐาน)"; }
+  return "-";
+}
+
+// ---------- Audio Engine ----------
+function ascEnsureCtx() {
+  if (asc.ctx) return asc.ctx;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return null;
+  try {
+    asc.ctx = new AC();
+    asc.comp = asc.ctx.createDynamicsCompressor();                 // กันเสียงดังเกิน/ซ้อนกันจนแตก
+    asc.comp.threshold.value = -14; asc.comp.ratio.value = 6; asc.comp.attack.value = .003; asc.comp.release.value = .15;
+    asc.master = asc.ctx.createGain(); asc.master.gain.value = .9;
+    asc.master.connect(asc.comp); asc.comp.connect(asc.ctx.destination);
+    asc.tap = asc.ctx.createAnalyser(); asc.tap.fftSize = 512; asc.master.connect(asc.tap);
+  } catch (e) { asc.ctx = null; }
+  return asc.ctx;
+}
+function ascUnlock() {
+  const ctx = ascEnsureCtx();
+  if (!ctx) return;
+  const go = () => {
+    if (asc.unlocked) return;
+    asc.unlocked = true;
+    ascHideUnlockHint();
+    const now = Date.now();
+    const pend = asc.pending.filter(x => now - x.at < 5000); asc.pending = [];
+    pend.forEach(x => ascPlay(x.id, x.opt));
+  };
+  if (ctx.state === "running") go();
+  else ctx.resume().then(go).catch(() => {});
+}
+let ascNoise = null;
+function ascNoiseBuf(ctx) {
+  if (ascNoise && ascNoise.sampleRate === ctx.sampleRate) return ascNoise;
+  const b = ctx.createBuffer(1, Math.floor(ctx.sampleRate * .6), ctx.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  return (ascNoise = b);
+}
+// เล่นสูตรสังเคราะห์ลง destination ใดก็ได้ (ใช้ร่วมกับ OfflineAudioContext สำหรับทดสอบ)
+function ascRender(ctx, dest, v, when, gain) {
+  v.forEach(x => {
+    const t0 = when + x.t, t1 = t0 + x.d;
+    const g = ctx.createGain();
+    const peak = Math.max(.0002, (x.g || .2) * gain);
+    g.gain.setValueAtTime(.0001, t0);
+    g.gain.exponentialRampToValueAtTime(peak, t0 + Math.min(.006, x.d / 3));
+    g.gain.exponentialRampToValueAtTime(.0001, t1);
+    let node = g;
+    if (x.lp) { const f = ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = x.lp; g.connect(f); node = f; }
+    if (x.hp) { const f = ctx.createBiquadFilter(); f.type = "highpass"; f.frequency.value = x.hp; node.connect(f); node = f; }
+    node.connect(dest);
+    const parts = x.w === "noise" ? [[1, 1]] : [[1, 1]].concat(x.h || []);
+    parts.forEach(([ratio, pg]) => {
+      let src;
+      if (x.w === "noise") { src = ctx.createBufferSource(); src.buffer = ascNoiseBuf(ctx); }
+      else {
+        src = ctx.createOscillator(); src.type = x.w || "sine";
+        const f0 = Array.isArray(x.f) ? x.f[0] : x.f, f1 = Array.isArray(x.f) ? x.f[1] : null;
+        src.frequency.setValueAtTime(f0 * ratio, t0);
+        if (f1) src.frequency.exponentialRampToValueAtTime(f1 * ratio, t1);
+      }
+      if (pg !== 1) { const pgn = ctx.createGain(); pgn.gain.value = pg; src.connect(pgn); pgn.connect(g); } else src.connect(g);
+      src.start(t0); src.stop(t1 + .02);
+    });
+  });
+  return ascRecipeDur(v);
+}
+// แก้ Mapping → แหล่งเสียงจริง (ไฟล์ที่ตรงเวอร์ชัน หรือเสียงมาตรฐาน) — ไฟล์โหลดไม่ได้ = ใช้เสียงมาตรฐานของกิจกรรมนั้นแทน
+function ascResolve(id, ref) {
+  const own = ASC_BY_ID[id];
+  if (ref && ref.startsWith("file:")) {
+    const fid = ref.slice(5), f = (asc.cfg.lib || {})[fid];
+    const b = f && asc.bufs[`${fid}@${f.ver}`];
+    if (b) return { kind: "file", buf: b, dur: b.duration, name: f.name, ver: f.ver };
+    if (f) ascLoadFile(fid);
+    return { kind: "fallback", v: own ? own.v : ASC_EVENTS[0].v, dur: ascRecipeDur(own ? own.v : ASC_EVENTS[0].v) };
+  }
+  const e = ref && ref.startsWith("syn:") ? (ASC_BY_ID[ref.slice(4)] || own) : own;
+  return { kind: "synth", v: e.v, dur: ascRecipeDur(e.v) };
+}
+function ascStart(res, gain, out) {
+  const ctx = asc.ctx;
+  const dest = out || asc.master;
+  const when = ctx.currentTime + .01;
+  if (res.kind === "file") {
+    const src = ctx.createBufferSource(); src.buffer = res.buf;
+    const g = ctx.createGain(); g.gain.value = gain;
+    src.connect(g); g.connect(dest); src.start(when);
+    return { dur: res.dur, stop: () => { try { src.stop(); } catch (e) {} } };
+  }
+  const bus = ctx.createGain(); bus.gain.value = 1; bus.connect(dest);
+  const dur = ascRender(ctx, bus, res.v, when, gain);
+  return { dur, stop: () => { try { bus.gain.setValueAtTime(0, ctx.currentTime); bus.disconnect(); } catch (e) {} } };
+}
+// ---------- จุดเรียกกลาง: ascPlay(กิจกรรม) ----------
+function ascPlay(id, opt) {
+  opt = opt || {};
+  const ev = ASC_BY_ID[id];
+  if (!ev) return false;
+  const pref = ascPref(), m = ascMapOf(id);
+  if (pref.mute || !m.on) return false;                                 // เคารพ Mute ของผู้ใช้ / Admin ปิดกิจกรรมนี้
+  const gain = (pref.master / 100) * (pref.cat[ev.cat] / 100) * (m.vol / 100);
+  if (gain <= 0.001) return false;
+  const now = Date.now();
+  if (now - (asc.last[id] || 0) < (ev.gap || 700)) return false;        // กันเสียงเด้งซ้ำจากกิจกรรมเดียวกัน
+  if (opt.key) { if (now - (asc.keys[opt.key] || 0) < 4000) return false; asc.keys[opt.key] = now; }
+  asc.last[id] = now;
+  if (!asc.unlocked) {                                                   // Browser ยังไม่อนุญาตเสียง → เก็บเสียงสำคัญไว้เล่นหลังผู้ใช้แตะหน้าจอ
+    if (ev.p >= 2) { asc.pending.push({ id, opt, at: now }); asc.pending = asc.pending.slice(-3); ascShowUnlockHint(); }
+    asc.log.push({ id, at: now, skipped: "locked" });
+    return false;
+  }
+  if (id !== "ui.click" && asc.clickT) { clearTimeout(asc.clickT); asc.clickT = null; }   // เสียงที่เฉพาะกว่ามาแทนเสียงคลิกทั่วไป
+  if (ev.p === 0) {                                                       // เสียง UI สั้น ๆ เล่นทันที จำกัดซ้อนไม่เกิน 3
+    if (asc.uiActive >= 3) return false;
+    return ascFire(ev, m, gain);
+  }
+  asc.queue.push({ ev, m, gain, at: now });
+  asc.queue.sort((a, b) => b.ev.p - a.ev.p || a.at - b.at);
+  if (asc.queue.length > 4) asc.queue.length = 4;                        // หลายรายการพร้อมกัน → จัดคิว ไม่ซ้อนจนรบกวน
+  ascPump();
+  return true;
+}
+function ascFire(ev, m, gain) {
+  if (!asc.ctx || asc.ctx.state !== "running") return false;
+  const res = ascResolve(ev.id, ascSoundKey(ev.id, m));
+  let h;
+  try { h = ascStart(res, gain); } catch (e) { return false; }
+  asc.log.push({ id: ev.id, at: Date.now(), src: res.kind, ver: res.ver || "", gain: +gain.toFixed(3), dur: +h.dur.toFixed(2) });
+  if (asc.log.length > 400) asc.log.splice(0, 100);
+  if (ev.p === 0) { asc.uiActive++; setTimeout(() => { asc.uiActive--; }, h.dur * 1000); }
+  return h;
+}
+function ascPump() {
+  if (asc.busy || !asc.queue.length) return;
+  const it = asc.queue.shift();
+  if (Date.now() - it.at > 6000) return ascPump();                       // ค้างคิวนานเกิน = ไม่เล่นย้อนหลัง
+  const h = ascFire(it.ev, it.m, it.gain);
+  if (!h) return ascPump();
+  asc.busy = true;
+  setTimeout(() => { asc.busy = false; ascPump(); }, Math.min(h.dur, 2.5) * 1000 + 110);
+}
+// ทดลองฟัง (Admin/ผู้ใช้) — เล่นทันทีโดยไม่ต้องบันทึก ไม่ขึ้นกับ Mute
+function ascPreview(ref, selfId, volPct, onEnd) {
+  ascStopPreview();
+  const ctx = ascEnsureCtx();
+  if (!ctx) return null;
+  const run = () => {
+    const res = ascResolve(selfId, ref);
+    if (res.kind === "fallback" && ref.startsWith("file:")) { asc.previewWaitRef = ref; }
+    const h = ascStart(res, Math.max(.02, (volPct == null ? 80 : volPct) / 100));
+    const p = { ref, selfId, h, end: setTimeout(() => { if (asc.preview === p) { asc.preview = null; onEnd && onEnd(); } }, h.dur * 1000 + 60), onEnd };
+    asc.preview = p;
+    asc.log.push({ id: selfId, at: Date.now(), src: res.kind, preview: true });
+  };
+  if (ctx.state !== "running") ctx.resume().then(() => { asc.unlocked = true; run(); }).catch(() => {}); else run();
+  return true;
+}
+function ascStopPreview() {
+  const p = asc.preview;
+  if (!p) return;
+  asc.preview = null; clearTimeout(p.end);
+  try { p.h.stop(); } catch (e) {}
+  p.onEnd && p.onEnd();
+}
+function ascShowUnlockHint() {
+  if (asc.unlocked || document.getElementById("ascUnlock")) return;
+  const b = document.createElement("button");
+  b.id = "ascUnlock"; b.type = "button"; b.className = "asc-unlock no-print";
+  b.innerHTML = `<span aria-hidden="true">🔈</span> แตะเพื่อเปิดเสียงแจ้งเตือน`;
+  b.addEventListener("click", ascUnlock);
+  document.body.appendChild(b);
+}
+function ascHideUnlockHint() { const b = document.getElementById("ascUnlock"); if (b) b.remove(); }
+
+// ---------- ไฟล์เสียง: โหลด / ตรวจเวอร์ชัน / แคช IndexedDB ----------
+let ascDbP = null;
+function ascIdb() {
+  if (ascDbP) return ascDbP;
+  ascDbP = new Promise(res => {
+    try {
+      const r = indexedDB.open("bqc-aurora-sound", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("files");
+      r.onsuccess = () => res(r.result); r.onerror = () => res(null);
+    } catch (e) { res(null); }
+  });
+  return ascDbP;
+}
+async function ascIdbGet(k) { const d = await ascIdb(); if (!d) return null; return new Promise(res => { try { const q = d.transaction("files").objectStore("files").get(k); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); } catch (e) { res(null); } }); }
+async function ascIdbPut(k, v) { const d = await ascIdb(); if (!d) return; return new Promise(res => { try { const t = d.transaction("files", "readwrite"); t.objectStore("files").put(v, k); t.oncomplete = () => res(); t.onerror = () => res(); } catch (e) { res(); } }); }
+function ascB64ToBuf(b64) { const s = atob(b64); const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer; }
+function ascBufToB64(buf) { const u = new Uint8Array(buf); let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
+async function ascHash(buf) { const h = await crypto.subtle.digest("SHA-256", buf); return [...new Uint8Array(h)].slice(0, 8).map(x => x.toString(16).padStart(2, "0")).join(""); }
+function ascFileRef(fid) { return doc(db, "artifacts", appId, "public", "data", "wfm_shared", ASC_FILE_PREFIX + fid); }
+function ascCfgRef() { return doc(db, "artifacts", appId, "public", "data", "wfm_shared", ASC_CFG_DOC); }
+async function ascDecode(buf) {
+  const ctx = ascEnsureCtx() || new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 44100, 44100);
+  return await new Promise((res, rej) => { const p = ctx.decodeAudioData(buf.slice(0), res, rej); if (p && p.then) p.then(res, rej); });
+}
+async function ascLoadFile(fid) {
+  const f = (asc.cfg.lib || {})[fid];
+  if (!f) return null;
+  const key = `${fid}@${f.ver}`;
+  if (asc.bufs[key]) return asc.bufs[key];
+  if (asc.loading[key]) return asc.loading[key];
+  asc.loading[key] = (async () => {
+    try {
+      let raw = await ascIdbGet(key);                                   // มีในแคชเวอร์ชันนี้แล้ว → ไม่ดาวน์โหลดซ้ำ
+      if (!raw) {
+        let d = null;
+        if (db) { const s = await getDoc(ascFileRef(fid)); d = s.exists() ? s.data() : null; }
+        else d = await ascIdbGet(`local:${fid}`);
+        if (!d || !d.b64 || d.ver !== f.ver) return null;               // ไฟล์ยังไม่ใช่เวอร์ชันล่าสุด → ไม่เล่นเสียงเก่า
+        raw = ascB64ToBuf(d.b64);
+        if ((await ascHash(raw)) !== f.ver) return null;
+        await ascIdbPut(key, raw);
+      }
+      const b = await ascDecode(raw);
+      asc.bufs[key] = b;
+      return b;
+    } catch (e) { console.warn("Sound load:", fid, e && e.message); return null; }
+    finally { delete asc.loading[key]; ascRefreshCenterRow(null); }
+  })();
+  return asc.loading[key];
+}
+function ascSyncFiles() {
+  const used = new Set();
+  Object.values(asc.cfg.map || {}).forEach(m => { if (m && typeof m.s === "string" && m.s.startsWith("file:")) used.add(m.s.slice(5)); });
+  used.forEach(fid => ascLoadFile(fid));
+}
+
+// ---------- Real-time: รับการตั้งค่าเสียงส่วนกลาง ----------
+function ascLocalCfgKey() { return `BQC_SOUND_CFG_${appId}`; }
+function ascApplyCfg(d) {
+  const c = d && typeof d === "object" ? d : {};
+  asc.cfg = { v: +c.v || 0, mv: +c.mv || 0, lib: secClean(c.lib || {}), map: secClean(c.map || {}), by: c.updatedBy ? secClean(c.updatedBy) : null, atMs: +c.updatedAtMs || 0 };
+  try { localStorage.setItem(ascLocalCfgKey(), JSON.stringify({ v: asc.cfg.v, mv: asc.cfg.mv, lib: asc.cfg.lib, map: asc.cfg.map, updatedBy: asc.cfg.by, updatedAtMs: asc.cfg.atMs })); } catch (e) {}
+  ascSyncFiles();
+  if (!asc.dirty) asc.draft = null;
+  ascRenderCenter();
+}
+function ascEnsureListen() {
+  if (db) {
+    if (asc.unsub) return;
+    const uid = state.currentUser ? String(state.currentUser.id) : "";
+    if (asc.errAt && asc.errUser === uid && Date.now() - asc.errAt < 60000) return;
+    try {
+      asc.unsub = onSnapshot(ascCfgRef(), s => { asc.errAt = 0; const d = s.exists() ? s.data() : null; if (d && (+d.v || 0) < asc.cfg.v && Date.now() - (asc.ownAt || 0) < 10000) return; ascApplyCfg(d); },
+        err => { asc.unsub = null; asc.errAt = Date.now(); asc.errUser = uid; console.warn("Sound config listen:", err && err.message); });
+    } catch (e) { asc.errAt = Date.now(); asc.errUser = uid; }
+  } else if (!asc.localInit) {
+    asc.localInit = true;
+    try { ascApplyCfg(JSON.parse(localStorage.getItem(ascLocalCfgKey()) || "null")); } catch (e) {}
+  }
+}
+
+// ---------- ตรวจจับกิจกรรม: A. การใช้งานทั่วไป ----------
+function ascSilent(t) { return !!(t && t.closest && t.closest("[data-asc-silent], .asc-row-ctrl, .asc-pop-test, #ascUnlock")); }
+document.addEventListener("pointerdown", ascUnlock, true);
+document.addEventListener("keydown", ascUnlock, true);
+document.addEventListener("touchend", ascUnlock, true);
+document.addEventListener("click", ev => {
+  const t = ev.target;
+  if (!t || !t.closest || !ev.isTrusted || ascSilent(t)) return;
+  if (t.closest(".nav-btn")) { ascPlay("ui.page"); return; }
+  if (t.closest('[data-montab], [role="tab"], .asc-cat-chip, [data-tab], .tab-btn')) { ascPlay("ui.tab"); return; }
+  const b = t.closest('button, a[href], [role="button"], .dt-tile, summary');
+  if (!b || b.disabled) return;
+  clearTimeout(asc.clickT);
+  asc.clickT = setTimeout(() => { asc.clickT = null; ascPlay("ui.click"); }, 30);   // ถ้ามีเสียงเฉพาะกว่า (เปิดหน้าต่าง/บันทึก) ภายใน 30ms จะใช้เสียงนั้นแทน
+}, true);
+document.addEventListener("change", ev => {
+  const t = ev.target;
+  if (!t || ascSilent(t) || t.closest("#ascCenter")) return;
+  if (t.tagName === "SELECT") ascPlay("ui.select");
+  else if (t.type === "checkbox" || t.type === "radio") ascPlay("ui.check");
+}, true);
+// หน้าต่าง / หน้าจอพิเศษ (สังเกตจาก class ที่เปลี่ยน ไม่แก้ฟังก์ชันเดิม)
+function ascIsOpen(el) {
+  if (!el || !el.isConnected) return false;
+  if (el.classList.contains("gr-dlg") || el.classList.contains("asc-pop-wrap")) return el.classList.contains("show");
+  return !el.classList.contains("hidden") && !el.classList.contains("ux-modal-out") && el.style.display !== "none" && (el.classList.contains("flex") || el.classList.contains("block") || el.id === "loginScreen" || el.id === "hrReminderOverlay");
+}
+const ASC_SPECIAL_OPEN = { accountLockedScreen: "auth.locked", hrReminderOverlay: "sched.deadline" };
+function ascScanOverlays() {
+  document.querySelectorAll('[id$="Modal"], #accountLockedScreen, #hrReminderOverlay, .gr-dlg, .asc-pop-wrap').forEach(el => {
+    const open = ascIsOpen(el), was = asc.modalVis.get(el);
+    asc.modalVis.set(el, open);
+    if (was === undefined || was === open) return;
+    if (open) ascPlay(ASC_SPECIAL_OPEN[el.id] || "ui.menu");
+    else if (!ASC_SPECIAL_OPEN[el.id]) ascPlay("ui.close");
+  });
+}
+// ---------- ตรวจจับกิจกรรมจากข้อความแจ้งผล (Toast) ----------
+function ascClassify(text, type) {
+  const t = String(text || "");
+  const ok = type === "success", err = type === "error", warn = type === "warning";
+  if (/ยินดีต้อนรับ/.test(t)) return "auth.login";
+  if (/ออกจากระบบเรียบร้อย/.test(t)) return "auth.logout";
+  if (/บัญชีของคุณถูกล็อก/.test(t)) return "auth.locked";
+  if (/เซสชัน|หมดอายุ|เข้าสู่ระบบใหม่/.test(t) && !ok) return "auth.session";
+  if (/เปลี่ยนรหัสผ่านสำเร็จ|ตั้งรหัสผ่านใหม่.*สำเร็จ/.test(t)) return "auth.password";
+  if (err && /รหัสผ่าน.*ไม่ถูกต้อง|ไม่พบบัญชี|เข้าสู่ระบบไม่สำเร็จ|ถูกระงับการใช้งาน/.test(t) && ascLoginVisible()) return "auth.fail";
+  if (/รีเฟรชเว็บไซต์เรียบร้อย/.test(t)) return "admin.refreshDone";
+  if (err && /รีเฟรช|ส่งคำสั่ง/.test(t)) return "admin.error";
+  if (!err && !warn && /สิทธิ์การใช้งานของคุณถูกปรับ|เพิกถอนสิทธิ์|ล็อกบัญชี|ปลดล็อกบัญชี|เมนูที่มองเห็น|Role/.test(t)) return "admin.perm";
+  if (/รีเซ็ตคะแนนเรียบร้อย/.test(t)) return "lh.reset";
+  if (/จับเอโซร่า.*ได้แล้ว\s*\+/.test(t)) return "lh.catch";
+  if (/ปล่อยเอโซร่า|ปล่อยตัวละครแล้ว/.test(t) && !err) return "lh.start";
+  if (/ประกาศผู้ชนะ|คำนวณผู้ชนะ/.test(t) && !err) return "lh.reward";
+  if (/มีผู้เล่นจับเอโซร่า/.test(t)) return "notify.new";
+  if (/^🔔|^📨|ดูแถบแจ้งเตือน|รอการอนุมัติ$/.test(t)) return "notify.reminder";
+  if ((err || warn) && /Google Sheet|คลาวด์|เซิร์ฟเวอร์|Firestore|เชื่อมต่อ/.test(t)) return "notify.critical";
+  if (err || warn) {
+    if (warn || /กรุณา|ไม่ครบ|ไม่ถูกต้อง|ต้องมี|ระบุ|ซ้ำ|ต้องไม่|สูงสุด|ต้องมากกว่า/.test(t)) return "data.warn";
+    if (/คลาวด์|เซิร์ฟเวอร์|Firestore|เชื่อมต่อ|Google Sheet|ระบบ/.test(t)) return "notify.critical";
+    return "data.error";
+  }
+  if (/สลับเขต/.test(t) && !err) return "mon.branch";
+  if (/รออนุมัต|แจ้งเตือน Admin|ส่งคำขอ/.test(t) && ok) return "data.submit";
+  if (/ไม่อนุมัติ/.test(t)) return "sched.otReject";
+  if (/อนุมัติ/.test(t) && ok) return "sched.otApprove";
+  if (/เคสพิจารณาพิเศษ/.test(t) && ok) return "mon.violation";
+  if (/สลับเขต/.test(t)) return "mon.branch";
+  if (/มอนิเตอร์|เขตและเจ้าหน้าที่/.test(t) && ok) return "mon.save";
+  if (/ส่งออก|ดาวน์โหลด|Excel|\.JSON|รายงาน/.test(t) && ok) return "mon.report";
+  if (/ลงนามรับทราบ|ลงชื่อรับทราบ/.test(t) && !/ไม่ได้/.test(t)) return "sched.submit";
+  if (/ตาราง|วันหยุด/.test(t) && ok && /บันทึก|สร้าง|คัดลอก|กำหนด/.test(t)) return "sched.submit";
+  if (/ลบ|ยกเลิก/.test(t) && (ok || type === "info")) return "data.delete";
+  if (/เพิ่ม|นำเข้า|กู้คืน/.test(t) && ok) return "data.add";
+  if (/แก้ไข|อัปเดต|ปรับ|เปลี่ยน|คืนค่า/.test(t) && ok) return "data.update";
+  if (/^ส่ง|ส่งคำขอ|ส่งข้อ/.test(t) && ok) return "data.submit";
+  if (ok) return "data.save";
+  if (/^กำลัง/.test(t)) return null;                                    // ข้อความ "กำลังทำงาน" ไม่ต้องมีเสียง
+  return "notify.new";
+}
+function ascLoginVisible() { const l = document.getElementById("loginScreen"); return !!(l && !l.classList.contains("hidden")); }
+function ascOnToast(el) {
+  if (!el || !el.classList || !el.classList.contains("ux-toast") || el.dataset.ascDone) return;
+  el.dataset.ascDone = "1";
+  const type = ["success", "error", "warning", "info"].find(k => el.classList.contains(`ux-toast-${k}`)) || "info";
+  const msgEl = el.querySelector(".ux-toast-msg") || el;
+  const txt = (msgEl.textContent || "").trim();
+  const id = ascClassify(txt, type);
+  if (!id) return;
+  ascPlay(id, { key: `toast|${txt}` });
+  if (id === "lh.catch") setTimeout(() => ascPlay("lh.points"), 50);   // จับได้ → ตามด้วยเสียงได้คะแนน (เข้าคิว)
+}
+// ---------- ตรวจจับจากการเปลี่ยนแปลงของข้อมูล (อ่านอย่างเดียว) ----------
+function ascSnapshot() {
+  const me = state.currentUser ? secNormId(state.currentUser.id) : "";
+  const s = { me, appr: new Set(), apprOt: {}, mine: new Set(), acks: 0, resets: 0, special: 0, monBadge: 0, ann: new Set(), lhRank: 0, lhKey: "" };
+  try {
+    if (isAdmin()) getAllPendingApprovalItems().forEach(it => { const k = `${it.mKey}|${it.empId}|${it.day}`; s.appr.add(k); s.apprOt[k] = it.isOt; });
+    Object.entries(state.schedules || {}).forEach(([mk, em]) => { const d = (em || {})[me] || (em || {})[state.currentUser && state.currentUser.id]; Object.entries(d || {}).forEach(([day, c]) => { if (c && isPendingApprovalStatus(c.approval)) s.mine.add(`${mk}|${day}`); }); });
+    const ak = (state.acknowledgements || {})[state.currentMonth] || {}; s.acks = Object.keys(ak).length;
+    s.resets = (state.passwordResetRequests || []).filter(r => r && r.status === "pending").length;
+    s.special = (state.specialCases || []).filter(c => c && c.status === "pending").length;
+    const mb = document.getElementById("tabMonitorBadge"); s.monBadge = mb && !mb.classList.contains("hidden") ? (parseInt(mb.textContent, 10) || 0) : 0;
+    annLiveItems(annData()).forEach(it => s.ann.add(it.id || it.text));
+  } catch (e) {}
+  try {
+    s.lhKey = lhCache.weekKey || "";
+    if (lhCache.week && !isAdmin()) { const bd = lhBoard(lhCache.week); const i = bd.findIndex(b => secNormId(b.empId) === me); s.lhRank = i >= 0 ? i + 1 : 0; }
+  } catch (e) {}
+  return s;
+}
+function ascWatch() {
+  ascEnsureListen();
+  ascScanOverlays();
+  const uid = state.currentUser ? String(state.currentUser.id) : null;
+  if (!uid) { asc.base = null; asc.baseUser = null; return; }
+  const cur = ascSnapshot();
+  const prev = asc.base;
+  asc.base = cur;
+  if (!prev || asc.baseUser !== uid) {                                  // ครั้งแรกหลังเข้าสู่ระบบ: จำค่าเริ่มต้น ไม่มีเสียงย้อนหลัง
+    asc.baseUser = uid;
+    const rk = `ascRemind_${uid}`;
+    if (isAdmin() && cur.appr.size && !sessionStorage.getItem(rk)) { sessionStorage.setItem(rk, "1"); setTimeout(() => ascPlay("notify.reminder"), 1800); }   // มีคำขอค้างรอ Admin ดำเนินการ (ครั้งเดียวต่อการใช้งาน)
+    return;
+  }
+  const fresh = [...cur.appr].filter(k => !prev.appr.has(k));
+  if (fresh.some(k => cur.apprOt[k])) ascPlay("sched.otReq");
+  if (fresh.some(k => !cur.apprOt[k])) ascPlay("sched.leaveReq");
+  [...prev.mine].filter(k => !cur.mine.has(k)).slice(0, 1).forEach(k => {   // คำขอของฉันได้รับการพิจารณาแล้ว
+    const [mk, day] = k.split("|");
+    const c = (((state.schedules || {})[mk] || {})[uid] || {})[day];
+    ascPlay(c && c.approval === "อนุมัติแล้ว" ? "sched.otApprove" : "sched.otReject");
+  });
+  if (isAdmin() && cur.acks > prev.acks) ascPlay("sched.received");
+  if (isAdmin() && cur.resets > prev.resets) ascPlay("notify.new");
+  if ((isMonitoringManager() || isAdmin()) && cur.special > prev.special) ascPlay("notify.approval");
+  if (cur.monBadge > prev.monBadge) ascPlay("mon.pending");
+  if ([...cur.ann].some(k => !prev.ann.has(k))) ascPlay("notify.announce");
+  if (prev.lhKey && cur.lhKey && cur.lhKey !== prev.lhKey) ascPlay("lh.reset", { key: `lhreset|${cur.lhKey}` });
+  if (cur.lhRank && (!prev.lhRank ? cur.lhRank <= 3 : cur.lhRank < prev.lhRank)) ascPlay("lh.rankup");
+}
+function ascObserve() {
+  const mo = new MutationObserver(list => {
+    let scan = false;
+    for (const r of list) {
+      if (r.type === "attributes") { const t = r.target; if (t.id && (/Modal$/.test(t.id) || ASC_SPECIAL_OPEN[t.id]) || (t.classList && (t.classList.contains("gr-dlg") || t.classList.contains("asc-pop-wrap")))) scan = true; continue; }
+      r.addedNodes.forEach(n => {
+        if (n.nodeType !== 1) return;
+        if (n.classList.contains("ux-toast")) ascOnToast(n);
+        else if (n.parentElement && n.parentElement.id === "lhLayer" && n.tagName === "BUTTON") { let rk = ""; try { rk = lhLastSeenRoundId || ""; } catch (e) {} ascPlay("lh.start", { key: `lhspawn|${rk}` }); }
+        if (n.classList.contains("camn-card") || (n.querySelector && n.querySelector(".camn-card"))) ascPlay("notify.task");
+        if (n.classList.contains("lh-win-enter") || (n.querySelector && n.querySelector(".lh-win-enter"))) ascPlay("lh.reward");
+        if (n.classList.contains("gr-dlg")) scan = true;
+      });
+    }
+    if (scan) ascScanOverlays();
+  });
+  mo.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "style"] });
+}
+
+// ---------- ปุ่มเสียงบน Header + การตั้งค่าส่วนตัว (ผู้ใช้ทุกคน) ----------
+function ascUpdateHdr() {
+  const b = document.getElementById("ascHdrBtn");
+  if (!b) return;
+  const p = ascPref();
+  b.innerHTML = p.mute ? "🔇 เสียง" : "🔊 เสียง";
+  b.setAttribute("aria-pressed", p.mute ? "true" : "false");
+  b.title = p.mute ? "เสียงแจ้งเตือนปิดอยู่ — คลิกเพื่อตั้งค่า" : `เสียงแจ้งเตือน ${p.master}% — คลิกเพื่อตั้งค่า`;
+}
+function ascMountHdr() {
+  if (document.getElementById("ascHdrBtn")) return;
+  const ref = document.querySelector('body > header button[onclick="openChangePasswordModal()"]');
+  if (!ref) return;
+  const b = document.createElement("button");
+  b.id = "ascHdrBtn"; b.type = "button"; b.className = "asc-hdr-btn text-xs font-semibold px-3 py-2 rounded-xl";
+  b.setAttribute("aria-haspopup", "dialog");
+  b.addEventListener("click", ascOpenPop);
+  ref.parentNode.insertBefore(b, ref);
+  ascUpdateHdr();
+}
+function ascOpenPop() {
+  let d = document.getElementById("ascPop");
+  if (!d) {
+    d = document.createElement("div");
+    d.id = "ascPop"; d.className = "asc-pop-wrap no-print"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-labelledby", "ascPopTitle");
+    document.body.appendChild(d);
+    d.addEventListener("click", ev => { if (ev.target === d) ascClosePop(); });
+    d.addEventListener("keydown", ev => { if (ev.key === "Escape") ascClosePop(); });
+  }
+  const p = ascPref();
+  d.innerHTML = `
+    <div class="asc-pop">
+      <div class="asc-pop-head"><div class="asc-pop-ico">🔊</div><div><h3 id="ascPopTitle">ตั้งค่าเสียงของฉัน</h3><p>ใช้เฉพาะบัญชีของคุณในเครื่องนี้ ไม่กระทบผู้ใช้งานคนอื่น</p></div>
+        <button type="button" class="asc-x" data-asc-silent aria-label="ปิด">✕</button></div>
+      <label class="asc-mute"><span><b>เปิดเสียงแจ้งเตือน</b><small>ปิดเพื่อปิดเสียงทั้งหมด</small></span><input type="checkbox" class="ui-switch" id="ascPopOn" ${p.mute ? "" : "checked"}></label>
+      <div class="asc-slider-row asc-master"><span>ระดับเสียงหลัก</span><input type="range" min="0" max="100" step="5" id="ascPopMaster" value="${p.master}" aria-label="ระดับเสียงหลัก"><output>${p.master}%</output></div>
+      <div class="asc-pop-sub">ระดับเสียงแยกตามประเภทกิจกรรม</div>
+      <div class="asc-pop-cats">${Object.entries(ASC_CATS).map(([k, c]) => `
+        <div class="asc-slider-row"><span>${c.ico} ${escH(c.name)}</span><input type="range" min="0" max="100" step="5" data-cat="${k}" value="${p.cat[k]}" aria-label="ระดับเสียง ${escH(c.name)}"><output>${p.cat[k]}%</output>
+          <button type="button" class="asc-pop-test" data-test="${k}" aria-label="ทดลองฟัง ${escH(c.name)}">▶</button></div>`).join("")}</div>
+      <div class="asc-pop-foot">
+        <button type="button" class="asc-btn asc-btn-ghost" id="ascPopReset" data-asc-silent>คืนค่าเริ่มต้น</button>
+        ${isAdmin() ? `<button type="button" class="asc-btn asc-btn-ghost" id="ascPopCenter">เปิด Aurora Sound Center</button>` : ""}
+        <button type="button" class="asc-btn asc-btn-primary" id="ascPopDone">เสร็จสิ้น</button>
+      </div>
+    </div>`;
+  const save = () => {
+    const np = { mute: !d.querySelector("#ascPopOn").checked, master: +d.querySelector("#ascPopMaster").value, cat: {} };
+    d.querySelectorAll("[data-cat]").forEach(r => { np.cat[r.dataset.cat] = +r.value; });
+    ascSavePref(np);
+  };
+  d.querySelectorAll('input[type="range"]').forEach(r => r.addEventListener("input", () => { r.nextElementSibling.textContent = `${r.value}%`; save(); }));
+  d.querySelector("#ascPopOn").addEventListener("change", save);
+  d.querySelectorAll("[data-test]").forEach(b => b.addEventListener("click", () => {
+    const first = ASC_EVENTS.find(e => e.cat === b.dataset.test && e.p > 0) || ASC_EVENTS.find(e => e.cat === b.dataset.test);
+    const pr = ascPref();
+    ascPreview(ascSoundKey(first.id, ascMapOf(first.id)), first.id, pr.mute ? 0 : pr.master * pr.cat[b.dataset.test] / 100 * ascMapOf(first.id).vol / 100);
+  }));
+  d.querySelector("#ascPopReset").addEventListener("click", () => { ascSavePref(ascPrefDefault()); ascOpenPop(); showToast("คืนค่าเสียงเริ่มต้นของคุณแล้ว", "info"); });
+  const cbtn = d.querySelector("#ascPopCenter");
+  if (cbtn) cbtn.addEventListener("click", () => { ascClosePop(); switchTab("sound"); });
+  d.querySelector("#ascPopDone").addEventListener("click", ascClosePop);
+  d.querySelector(".asc-x").addEventListener("click", ascClosePop);
+  d.classList.add("show");
+  setTimeout(() => d.querySelector("#ascPopOn").focus(), 40);
+}
+function ascClosePop() { const d = document.getElementById("ascPop"); if (d) d.classList.remove("show"); ascStopPreview(); const b = document.getElementById("ascHdrBtn"); if (b) b.focus(); }
+
+// ---------- Aurora Sound Center (Admin) ----------
+function ascDraftMap() { if (!asc.draft) { asc.draft = JSON.parse(JSON.stringify(asc.cfg.map || {})); asc.draftMv = asc.cfg.mv; } return asc.draft; }
+function ascSetDraft(id, patch) {
+  const d = ascDraftMap(), m = ascMapOf(id, d);
+  d[id] = Object.assign({ s: m.s, vol: m.vol, on: m.on }, patch);
+  asc.dirty = true;
+  ascRenderCenter();
+}
+function ascDupes(map) {
+  const by = {};
+  ASC_EVENTS.forEach(e => { const m = ascMapOf(e.id, map); if (!m.on) return; const k = ascSoundKey(e.id, m); (by[k] = by[k] || []).push(e.id); });
+  const out = {};
+  Object.values(by).forEach(ids => { if (ids.length > 1) ids.forEach(id => { out[id] = ids.filter(x => x !== id); }); });
+  return out;
+}
+function ascUsage(fid, map) { return ASC_EVENTS.filter(e => ascMapOf(e.id, map).s === `file:${fid}`).map(e => e.id); }
+function ascWave(on) { return `<span class="asc-wave${on ? " on" : ""}" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>`; }
+function ascOptions(e, m) {
+  const lib = Object.entries(asc.cfg.lib || {}).sort((a, b) => String(a[1].name).localeCompare(String(b[1].name), "th"));
+  const syn = ASC_EVENTS.filter(x => x.id !== e.id).map(x => `<option value="syn:${x.id}" ${m.s === `syn:${x.id}` ? "selected" : ""}>${escH(ASC_CATS[x.cat].ico + " " + x.name)} (${escH(x.type)})</option>`).join("");
+  return `<option value="def" ${m.s === "def" ? "selected" : ""}>★ เสียงมาตรฐานของกิจกรรมนี้ (${escH(e.type)})</option>
+    ${lib.length ? `<optgroup label="ไฟล์เสียงที่อัปโหลด">${lib.map(([id, f]) => `<option value="file:${id}" ${m.s === `file:${id}` ? "selected" : ""}>🎵 ${escH(f.name)}</option>`).join("")}</optgroup>` : ""}
+    <optgroup label="เสียงมาตรฐานของกิจกรรมอื่น">${syn}</optgroup>`;
+}
+function ascRenderCenter() {
+  const root = document.getElementById("ascCenter");
+  if (!root || root.closest(".view-section.hidden")) return;
+  if (!isAdmin()) { root.innerHTML = `<div class="asc-card asc-empty">เฉพาะผู้ดูแลระบบ (Admin) เท่านั้น</div>`; return; }
+  const map = ascDraftMap(), dup = ascDupes(map), q = asc.filter.q.trim().toLowerCase(), cf = asc.filter.cat;
+  const lib = asc.cfg.lib || {};
+  const libBytes = Object.values(lib).reduce((a, f) => a + (+f.size || 0), 0);
+  const playing = asc.preview ? asc.preview.selfId + "|" + asc.preview.ref : "";
+  const list = ASC_EVENTS.filter(e => (!cf || e.cat === cf) && (!q || `${e.name} ${e.type} ${ASC_CATS[e.cat].name} ${ascSoundLabel(ascMapOf(e.id, map).s, e.id)}`.toLowerCase().includes(q)));
+  const groups = Object.keys(ASC_CATS).map(k => [k, list.filter(e => e.cat === k)]).filter(([, l]) => l.length);
+  const by = asc.cfg.by ? `${escH(asc.cfg.by.name || "")}` : "-";
+  root.innerHTML = `
+    <div class="asc-hero">
+      <div class="asc-hero-l"><div class="asc-hero-ico">${ascWave(!!asc.preview)}</div>
+        <div><h2>Aurora Sound Center</h2><p>จัดการเสียงแจ้งเตือนของทุกกิจกรรมจากที่เดียว — ทดลองฟังได้ทันที การเปลี่ยนแปลงส่งถึงผู้ใช้ทุกคนแบบ Real-time หลังกดบันทึก</p></div></div>
+      <div class="asc-hero-r">
+        <span class="asc-pill">เวอร์ชันการตั้งค่า <b>v${asc.cfg.v}</b></span>
+        <span class="asc-pill">ไฟล์เสียง <b>${Object.keys(lib).length}</b> ไฟล์ • ${(libBytes / 1024).toFixed(0)} KB</span>
+        <span class="asc-pill">แก้ไขล่าสุดโดย <b>${by}</b></span>
+      </div>
+    </div>
+    <div class="asc-toolbar">
+      <div class="asc-search"><span aria-hidden="true">🔍</span><input type="search" id="ascQ" placeholder="ค้นหาตามชื่อกิจกรรม / ประเภทเสียง / ชื่อไฟล์" value="${escH(asc.filter.q)}" aria-label="ค้นหาเสียง"></div>
+      <div class="asc-chips" role="tablist" aria-label="ประเภทกิจกรรม">
+        <button type="button" role="tab" class="asc-cat-chip ${!cf ? "on" : ""}" data-cf="" aria-selected="${!cf}">ทั้งหมด</button>
+        ${Object.entries(ASC_CATS).map(([k, c]) => `<button type="button" role="tab" class="asc-cat-chip ${cf === k ? "on" : ""}" data-cf="${k}" aria-selected="${cf === k}">${c.ico} ${k}. ${escH(c.name)}</button>`).join("")}
+      </div>
+      <div class="asc-actions">
+        <button type="button" class="asc-btn asc-btn-ghost" id="ascUploadBtn">＋ เพิ่มไฟล์เสียง</button>
+        <a class="asc-btn asc-btn-ghost" href="${ASC_PIXABAY_URL}" target="_blank" rel="noopener noreferrer">ค้นหาเสียงบน Pixabay ↗</a>
+        <button type="button" class="asc-btn asc-btn-ghost" id="ascResetAll">คืนค่าเสียงมาตรฐานทั้งหมด</button>
+      </div>
+    </div>
+    <div class="asc-savebar ${asc.dirty ? "show" : ""}" role="status">
+      <span>มีการเปลี่ยนแปลงที่ยังไม่บันทึก${Object.keys(dup).length ? ` • <b>พบเสียงซ้ำ ${Object.keys(dup).length} กิจกรรม</b>` : ""}</span>
+      <button type="button" class="asc-btn asc-btn-ghost" id="ascDiscard">ยกเลิกการแก้ไข</button>
+      <button type="button" class="asc-btn asc-btn-primary" id="ascSave">บันทึกและส่งถึงทุกเครื่อง</button>
+    </div>
+    ${groups.length ? groups.map(([k, l]) => `
+      <section class="asc-group" aria-label="${escH(ASC_CATS[k].name)}">
+        <h3 class="asc-group-h"><span>${ASC_CATS[k].ico}</span> ${k}. ${escH(ASC_CATS[k].name)} <small>${l.length} กิจกรรม</small></h3>
+        <div class="asc-list">${l.map(e => {
+          const m = ascMapOf(e.id, map), ref = m.s === "def" ? `syn:${e.id}` : m.s;
+          const isPlay = playing === e.id + "|" + ref;
+          const f = m.s.startsWith("file:") ? lib[m.s.slice(5)] : null;
+          const loadState = f ? (asc.bufs[`${m.s.slice(5)}@${f.ver}`] ? "พร้อมเล่น" : "กำลังโหลดเสียง…") : "";
+          return `<div class="asc-row ${m.on ? "" : "off"} ${isPlay ? "playing" : ""}" data-ev="${e.id}">
+            <div class="asc-row-ctrl">
+              <button type="button" class="asc-play" data-act="play" aria-label="${isPlay ? "หยุด" : "ทดลองฟัง"} ${escH(e.name)}">${isPlay ? "■" : "▶"}</button>
+              ${ascWave(isPlay)}
+            </div>
+            <div class="asc-row-main">
+              <div class="asc-row-name">${escH(e.name)} <span class="asc-tag">${escH(e.type)}</span>${dup[e.id] ? `<span class="asc-dup" title="ใช้เสียงเดียวกับ: ${escH(dup[e.id].map(x => ASC_BY_ID[x].name).join(", "))}">⚠ ซ้ำกับ ${escH(dup[e.id].map(x => ASC_BY_ID[x].name).slice(0, 2).join(", "))}${dup[e.id].length > 2 ? " …" : ""}</span>` : ""}</div>
+              <div class="asc-row-file">${f ? `🎵 ${escH(f.name)} • ${escH(String(f.fmt || "").toUpperCase())} • ${(+f.dur || 0).toFixed(2)} วิ • <span class="asc-load">${loadState}</span>` : `★ ${escH(ascSoundLabel(m.s, e.id))} • สังเคราะห์ ${ascRecipeDur(ascResolve(e.id, ref).v || e.v).toFixed(2)} วิ`}</div>
+              <select class="asc-sel" data-act="sel" aria-label="เลือกเสียงของ ${escH(e.name)}">${ascOptions(e, m)}</select>
+            </div>
+            <div class="asc-row-side">
+              <div class="asc-vol"><span aria-hidden="true">🔉</span><input type="range" min="0" max="100" step="5" value="${m.vol}" data-act="vol" aria-label="ระดับเสียง ${escH(e.name)}"><output>${m.vol}%</output></div>
+              <div class="asc-row-btns">
+                <button type="button" class="asc-mini" data-act="stop" aria-label="หยุดเสียง">⏹ หยุด</button>
+                <button type="button" class="asc-mini" data-act="change">🔁 เปลี่ยนเสียง</button>
+                <button type="button" class="asc-mini asc-mini-danger" data-act="del" ${m.s === "def" ? "disabled" : ""}>🗑 ลบเสียง</button>
+                <label class="asc-onoff"><input type="checkbox" class="ui-switch" data-act="on" ${m.on ? "checked" : ""} aria-label="เปิด/ปิดเสียง ${escH(e.name)}"><span>${m.on ? "เปิด" : "ปิด"}</span></label>
+              </div>
+            </div>
+          </div>`;
+        }).join("")}</div>
+      </section>`).join("") : `<div class="asc-card asc-empty">ไม่พบกิจกรรมที่ตรงกับ "${escH(asc.filter.q)}"</div>`}
+    <section class="asc-group">
+      <h3 class="asc-group-h"><span>🎵</span> คลังไฟล์เสียง <small>MP3 / WAV / OGG • ไม่เกิน ${ASC_MAX_BYTES / 1024} KB • ไม่เกิน ${ASC_MAX_SEC} วินาที</small></h3>
+      <div class="asc-lib">${Object.keys(lib).length ? Object.entries(lib).map(([id, f]) => {
+        const used = ascUsage(id, map), isPlay = playing === `lib|file:${id}`;
+        return `<div class="asc-file ${isPlay ? "playing" : ""}" data-file="${id}">
+          <button type="button" class="asc-play" data-fact="play" aria-label="${isPlay ? "หยุด" : "ทดลองฟัง"} ${escH(f.name)}">${isPlay ? "■" : "▶"}</button>${ascWave(isPlay)}
+          <div class="asc-file-main"><b>${escH(f.name)}</b>
+            <small>${escH(String(f.fmt || "").toUpperCase())} • ${((+f.size || 0) / 1024).toFixed(0)} KB • ${(+f.dur || 0).toFixed(2)} วิ • เวอร์ชัน ${escH(String(f.ver || "").slice(0, 8))}</small>
+            <small>แหล่งที่มา: ${f.src ? `<a href="${escH(f.src)}" target="_blank" rel="noopener noreferrer">${escH(f.src.length > 48 ? f.src.slice(0, 48) + "…" : f.src)}</a>` : "-"} • สิทธิ์: ${escH(f.lic || "-")}${f.author ? ` • ผู้สร้าง: ${escH(f.author)}` : ""}</small>
+            <small>ใช้กับ: ${used.length ? escH(used.map(x => ASC_BY_ID[x].name).join(", ")) : "ยังไม่ได้ใช้"}</small></div>
+          <button type="button" class="asc-mini asc-mini-danger" data-fact="del">🗑 ลบไฟล์</button>
+        </div>`;
+      }).join("") : `<div class="asc-empty">ยังไม่มีไฟล์ที่อัปโหลด — ระบบใช้เสียงมาตรฐานที่สังเคราะห์ในเครื่อง (แต่ละกิจกรรมไม่ซ้ำกัน)</div>`}</div>
+      <p class="asc-note">ไฟล์จาก Pixabay: ใช้ได้ฟรีตาม Pixabay Content License โดยไม่ต้องให้เครดิต แต่ห้ามนำไฟล์ไปจำหน่าย/แจกจ่ายแยกเดี่ยว ๆ — ตรวจสอบหน้าไฟล์แต่ละรายการก่อนใช้ และบันทึกลิงก์แหล่งที่มาไว้ทุกครั้ง ระบบเก็บไฟล์ไว้ในฐานข้อมูลของระบบเอง (ไม่ Hotlink)</p>
+    </section>`;
+  ascBindCenter(root);
+}
+function ascRefreshCenterRow() { if (document.getElementById("ascCenter") && !asc.renderQueued) { asc.renderQueued = true; setTimeout(() => { asc.renderQueued = false; ascRenderCenter(); }, 120); } }
+function ascBindCenter(root) {
+  const q = root.querySelector("#ascQ");
+  q.addEventListener("input", () => { asc.filter.q = q.value; const pos = q.selectionStart; ascRenderCenter(); const n = document.getElementById("ascQ"); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} } });
+  root.querySelectorAll("[data-cf]").forEach(b => b.addEventListener("click", () => { asc.filter.cat = b.dataset.cf; ascRenderCenter(); }));
+  root.querySelector("#ascUploadBtn").addEventListener("click", () => ascOpenUpload(null));
+  root.querySelector("#ascResetAll").addEventListener("click", () => showCustomConfirm("คืนค่าเสียงมาตรฐานทั้งหมด?", "ทุกกิจกรรมจะกลับไปใช้เสียงมาตรฐาน ระดับเสียง 80% และเปิดใช้งาน (ไฟล์ในคลังไม่ถูกลบ) — กด \"บันทึกและส่งถึงทุกเครื่อง\" เพื่อใช้งานจริง", () => { asc.draft = {}; asc.dirty = true; ascRenderCenter(); }));
+  const disc = root.querySelector("#ascDiscard"); if (disc) disc.addEventListener("click", () => { asc.draft = null; asc.dirty = false; ascRenderCenter(); });
+  const sv = root.querySelector("#ascSave"); if (sv) sv.addEventListener("click", () => ascSaveDraft(false));
+  root.querySelectorAll(".asc-row").forEach(row => {
+    const id = row.dataset.ev;
+    const m = () => ascMapOf(id, ascDraftMap());
+    row.querySelector('[data-act="play"]').addEventListener("click", () => {
+      const ref = m().s === "def" ? `syn:${id}` : m().s;
+      if (asc.preview && asc.preview.selfId === id && asc.preview.ref === ref) { ascStopPreview(); return; }
+      ascPreview(ref, id, m().vol, () => ascRefreshCenterRow()); ascRenderCenter();
+    });
+    row.querySelector('[data-act="stop"]').addEventListener("click", () => { ascStopPreview(); ascRenderCenter(); });
+    row.querySelector('[data-act="sel"]').addEventListener("change", ev => { ascSetDraft(id, { s: ev.target.value }); ascPreview(ev.target.value === "def" ? `syn:${id}` : ev.target.value, id, m().vol, () => ascRefreshCenterRow()); });
+    const vol = row.querySelector('[data-act="vol"]');
+    vol.addEventListener("input", () => { vol.nextElementSibling.textContent = `${vol.value}%`; });
+    vol.addEventListener("change", () => { ascSetDraft(id, { vol: +vol.value }); });
+    row.querySelector('[data-act="on"]').addEventListener("change", ev => ascSetDraft(id, { on: ev.target.checked }));
+    row.querySelector('[data-act="change"]').addEventListener("click", () => ascOpenUpload(id));
+    row.querySelector('[data-act="del"]').addEventListener("click", () => ascSetDraft(id, { s: "def" }));
+  });
+  root.querySelectorAll(".asc-file").forEach(card => {
+    const fid = card.dataset.file;
+    card.querySelector('[data-fact="play"]').addEventListener("click", () => {
+      if (asc.preview && asc.preview.selfId === "lib" && asc.preview.ref === `file:${fid}`) { ascStopPreview(); return; }
+      ascLoadFile(fid).then(() => { ascPreview(`file:${fid}`, "lib", 80, () => ascRefreshCenterRow()); ascRenderCenter(); });
+    });
+    card.querySelector('[data-fact="del"]').addEventListener("click", () => ascDeleteFile(fid));
+  });
+}
+// บันทึก Mapping (ตรวจเสียงซ้ำก่อน → ยืนยันได้ถ้าจำเป็น) — Transaction กันเขียนทับการแก้ไขของ Admin คนอื่น
+async function ascSaveDraft(confirmedDup) {
+  if (!isAdmin()) return showToast("เฉพาะ Admin เท่านั้นที่แก้ไขเสียงของระบบได้", "error");
+  const map = ascDraftMap(), dup = ascDupes(map);
+  if (Object.keys(dup).length && !confirmedDup) {
+    const pairs = [...new Set(Object.entries(dup).map(([id, o]) => [id, ...o].sort().join("|")))].map(k => k.split("|").map(x => ASC_BY_ID[x].name).join(" = "));
+    showCustomConfirm("พบเสียงซ้ำกันหลายกิจกรรม", `กิจกรรมต่อไปนี้ใช้เสียงเดียวกัน ผู้ใช้อาจแยกเหตุการณ์ไม่ออก:\n• ${pairs.slice(0, 8).join("\n• ")}\n\nยืนยันใช้เสียงซ้ำและบันทึก?`, () => ascSaveDraft(true));
+    return;
+  }
+  const clean = {};
+  ASC_EVENTS.forEach(e => { const m = ascMapOf(e.id, map); if (m.s !== "def" || m.vol !== 80 || !m.on) clean[e.id] = { s: m.s, vol: m.vol, on: m.on }; });
+  try {
+    const base = asc.draftMv || 0;
+    const v = await ascCommit(c => { if ((c.mv || 0) !== base) throw Object.assign(new Error("stale"), { code: "asc-stale" }); c.map = clean; c.mv = (c.mv || 0) + 1; });
+    asc.dirty = false; asc.draft = null;
+    addLog(`🔊 Aurora Sound Center: บันทึกการตั้งค่าเสียง (เวอร์ชัน v${v})${Object.keys(dup).length ? " • ยืนยันใช้เสียงซ้ำ" : ""}`);
+    try { saveState(); } catch (e) {}
+    showToast(`บันทึกการตั้งค่าเสียงแล้ว (v${v}) — ส่งถึงผู้ใช้งานทุกเครื่องแบบ Real-time`, "success");
+  } catch (e) { ascCommitErr(e); }
+}
+function ascCommitErr(e) {
+  if (e && e.code === "asc-stale") showToast("มี Admin อื่นแก้ไขเสียงก่อนหน้านี้ ระบบโหลดค่าล่าสุดแล้ว กรุณาตรวจสอบและบันทึกอีกครั้ง", "warning");
+  else if (/permission|insufficient/i.test(String(e && (e.code || e.message)))) showToast("เซิร์ฟเวอร์ไม่อนุญาต (ตรวจสอบสิทธิ์ Admin / Security Rules ของ Sound Center)", "error");
+  else showToast("บันทึกการตั้งค่าเสียงไม่สำเร็จ กรุณาลองใหม่", "error");
+  console.warn("Sound commit:", e);
+}
+async function ascCommit(mut) {
+  const u = state.currentUser;
+  const by = { id: secNormId(u.id), name: String(u.nickname || u.name || u.id) };
+  if (db) {
+    let nv = 0, out = null;
+    await runTransaction(db, async tx => {
+      const s = await tx.get(ascCfgRef());
+      const cur = s.exists() ? s.data() : {};
+      const c = { v: +cur.v || 0, mv: +cur.mv || 0, lib: cur.lib || {}, map: cur.map || {} };
+      mut(c);
+      nv = c.v + 1;
+      out = { v: nv, mv: c.mv, lib: c.lib, map: c.map, updatedBy: by, updatedAtMs: Date.now() };
+      tx.set(ascCfgRef(), Object.assign({}, out, { updatedAt: serverTimestamp() }));
+    });
+    if (out && out.v > asc.cfg.v) { asc.ownAt = Date.now(); ascApplyCfg(out); }                     // ใช้ค่าที่เพิ่งบันทึกทันที ไม่ต้องรอ Snapshot
+    return nv;
+  }
+  const c = { v: asc.cfg.v, mv: asc.cfg.mv, lib: JSON.parse(JSON.stringify(asc.cfg.lib || {})), map: JSON.parse(JSON.stringify(asc.cfg.map || {})) };
+  mut(c);
+  const d = { v: c.v + 1, mv: c.mv, lib: c.lib, map: c.map, updatedBy: by, updatedAtMs: Date.now() };
+  ascApplyCfg(d);
+  return d.v;
+}
+// ---------- อัปโหลดไฟล์ (ตรวจชนิด / ขนาด / ความยาว / ถอดรหัสได้จริง) ----------
+function ascSniff(u8) {
+  const s = (a, b) => String.fromCharCode(...u8.subarray(a, b));
+  if (s(0, 4) === "RIFF" && s(8, 12) === "WAVE") return "wav";
+  if (s(0, 4) === "OggS") return "ogg";
+  if (s(0, 3) === "ID3" || (u8[0] === 0xFF && (u8[1] & 0xE0) === 0xE0)) return "mp3";
+  return "";
+}
+async function ascValidate(file) {
+  const ext = (file.name.split(".").pop() || "").toLowerCase();
+  if (!["mp3", "wav", "ogg"].includes(ext)) throw new Error("รองรับเฉพาะไฟล์ .mp3 .wav .ogg");
+  if (file.type && !/^audio\/(mpeg|mp3|wav|x-wav|wave|vnd\.wave|ogg|vorbis|x-ogg)/.test(file.type) && file.type !== "application/ogg") throw new Error("ชนิดไฟล์ไม่ใช่ไฟล์เสียง");
+  if (file.size > ASC_MAX_BYTES) throw new Error(`ไฟล์ใหญ่เกิน ${ASC_MAX_BYTES / 1024} KB (ไฟล์นี้ ${(file.size / 1024).toFixed(0)} KB)`);
+  if (file.size < 200) throw new Error("ไฟล์เล็กผิดปกติ");
+  const buf = await file.arrayBuffer();
+  const fmt = ascSniff(new Uint8Array(buf, 0, Math.min(16, buf.byteLength)));
+  if (!fmt) throw new Error("เนื้อไฟล์ไม่ใช่ MP3 / WAV / OGG (ตรวจจากข้อมูลจริงของไฟล์)");
+  let audio;
+  try { audio = await ascDecode(buf); } catch (e) { throw new Error("เบราว์เซอร์ถอดรหัสไฟล์เสียงนี้ไม่ได้"); }
+  if (audio.duration > ASC_MAX_SEC) throw new Error(`เสียงยาวเกิน ${ASC_MAX_SEC} วินาที (${audio.duration.toFixed(1)} วิ)`);
+  return { buf, fmt, audio, dur: audio.duration };
+}
+function ascOpenUpload(forEvent) {
+  let d = document.getElementById("ascUp");
+  if (!d) { d = document.createElement("div"); d.id = "ascUp"; d.className = "asc-pop-wrap no-print"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-labelledby", "ascUpTitle"); document.body.appendChild(d); d.addEventListener("keydown", ev => { if (ev.key === "Escape") ascCloseUp(); }); }
+  const ev = forEvent ? ASC_BY_ID[forEvent] : null;
+  d.innerHTML = `<div class="asc-pop asc-up">
+    <div class="asc-pop-head"><div class="asc-pop-ico">🎵</div><div><h3 id="ascUpTitle">${ev ? `เปลี่ยนเสียง: ${escH(ev.name)}` : "เพิ่มไฟล์เสียงใหม่"}</h3><p>MP3 / WAV / OGG ไม่เกิน ${ASC_MAX_BYTES / 1024} KB • แนะนำ 0.2–1.5 วินาทีสำหรับแจ้งเตือนทั่วไป</p></div><button type="button" class="asc-x" data-asc-silent aria-label="ปิด">✕</button></div>
+    <label class="asc-drop" id="ascDrop"><input type="file" id="ascFile" accept=".mp3,.wav,.ogg,audio/mpeg,audio/wav,audio/ogg"><span>📂 เลือกไฟล์จากคอมพิวเตอร์ หรือลากไฟล์มาวางที่นี่</span></label>
+    <div class="asc-up-info" id="ascUpInfo" aria-live="polite"></div>
+    <div class="asc-up-grid">
+      <label>ชื่อเสียง<input type="text" id="ascUpName" maxlength="60" placeholder="เช่น Soft Bell Notification"></label>
+      <label>ผู้สร้าง (ถ้ามี)<input type="text" id="ascUpAuthor" maxlength="60"></label>
+      <label class="wide">ลิงก์แหล่งที่มา (หน้าไฟล์บน Pixabay)<input type="url" id="ascUpSrc" maxlength="300" placeholder="https://pixabay.com/th/sound-effects/..."></label>
+      <label class="wide">สิทธิ์การใช้งาน<select id="ascUpLic"><option>Pixabay Content License</option><option>สร้างเอง / ลิขสิทธิ์ขององค์กร</option><option>Creative Commons (CC0)</option><option>อื่น ๆ (ระบุในชื่อ)</option></select></label>
+    </div>
+    <label class="asc-check"><input type="checkbox" id="ascUpLicOk"> ตรวจสอบเงื่อนไขสิทธิ์การใช้งานของไฟล์นี้แล้ว (Pixabay: ใช้ฟรี ไม่ต้องให้เครดิต ห้ามจำหน่าย/แจกจ่ายไฟล์แยกเดี่ยว)</label>
+    <div class="asc-pop-foot">
+      <button type="button" class="asc-btn asc-btn-ghost" id="ascUpPlay" disabled>▶ ทดลองฟัง</button>
+      <span class="asc-sp"></span>
+      <button type="button" class="asc-btn asc-btn-ghost" id="ascUpCancel">ยกเลิก</button>
+      <button type="button" class="asc-btn asc-btn-primary" id="ascUpSave" disabled>${ev ? "อัปโหลดและใช้กับกิจกรรมนี้" : "อัปโหลดเข้าคลัง"}</button>
+    </div></div>`;
+  let ok = null;
+  const info = d.querySelector("#ascUpInfo"), fileIn = d.querySelector("#ascFile");
+  const check = () => { d.querySelector("#ascUpSave").disabled = !(ok && d.querySelector("#ascUpLicOk").checked && d.querySelector("#ascUpName").value.trim()); };
+  const take = async file => {
+    ok = null; check(); d.querySelector("#ascUpPlay").disabled = true;
+    info.className = "asc-up-info load"; info.textContent = "กำลังตรวจสอบไฟล์…";
+    try {
+      const r = await ascValidate(file);
+      ok = { file, ...r };
+      info.className = "asc-up-info ok";
+      info.textContent = `✓ ${file.name} • ${r.fmt.toUpperCase()} • ${(file.size / 1024).toFixed(0)} KB • ${r.dur.toFixed(2)} วินาที${r.dur > 1.5 && (!ev || ev.p < 2) ? " — ยาวกว่าเสียงแจ้งเตือนทั่วไป (แนะนำไม่เกิน 1.5 วินาที)" : ""}`;
+      const nm = d.querySelector("#ascUpName"); if (!nm.value) nm.value = file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").slice(0, 60);
+      d.querySelector("#ascUpPlay").disabled = false;
+    } catch (e) { info.className = "asc-up-info bad"; info.textContent = `✕ ${e.message}`; }
+    check();
+  };
+  fileIn.addEventListener("change", () => { if (fileIn.files[0]) take(fileIn.files[0]); });
+  const drop = d.querySelector("#ascDrop");
+  ["dragover", "dragenter"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add("over"); }));
+  ["dragleave", "drop"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove("over"); }));
+  drop.addEventListener("drop", e => { const f = e.dataTransfer && e.dataTransfer.files[0]; if (f) take(f); });
+  ["#ascUpLicOk", "#ascUpName"].forEach(s => d.querySelector(s).addEventListener("input", check));
+  d.querySelector("#ascUpLicOk").addEventListener("change", check);
+  d.querySelector("#ascUpPlay").addEventListener("click", () => {                // ทดลองฟังก่อนบันทึก
+    if (!ok) return;
+    ascStopPreview(); const ctx = ascEnsureCtx(); if (!ctx) return;
+    const go = () => { const h = ascStart({ kind: "file", buf: ok.audio, dur: ok.dur }, .8); asc.preview = { ref: "upload", selfId: "upload", h, end: setTimeout(() => { asc.preview = null; }, ok.dur * 1000 + 60) }; };
+    ctx.state === "running" ? go() : ctx.resume().then(go);
+  });
+  d.querySelector("#ascUpCancel").addEventListener("click", ascCloseUp);
+  d.querySelector(".asc-x").addEventListener("click", ascCloseUp);
+  d.querySelector("#ascUpSave").addEventListener("click", async () => {
+    if (!ok || !isAdmin()) return;
+    const btn = d.querySelector("#ascUpSave"); btn.disabled = true; btn.innerHTML = `<span class="ux-spinner"></span> กำลังอัปโหลด…`;
+    try {
+      const fid = await ascUploadFile(ok, { name: d.querySelector("#ascUpName").value.trim().slice(0, 60), author: d.querySelector("#ascUpAuthor").value.trim().slice(0, 60), src: d.querySelector("#ascUpSrc").value.trim().slice(0, 300), lic: d.querySelector("#ascUpLic").value });
+      ascCloseUp();
+      if (ev) { ascSetDraft(ev.id, { s: `file:${fid}` }); showToast(`อัปโหลดแล้ว — กด "บันทึกและส่งถึงทุกเครื่อง" เพื่อใช้กับ "${ev.name}"`, "info"); }
+      else showToast("เพิ่มไฟล์เสียงเข้าคลังเรียบร้อยแล้ว", "success");
+    } catch (e) { btn.disabled = false; btn.textContent = "ลองอีกครั้ง"; if (e && e.message && !e.code) { info.className = "asc-up-info bad"; info.textContent = `✕ ${e.message}`; } else ascCommitErr(e); }
+  });
+  d.classList.add("show");
+}
+function ascCloseUp() { const d = document.getElementById("ascUp"); if (d) d.classList.remove("show"); ascStopPreview(); }
+async function ascUploadFile(ok, meta) {
+  if (!isAdmin()) throw new Error("เฉพาะ Admin เท่านั้น");
+  const ver = await ascHash(ok.buf);
+  const fid = `s${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+  const b64 = ascBufToB64(ok.buf);
+  const mime = { mp3: "audio/mpeg", wav: "audio/wav", ogg: "audio/ogg" }[ok.fmt];
+  if (meta.src && !/^https:\/\//i.test(meta.src)) throw new Error("ลิงก์แหล่งที่มาต้องขึ้นต้นด้วย https://");
+  if (db) await setDoc(ascFileRef(fid), { b64, mime, ver, size: ok.file.size, name: meta.name, at: serverTimestamp() });
+  else await ascIdbPut(`local:${fid}`, { b64, mime, ver });
+  await ascIdbPut(`${fid}@${ver}`, ok.buf);
+  asc.bufs[`${fid}@${ver}`] = ok.audio;
+  const entry = { name: meta.name || ok.file.name, file: ok.file.name.slice(0, 120), fmt: ok.fmt, mime, size: ok.file.size, dur: +ok.dur.toFixed(3), ver, src: meta.src, lic: meta.lic, author: meta.author, at: Date.now(), by: secNormId(state.currentUser.id) };
+  await ascCommit(c => { c.lib = Object.assign({}, c.lib, { [fid]: entry }); });
+  addLog(`🔊 Aurora Sound Center: เพิ่มไฟล์เสียง "${entry.name}" (${entry.fmt.toUpperCase()} ${(entry.size / 1024).toFixed(0)} KB • ${entry.lic}${entry.src ? ` • ${entry.src}` : ""})`);
+  try { saveState(); } catch (e) {}
+  return fid;
+}
+function ascDeleteFile(fid) {
+  const f = (asc.cfg.lib || {})[fid];
+  if (!f || !isAdmin()) return;
+  const used = ascUsage(fid, asc.cfg.map);
+  showCustomConfirm(`ลบไฟล์เสียง "${f.name}"?`, used.length ? `ไฟล์นี้ใช้อยู่กับ ${used.length} กิจกรรม: ${used.map(x => ASC_BY_ID[x].name).join(", ")}\nกิจกรรมเหล่านี้จะกลับไปใช้เสียงมาตรฐานทันที` : "ไฟล์นี้ยังไม่ได้ใช้กับกิจกรรมใด", async () => {
+    try {
+      await ascCommit(c => {
+        const lib = Object.assign({}, c.lib); delete lib[fid]; c.lib = lib;
+        const map = Object.assign({}, c.map);
+        Object.keys(map).forEach(k => { if (map[k] && map[k].s === `file:${fid}`) map[k] = Object.assign({}, map[k], { s: "def" }); });
+        c.map = map;
+      });
+      if (asc.draft) Object.keys(asc.draft).forEach(k => { if (asc.draft[k] && asc.draft[k].s === `file:${fid}`) asc.draft[k].s = "def"; });
+      if (db) { try { await deleteDoc(ascFileRef(fid)); } catch (e) {} }
+      addLog(`🔊 Aurora Sound Center: ลบไฟล์เสียง "${f.name}"`);
+      try { saveState(); } catch (e) {}
+      showToast(`ลบไฟล์เสียง "${f.name}" เรียบร้อยแล้ว`, "info");
+    } catch (e) { ascCommitErr(e); }
+  }, { hold: used.length > 0, holdLabel: "กดค้างไว้เพื่อลบไฟล์" });
+}
+// ---------- เริ่มทำงาน ----------
+function ascInit() {
+  try { ascApplyCfg(JSON.parse(localStorage.getItem(ascLocalCfgKey()) || "null")); } catch (e) {}
+  ascMountHdr();
+  ascObserve();
+  setInterval(() => { ascMountHdr(); ascWatch(); }, 1500);
+  const view = document.getElementById("view-sound");
+  if (view) new MutationObserver(() => { if (!view.classList.contains("hidden")) ascRenderCenter(); else ascStopPreview(); }).observe(view, { attributes: true, attributeFilter: ["class"] });
+  window.addEventListener("storage", e => { if (e.key === ascPrefKey()) ascUpdateHdr(); });
+}
+ascInit();
 
 // ==================== ปุ่มแชต / ข้อความลอย (Status Note) บนรูปโปรไฟล์ผู้มาปฏิบัติงาน ====================
 // • ปุ่มแชตโผล่เฉพาะบนรูปของตัวเองเมื่อจุดสถานะเป็นสีเขียว (ออนไลน์) • พิมพ์ได้ไม่เกิน 20 คำ • ข้อความลอยอยู่ 30 วินาทีแล้วจางหาย (ส่งใหม่ = นับ 30 วินาทีใหม่)
@@ -14857,6 +15790,139 @@ window.addEventListener("DOMContentLoaded", () => {
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();
 </script>
+<style id="aurora-sound-css">
+  /* ===== [AURORA-SOUND] Aurora Sound Center + ตั้งค่าเสียงส่วนตัว — ธีม Aurora Orange & White ===== */
+  .asc-hdr-btn { color: #fff; background-color: rgba(255,255,255,.09); box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); white-space: nowrap; }
+  .asc-hdr-btn:hover { background-color: rgba(255,255,255,.17); }
+  .asc-hdr-btn[aria-pressed="true"] { color: #FED8AF; }
+  .asc-unlock { position: fixed; left: 14px; bottom: 14px; z-index: 95; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 14px; border-radius: 999px; border: 1px solid #FED8AF;
+    background: #fff; color: #B8540A; font-weight: 700; font-size: 13px; box-shadow: 0 10px 24px -12px rgba(232,117,22,.6); cursor: pointer; animation: ascPulse 1.8s ease-in-out infinite; }
+  @keyframes ascPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(247,148,29,.45), 0 10px 24px -12px rgba(232,117,22,.6); } 50% { box-shadow: 0 0 0 8px rgba(247,148,29,0), 0 10px 24px -12px rgba(232,117,22,.6); } }
+  /* Waveform ขณะเล่น */
+  .asc-wave { display: inline-flex; align-items: flex-end; gap: 2px; height: 18px; width: 22px; }
+  .asc-wave i { flex: 1; height: 25%; border-radius: 2px; background: #F3C99B; transition: height .2s ease; }
+  .asc-wave.on i { background: #E87516; animation: ascBar .9s ease-in-out infinite; }
+  .asc-wave.on i:nth-child(2) { animation-delay: -.7s; } .asc-wave.on i:nth-child(3) { animation-delay: -.35s; } .asc-wave.on i:nth-child(4) { animation-delay: -.55s; } .asc-wave.on i:nth-child(5) { animation-delay: -.15s; }
+  @keyframes ascBar { 0%,100% { height: 22%; } 50% { height: 100%; } }
+  /* Popover / Dialog */
+  .asc-pop-wrap { position: fixed; inset: 0; z-index: 2147481000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(23,36,59,.42);
+    opacity: 0; visibility: hidden; transition: opacity .22s ease, visibility 0s linear .22s; }
+  .asc-pop-wrap.show { opacity: 1; visibility: visible; transition: opacity .22s ease; }
+  .asc-pop { width: min(460px, 100%); max-height: calc(100vh - 32px); overflow: auto; box-sizing: border-box; padding: 0 0 4px; border-radius: 20px; background: #fff; color: #252B35;
+    border-top: 4px solid #F7941D; box-shadow: 0 28px 70px -24px rgba(23,36,59,.45); transform: translateY(10px) scale(.97); transition: transform .3s cubic-bezier(.2,.9,.25,1.15); }
+  .asc-pop-wrap.show .asc-pop { transform: none; }
+  .asc-pop.asc-up { width: min(560px, 100%); }
+  .asc-pop-head { display: flex; align-items: flex-start; gap: 12px; padding: 16px 18px 10px; }
+  .asc-pop-head h3 { margin: 0 0 2px; font-size: 16.5px; font-weight: 800; color: #17243B; }
+  .asc-pop-head p { margin: 0; font-size: 12.5px; color: #697386; line-height: 1.5; }
+  .asc-pop-ico { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; background: #FFEEDB; }
+  .asc-x { margin-left: auto; width: 34px; height: 34px; flex: 0 0 auto; border: 0; border-radius: 10px; background: #F3F5F8; color: #697386; font-weight: 700; cursor: pointer; }
+  .asc-x:hover { background: #FFEEDB; color: #B8540A; }
+  .asc-mute { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 18px 10px; padding: 11px 13px; border-radius: 14px; background: #FFF7EE; border: 1px solid #FED8AF; cursor: pointer; }
+  .asc-mute b { display: block; font-size: 13.5px; } .asc-mute small { color: #697386; font-size: 11.5px; }
+  .asc-slider-row { display: grid; grid-template-columns: minmax(0, 1fr) 130px 42px 32px; align-items: center; gap: 8px; padding: 6px 18px; font-size: 12.5px; color: #3A4252; }
+  .asc-master { grid-template-columns: minmax(0, 1fr) 170px 42px; font-weight: 700; }
+  .asc-slider-row output { font-variant-numeric: tabular-nums; font-weight: 700; color: #B8540A; text-align: right; }
+  .asc-pop-sub { margin: 8px 18px 2px; font-size: 11.5px; font-weight: 800; color: #17243B; letter-spacing: .02em; }
+  .asc-pop-test { width: 30px; height: 30px; border-radius: 50%; border: 1px solid #FED8AF; background: #fff; color: #E87516; font-size: 11px; cursor: pointer; }
+  .asc-pop-test:hover { background: #FFEEDB; }
+  .asc-pop-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 14px 18px 16px; border-top: 1px solid #E3E7ED; margin-top: 10px; }
+  .asc-pop-foot .asc-btn-primary { margin-left: auto; }
+  .asc-sp { flex: 1 1 auto; }
+  input[type="range"].asc-r, .asc-pop input[type="range"], #ascCenter input[type="range"] { width: 100%; accent-color: #E87516; }
+  /* ปุ่ม */
+  .asc-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 8px 14px; border-radius: 12px; font-size: 12.5px; font-weight: 700; cursor: pointer; text-decoration: none; border: 0; }
+  .asc-btn-primary { color: #fff; background: linear-gradient(135deg, #F7941D, #E2700E); box-shadow: 0 8px 18px -10px rgba(232,117,22,.9); }
+  .asc-btn-primary:hover { background: linear-gradient(135deg, #EE8414, #CC620A); }
+  .asc-btn-primary:disabled { background: #C9CFD8; box-shadow: none; cursor: not-allowed; }
+  .asc-btn-ghost { color: #252B35; background: #fff; box-shadow: inset 0 0 0 1px #D3D9E1; }
+  .asc-btn-ghost:hover { background: #FFF7EE; box-shadow: inset 0 0 0 1px #FED8AF; color: #B8540A; }
+  .asc-btn-ghost:disabled { opacity: .5; cursor: not-allowed; }
+  /* ศูนย์เสียง */
+  #ascCenter { display: flex; flex-direction: column; gap: 14px; color: #252B35; }
+  .asc-hero { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding: 18px 20px; border-radius: 18px; background: linear-gradient(135deg, #fff 0%, #fff 55%, #FFF1E2 100%);
+    border: 1px solid #E3E7ED; box-shadow: 0 1px 2px rgba(23,36,59,.04), 0 8px 22px -14px rgba(23,36,59,.18); position: relative; overflow: hidden; }
+  .asc-hero::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: linear-gradient(180deg, #F7941D, #E87516); }
+  .asc-hero-l { display: flex; align-items: center; gap: 14px; min-width: 0; }
+  .asc-hero h2 { margin: 0 0 3px; font-size: 20px; font-weight: 800; color: #17243B; }
+  .asc-hero p { margin: 0; font-size: 12.5px; color: #697386; max-width: 640px; line-height: 1.55; }
+  .asc-hero-ico { flex: 0 0 auto; width: 52px; height: 52px; border-radius: 16px; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #F7941D, #E2700E); box-shadow: 0 10px 22px -12px rgba(232,117,22,.9); }
+  .asc-hero-ico .asc-wave { width: 26px; height: 22px; } .asc-hero-ico .asc-wave i { background: rgba(255,255,255,.7); } .asc-hero-ico .asc-wave.on i { background: #fff; }
+  .asc-hero-r { display: flex; flex-wrap: wrap; gap: 6px; }
+  .asc-pill { padding: 5px 11px; border-radius: 999px; background: #F5F6F8; border: 1px solid #E3E7ED; font-size: 11.5px; color: #697386; } .asc-pill b { color: #252B35; }
+  .asc-toolbar { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: 16px; background: #fff; border: 1px solid #E3E7ED; }
+  .asc-search { display: flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: 12px; border: 1px solid #D3D9E1; background: #fff; }
+  .asc-search:focus-within { border-color: #F7941D; box-shadow: 0 0 0 3px rgba(247,148,29,.25); }
+  .asc-search input { flex: 1; border: 0 !important; box-shadow: none !important; outline: none; padding: 9px 0; font-size: 13.5px; background: transparent; min-width: 0; }
+  .asc-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .asc-cat-chip { padding: 6px 11px; border-radius: 999px; border: 1px solid #E3E7ED; background: #F5F6F8; font-size: 12px; font-weight: 600; color: #3A4252; cursor: pointer; }
+  .asc-cat-chip:hover { background: #FFEEDB; color: #B8540A; }
+  .asc-cat-chip.on { background: linear-gradient(135deg, #F7941D, #E2700E); color: #fff; border-color: transparent; }
+  .asc-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .asc-savebar { position: sticky; top: calc(var(--au-stick-h, 0px) + 8px); z-index: 20; display: none; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px 10px 16px; border-radius: 14px;
+    background: #17243B; color: #fff; font-size: 13px; box-shadow: 0 14px 30px -14px rgba(23,36,59,.7); }
+  .asc-savebar.show { display: flex; } .asc-savebar span { flex: 1 1 auto; } .asc-savebar b { color: #FDBA5B; }
+  .asc-savebar .asc-btn-ghost { background: rgba(255,255,255,.08); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); }
+  .asc-group { padding: 14px 16px 16px; border-radius: 16px; background: #fff; border: 1px solid #E3E7ED; box-shadow: 0 1px 2px rgba(23,36,59,.04); }
+  .asc-group-h { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 15px; font-weight: 800; color: #17243B; }
+  .asc-group-h small { font-weight: 600; font-size: 11.5px; color: #697386; margin-left: 4px; }
+  .asc-list { display: flex; flex-direction: column; gap: 8px; }
+  .asc-row { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(250px, 340px); align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; border: 1px solid #E3E7ED; background: #fff; transition: border-color .18s ease, background-color .18s ease, box-shadow .2s ease; }
+  .asc-row:hover { border-color: #FED8AF; background: #FFFCF8; }
+  .asc-row.playing { border-color: #F7941D; background: #FFF7EE; box-shadow: 0 0 0 3px rgba(247,148,29,.14); }
+  .asc-row.off { background: #FAFBFC; } .asc-row.off .asc-row-name, .asc-row.off .asc-row-file { opacity: .55; }
+  .asc-row-ctrl { display: flex; align-items: center; gap: 8px; }
+  .asc-play { width: 40px; height: 40px; flex: 0 0 auto; border-radius: 50%; border: 0; color: #fff; font-size: 13px; cursor: pointer; background: linear-gradient(135deg, #F7941D, #E2700E); box-shadow: 0 6px 14px -8px rgba(232,117,22,.9); transition: transform .15s ease; }
+  .asc-play:hover { transform: scale(1.06); }
+  .playing > .asc-row-ctrl .asc-play, .asc-file.playing .asc-play { background: #17243B; animation: ascPulse 1.4s ease-in-out infinite; }
+  .asc-row-name { font-weight: 700; font-size: 13.5px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .asc-tag { font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #FFEEDB; color: #B8540A; }
+  .asc-dup { font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #FDECEE; color: #B42318; }
+  .asc-row-file { margin: 2px 0 6px; font-size: 11.5px; color: #697386; overflow-wrap: anywhere; }
+  .asc-load { color: #128A59; font-weight: 600; }
+  .asc-sel { width: 100%; max-width: 460px; border: 1px solid #D3D9E1; border-radius: 10px; padding: 6px 8px; font-size: 12.5px; background: #fff; }
+  .asc-row-side { display: flex; flex-direction: column; gap: 8px; }
+  .asc-vol { display: grid; grid-template-columns: auto minmax(0, 1fr) 42px; align-items: center; gap: 8px; font-size: 12px; }
+  .asc-vol output { font-weight: 700; color: #B8540A; text-align: right; font-variant-numeric: tabular-nums; }
+  .asc-row-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .asc-mini { min-height: 32px; padding: 4px 10px; border-radius: 10px; border: 1px solid #D3D9E1; background: #fff; font-size: 11.5px; font-weight: 600; color: #3A4252; cursor: pointer; }
+  .asc-mini:hover:not(:disabled) { background: #FFF7EE; border-color: #FED8AF; color: #B8540A; }
+  .asc-mini:disabled { opacity: .45; cursor: not-allowed; }
+  .asc-mini-danger:hover:not(:disabled) { background: #FDECEE; border-color: #F5C2C7; color: #B42318; }
+  .asc-onoff { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-size: 11.5px; font-weight: 700; color: #3A4252; cursor: pointer; }
+  .asc-lib { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 8px; }
+  .asc-file { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; border: 1px solid #E3E7ED; background: #fff; }
+  .asc-file.playing { border-color: #F7941D; background: #FFF7EE; }
+  .asc-file-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+  .asc-file-main small { font-size: 11px; color: #697386; overflow-wrap: anywhere; } .asc-file-main a { color: #B8540A; }
+  .asc-empty { padding: 16px; border-radius: 12px; background: #FAFBFC; border: 1px dashed #D3D9E1; text-align: center; color: #697386; font-size: 12.5px; }
+  .asc-card { padding: 16px; border-radius: 16px; background: #fff; border: 1px solid #E3E7ED; }
+  .asc-note { margin: 10px 0 0; font-size: 11.5px; color: #697386; line-height: 1.6; }
+  /* อัปโหลด */
+  .asc-drop { display: flex; align-items: center; justify-content: center; margin: 4px 18px 8px; min-height: 86px; padding: 14px; border-radius: 14px; border: 2px dashed #FED8AF; background: #FFF9F2; color: #B8540A; font-weight: 700; font-size: 13px; text-align: center; cursor: pointer; position: relative; }
+  .asc-drop.over { background: #FFEEDB; border-color: #F7941D; }
+  .asc-drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .asc-up-info { margin: 0 18px 8px; font-size: 12.5px; min-height: 1.2em; } .asc-up-info.ok { color: #128A59; } .asc-up-info.bad { color: #B42318; font-weight: 600; } .asc-up-info.load { color: #697386; }
+  .asc-up-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; padding: 0 18px; }
+  .asc-up-grid label { display: flex; flex-direction: column; gap: 3px; font-size: 11.5px; font-weight: 700; color: #3A4252; }
+  .asc-up-grid label.wide { grid-column: 1 / -1; }
+  .asc-up-grid input, .asc-up-grid select { border: 1px solid #D3D9E1; border-radius: 10px; padding: 7px 9px; font-size: 13px; font-weight: 500; background: #fff; }
+  .asc-check { display: flex; gap: 8px; align-items: flex-start; margin: 10px 18px 0; font-size: 12px; color: #3A4252; line-height: 1.5; }
+  .asc-check input { margin-top: 3px; accent-color: #E87516; }
+  @media (max-width: 900px) {
+    .asc-row { grid-template-columns: auto minmax(0, 1fr); }
+    .asc-row-side { grid-column: 1 / -1; }
+  }
+  @media (max-width: 560px) {
+    .asc-slider-row { grid-template-columns: minmax(0, 1fr) 96px 38px 30px; padding: 6px 14px; }
+    .asc-master { grid-template-columns: minmax(0, 1fr) 120px 38px; }
+    .asc-up-grid { grid-template-columns: 1fr; }
+    .asc-lib { grid-template-columns: 1fr; }
+    .asc-hero h2 { font-size: 18px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .asc-wave.on i, .asc-unlock, .playing > .asc-row-ctrl .asc-play, .asc-file.playing .asc-play { animation: none !important; } .asc-wave.on i { height: 70%; } }
+  @media print { .asc-unlock, .asc-pop-wrap, .asc-hdr-btn { display: none !important; } }
+</style>
 <style id="aurora-orange-theme">
 /* =====================================================================================
    [AURORA-ORANGE-THEME] Aurora Orange & White Corporate Theme — Design System กลางของ BQC AURORA
@@ -15117,6 +16183,100 @@ window.addEventListener("DOMContentLoaded", () => {
 @media screen and (prefers-reduced-motion: reduce) {
   button, body > header nav .nav-btn { transition-duration: .01ms !important; }
 }
+</style>
+<style id="aurora-3d-css">
+/* =====================================================================================
+   [AURORA-3D] Modern 3D UI — แถบเมนูหลัก + ป้าย "วันนี้" + หัวตารางประเภทการลา + แผงผู้มาปฏิบัติงาน
+   • เปลี่ยนเฉพาะหน้าตา (CSS) ไม่แตะโครงสร้าง / ตำแหน่ง / ฟังก์ชัน • เฉพาะหน้าจอ (ไม่กระทบการพิมพ์)
+   • ย้อนกลับ: ลบบล็อก <style id="aurora-3d-css"> นี้
+   ===================================================================================== */
+@media screen {
+  /* ---------- 1. แถบเมนูหลัก: ถาดเว้า + ปุ่มนูน ---------- */
+  body > header nav.bg-slate-800 { background: linear-gradient(180deg, #FFFFFF 0%, #F6F7F9 100%); box-shadow: inset 0 -1px 0 #E3E7ED, 0 6px 16px -12px rgba(23, 36, 59, .4); }
+  body > header nav .nav-btn {
+    border-radius: 14px; letter-spacing: .1px; line-height: 1.35;
+    transition: background .18s ease, color .18s ease, box-shadow .2s ease, translate .18s cubic-bezier(.2, .8, .2, 1), border-color .18s ease;
+  }
+  body > header nav .nav-btn:not(.bg-blue-600) {                                 /* ปกติ: ปุ่มขาวนูน มีขอบล่างเป็นความหนา */
+    color: #252B35; font-weight: 600;
+    background: linear-gradient(180deg, #FFFFFF 0%, #F4F6F9 100%);
+    box-shadow: inset 0 1px 0 #FFFFFF, inset 0 -1px 0 rgba(23, 36, 59, .05), 0 2px 0 #D9DFE7, 0 6px 12px -8px rgba(23, 36, 59, .35);
+  }
+  body > header nav .nav-btn:not(.bg-blue-600):hover {                           /* ชี้: ยกตัวขึ้น โทนส้มอ่อน */
+    color: #B8540A; translate: 0 -2px;
+    background: linear-gradient(180deg, #FFFAF3 0%, #FFEBD5 100%);
+    box-shadow: inset 0 1px 0 #FFFFFF, 0 4px 0 #F3C99B, 0 12px 18px -10px rgba(232, 117, 22, .55);
+  }
+  body > header nav .nav-btn:not(.bg-blue-600):active {                          /* กด: ยุบตัวลง */
+    translate: 0 2px; background: linear-gradient(180deg, #FFEBD5 0%, #FFF4E8 100%);
+    box-shadow: inset 0 2px 4px rgba(232, 117, 22, .25), 0 0 0 #F3C99B, 0 2px 6px -4px rgba(23, 36, 59, .3);
+  }
+  body > header nav .nav-btn.bg-blue-600 {                                       /* เมนูที่เลือก: ส้มแบรนด์ นูนเด่น ตัวอักษรขาว */
+    color: #FFFFFF; font-weight: 700; translate: 0 -2px;
+    background: linear-gradient(180deg, #FDA53C 0%, #F7941D 45%, #E2700E 100%);
+    text-shadow: 0 1px 1px rgba(120, 45, 0, .35);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), inset 0 -2px 0 rgba(150, 60, 0, .18), 0 3px 0 #B8540A, 0 14px 22px -10px rgba(232, 117, 22, .8);
+  }
+  body > header nav .nav-btn.bg-blue-600:active { translate: 0 1px; box-shadow: inset 0 2px 5px rgba(120, 45, 0, .35), 0 0 0 #B8540A, 0 6px 12px -8px rgba(232, 117, 22, .7); }
+  body > header nav .nav-btn.bg-blue-600::after { bottom: 5px; height: 2.5px; background: rgba(255, 255, 255, .95); box-shadow: 0 0 8px rgba(255, 255, 255, .8); }
+  body > header nav .nav-btn:focus-visible { outline: 2px solid #F7941D; outline-offset: 3px; }
+  @media (min-width: 768px) { body > header nav > div { row-gap: 10px; column-gap: 8px; padding-top: 4px; padding-bottom: 6px; } }
+  @media (max-width: 767px) {
+    body > header nav > div { padding-top: 10px !important; padding-bottom: 10px !important; }
+    body > header nav .nav-btn:not(.bg-blue-600) { box-shadow: inset 0 1px 0 #FFFFFF, 0 2px 0 #D9DFE7, 0 4px 8px -6px rgba(23, 36, 59, .3); }
+  }
+
+  /* ---------- 2. ป้าย "วันนี้" บนกราฟแนวโน้ม: ส้มแบรนด์ แบบนูน ---------- */
+  .dash-today-tag {
+    font-size: 10px; padding: 4px 8px; letter-spacing: .02em;
+    background: linear-gradient(180deg, #FDB25A 0%, #F7941D 50%, #E2700E 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), 0 2px 0 #B8540A, 0 6px 12px -4px rgba(232, 117, 22, .65);
+    text-shadow: 0 1px 1px rgba(120, 45, 0, .35);
+  }
+  .dash-today-tag::after { background: #D96A0C; bottom: -4px; }
+  .dash-tl-col.is-today .dash-tl-day { box-shadow: inset 0 0 0 1.5px #E87516; color: #B8540A; }
+  #dashTimeline .text-blue-600 { color: #B8540A; }
+  #dashTimeline .text-blue-600 > i { box-shadow: inset 0 0 0 1.5px #E87516 !important; }
+
+  /* ---------- 3. หัวตารางประเภทการลา: ป้ายสีอ่อน อ่านชัด แบบนูน ---------- */
+  table thead th.bg-sky-900, table thead th.bg-orange-900, table thead th.bg-teal-900 {
+    position: relative; font-weight: 800; letter-spacing: .02em;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .85), inset 0 -2px 0 var(--lv-edge), 0 1px 0 rgba(23, 36, 59, .04);
+  }
+  table thead th.bg-sky-900 { background: linear-gradient(180deg, #F0F9FF 0%, #D6EEFC 100%); color: #075985; --lv-edge: #7DC3EA; }
+  table thead th.bg-orange-900 { background: linear-gradient(180deg, #FFF7ED 0%, #FFE2C4 100%); color: #9A3412; --lv-edge: #F5A66B; }
+  table thead th.bg-teal-900 { background: linear-gradient(180deg, #F0FDFA 0%, #C9F2EA 100%); color: #115E59; --lv-edge: #6FD0BF; }
+
+  /* ---------- 4. แผงผู้มาปฏิบัติงาน / กล่องสถานะใน Dashboard: การ์ดนูน ---------- */
+  .dash-hero .dash-glass {
+    background: linear-gradient(180deg, #FFFFFF 0%, #F7F9FB 100%); border: 1px solid #E3E7ED;
+    box-shadow: inset 0 1px 0 #FFFFFF, 0 1px 2px rgba(23, 36, 59, .06), 0 12px 24px -16px rgba(23, 36, 59, .35);
+  }
+  .dash-hero .dash-glass.rounded-2xl { border-radius: 18px; }
+  .dash-hero .bg-white\/10 { background: #E8ECF1; box-shadow: inset 0 1px 2px rgba(23, 36, 59, .18); height: 6px !important; border-radius: 999px; }
+  .dash-hero .bg-white\/10 > .bg-emerald-400 { height: 6px !important; background: linear-gradient(180deg, #4ADE80 0%, #16A36A 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 0 8px rgba(22, 163, 106, .45); }
+  .dash-crew-row { gap: 12px 12px; }
+  .dash-crew-tile { width: 60px; transition: translate .18s cubic-bezier(.2, .8, .2, 1); }
+  .dash-crew-tile:hover { translate: 0 -3px; }
+  .dash-crew-photo { width: 52px; height: 52px; padding: 2.5px;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, .6), 0 3px 0 rgba(23, 36, 59, .12), 0 8px 14px -6px rgba(23, 36, 59, .45); }
+  .dash-crew-photo:has(> .pres-ddot.on) { background: linear-gradient(180deg, #4ADE80, #16A36A); }
+  .dash-crew-photo img, .dash-crew-initial { border-width: 2.5px; border-color: #FFFFFF; }
+  .dash-crew-ot { font-size: 8.5px; padding: 2px 5px; color: #fff; background: linear-gradient(180deg, #FDB25A, #E2700E);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 1px 0 #B8540A, 0 3px 6px -2px rgba(232, 117, 22, .6); text-shadow: 0 1px 0 rgba(120, 45, 0, .3); }
+  .dash-crew-nick { margin-top: 7px; font-size: 12px; font-weight: 800; color: #252B35; }
+  .dash-crew-first { font-size: 10px; color: #697386; }
+  .crew-chat-btn { box-shadow: 0 2px 4px rgba(23, 36, 59, .35); }
+}
+@media screen and (prefers-reduced-motion: reduce) {
+  body > header nav .nav-btn, .dash-crew-tile { transition-duration: .01ms !important; }
+  body > header nav .nav-btn:hover, body > header nav .nav-btn:active, body > header nav .nav-btn.bg-blue-600, .dash-crew-tile:hover { translate: none !important; }
+}
+</style>
+<style id="modal-layer-fix">
+  /* [MODAL-LAYER] หน้าต่าง (Modal) ต้องอยู่เหนือ Header/แถบเมนูที่ตรึงด้านบน (z 60–62) — เดิมหน้าต่างจัดการประกาศ (z 40) และหน้าต่างอื่น (z 50)
+     ถูก Header ทับส่วนบน ทำให้เลือกหัวข้อ/ช่องด้านบนไม่ได้ • ใช้ 63: เหนือ Header แต่ยังต่ำกว่าตัวละคร Lucky Hunt (64), แจ้งเตือน HR (70), หน้าเข้าสู่ระบบ (90) และ Toast (100) */
+  .ann-modal, body > .fixed.inset-0.z-50, [id$="Modal"].fixed.inset-0.z-50 { z-index: 63; }
 </style>
 </body>
 </html>
