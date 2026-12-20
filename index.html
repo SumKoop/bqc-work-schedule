@@ -14857,5 +14857,266 @@ window.addEventListener("DOMContentLoaded", () => {
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();
 </script>
+<style id="aurora-orange-theme">
+/* =====================================================================================
+   [AURORA-ORANGE-THEME] Aurora Orange & White Corporate Theme — Design System กลางของ BQC AURORA
+   • ชั้นธีมเดียว วางท้ายสุดของหน้า: กำหนด Token กลาง แล้วแมปสีเดิม (Tailwind + CSS เดิม) เข้าสู่ Token อย่างเป็นระบบตามบทบาท
+     - ปุ่มหลัก (blue/indigo/orange) → ส้ม • สำเร็จ (emerald) → เขียว • อันตราย (rose/red) → แดง • เตือน (amber) → เหลืองส้ม
+     - ปุ่มเข้ม (slate-700/800) ในเนื้อหา → ปุ่มรอง ขาว-ขอบเทา • slate-900 → Navy • หัวตารางเข้ม → ส้มอ่อน ตัวหนาสีเข้ม
+   • ไม่แตะ JavaScript / Logic / Firebase / สิทธิ์ผู้ใช้ • ใช้เฉพาะหน้าจอ (@media screen) → แบบฟอร์มพิมพ์/PDF คงรูปแบบเดิม
+   • ย้อนกลับธีมเดิม 100%: ลบบล็อก <style id="aurora-orange-theme"> นี้ทั้งก้อน
+   ===================================================================================== */
+:root {
+  /* ---- สีแบรนด์ ---- */
+  --ao-primary: #F7941D;          /* Aurora Orange */
+  --ao-primary-2: #E87516;        /* Deep Orange (Hover / ปุ่มรอง / ตัวเลขใหญ่) */
+  --ao-primary-3: #C95F0B;        /* Pressed */
+  --ao-primary-ink: #B8540A;      /* ข้อความสีส้มขนาดเล็กบนพื้นขาว (Contrast ≥ 4.5) */
+  --ao-primary-50: #FFF7EE;
+  --ao-primary-100: #FFEEDB;
+  --ao-primary-200: #FED8AF;
+  --ao-btn: linear-gradient(135deg, #F7941D 0%, #E2700E 100%);
+  --ao-btn-hover: linear-gradient(135deg, #EE8414 0%, #CC620A 100%);
+  --ao-ring: 0 0 0 3px rgba(247, 148, 29, .28);
+  /* ---- พื้น / ข้อความ / เส้น ---- */
+  --ao-bg: #F5F6F8; --ao-surface: #FFFFFF; --ao-surface-2: #FAFBFC;
+  --ao-text: #252B35; --ao-text-2: #697386; --ao-text-3: #7A8496;
+  --ao-border: #E3E7ED; --ao-border-2: #D3D9E1;
+  --ao-navy: #17243B; --ao-navy-2: #22324F;
+  /* ---- สถานะ ---- */
+  --ao-success: #16A36A; --ao-success-2: #128A59;
+  --ao-warning: #F2A900; --ao-warning-2: #D99700;
+  --ao-danger: #DC3545; --ao-danger-2: #BB2D3B;
+  --ao-info: #2F80ED;
+  /* ---- รูปทรง / เงา / จังหวะ ---- */
+  --ao-r-sm: 10px; --ao-r: 14px; --ao-r-lg: 18px;
+  --ao-shadow-sm: 0 1px 2px rgba(23, 36, 59, .05);
+  --ao-shadow: 0 1px 2px rgba(23, 36, 59, .04), 0 8px 22px -14px rgba(23, 36, 59, .18);
+  --ao-shadow-hover: 0 2px 4px rgba(23, 36, 59, .05), 0 14px 30px -16px rgba(23, 36, 59, .26);
+  --ao-shadow-pop: 0 28px 70px -24px rgba(23, 36, 59, .38), 0 0 0 1px rgba(23, 36, 59, .05);
+  --ao-ease: cubic-bezier(.2, .8, .2, 1);
+  /* ---- ส่งต่อให้ Token เดิมของระบบ (AURORA UI v3) ---- */
+  --au-line: var(--ao-border);
+  --au-shadow-card: var(--ao-shadow);
+  --au-shadow-pop: var(--ao-shadow-pop);
+  --au-blue: var(--ao-primary);
+}
+
+@media screen {
+  /* =============================== 1. พื้นฐาน / ตัวอักษร =============================== */
+  body { background-color: var(--ao-bg); color: var(--ao-text);
+    background-image: radial-gradient(1000px 360px at 100% -6%, rgba(247, 148, 29, .07), transparent 62%); background-repeat: no-repeat; }
+  ::selection { background: rgba(247, 148, 29, .25); }
+  main h1, main h2, main h3, main h4 { color: inherit; }
+  main .text-slate-800, main .text-slate-900 { color: var(--ao-text); }
+  main .text-slate-500 { color: var(--ao-text-2); }
+  main .text-slate-400 { color: var(--ao-text-3); }                       /* เลี่ยงข้อความจางบนพื้นขาว */
+  ::placeholder { color: #949CAB; }
+  .matrix-wrapper, nav > div, .overflow-x-auto, .overflow-y-auto { scrollbar-color: #C3CAD4 transparent; }
+  .matrix-wrapper::-webkit-scrollbar-thumb, nav > div::-webkit-scrollbar-thumb, .overflow-x-auto::-webkit-scrollbar-thumb, .overflow-y-auto::-webkit-scrollbar-thumb { background-color: #C3CAD4; }
+  input[type="checkbox"], input[type="radio"], input[type="range"], progress { accent-color: var(--ao-primary-2); }
+
+  /* =============================== 2. Header (Navy) =============================== */
+  body > header.bg-slate-900 { background: linear-gradient(115deg, #17243B 0%, #1B2B47 58%, #22324F 100%); box-shadow: 0 6px 22px -14px rgba(23, 36, 59, .75); }
+  body > header.bg-slate-900::before { height: 3px; opacity: 1; background: linear-gradient(90deg, #E87516, #F7941D 35%, #FDBA5B 60%, #F7941D 85%, #E87516); }
+  body > header .bg-amber-500.font-extrabold { color: #fff; background: var(--ao-btn); box-shadow: 0 6px 16px -6px rgba(232, 117, 22, .75), inset 0 1px 0 rgba(255, 255, 255, .35); }
+  body > header .bg-slate-800 { background-color: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .14); }
+  body > header .hover\:bg-slate-700:hover { background-color: rgba(255, 255, 255, .13); }
+  body > header .border-slate-700 { border-color: rgba(255, 255, 255, .14); }
+  body > header button.bg-slate-700 { background-color: rgba(255, 255, 255, .09); border-color: rgba(255, 255, 255, .2); }
+  body > header button.bg-slate-700:hover { background-color: rgba(255, 255, 255, .17); }
+  body > header button[onclick="openQuickModal()"] { background: var(--ao-btn); }                /* ปุ่มหลักของ Header */
+  body > header button[onclick="openQuickModal()"]:hover { background: var(--ao-btn-hover); }
+  body > header #refreshDataBtn { background-color: rgba(255, 255, 255, .09); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2); }
+  body > header #refreshDataBtn:hover { background-color: rgba(255, 255, 255, .17); }
+
+  /* =============================== 3. Navigation Bar (ขาว) =============================== */
+  body > header nav.bg-slate-800 { background: #FFFFFF; border-top: 0; border-bottom: 1px solid var(--ao-border); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 4px 14px -12px rgba(23, 36, 59, .35); }
+  body > header nav { --au-nav-border: var(--ao-border-2); }
+  body > header nav .nav-btn:not(.bg-blue-600) {                         /* Default */
+    color: var(--ao-text); background: #F5F6F8; box-shadow: none; font-weight: 600;
+  }
+  body > header nav .nav-btn:not(.bg-blue-600):hover {                   /* Hover: ส้มอ่อน */
+    color: var(--ao-primary-ink); background: var(--ao-primary-100); translate: 0 -1px;
+    box-shadow: 0 8px 16px -12px rgba(232, 117, 22, .7);
+  }
+  body > header nav .nav-btn.bg-blue-600 {                               /* Active: ส้ม ตัวอักษรขาว */
+    color: #fff; background: var(--ao-btn); font-weight: 700;
+    box-shadow: 0 10px 20px -10px rgba(232, 117, 22, .85), inset 0 1px 0 rgba(255, 255, 255, .28);
+  }
+  body > header nav .nav-btn.bg-blue-600::after { background: rgba(255, 255, 255, .95); box-shadow: 0 0 8px 1px rgba(255, 255, 255, .7); }
+  body > header nav .nav-btn::before { background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .55), transparent); }
+  body > header nav .nav-btn:focus-visible { outline: 2px solid var(--ao-primary); outline-offset: 2px; }          /* Focus */
+  body > header nav .nav-btn:disabled, body > header nav .nav-btn[aria-disabled="true"] { opacity: .5; cursor: not-allowed; translate: none; }   /* Disabled */
+  @media (min-width: 768px) { body > header nav .nav-btn:not(.bg-blue-600) { color: var(--ao-text); } }
+
+  /* =============================== 4. ปุ่มมาตรฐานทั้งระบบ =============================== */
+  /* Primary (ส้ม) ← ปุ่มหลักเดิมโทนน้ำเงิน/คราม/ส้ม */
+  .bg-blue-600, .bg-blue-500, .bg-blue-700, .bg-indigo-600, .bg-indigo-500, .bg-orange-500, .bg-orange-600 { background-color: var(--ao-primary-2); }
+  button.bg-blue-600, button.bg-blue-500, button.bg-blue-700, button.bg-indigo-600, button.bg-orange-500, button.bg-orange-600,
+  a.bg-blue-600, label.bg-blue-600, a.bg-indigo-600 { background-image: var(--ao-btn); color: #fff; }
+  button.hover\:bg-blue-700:hover, button.hover\:bg-indigo-700:hover, button.hover\:bg-blue-500:hover, button.hover\:bg-orange-600:hover,
+  a.hover\:bg-blue-700:hover, label.hover\:bg-blue-700:hover { background-image: var(--ao-btn-hover); background-color: var(--ao-primary-3); }
+  /* Success / Danger / Warning */
+  .bg-emerald-600, .bg-green-600 { background-color: var(--ao-success); }
+  .hover\:bg-emerald-700:hover, .hover\:bg-green-700:hover { background-color: var(--ao-success-2); }
+  .bg-rose-600, .bg-red-600, .bg-rose-600\/90 { background-color: var(--ao-danger); }
+  .hover\:bg-rose-700:hover, .hover\:bg-red-700:hover, .hover\:bg-rose-600:hover { background-color: var(--ao-danger-2); }
+  button.bg-amber-500, button.bg-amber-600 { background-color: var(--ao-warning); color: #2B2100; }
+  button.hover\:bg-amber-600:hover, button.hover\:bg-amber-700:hover { background-color: var(--ao-warning-2); }
+  /* Secondary ← ปุ่มเข้ม slate-700/800 ในเนื้อหาและหน้าต่าง (ไม่รวม Header) */
+  button.bg-slate-800:not(body > header *), button.bg-slate-700:not(body > header *) {
+    background-color: #fff; color: var(--ao-text); box-shadow: inset 0 0 0 1px var(--ao-border-2), var(--ao-shadow-sm);
+  }
+  button.bg-slate-800:not(body > header *):hover, button.bg-slate-700:not(body > header *):hover { background-color: #F3F5F8; color: var(--ao-text); box-shadow: inset 0 0 0 1px #C2C9D3, var(--ao-shadow-sm); }
+  /* Navy (ปุ่มเน้นพิเศษ/สถานะที่เลือก) ← slate-900 */
+  button.bg-slate-900:not(body > header *) { background-color: var(--ao-navy); color: #fff; }
+  button.bg-slate-900:not(body > header *):hover { background-color: var(--ao-navy-2); }
+  /* แท็บย่อยตารางมอนิเตอร์: แท็บที่เลือกใช้ส้มเหมือนเมนูหลัก */
+  button[data-montab].bg-slate-900 { background: var(--ao-btn); color: #fff; box-shadow: 0 8px 16px -10px rgba(232, 117, 22, .85); }
+  /* Disabled */
+  button:disabled, button[aria-disabled="true"] { cursor: not-allowed; }
+  button.bg-blue-600:disabled, button.bg-emerald-600:disabled, button.bg-rose-600:disabled, button.bg-slate-800:disabled, button.bg-indigo-600:disabled { background-image: none; background-color: #C9CFD8; color: #fff; box-shadow: none; filter: none; }
+  /* Transition / Focus ของปุ่ม */
+  button { transition: background-color .18s ease, color .18s ease, box-shadow .2s ease, translate .2s var(--ao-ease), filter .18s ease; }
+  button:focus-visible { outline: 2px solid var(--ao-primary); outline-offset: 2px; }
+  /* วงโฟกัส Tailwind เดิม (น้ำเงิน/คราม) → ส้ม */
+  .focus\:ring-blue-600:focus, .focus\:ring-blue-500:focus, .focus\:ring-blue-300:focus, .focus\:ring-indigo-600:focus, .focus\:ring-indigo-500:focus, .ring-blue-300, .ring-blue-500 { --tw-ring-color: rgba(247, 148, 29, .45); }
+  .focus\:border-blue-500:focus, .focus\:border-blue-400:focus, .focus\:border-indigo-500:focus { border-color: var(--ao-primary); }
+  /* ตัวหมุนโหลด / ปุ่มกลับขึ้นด้านบน / ดึงลงเพื่อรีเฟรช */
+  .uxp-top .uxp-ring-bar { stroke: var(--ao-primary-2); }
+  .uxp-top:focus-visible { outline-color: var(--ao-primary); }
+  #uxPtr { color: var(--ao-primary-2); }
+
+  /* =============================== 5. ฟอร์ม =============================== */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(.ui-switch):not(.ui-stepper-input), select, textarea { border-color: var(--ao-border-2); }
+  input:not([type="checkbox"]):not([type="radio"]):not(.ui-switch):not(.ui-stepper-input):hover:not(:disabled), select:hover:not(:disabled), textarea:hover:not(:disabled) { border-color: #B9C1CC; }
+  input:not([type="checkbox"]):not([type="radio"]):not(.ui-switch):not(.ui-stepper-input):focus, select:focus, textarea:focus { border-color: var(--ao-primary); box-shadow: var(--ao-ring); outline: none; }
+  input:disabled, select:disabled, textarea:disabled { background-color: #F1F3F6; color: #8A93A3; }
+  .ui-switch { --sw-on: var(--ao-primary-2); }
+  .ui-stepper:focus-within { box-shadow: var(--ao-ring); border-color: var(--ao-primary); }
+  .sat-sel:focus { outline: 2px solid var(--ao-primary); }
+  #view-dashboard .bg-slate-50.border.rounded-lg:focus-within, #view-dashboard .bg-white.rounded-xl.border:focus-within { border-color: var(--ao-primary); box-shadow: var(--ao-ring); }
+  .crew-pop textarea:focus { border-color: var(--ao-primary); }
+
+  /* =============================== 6. Card / Panel / Modal =============================== */
+  main .bg-white.rounded-2xl:not(.dash-card), main .bg-white.rounded-3xl:not(.dash-card), main .bg-white.rounded-xl:not(.dash-card) { border-color: var(--ao-border); }
+  .dash-card { border-color: var(--ao-border); }
+  .dash-card:hover { box-shadow: var(--ao-shadow-hover); }
+  .fixed.inset-0 > .bg-white.rounded-2xl, .fixed.inset-0 > .bg-white.rounded-3xl { box-shadow: var(--ao-shadow-pop); border-color: var(--ao-border); }
+  .fixed.inset-0.bg-black\/50, .fixed.inset-0.bg-slate-900\/60 { background-color: rgba(23, 36, 59, .45); }
+
+  /* =============================== 7. ตารางข้อมูล =============================== */
+  /* หัวตาราง/แถวสรุปโทนเข้มเดิม → ส้มอ่อน ตัวหนาสีเข้ม */
+  table thead.bg-slate-900, table thead.bg-slate-800, table tr.bg-slate-800, table tr.bg-slate-900, table th.bg-slate-900, table th.bg-slate-800, table td.bg-slate-800, table td.bg-slate-900 {
+    background-color: var(--ao-primary-100); color: var(--ao-text);
+  }
+  table thead.bg-slate-900 th, table thead.bg-slate-800 th, table tr.bg-slate-800 > *, table tr.bg-slate-900 > * { font-weight: 700; }
+  table .bg-slate-900.text-white, table .bg-slate-800.text-white, table .bg-slate-900 .text-white, table .bg-slate-800 .text-white { color: var(--ao-text); }
+  table thead.bg-slate-900, table thead.bg-slate-800, table thead tr.bg-slate-800 { border-bottom: 1px solid var(--ao-primary-200); }
+  .lhr-log th { background: var(--ao-primary-100); color: var(--ao-text); }
+  /* ตารางทั่วไป: แถวสลับสี + ไฮไลต์ส้มอ่อนเมื่อชี้ (ไม่ทับแถว/เซลล์ที่มีสีสถานะของตัวเอง ไม่รวมแบบฟอร์มพิมพ์) */
+  main table:not(.matrix-table):not(#otWrTable):not(#satFormTable) > tbody > tr:nth-child(even):not([class*="bg-"]) { background-color: var(--ao-surface-2); }
+  main table:not(.matrix-table):not(#otWrTable):not(#satFormTable) > tbody > tr { transition: background-color .15s ease; }
+  main table:not(.matrix-table):not(#otWrTable):not(#satFormTable) > tbody > tr:hover { background-color: var(--ao-primary-50); }
+  #dashBottomGrid tbody tr:hover, .dash-row:hover { background-color: var(--ao-primary-50); }
+  /* ตารางการทำงานรายเดือน (Matrix) */
+  .matrix-wrapper { border-color: var(--ao-border); }
+  .matrix-table th, .matrix-table td { border-right-color: #E8EBF0; border-bottom-color: #E8EBF0; }
+  .matrix-table thead th { background-color: var(--ao-primary-100); color: var(--ao-text); font-weight: 700; }
+  .matrix-table thead tr:nth-child(2) th { background-color: #FFF6EC; color: var(--ao-text-2); }
+  thead .sticky-col-1, thead .sticky-col-2, thead .sticky-col-3, thead .sticky-col-4, thead .sticky-col-5, thead .sticky-col-6 { background-color: var(--ao-primary-100) !important; color: var(--ao-text) !important; }
+  .matrix-table thead tr th.col-weekend { background-color: #FDE2E4; color: #B42318; }
+  .sticky-col-6 { border-right-color: #C9D0DA !important; }
+  .day-cell:hover { outline-color: var(--ao-primary); }
+
+  /* =============================== 8. Dashboard =============================== */
+  /* ตัวเลข KPI เน้นสีส้ม */
+  #kpiCards .text-2xl.font-extrabold { color: var(--ao-primary-2); }
+  /* Timeline วันที่เลือก/วันนี้ */
+  .dash-tl-col.is-active .dash-tl-bar { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--ao-primary); }
+  .dash-tl-col.is-active .dash-tl-day { background: var(--ao-primary-2); color: #fff; }
+  .dash-tl-col.is-today .dash-tl-day { box-shadow: inset 0 0 0 1.5px var(--ao-primary-2); color: var(--ao-primary-ink); }
+  /* Hero สถานะกำลังพล: จากแผงเข้มเต็มพื้นที่ → การ์ดขาว เน้นส้ม (คงรูป/วงแหวน/รูปทีม) */
+  .dash-hero { color: var(--ao-text); background: linear-gradient(135deg, #FFFFFF 0%, #FFFFFF 52%, #FFF4E6 100%);
+    border: 1px solid var(--ao-border); box-shadow: var(--ao-shadow);
+    --c1: rgba(247, 148, 29, .20); --c2: rgba(22, 163, 106, .12); --c3: rgba(253, 186, 91, .22); }
+  .dash-hero[data-level="warn"] { --c1: rgba(242, 169, 0, .24); --c2: rgba(247, 148, 29, .16); --c3: rgba(253, 186, 91, .22); }
+  .dash-hero[data-level="bad"] { --c1: rgba(220, 53, 69, .16); --c2: rgba(247, 148, 29, .16); --c3: rgba(253, 186, 91, .18); }
+  .dash-hero::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: linear-gradient(180deg, var(--ao-primary), var(--ao-primary-2)); z-index: 1; }
+  .dash-hero .dash-aurora i { opacity: .9; }
+  .dash-hero .text-white { color: var(--ao-text); }
+  .dash-hero .text-slate-100, .dash-hero .text-slate-200 { color: #3A4252; }
+  .dash-hero .text-slate-300 { color: var(--ao-text-2); }
+  .dash-hero .text-slate-400 { color: var(--ao-text-3); }
+  .dash-hero .text-emerald-200, .dash-hero .text-emerald-300 { color: var(--ao-success-2); }
+  .dash-hero .text-rose-100, .dash-hero .text-rose-200 { color: #B42318; }
+  .dash-hero .text-amber-300, .dash-hero .text-amber-200 { color: #A15C00; }
+  .dash-hero .bg-white\/10 { background-color: #EDF0F4; }
+  .dash-hero .dash-ring-track { stroke: #EEF1F5; }
+  .dash-glass { background: #F7F8FA; border-color: var(--ao-border); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .dash-hero .dash-btn.dash-glass { color: var(--ao-text); background: #fff; box-shadow: var(--ao-shadow-sm); }
+  .dash-hero .dash-btn.dash-glass:hover, .dash-hero .hover\:bg-white\/15:hover { background: var(--ao-primary-50); border-color: var(--ao-primary-200); color: var(--ao-primary-ink); }
+  .dash-hero .bg-rose-500\/20 { background-color: #FDECEE; border-color: #F5C2C7; }
+  .dash-hero .hover\:bg-rose-500\/35:hover { background-color: #FAD7DB; }
+  .dash-hero-logo { background: #fff; border-color: var(--ao-border); box-shadow: var(--ao-shadow); }
+  .dash-hero-photo img { filter: drop-shadow(0 12px 18px rgba(23, 36, 59, .18)); }
+  .dash-crew-photo { box-shadow: 0 4px 10px -5px rgba(23, 36, 59, .45); }
+  .dash-crew-photo img, .dash-crew-initial { border-color: #fff; }
+  .dash-crew-initial { background: #5B6578; }
+  .dash-crew-nick { color: var(--ao-text); }
+  .dash-crew-first { color: var(--ao-text-2); }
+  #understaffAlertBox, #otCountAlertBox { background: linear-gradient(90deg, #FDECEE, #fff 78%); }
+  #adminPendingApprovalBanner { background: linear-gradient(90deg, var(--ao-primary-50), #fff 78%); }
+
+  /* =============================== 9. หน้าเข้าสู่ระบบ =============================== */
+  #loginScreen { background:
+      radial-gradient(720px 440px at 12% 8%, rgba(247, 148, 29, .20), transparent 62%),
+      radial-gradient(640px 420px at 92% 92%, rgba(253, 186, 91, .22), transparent 60%),
+      linear-gradient(180deg, #FBFBFC, #F1F3F6); }
+  #loginScreen > div[role="region"] { border-color: var(--ao-border); box-shadow: var(--ao-shadow-pop); border-top: 4px solid var(--ao-primary); }
+  #loginScreen button[type="submit"] { background: var(--ao-btn); box-shadow: 0 12px 24px -12px rgba(232, 117, 22, .9), inset 0 1px 0 rgba(255, 255, 255, .25); }
+  #loginScreen button[type="submit"]:hover:not(:disabled) { box-shadow: 0 16px 28px -12px rgba(232, 117, 22, .95), inset 0 1px 0 rgba(255, 255, 255, .3); }
+  #loginScreen form > div:focus-within > label { color: var(--ao-primary-ink); }
+  #loginScreen .relative > button[onclick*="toggleLoginPasswordVisibility"]:hover { background: var(--ao-primary-50); color: var(--ao-primary-ink); }
+  #loginScreen .relative > button[onclick*="toggleLoginPasswordVisibility"]:focus-visible { outline-color: var(--ao-primary); }
+
+  /* =============================== 10. Notification / Toast =============================== */
+  .ux-toast-success { background: var(--ao-success-2); }
+  .ux-toast-error { background: var(--ao-danger); }
+  .ux-toast-warning { background: var(--ao-warning); color: #2B2100; }
+  .ux-toast-info { background: var(--ao-navy); }
+  .crew-bubble, .crew-pop { background: var(--ao-navy); }
+  .crew-bubble::after { background: var(--ao-navy); }
+
+  /* =============================== 11. โมดูลเฉพาะที่มีสีหลักของตัวเอง =============================== */
+  /* จัดการประกาศ */
+  .ann-btn-primary { background: var(--ao-primary-2); border-color: var(--ao-primary-2); }
+  .ann-btn-primary:hover { background: var(--ao-primary-3); border-color: var(--ao-primary-3); }
+  .ann-btn-add { box-shadow: 0 4px 12px rgba(232, 117, 22, .3); }
+  .ann-in:focus { border-color: var(--ao-primary); }
+  .ann-btn:focus-visible, .ann-in:focus-visible, .ann-switch input:focus-visible + span { outline-color: var(--ao-primary); }
+  input[type="range"].ann-in, .ann-chk input { accent-color: var(--ao-primary-2); }
+  .ann-val { color: var(--ao-primary-ink); }
+  .ann-row:hover { border-color: var(--ao-primary-200); box-shadow: 0 2px 8px rgba(232, 117, 22, .1); }
+  .ann-icons button:hover { border-color: var(--ao-primary-200); }
+  /* แจ้งเตือน HR */
+  #hrReminderOverlay .hr-go-blue { background-color: var(--ao-primary-2); }
+  #hrReminderOverlay .hr-go-blue:hover { background-color: var(--ao-primary-3); }
+  /* หน้าต่างยืนยันรีเฟรชทุกเครื่อง (Admin) */
+  .gr-dbtn:focus-visible { outline-color: var(--ao-primary); }
+  .gr-dlg-stat { background: var(--ao-surface-2); border-color: var(--ao-border); }
+  .gr-dlg-head { border-bottom-color: var(--ao-primary); }
+}
+
+/* =============================== 12. Responsive =============================== */
+@media screen and (max-width: 767px) {
+  body > header nav.bg-slate-800 { box-shadow: 0 6px 14px -12px rgba(23, 36, 59, .45); }
+  main table:not(.matrix-table) > tbody > tr:hover { background-color: inherit; }   /* จอสัมผัส: ไม่ค้างสีหลังแตะ */
+}
+@media screen and (prefers-reduced-motion: reduce) {
+  button, body > header nav .nav-btn { transition-duration: .01ms !important; }
+}
+</style>
 </body>
 </html>
