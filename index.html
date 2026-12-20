@@ -1023,6 +1023,419 @@
     @media (prefers-reduced-motion: reduce) { .camn-card, .camn-owner { animation: none !important; } }
     @media print { #camNotifyOverlay { display: none !important; } }
   </style>
+
+  <!-- BQC AURORA UI/UX enhancement layer: CSS-only; existing logic untouched -->
+  <style id="bqc-uiux-refresh-20261220">
+/* ============================================================================
+   BQC AURORA — UI/UX Enhancement Layer (CSS only)
+   Added: 2026-12-20
+   Scope: presentation, responsive polish, focus states and restrained motion.
+   Existing HTML structure, JavaScript, Firebase, data and business rules remain
+   unchanged. Original print-form styling is intentionally preserved.
+   ============================================================================ */
+:root {
+  --bqc-accent: #e4572e;
+  --bqc-accent-deep: #c84620;
+  --bqc-accent-soft: #fff1eb;
+  --bqc-ink: #182337;
+  --bqc-muted: #64748b;
+  --bqc-line: #e3e9f1;
+  --bqc-surface: #ffffff;
+  --bqc-canvas: #f4f6fa;
+  --bqc-shadow-sm: 0 2px 8px rgba(19, 34, 56, .045);
+  --bqc-shadow-md: 0 12px 32px rgba(19, 34, 56, .075);
+  --bqc-radius: 18px;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 130px;
+}
+
+body.min-h-screen {
+  color: var(--bqc-ink);
+  background:
+    radial-gradient(ellipse at 8% 0%, rgba(228, 87, 46, .055), transparent 34rem),
+    radial-gradient(ellipse at 92% 12%, rgba(44, 91, 145, .045), transparent 32rem),
+    var(--bqc-canvas);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* App header and primary navigation */
+header.bg-slate-900 {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: linear-gradient(118deg, #111c2e 0%, #1b2b43 58%, #233650 100%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, .10);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, .16);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+
+header.bg-slate-900 > div:first-child {
+  padding-top: 13px;
+  padding-bottom: 13px;
+}
+
+header h1 {
+  letter-spacing: -.018em;
+}
+
+header .hdr-logo img {
+  transition: transform .28s cubic-bezier(.2, .75, .25, 1), filter .28s ease;
+}
+
+header .hdr-logo:hover img {
+  transform: translateY(-2px) scale(1.035);
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .22));
+}
+
+header nav.bg-slate-800 {
+  background: rgba(13, 24, 41, .72) !important;
+  border-top-color: rgba(255, 255, 255, .09) !important;
+}
+
+header nav > div {
+  gap: 7px;
+  padding-top: 9px;
+  padding-bottom: 9px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+header nav > div::-webkit-scrollbar {
+  display: none;
+}
+
+header nav .nav-btn {
+  min-height: 39px;
+  padding-left: 14px;
+  padding-right: 14px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  letter-spacing: .005em;
+  transition: color .2s ease, background-color .2s ease, border-color .2s ease,
+              box-shadow .2s ease, transform .2s ease;
+}
+
+header nav .nav-btn:not(.bg-blue-600) {
+  color: #cbd5e1;
+  background: transparent;
+}
+
+header nav .nav-btn:not(.bg-blue-600):hover {
+  color: #fff;
+  background: rgba(255, 255, 255, .085);
+  border-color: rgba(255, 255, 255, .10);
+  transform: translateY(-1px);
+}
+
+header nav .nav-btn.bg-blue-600 {
+  color: #fff !important;
+  background: linear-gradient(135deg, #f07843 0%, #df572e 100%) !important;
+  border-color: rgba(255, 255, 255, .15);
+  box-shadow: 0 5px 16px rgba(228, 87, 46, .26), inset 0 1px 0 rgba(255, 255, 255, .18);
+}
+
+header nav .nav-btn:active {
+  transform: translateY(0) scale(.985);
+}
+
+/* Main canvas and page transitions */
+main.flex-1 {
+  padding-top: 22px;
+  padding-bottom: 36px;
+}
+
+.view-section:not(.hidden) {
+  animation: bqcSectionEnter .34s cubic-bezier(.2, .75, .25, 1) both;
+}
+
+@keyframes bqcSectionEnter {
+  from { opacity: 0; transform: translate3d(0, 9px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+.view-section h2,
+.view-section h3 {
+  letter-spacing: -.012em;
+}
+
+/* Shared surfaces: restrained border and elevation, without shifting layouts. */
+main .view-section .bg-white.rounded-2xl.border,
+main .view-section .bg-white.rounded-2xl.border-2:not(#dashOtFormSection):not(#dashSatFormSection) {
+  border-color: var(--bqc-line);
+  box-shadow: var(--bqc-shadow-sm);
+  background-color: var(--bqc-surface);
+}
+
+main .view-section .dash-card {
+  border-color: rgba(226, 232, 240, .92);
+  box-shadow: var(--bqc-shadow-sm);
+  transition: transform .22s cubic-bezier(.2, .75, .25, 1),
+              box-shadow .22s ease, border-color .22s ease;
+}
+
+main .view-section .dash-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(228, 87, 46, .24);
+  box-shadow: var(--bqc-shadow-md);
+}
+
+#dashTimeline,
+#dashBottomGrid > div,
+#teamSplitSideBySide > div,
+#view-schedule > div:first-child,
+#view-leave > div:first-child,
+#view-ot > div:first-child,
+#view-approvals > div:first-child,
+#view-employees > div:first-child,
+#view-policy > div:first-child,
+#view-monitor > div:first-child,
+#view-reports > div:first-child {
+  border-color: var(--bqc-line);
+  box-shadow: var(--bqc-shadow-sm);
+}
+
+#dashTimeline {
+  border-radius: var(--bqc-radius);
+}
+
+/* The dashboard command-centre remains dark and high contrast. */
+#dashHero {
+  border: 1px solid rgba(255, 255, 255, .10);
+  box-shadow: 0 18px 42px -24px rgba(15, 23, 42, .72);
+}
+
+/* Inputs and filters */
+main input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+main select,
+main textarea,
+#loginScreen input:not([type="checkbox"]),
+[id$="Modal"] input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+[id$="Modal"] select,
+[id$="Modal"] textarea {
+  border-color: #d8e0ea;
+  transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
+}
+
+main input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus,
+main select:focus,
+main textarea:focus,
+#loginScreen input:not([type="checkbox"]):focus,
+[id$="Modal"] input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus,
+[id$="Modal"] select:focus,
+[id$="Modal"] textarea:focus {
+  border-color: rgba(228, 87, 46, .68) !important;
+  box-shadow: 0 0 0 3px rgba(228, 87, 46, .12) !important;
+  outline: none;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--bqc-accent);
+}
+
+/* Button feedback: no new actions or event handlers are introduced. */
+button:not(:disabled) {
+  transition: transform .18s cubic-bezier(.2, .75, .25, 1),
+              box-shadow .18s ease, filter .18s ease,
+              background-color .18s ease, border-color .18s ease;
+}
+
+button:not(:disabled):hover {
+  filter: brightness(1.025);
+}
+
+button:not(:disabled):active {
+  transform: translateY(1px) scale(.985);
+}
+
+button:disabled {
+  filter: saturate(.65);
+}
+
+/* Keep the existing brand palette coherent across action controls. */
+main button.bg-blue-600,
+#loginScreen button[type="submit"] {
+  box-shadow: 0 5px 13px rgba(228, 87, 46, .16);
+}
+
+.month-nav-btn {
+  min-width: 34px;
+  min-height: 32px;
+  border-radius: 10px;
+  border-color: #dce3ec;
+  transition: background-color .18s ease, color .18s ease, border-color .18s ease,
+              transform .18s ease;
+}
+
+.month-nav-btn:hover {
+  background: var(--bqc-accent-soft);
+  border-color: rgba(228, 87, 46, .4);
+  color: var(--bqc-accent-deep);
+}
+
+/* Data tables: cleaner reading rhythm. Preserve matrix and print forms. */
+main table:not(.matrix-table):not(#otWrTable):not(#satFormTable) thead th {
+  border-bottom-color: #dce4ee;
+}
+
+main table:not(.matrix-table):not(#otWrTable):not(#satFormTable) tbody tr {
+  transition: background-color .16s ease;
+}
+
+main table:not(.matrix-table):not(#otWrTable):not(#satFormTable) tbody tr:hover {
+  background-color: #f8fafc;
+}
+
+.matrix-wrapper {
+  border: 1px solid #dfe6ef;
+  border-radius: 16px;
+  box-shadow: var(--bqc-shadow-sm);
+  scrollbar-color: #cbd5e1 #f1f5f9;
+}
+
+.matrix-table .day-cell:hover {
+  outline-color: var(--bqc-accent);
+  box-shadow: inset 0 0 0 1px rgba(228, 87, 46, .10);
+}
+
+.overflow-x-auto {
+  scrollbar-color: #cbd5e1 #f1f5f9;
+  scrollbar-width: thin;
+}
+
+.overflow-x-auto::-webkit-scrollbar {
+  height: 8px;
+}
+
+.overflow-x-auto::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 999px;
+}
+
+.overflow-x-auto::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border: 2px solid #f1f5f9;
+  border-radius: 999px;
+}
+
+/* Modals and login: clearer separation from the workspace. */
+#loginScreen,
+#accountLockedScreen {
+  background:
+    radial-gradient(ellipse at 18% 16%, rgba(228, 87, 46, .20), transparent 28rem),
+    radial-gradient(ellipse at 86% 82%, rgba(59, 130, 246, .15), transparent 30rem),
+    rgba(10, 19, 34, .94) !important;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+#loginScreen > div,
+#accountLockedScreen > div.lock-card-in {
+  border: 1px solid rgba(255, 255, 255, .7);
+  border-radius: 24px;
+  box-shadow: 0 28px 72px rgba(0, 0, 0, .30), 0 4px 16px rgba(15, 23, 42, .10);
+}
+
+[id$="Modal"].fixed.inset-0 {
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+[id$="Modal"].fixed.inset-0 > div {
+  border-color: rgba(226, 232, 240, .95);
+  box-shadow: 0 24px 64px rgba(15, 23, 42, .24);
+}
+
+#toastContainer {
+  filter: drop-shadow(0 8px 16px rgba(15, 23, 42, .10));
+}
+
+/* Keyboard focus: warm brand ring, visible only for keyboard navigation. */
+button:focus-visible,
+a:focus-visible,
+select:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid rgba(228, 87, 46, .42) !important;
+  outline-offset: 2px;
+}
+
+/* Responsive refinements */
+@media (max-width: 767px) {
+  html { scroll-padding-top: 150px; }
+
+  main.flex-1 {
+    padding: 15px 12px 28px;
+  }
+
+  header.bg-slate-900 > div:first-child {
+    gap: 10px;
+  }
+
+  header nav > div {
+    padding-left: 12px;
+    padding-right: 12px;
+    gap: 6px;
+  }
+
+  header nav .nav-btn {
+    min-height: 37px;
+    padding: 8px 11px;
+    font-size: 12px;
+  }
+
+  #toastContainer {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1100px) {
+  main.flex-1 {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+}
+
+/* Respect the operating system's reduced-motion preference. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+/* Do not let screen-only polish alter paper forms or PDF output. */
+@media print {
+  html { scroll-behavior: auto !important; }
+
+  header.bg-slate-900 {
+    position: static !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  main .view-section .bg-white.rounded-2xl.border,
+  main .view-section .bg-white.rounded-2xl.border-2:not(#dashOtFormSection):not(#dashSatFormSection) {
+    box-shadow: none !important;
+  }
+}
+
+  </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
