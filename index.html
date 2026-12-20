@@ -16382,7 +16382,9 @@ window.addEventListener("DOMContentLoaded", () => {
    ตำแหน่งกล่องข้อความลอย (Status Note) คำนวณจากขนาดจริงของแต่ละคน จึงปรับตามเอง
    • ย้อนกลับ: ลบบล็อก <style id="crew-large-css"> นี้ */
 @media screen {
-  .dash-crew-row { gap: 14px 6px; }
+  .dash-crew-row { gap: 16px 6px; justify-content: center; align-content: center; }   /* จัดรูป/ชื่อให้อยู่กึ่งกลางกล่องทุกแถว (แถวสุดท้ายที่มีคนน้อยก็อยู่กลาง) */
+  .dash-crew-tile { align-items: center; text-align: center; }
+  .dash-crew-nick, .dash-crew-first { width: 100%; text-align: center; }
   .dash-crew-tile { width: 68px; }
   .dash-crew-photo { width: 62px; height: 62px; padding: 3px; }
   .dash-crew-photo img, .dash-crew-initial { border-width: 3px; }
