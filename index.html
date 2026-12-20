@@ -16417,7 +16417,7 @@ window.addEventListener("DOMContentLoaded", () => {
    [CREW-GRID5] แผง "ผู้มาปฏิบัติงานวันนี้" — ตาราง 5 คอลัมน์ • รูปเป็นวงกลมขนาดเท่ากันทุกคน • ขยายรูป/ชื่อ +30%
    • แถวบน 5 คน แถวถัดไปเริ่มชิดคอลัมน์ที่ 1 ตรงกับแถวบน
    • รูปวงกลม: กรอบเป็นสี่เหลี่ยมจัตุรัส (aspect-ratio 1/1) และรูปจริงวางแบบ absolute จึงไม่ดันกรอบให้เป็นวงรี
-   • รูป 62→80px • ชื่อเล่น 14→18px • ชื่อจริง 12→15.5px • จุดสถานะ 16→21px • ป้าย OT 10→13px • ปุ่มแชต 20→26px
+   • รูป 62→72px (80px ลดลง 10%) • ชื่อเล่น 14→18px • ชื่อจริง 12→15.5px • จุดสถานะ 16→21px • ป้าย OT 10→13px • ปุ่มแชต 20→26px
    • เปลี่ยนเฉพาะ CSS ไม่แตะ HTML/JS/ข้อมูล • ย้อนกลับ: ลบบล็อก <style id="crew-grid5-css"> นี้
    ===================================================================================== */
 @media screen {
@@ -16427,16 +16427,19 @@ window.addEventListener("DOMContentLoaded", () => {
   }
   .dash-crew-row > .text-slate-400 { grid-column: 1 / -1; justify-self: center; }
   .dash-crew-tile { width: 100%; max-width: 100px; min-width: 0; }
-  .dash-crew-photo { width: min(80px, 100%); height: auto; aspect-ratio: 1 / 1; padding: 0; flex: none; border-radius: 50%; }
+  .dash-crew-photo { width: min(72px, 100%); height: auto; aspect-ratio: 1 / 1; padding: 0; flex: none; border-radius: 50%; }
   .dash-crew-photo img, .dash-crew-initial {
     position: absolute; inset: 3.5px; width: calc(100% - 7px); height: calc(100% - 7px);
     border-radius: 50%; object-fit: cover; border-width: 3.5px;
   }
-  .dash-crew-initial { font-size: 28px; }
-  .dash-crew-photo .pres-ddot { width: 21px; height: 21px; border-width: 3px; left: 2px; bottom: 2px; z-index: 2; }
-  .crew-chat-btn { width: 26px; height: 26px; left: 27px; bottom: -5px; z-index: 3; }
-  .crew-chat-btn svg { width: 16px; height: 16px; }
-  .dash-crew-ot { font-size: 13px; padding: 3px 8px; right: -8px; bottom: -5px; z-index: 2; }
+  .dash-crew-initial { font-size: 25px; }
+  .dash-crew-photo .pres-ddot { width: 19px; height: 19px; border-width: 2.7px; left: 2px; bottom: 2px; z-index: 2; }
+  .crew-chat-btn { width: 23px; height: 23px; left: 24px; bottom: -5px; z-index: 3; }
+  .crew-chat-btn svg { width: 14px; height: 14px; }
+  .dash-crew-ot { font-size: 11.7px; padding: 2.7px 7px; right: -7px; bottom: -5px; z-index: 2; }
+  /* ส่วนหัวกล่อง "👥 ผู้มาปฏิบัติงานวันที่ …" และ "x/y คน • เกณฑ์ n" ขยาย +30% (11→14.3px, 10→13px) */
+  .dash-hero .dash-glass:has(.dash-crew-row) .text-slate-100 { font-size: 14.3px; line-height: 1.3; }
+  .dash-hero .dash-glass:has(.dash-crew-row) .text-slate-300 { font-size: 13px; line-height: 1.3; }
   .dash-crew-nick, .dash-crew-first { width: max-content; max-width: none; overflow: visible; text-overflow: clip; white-space: nowrap; }
   .dash-crew-nick { margin-top: 10px; font-size: 18px; line-height: 1.2; }
   .dash-crew-first { margin-top: 1px; font-size: 15.5px; line-height: 1.25; }
@@ -16633,21 +16636,26 @@ window.addEventListener("DOMContentLoaded", () => {
 <style id="overview-head-l-css">
 /* =====================================================================================
    [OVERVIEW-HEAD-L] ส่วนหัว "ภาพรวมการปฏิบัติงานทีม BQC ประจำเดือน …" + แถบเครื่องมือ (เลือกเดือน / วันที่ดูสถานะ / กำลังพลขั้นต่ำ / ปุ่มพิมพ์ PDF)
-   • ขยาย +35% (ตัวอักษร ช่องเลือก ปุ่ม และระยะห่าง) • เปลี่ยนเฉพาะ CSS ไม่แตะ HTML/JS/ฟังก์ชัน • เฉพาะหน้าจอ ไม่กระทบการพิมพ์
+   • ขนาด = เดิม ×1.08 (ขยาย 35% แล้วลดลง 20% → 1.35 × 0.8) • เปลี่ยนเฉพาะ CSS ไม่แตะ HTML/JS/ฟังก์ชัน • เฉพาะหน้าจอ ไม่กระทบการพิมพ์
+   • การ์ด "งานประจำวัน" (บันทึกพฤติกรรม / AURORA Traffic) ได้พื้นที่ขั้นต่ำ 380px เสมอ — ถ้าแถบเครื่องมือกว้างเกินจะขึ้นบรรทัดใหม่แทนการเบียดการ์ด
    • ย้อนกลับ: ลบบล็อก <style id="overview-head-l-css"> นี้
    ===================================================================================== */
 @media screen {
-  .dt-hrow > :nth-child(1) h2 { font-size: 27px; line-height: 1.3; }
-  .dt-hrow > :nth-child(1) p { font-size: 16.2px; line-height: 1.45; }
-  .dt-hrow > :nth-child(2) { gap: 11px; }
-  .dt-hrow > :nth-child(2) > div { gap: 11px; padding: 8px 16px; border-radius: 16px; }
-  .dt-hrow > :nth-child(2) label { font-size: 16.2px; }
-  .dt-hrow > :nth-child(2) select { font-size: 16.2px; padding: 5px 11px; border-radius: 11px; }
-  .dt-hrow > :nth-child(2) .month-nav-btn { font-size: 17.5px; padding: 3px 12px; border-radius: 11px; }
-  .dt-hrow > :nth-child(2) .ui-stepper { border-radius: 16px; }
-  .dt-hrow > :nth-child(2) .ui-stepper button { width: 40px; font-size: 20px; }
-  .dt-hrow > :nth-child(2) .ui-stepper-input, .dt-hrow > :nth-child(2) input[data-stepper] { width: 86px; min-width: 59px; font-size: 19px; padding: 5px 11px; }
-  .dt-hrow > :nth-child(2) > button { font-size: 16.2px; padding: 11px 19px; border-radius: 16px; }
+  .dt-hrow > :nth-child(1) h2 { font-size: 21.6px; line-height: 1.3; }
+  .dt-hrow > :nth-child(1) p { font-size: 13px; line-height: 1.45; }
+  .dt-hrow > :nth-child(2) { gap: 8.6px; }
+  .dt-hrow > :nth-child(2) > div { gap: 8.6px; padding: 6.5px 13px; border-radius: 13px; }
+  .dt-hrow > :nth-child(2) label { font-size: 13px; }
+  .dt-hrow > :nth-child(2) select { font-size: 13px; padding: 4.3px 8.6px; border-radius: 8.6px; }
+  .dt-hrow > :nth-child(2) .month-nav-btn { font-size: 14px; padding: 2.2px 9.7px; border-radius: 8.6px; }
+  .dt-hrow > :nth-child(2) .ui-stepper { border-radius: 13px; }
+  .dt-hrow > :nth-child(2) .ui-stepper button { width: 32.4px; font-size: 16.2px; }
+  .dt-hrow > :nth-child(2) .ui-stepper-input, .dt-hrow > :nth-child(2) input[data-stepper] { width: 69px; min-width: 48px; font-size: 15px; padding: 4.3px 8.6px; }
+  .dt-hrow > :nth-child(2) > button { font-size: 13px; padding: 8.6px 15px; border-radius: 13px; }
+}
+@media screen and (min-width: 1400px) {
+  .dt-hrow { grid-template-columns: minmax(0, max-content) minmax(380px, 1fr); }
+  .dt-hrow > :nth-child(1), .dt-hrow > :nth-child(2) { min-width: 0; max-width: 100%; }
 }
 </style>
 
