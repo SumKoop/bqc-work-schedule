@@ -1004,6 +1004,188 @@
     @media (prefers-reduced-motion: reduce) { .camn-card, .camn-owner { animation: none !important; } }
     @media print { #camNotifyOverlay { display: none !important; } }
   </style>
+  <style id="auroraUiV3">
+    /* ==========================================================================
+       AURORA UI v3 — ชั้นปรับปรุงการแสดงผลแบบ "เพิ่มเข้า" (Presentation layer only)
+       - CSS ล้วน ไม่มี JS ไม่มี Library ภายนอก ไม่แตะ Logic / สูตร / Firebase
+       - ใช้ transform / opacity / translate เท่านั้นสำหรับ Motion
+       - เคารพ prefers-reduced-motion และไม่กระทบการพิมพ์
+       ลบบล็อกนี้ทั้งก้อนเพื่อย้อนกลับเป็นหน้าตาเดิม 100%
+       ========================================================================== */
+    :root {
+      --au-ink: #0b1220;
+      --au-ink-2: #111c33;
+      --au-line: rgba(148, 163, 184, .28);
+      --au-blue: #2563eb;
+      --au-amber: #f59e0b;
+      --au-ease: cubic-bezier(.2, .8, .2, 1);
+      --au-shadow-card: 0 1px 2px rgba(15, 23, 42, .05), 0 10px 26px -16px rgba(15, 23, 42, .22);
+      --au-shadow-pop: 0 30px 70px -24px rgba(2, 6, 23, .55), 0 0 0 1px rgba(148, 163, 184, .16);
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+      background-image:
+        radial-gradient(1100px 480px at 8% -8%, rgba(59, 130, 246, .075), transparent 62%),
+        radial-gradient(900px 420px at 100% 0, rgba(245, 158, 11, .065), transparent 58%);
+      background-repeat: no-repeat;
+    }
+    ::selection { background: rgba(37, 99, 235, .22); }
+    h1, h2, h3 { text-wrap: balance; }
+
+    /* ---------- Scrollbar บาง ๆ ---------- */
+    .matrix-wrapper, nav > div, .overflow-x-auto, .overflow-y-auto { scrollbar-width: thin; scrollbar-color: #94a3b8 transparent; }
+    .matrix-wrapper::-webkit-scrollbar, nav > div::-webkit-scrollbar, .overflow-x-auto::-webkit-scrollbar, .overflow-y-auto::-webkit-scrollbar { height: 8px; width: 8px; }
+    .matrix-wrapper::-webkit-scrollbar-thumb, nav > div::-webkit-scrollbar-thumb, .overflow-x-auto::-webkit-scrollbar-thumb, .overflow-y-auto::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 999px; border: 2px solid transparent; background-clip: content-box; }
+
+    /* ---------- Header / Navbar ---------- */
+    body > header.bg-slate-900 {
+      position: relative;
+      background: linear-gradient(118deg, var(--au-ink) 0%, var(--au-ink-2) 58%, #172554 118%);
+      box-shadow: 0 10px 30px -18px rgba(2, 6, 23, .9);
+    }
+    body > header.bg-slate-900::before {
+      content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; z-index: 1; pointer-events: none;
+      background: linear-gradient(90deg, #f59e0b, #3b82f6 45%, #10b981);
+      opacity: .9;
+    }
+    body > header .bg-amber-500.font-extrabold {
+      background: linear-gradient(135deg, #fbbf24, #f59e0b 55%, #f97316);
+      box-shadow: 0 6px 16px -6px rgba(245, 158, 11, .7), inset 0 1px 0 rgba(255, 255, 255, .45);
+    }
+    body > header .bg-slate-800 { background-color: rgba(30, 41, 59, .72); border-color: rgba(148, 163, 184, .18); }
+    body > header nav.bg-slate-800 { background: rgba(15, 23, 42, .55); border-top-color: rgba(148, 163, 184, .14); backdrop-filter: blur(8px); }
+    body > header nav > div { scroll-snap-type: x proximity; }
+    .nav-btn { scroll-snap-align: start; letter-spacing: .1px; transition: background-color .2s var(--au-ease), color .2s ease, box-shadow .25s var(--au-ease), translate .2s var(--au-ease); }
+    .nav-btn:hover:not(.bg-blue-600) { color: #fff; translate: 0 -1px; }
+    .nav-btn.bg-blue-600 {
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      box-shadow: 0 8px 18px -8px rgba(59, 130, 246, .85), inset 0 1px 0 rgba(255, 255, 255, .22);
+      font-weight: 700;
+    }
+
+    /* ---------- ปุ่ม: ยกตัวเมื่อ hover (ใช้ translate แยกจาก transform ของ :active เดิม) ---------- */
+    button:not(:disabled):not(.dash-tl-col):not(.ux-hold):not(.crew-chat-btn):not(.month-nav-btn):not(.ux-copy-btn):not(.ux-toast-close):not(.ux-toast-action):not(.nav-btn):hover {
+      translate: 0 -1px;
+    }
+    button.rounded-xl:not(:disabled):hover, button.rounded-lg:not(:disabled):hover { filter: saturate(1.08); }
+    .ui-stepper button:hover { translate: none; }
+
+    /* ---------- การ์ด / พาเนล ---------- */
+    main .bg-white.rounded-2xl:not(.dash-card), main .bg-white.rounded-3xl:not(.dash-card) {
+      border-color: var(--au-line);
+      box-shadow: var(--au-shadow-card);
+    }
+    main .bg-white.rounded-xl:not(.dash-card) { border-color: var(--au-line); }
+    .matrix-wrapper { box-shadow: var(--au-shadow-card); border-color: var(--au-line); background: #fff; }
+
+    /* ---------- ช่องกรอก / Dropdown ---------- */
+    input:not([type="checkbox"]):not([type="radio"]):not(.ui-switch):not(.ui-stepper-input), select, textarea {
+      transition: border-color .18s ease, box-shadow .2s ease, background-color .2s ease;
+    }
+    input:not([type="checkbox"]):not([type="radio"]):not(.ui-switch):not(.ui-stepper-input):hover:not(:disabled), select:hover:not(:disabled), textarea:hover:not(:disabled) { border-color: #94a3b8; }
+    input:not([type="checkbox"]):not([type="radio"]):not(.ui-switch):not(.ui-stepper-input):focus, select:focus, textarea:focus {
+      border-color: #60a5fa; box-shadow: 0 0 0 4px rgba(59, 130, 246, .16);
+    }
+    input:disabled, select:disabled, textarea:disabled { background-color: #f1f5f9; color: #94a3b8; cursor: not-allowed; }
+
+    /* ---------- หน้าเข้าสู่ระบบ ---------- */
+    @keyframes auCardIn { from { opacity: 0; transform: translateY(18px) scale(.97); } to { opacity: 1; transform: none; } }
+    #loginScreen {
+      background:
+        radial-gradient(700px 420px at 15% 10%, rgba(59, 130, 246, .35), transparent 62%),
+        radial-gradient(640px 400px at 90% 90%, rgba(245, 158, 11, .26), transparent 60%),
+        radial-gradient(560px 380px at 80% 5%, rgba(16, 185, 129, .20), transparent 62%),
+        rgba(2, 6, 23, .96);
+    }
+    #loginScreen > div[role="region"] { box-shadow: var(--au-shadow-pop); border-color: rgba(255, 255, 255, .6); animation: auCardIn .5s var(--au-ease) both; }
+    #loginScreen button[type="submit"] {
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      box-shadow: 0 12px 24px -12px rgba(37, 99, 235, .9), inset 0 1px 0 rgba(255, 255, 255, .25);
+    }
+    #loginScreen button[type="submit"]:hover { filter: brightness(1.06); }
+
+    /* ---------- Modal / Dialog ---------- */
+    .fixed.inset-0 > .bg-white.rounded-2xl, .fixed.inset-0 > .bg-white.rounded-3xl { box-shadow: var(--au-shadow-pop); }
+
+    /* ---------- Toast ---------- */
+    .ux-toast { border-radius: 14px; box-shadow: 0 18px 40px -16px rgba(2, 6, 23, .55); }
+
+    /* ---------- มือถือ / แท็บเล็ต ---------- */
+    @media (max-width: 767px) {
+      main.px-4 { padding-left: .75rem; padding-right: .75rem; }
+      .nav-btn { padding-top: .6rem; padding-bottom: .6rem; }
+      body > header button { min-height: 38px; }
+    }
+
+    /* ---------- ลด Motion ตามการตั้งค่าอุปกรณ์ ---------- */
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      #loginScreen > div[role="region"] { animation: none; }
+      .nav-btn, button, input, select, textarea { transition-duration: .01ms !important; }
+      button:hover, .nav-btn:hover { translate: none !important; }
+    }
+    /* ---------- พิมพ์: คืนค่าเดิม ---------- */
+    @media print {
+      body { background-image: none !important; }
+      body > header.bg-slate-900::before { display: none; }
+      main .bg-white.rounded-2xl, main .bg-white.rounded-3xl, .matrix-wrapper { box-shadow: none !important; }
+    }
+  </style>
+  <style id="auroraUiV3Dash">
+    /* ==========================================================================
+       AURORA UI v3 — Dashboard layer (เพิ่มเข้า ไม่แตะ Logic / การเรนเดอร์ / ข้อมูล)
+       ลบบล็อกนี้เพื่อย้อนกลับ ไม่กระทบส่วนอื่น
+       ========================================================================== */
+    @keyframes auShimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+    @keyframes auAlertIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+    /* ตัวเลขเรียงตรงหลัก อ่านเปรียบเทียบง่ายขึ้น */
+    #view-dashboard table, #kpiCards, #dashTimeline { font-variant-numeric: tabular-nums; }
+
+    /* Hero: ขอบแสงบางและความลึก */
+    .dash-hero { border: 1px solid rgba(255, 255, 255, .08); box-shadow: 0 22px 46px -24px rgba(2, 6, 23, .85), inset 0 1px 0 rgba(255, 255, 255, .08); }
+
+    /* การ์ด KPI / ทีม / ตารางล่าง / Timeline */
+    #kpiCards > *, #teamSplitSideBySide > *, #dashBottomGrid > *, #dashTimeline {
+      border-color: var(--au-line);
+      box-shadow: var(--au-shadow-card);
+    }
+    #kpiCards > *:not(.dash-card) { transition: translate .22s var(--au-ease), box-shadow .22s ease; }
+    #kpiCards > *:not(.dash-card):hover { translate: 0 -2px; }
+
+    /* แถบแจ้งเตือน: ไล่เฉดอ่อน และเลื่อนเข้าเมื่อปรากฏ (เล่นครั้งเดียว) */
+    #understaffAlertBox, #otCountAlertBox { background: linear-gradient(90deg, #fff1f2, #fff 78%); }
+    #adminPendingApprovalBanner { background: linear-gradient(90deg, #fffbeb, #fff 78%); }
+    #understaffAlertBox:not(.hidden), #otCountAlertBox:not(.hidden), #adminPendingApprovalBanner:not(.hidden) { animation: auAlertIn .35s var(--au-ease) both; }
+
+    /* ตัวกรอง (ปี / เดือน ฯลฯ): วงโฟกัสทั้งแคปซูล */
+    #view-dashboard .bg-slate-50.border.rounded-lg, #view-dashboard .bg-white.rounded-xl.border { transition: box-shadow .2s ease, border-color .2s ease; }
+    #view-dashboard .bg-slate-50.border.rounded-lg:focus-within, #view-dashboard .bg-white.rounded-xl.border:focus-within { border-color: #60a5fa; box-shadow: 0 0 0 3px rgba(59, 130, 246, .14); }
+
+    /* แถวตาราง: ไฮไลต์เมื่อชี้ (ไม่ทับสีสถานะของเซลล์) */
+    #dashBottomGrid tbody tr { transition: background-color .15s ease; }
+    #dashBottomGrid tbody tr:hover { background-color: rgba(241, 245, 249, .9); }
+
+    /* Skeleton ระหว่างรอข้อมูลโหลดครั้งแรก — แสดงเฉพาะตอนกล่องยังว่าง และหยุดเองหลังประมาณ 8 วินาที */
+    #kpiCards:empty, #teamSplitSideBySide:empty, #dashTimeline:empty {
+      border-radius: 1rem; min-height: 112px;
+      background: linear-gradient(100deg, #e8edf4 30%, #f6f8fb 50%, #e8edf4 70%) 200% 0 / 200% 100%;
+      animation: auShimmer 1.4s linear 6;
+    }
+    #teamSplitSideBySide:empty { min-height: 170px; }
+    #dashTimeline:empty { min-height: 150px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      #understaffAlertBox, #otCountAlertBox, #adminPendingApprovalBanner { animation: none !important; }
+      #kpiCards:empty, #teamSplitSideBySide:empty, #dashTimeline:empty { animation: none; }
+      #kpiCards > *:not(.dash-card):hover { translate: none; }
+    }
+    @media print {
+      #kpiCards:empty, #teamSplitSideBySide:empty, #dashTimeline:empty { display: none; }
+      #kpiCards > *, #teamSplitSideBySide > *, #dashBottomGrid > *, #dashTimeline { box-shadow: none !important; }
+    }
+  </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
