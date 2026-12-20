@@ -962,9 +962,17 @@
     /* ===== [CAM-NOTIFY] กล่องแจ้งเตือนขอดูกล้องย้อนหลัง (มุมขวาล่าง • ไม่บล็อกหน้าจอ • ขนาด 75% ของเดิม: กว้าง 460→345px) ===== */
     #camNotifyOverlay { position: fixed; right: 16px; bottom: 16px; z-index: 95; display: none; width: 345px; max-width: calc(100vw - 24px); }
     #camNotifyOverlay.camn-open { display: block; }
+    /* Stack: เรียงแนวตั้ง เก่าอยู่บน ใหม่อยู่ล่างสุด • ถ้าสูงเกินจอจะเลื่อนดูภายในกลุ่มได้ */
+    .camn-stack { display: flex; flex-direction: column; gap: 10px; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); }
+    .camn-stack.camn-scroll { overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: thin; padding: 2px 6px 2px 2px; margin: -2px -6px -2px -2px; }
+    .camn-item { flex: none; }
+    .camn-item.camn-leaving { pointer-events: none; }
+    .camn-body { grid-auto-rows: max-content; }   /* กันบล็อกข้อมูลถูกบีบเมื่อกรอบถูกจำกัดความสูงในโหมดซ้อนหลายใบ */
     .camn-card { display: flex; flex-direction: column; max-height: min(70vh, 480px); background: #fff; border-radius: 16px;
       box-shadow: 0 18px 44px -14px rgba(0,0,0,.6); border: 1px solid #fecaca; outline: none; animation: camnIn .28s cubic-bezier(.2,.9,.3,1.2) both; }
     @keyframes camnIn { from { opacity: 0; transform: translateY(10px) scale(.96); } to { opacity: 1; transform: none; } }
+    @keyframes camnOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(24px) scale(.97); } }
+    .camn-card.camn-leave { animation: camnOut .2s ease-in both; }
     .camn-head { position: relative; flex: none; padding: 12px 15px 10px; color: #fff; border-radius: 16px 16px 0 0;
       background: linear-gradient(135deg, #dc2626, #b91c1c 60%, #991b1b); }
     .camn-head h2 { margin: 0; font-size: 16px; font-weight: 800; line-height: 1.25; }
@@ -1000,7 +1008,7 @@
     .camn-btn:focus-visible { outline: 3px solid #86efac; outline-offset: 2px; }
     .camn-btn:disabled { cursor: not-allowed; background: #cbd5e1; color: #64748b; box-shadow: none; }
     .camn-wait { text-align: center; font-size: 11.5px; font-weight: 700; color: #b45309; }
-    @media (max-width: 640px) { #camNotifyOverlay { right: 10px; bottom: 10px; width: 345px; max-width: calc(100vw - 20px); } .camn-card { max-height: 42vh; } }
+    @media (max-width: 640px) { #camNotifyOverlay { right: 10px; bottom: 10px; width: 345px; max-width: calc(100vw - 20px); } .camn-card { max-height: 42vh; } .camn-stack { max-height: calc(100vh - 20px); max-height: calc(100dvh - 20px); } }
     @media (prefers-reduced-motion: reduce) { .camn-card, .camn-owner { animation: none !important; } }
     @media print { #camNotifyOverlay { display: none !important; } }
   </style>
@@ -12826,7 +12834,9 @@ const CAM_NOTIFY = {
   ackUrl: "https://docs.google.com/spreadsheets/d/1EIGst5R87HUmFP-oidTGQIz5kXHmIcmHEW7fS7Of7fs/edit?resourcekey=&gid=2025154928#gid=2025154928"
 };
 let camSheet = null, camShared = { loaded: false, base: null, acks: {} }, camLocal = { base: null, acks: {} };
-let camUnsub = null, camCloudOff = false, camPolling = false, camLastUid = null, camSig = "", camShownId = null, camDemo = null, camWarned = false, camBaseWriting = false;
+let camUnsub = null, camCloudOff = false, camPolling = false, camLastUid = null, camSig = "", camDemos = [], camWarned = false, camBaseWriting = false;
+const camCards = new Map();   // id -> { el, sig, leaving }  (กรอบแจ้งเตือนที่แสดงอยู่แต่ละใบ)
+let camSeq = 0;
 const camLocalKey = () => `BQC_CAMNOTIFY_${appId}`;
 function camRef() { return doc(db, "artifacts", appId, "public", "data", "wfm_shared", "cam_notify"); }
 function camColName(i) { return String.fromCharCode(65 + i); }
@@ -12923,82 +12933,149 @@ function camResolve(row) {
 
 // ---------- ตัดสินใจว่าจะแสดงอะไร ----------
 function camEvaluate() {
-  const ov = document.getElementById("camNotifyOverlay");
   if (!state.currentUser) { camHide(); return; }
-  if (camDemo) { camShow(camDemo, 1); return; }
+  if (camDemos.length) { camRender(camDemos); return; }
   if (!camSheet || (camCloud() && !camShared.loaded)) return;
   let base = camBase();
   if (base == null) { camInitBase(camSheet.last); if (camCloud()) return; base = camBase(); if (base == null) return; }
   base = Math.min(base, camSheet.last);
-  const pending = camSheet.rows.filter(r => r.no > base && !camIsAcked(r.id));
-  if (!pending.length) {
-    if (camShownId && ov && ov.classList.contains("camn-open")) {
-      const by = camShared.acks[camShownId] && camShared.acks[camShownId].name;
-      if (by && !(camLocal.acks[camShownId])) showToast(`${by} รับเรื่องขอดูกล้องย้อนหลังแล้ว`, "info");
-    }
-    camHide(); return;
-  }
-  camShow(pending[0], pending.length);
+  // รายการค้างรับทั้งหมด เรียงตามลำดับที่เข้าชีตจริง (แถวเก่าอยู่ก่อน) — ใช้ id เดิมจึงไม่เกิดรายการซ้ำจาก Listener/การรีเฟรช
+  const pending = camSheet.rows.filter(r => r.no > base && !camIsAcked(r.id)).sort((x, y) => x.no - y.no);
+  camRender(pending);
 }
 
-// ---------- แสดง / ซ่อน Modal ----------
+// ---------- แสดง / ซ่อน กรอบแจ้งเตือนแบบ Stack ----------
+const camReduceMotion = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 function camEnsureDom() {
   let ov = document.getElementById("camNotifyOverlay");
   if (ov) return ov;
   ov = document.createElement("div");
-  ov.id = "camNotifyOverlay"; ov.className = "no-print";   // กล่องเล็กมุมขวาล่าง ไม่มี overlay เต็มจอ → คลิกส่วนอื่นของเว็บได้ตามปกติ
-  ov.innerHTML = `<div class="camn-card" role="alert" aria-live="assertive" aria-labelledby="camnTitle" aria-describedby="camnSub">
-    <div class="camn-head"><h2 id="camnTitle">🚨 ประกาศแจ้งเตือน</h2><p id="camnSub">การขอตรวจสอบภาพจากกล้องวงจรปิดย้อนหลัง</p><span class="camn-queue" id="camnQueue" hidden></span></div>
-    <div class="camn-body"><div class="camn-info" id="camnInfo"></div><div class="camn-owner"><div class="camn-owner-lab">👤 ผู้รับผิดชอบ</div><div id="camnOwners"></div></div><div class="camn-req" id="camnReq"></div></div>
-    <div class="camn-foot"><button type="button" class="camn-btn" id="camnBtn">✅ รับเรื่องแล้ว</button><div class="camn-wait" id="camnWait" hidden>รอผู้รับผิดชอบกดรับเรื่อง</div></div></div>`;
+  ov.id = "camNotifyOverlay"; ov.className = "no-print";   // กลุ่มกล่องเล็กมุมขวาล่าง ไม่มี overlay เต็มจอ → คลิกส่วนอื่นของเว็บได้ตามปกติ
+  ov.innerHTML = `<div class="camn-stack" id="camnStack"></div>`;
   document.body.appendChild(ov);
-  document.getElementById("camnBtn").addEventListener("click", camAck);
-  // ปิดกล่องได้ด้วยการกด "รับเรื่องแล้ว" เท่านั้น (ไม่มีปุ่มปิด / Esc / คลิกนอกกรอบ) และไม่ล็อกหน้าจอ
+  // กด "รับเรื่องแล้ว" ของกรอบใดกรอบหนึ่ง (Event Delegation) — ปิดกล่องได้ด้วยปุ่มนี้เท่านั้น ไม่ล็อกหน้าจอ
+  ov.addEventListener("click", e => {
+    const btn = e.target.closest && e.target.closest(".camn-btn");
+    if (!btn || btn.disabled) return;
+    const item = btn.closest(".camn-item");
+    if (item) camAck(item.dataset.id);
+  });
   return ov;
 }
 function camAvatar(p) {
   const ok = /^(data:image\/|https?:\/\/)/i.test(p.photo || "");
   return ok ? `<img class="camn-av" src="${escH(p.photo)}" alt="${escH(p.nick)}">` : `<div class="camn-av" aria-hidden="true">${escH(String(p.nick).trim().charAt(0) || "?")}</div>`;
 }
-function camShow(row, count) {
-  const info = camResolve(row);
-  const sig = [row.id, info.code, info.people.map(p => p.id + p.nick + (p.photo ? p.photo.length : 0)).join(","), info.canAck, count, state.currentUser.id].join("|");
-  const ov = camEnsureDom();
-  camShownId = row.id;
-  if (sig !== camSig) {
-    camSig = sig;
-    // ห้ามแสดงชื่อคอลัมน์ Excel: ใช้ชื่อหัวข้อภาษาไทยของระบบเอง (หัวตารางจากชีตใช้เฉพาะช่อง F และต้องไม่ใช่ชื่อคอลัมน์)
-    const hdrF = camSheet ? String(camSheet.header[5] || "").trim() : "";
-    const labF = hdrF && !/คอลัมน์|column|^[A-Za-z]$|^col\s*\d*$/i.test(hdrF) ? hdrF : "ข้อมูลเพิ่มเติม";
-    const cell = i => (row.cells[i] || "").trim() || "-";
-    document.getElementById("camnInfo").innerHTML =
-      `<div class="camn-row"><div class="camn-k">รหัสเขต/พื้นที่</div><div class="camn-v">${escH(cell(4))}</div></div>` +
-      `<div class="camn-row"><div class="camn-k">${escH(labF)}</div><div class="camn-v">${escH(cell(5))}</div></div>`;
-    // ช่อง "ขออนุญาตดูกล้อง" = ข้อมูลจากคอลัมน์ H (index 7) เท่านั้น แสดงครบทุกตัวอักษร (ตัดบรรทัดอัตโนมัติ + เลื่อนดูในกล่อง) ไม่ตัดทอนและไม่ใช้คอลัมน์อื่นแทน
-    document.getElementById("camnReq").innerHTML = `<div class="camn-k">ขออนุญาตดูกล้อง</div><div class="camn-v">${escH(cell(7))}</div>`;
-    document.getElementById("camnOwners").innerHTML = info.people.length
-      ? `<div class="camn-owner-list">${info.people.map(p => `<div class="camn-person">${camAvatar(p)}<div class="camn-pinfo"><div class="camn-name">${escH(p.nick)}</div><span class="camn-zone">${escH(info.code)}</span></div></div>`).join("")}</div>`
-      : `<div class="camn-none">ไม่พบผู้รับผิดชอบรหัส “${escH(info.code || "-")}” ในตารางมอนิเตอร์ของวันนี้<br>(Admin รับเรื่องแทนได้)</div>`;
-    const q = document.getElementById("camnQueue"); q.hidden = count < 2; q.textContent = `ค้างรับอีก ${count - 1} เรื่อง`;
-    const btn = document.getElementById("camnBtn"); btn.disabled = !info.canAck;
-    document.getElementById("camnWait").hidden = info.canAck;
-  }
-  if (!ov.classList.contains("camn-open")) {
-    ov.classList.add("camn-open");   // ไม่ย้าย focus / ไม่ล็อกการเลื่อนหน้า (Non-blocking)
-  }
+function camSigOf(row, info) {
+  return [row.id, info.code, info.people.map(p => p.id + p.nick + (p.photo ? p.photo.length : 0)).join(","), info.canAck, state.currentUser.id].join("|");
+}
+// สร้างเนื้อหาในกรอบ (หน้าตา/สีเดิมทุกอย่าง)
+function camFillCard(el, row, info) {
+  // ห้ามแสดงชื่อคอลัมน์ Excel: ใช้ชื่อหัวข้อภาษาไทยของระบบเอง (หัวตารางจากชีตใช้เฉพาะช่อง F และต้องไม่ใช่ชื่อคอลัมน์)
+  const hdrF = camSheet ? String(camSheet.header[5] || "").trim() : "";
+  const labF = hdrF && !/คอลัมน์|column|^[A-Za-z]$|^col\s*\d*$/i.test(hdrF) ? hdrF : "ข้อมูลเพิ่มเติม";
+  const cell = i => (row.cells[i] || "").trim() || "-";
+  el.querySelector(".camn-info").innerHTML =
+    `<div class="camn-row"><div class="camn-k">รหัสเขต/พื้นที่</div><div class="camn-v">${escH(cell(4))}</div></div>` +
+    `<div class="camn-row"><div class="camn-k">${escH(labF)}</div><div class="camn-v">${escH(cell(5))}</div></div>`;
+  // ช่อง "ขออนุญาตดูกล้อง" = ข้อมูลจากคอลัมน์ H (index 7) เท่านั้น แสดงครบทุกตัวอักษร (ตัดบรรทัดอัตโนมัติ + เลื่อนดูในกล่อง) ไม่ตัดทอนและไม่ใช้คอลัมน์อื่นแทน
+  el.querySelector(".camn-req").innerHTML = `<div class="camn-k">ขออนุญาตดูกล้อง</div><div class="camn-v">${escH(cell(7))}</div>`;
+  el.querySelector(".camn-owners").innerHTML = info.people.length
+    ? `<div class="camn-owner-list">${info.people.map(p => `<div class="camn-person">${camAvatar(p)}<div class="camn-pinfo"><div class="camn-name">${escH(p.nick)}</div><span class="camn-zone">${escH(info.code)}</span></div></div>`).join("")}</div>`
+    : `<div class="camn-none">ไม่พบผู้รับผิดชอบรหัส “${escH(info.code || "-")}” ในตารางมอนิเตอร์ของวันนี้<br>(Admin รับเรื่องแทนได้)</div>`;
+  el.querySelector(".camn-btn").disabled = !info.canAck;
+  el.querySelector(".camn-wait").hidden = info.canAck;
+}
+function camMakeItem(row) {
+  const n = ++camSeq;
+  const el = document.createElement("div");
+  el.className = "camn-item"; el.dataset.id = row.id;
+  el.innerHTML = `<div class="camn-card" role="alert" aria-live="assertive" aria-labelledby="camnTitle${n}" aria-describedby="camnSub${n}">
+    <div class="camn-head"><h2 id="camnTitle${n}">🚨 ประกาศแจ้งเตือน</h2><p id="camnSub${n}">การขอตรวจสอบภาพจากกล้องวงจรปิดย้อนหลัง</p></div>
+    <div class="camn-body"><div class="camn-info"></div><div class="camn-owner"><div class="camn-owner-lab">👤 ผู้รับผิดชอบ</div><div class="camn-owners"></div></div><div class="camn-req"></div></div>
+    <div class="camn-foot"><button type="button" class="camn-btn">✅ รับเรื่องแล้ว</button><div class="camn-wait" hidden>รอผู้รับผิดชอบกดรับเรื่อง</div></div></div>`;
+  return el;
+}
+// FLIP: จำตำแหน่งเดิม → เปลี่ยน DOM → เลื่อนกรอบที่เหลือจากตำแหน่งเดิมไปตำแหน่งใหม่อย่างนุ่มนวล (ใช้ transform เท่านั้น)
+// ถ้ากำลังเลื่อนค้างอยู่ จะเริ่มต่อจากตำแหน่งที่เห็นอยู่จริง จึงไม่กระตุกและไม่ซ้อนทับ
+function camFlip(mutate) {
+  const stack = document.getElementById("camnStack");
+  if (!stack) { mutate(); return; }
+  const items = Array.from(stack.children);
+  const first = new Map(items.map(el => [el, el.getBoundingClientRect().top]));
+  items.forEach(el => { try { el.getAnimations().forEach(an => an.cancel()); } catch (e) {} });
+  mutate();
+  const live = Array.from(stack.children).filter(el => !el.classList.contains("camn-leaving"));
+  stack.classList.toggle("camn-multi", live.length > 1);
+  stack.classList.toggle("camn-scroll", stack.scrollHeight > stack.clientHeight + 1);
+  if (camReduceMotion() || !stack.animate) return;
+  Array.from(stack.children).forEach(el => {
+    if (!first.has(el) || !el.animate) return;
+    const d = first.get(el) - el.getBoundingClientRect().top;
+    if (Math.abs(d) > 0.5) el.animate([{ transform: `translateY(${d}px)` }, { transform: "none" }], { duration: 320, easing: "cubic-bezier(.22,.8,.3,1)" });
+  });
+}
+function camFinishLeave(id, c) {
+  if (camCards.get(id) !== c) return;
+  camCards.delete(id);
+  camFlip(() => { c.el.remove(); });
+  if (!camCards.size) { const ov = document.getElementById("camNotifyOverlay"); if (ov) ov.classList.remove("camn-open"); }
+}
+function camRender(list) {
+  const ov = camEnsureDom(), stack = document.getElementById("camnStack");
+  const want = new Set(list.map(r => r.id));
+  const infos = list.map(row => { const info = camResolve(row); return { row, info, sig: camSigOf(row, info) }; });
+  const adds = [], updates = [];
+  infos.forEach(x => {
+    const c = camCards.get(x.row.id);
+    if (!c || c.leaving) adds.push(x); else if (c.sig !== x.sig) updates.push(x);
+  });
+  const removes = [];
+  camCards.forEach((c, id) => { if (!c.leaving && !want.has(id)) removes.push([id, c]); });
+  const liveIds = Array.from(stack.children).filter(el => !el.classList.contains("camn-leaving")).map(el => el.dataset.id);
+  const orderOk = adds.length || removes.length ? true : liveIds.join("|") === list.map(r => r.id).join("|");
+  if (!adds.length && !updates.length && !removes.length && orderOk) return;   // ไม่มีอะไรเปลี่ยน → ไม่แตะ DOM (กันกระพริบ/ซ้ำ)
+
+  // แจ้งว่าใครรับเรื่องแทน (เฉพาะรายการที่หายไปเพราะผู้อื่นกดรับ)
+  removes.forEach(([id]) => {
+    const by = camShared.acks[id] && camShared.acks[id].name;
+    if (by && !camLocal.acks[id]) showToast(`${by} รับเรื่องขอดูกล้องย้อนหลังแล้ว`, "info");
+  });
+
+  camFlip(() => {
+    updates.forEach(x => { const c = camCards.get(x.row.id); c.sig = x.sig; camFillCard(c.el, x.row, x.info); });
+    removes.forEach(([id, c]) => {
+      c.leaving = true; c.el.classList.add("camn-leaving");
+      const card = c.el.querySelector(".camn-card"); if (card) card.classList.add("camn-leave");
+      setTimeout(() => camFinishLeave(id, c), camReduceMotion() ? 0 : 210);
+    });
+    adds.forEach(x => {
+      const old = camCards.get(x.row.id); if (old) old.el.remove();
+      const el = camMakeItem(x.row);
+      camFillCard(el, x.row, x.info);
+      camCards.set(x.row.id, { el, sig: x.sig, leaving: false });
+      stack.appendChild(el);                         // รายการใหม่ต่อท้ายล่างสุดเสมอ
+    });
+    // จัดลำดับ (เก่าบน ใหม่ล่าง) เฉพาะกรณีลำดับจริงไม่ตรง
+    const cur = Array.from(stack.children).filter(el => !el.classList.contains("camn-leaving")).map(el => el.dataset.id).join("|");
+    if (cur !== list.map(r => r.id).join("|")) list.forEach(r => { const c = camCards.get(r.id); if (c) stack.appendChild(c.el); });
+    ov.classList.add("camn-open");                   // ไม่ย้าย focus / ไม่ล็อกการเลื่อนหน้า (Non-blocking)
+  });
+  if (adds.length && stack.classList.contains("camn-scroll")) stack.scrollTop = stack.scrollHeight;   // ให้เห็นรายการใหม่ล่างสุด
 }
 function camHide() {
   const ov = document.getElementById("camNotifyOverlay");
-  if (ov && ov.classList.contains("camn-open")) { ov.classList.remove("camn-open"); }
-  camSig = ""; camShownId = null;
+  if (ov) { ov.classList.remove("camn-open"); const s = document.getElementById("camnStack"); if (s) s.innerHTML = ""; }
+  camCards.clear();
 }
 
-// ---------- กด "รับเรื่องแล้ว" ----------
-function camAck() {
-  const demo = !!camDemo;
-  const row = camDemo || (camSheet && camSheet.rows.find(r => r.id === camShownId));
+// ---------- กด "รับเรื่องแล้ว" (ทีละกรอบ) ----------
+function camAck(id) {
+  const demo = camDemos.find(r => r.id === id);
+  const row = demo || (camSheet && camSheet.rows.find(r => r.id === id));
   if (!row || !camResolve(row).canAck) return;                      // ตรวจสิทธิ์ซ้ำ (ผู้รับผิดชอบ/Admin เท่านั้น)
-  if (demo) { camDemo = null; camEvaluate(); showToast("ปิดกล่องทดสอบแล้ว (ไม่ได้บันทึก/ไม่เปิดลิงก์)", "info"); return; }
+  if (demo) { camDemos = camDemos.filter(r => r.id !== id); camEvaluate(); showToast("ปิดกล่องทดสอบแล้ว (ไม่ได้บันทึก/ไม่เปิดลิงก์)", "info"); return; }
+  if (camIsAcked(id)) return;                                       // กันกดซ้ำระหว่างกรอบกำลังเลื่อนออก
   window.open(CAM_NOTIFY.ackUrl, "_blank", "noopener,noreferrer");  // เปิดทันทีในจังหวะคลิก (กัน popup blocker)
   const rec = { by: String(state.currentUser.id), name: state.currentUser.nickname || String(state.currentUser.id), at: new Date().toISOString() };
   camLocal.acks[row.id] = rec; camLocalSave();
@@ -13011,11 +13088,11 @@ function camAck() {
   }
 }
 
-// ทดสอบจาก Console (เฉพาะ Admin):  camNotifyDemo("AUAB1")
+// ทดสอบจาก Console (เฉพาะ Admin):  camNotifyDemo("AUAB1")  — เรียกซ้ำเพื่อทดสอบการเรียงซ้อนหลายรายการ
 window.camNotifyDemo = function (code) {
   if (!isAdmin()) return console.warn("เฉพาะ Admin");
   const c = []; c[CAM_NOTIFY.zoneCol] = code || "AUAB1"; c[5] = "สาขาตัวอย่าง"; c[7] = "รายละเอียดตัวอย่าง";
-  camDemo = { id: "demo", no: 0, cells: c.map(v => v || "") }; camEvaluate();
+  camDemos.push({ id: "demo" + (++camSeq), no: 0, cells: c.map(v => v || "") }); camEvaluate();
 };
 
 // ---------- เริ่มทำงาน ----------
