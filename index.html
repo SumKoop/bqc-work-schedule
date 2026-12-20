@@ -16358,6 +16358,24 @@ window.addEventListener("DOMContentLoaded", () => {
   }
 }
 </style>
+<style id="today-tag-large-css">
+/* [TODAY-TAG-L] ป้าย "วันนี้" บนกราฟแนวโน้ม: ขยาย 10% + ตัวอักษรอ่านง่ายขึ้น (เปลี่ยนเฉพาะ CSS)
+   • ย้อนกลับ: ลบบล็อก <style id="today-tag-large-css"> นี้ */
+@media screen {
+  .dash-today-tag {
+    font-size: 11px;                         /* 10px → 11px (+10%) */
+    padding: 4.4px 8.8px;                    /* 4px 8px → +10% */
+    top: -23px;                              /* คงขอบล่างของป้ายไว้ตำแหน่งเดิม */
+    font-weight: 800; letter-spacing: .04em;
+    color: #FFFFFF;
+    background: linear-gradient(180deg, #F59A33 0%, #E2700E 55%, #C45A0A 100%);   /* ส้มเข้มขึ้น ให้ตัวอักษรขาวตัดชัด */
+    text-shadow: 0 1px 1.5px rgba(90, 35, 0, .6), 0 0 1px rgba(90, 35, 0, .5);
+    -webkit-font-smoothing: antialiased;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 2px 0 #A84A08, 0 6px 12px -4px rgba(232, 117, 22, .65);
+  }
+  .dash-today-tag::after { width: 6.6px; height: 6.6px; margin-left: -3.3px; bottom: -4.4px; background: #B8540A; }
+}
+</style>
 <style id="modal-layer-fix">
   /* [MODAL-LAYER] หน้าต่าง (Modal) ต้องอยู่เหนือ Header/แถบเมนูที่ตรึงด้านบน (z 60–62) — เดิมหน้าต่างจัดการประกาศ (z 40) และหน้าต่างอื่น (z 50)
      ถูก Header ทับส่วนบน ทำให้เลือกหัวข้อ/ช่องด้านบนไม่ได้ • ใช้ 63: เหนือ Header แต่ยังต่ำกว่าตัวละคร Lucky Hunt (64), แจ้งเตือน HR (70), หน้าเข้าสู่ระบบ (90) และ Toast (100) */
