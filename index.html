@@ -1342,6 +1342,82 @@
       body > header nav .nav-btn:not(.bg-blue-600):hover { translate: none; }
     }
   </style>
+  <style id="festival-theme-css">
+    /* ==========================================================================
+       [FESTIVAL-THEME] ระบบบรรยากาศเทศกาลไทยอัตโนมัติ (ส่วนเสริมแยกจากระบบหลัก)
+       - ชั้นเอฟเฟกต์ fixed + pointer-events:none → ไม่รับคลิก ไม่แตะ Layout/Logic/Firebase
+       - ใช้เฉพาะ transform + opacity (GPU-friendly) • อนุภาคอยู่บริเวณขอบจอเท่านั้น • โปร่งใส
+       - เคารพ prefers-reduced-motion / พักเมื่อแท็บไม่ถูกใช้งาน / ไม่แสดงตอนพิมพ์
+       ลบบล็อก <style id="festival-theme-css"> และ <script id="festival-theme-js"> เพื่อย้อนกลับเป็นเดิม 100%
+       ========================================================================== */
+    .fest-layer { position: fixed; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; contain: layout paint style; }
+    .fest-layer::before { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 90px 8px var(--glow, transparent); opacity: 0; animation: festFade 1.2s ease forwards; }
+    @keyframes festFade { to { opacity: 1; } }
+    .fest-layer .fp { position: absolute; display: block; pointer-events: none; will-change: transform, opacity; }
+    .fest-layer.fest-paused *, .fest-layer.fest-paused::before { animation-play-state: paused !important; }
+
+    /* ---- ลอยขึ้นช้า ๆ (ฟองน้ำ / โคม / หัวใจ) ---- */
+    @keyframes festRise { 0% { transform: translate3d(0, 0, 0); opacity: 0; } 10% { opacity: var(--o, .6); } 85% { opacity: var(--o, .6); } 100% { transform: translate3d(var(--sw, 14px), -108vh, 0); opacity: 0; } }
+    .fest-layer .fp-rise { left: var(--x); bottom: -30px; animation: festRise var(--t, 18s) linear var(--d, 0s) infinite; }
+    @keyframes festFall { 0% { transform: translate3d(0, 0, 0); opacity: 0; } 12% { opacity: var(--o, .55); } 80% { opacity: var(--o, .55); } 100% { transform: translate3d(var(--sw, 6px), 105vh, 0); opacity: 0; } }
+    .fest-layer .fp-fall { left: var(--x); top: -20px; animation: festFall var(--t, 9s) ease-in var(--d, 0s) infinite; }
+    @keyframes festTwinkle { 0%, 100% { opacity: .08; transform: scale(.6); } 50% { opacity: .85; transform: scale(1.15); } }
+    .fest-layer .fp-spark { left: var(--x); top: var(--y); width: 4px; height: 4px; border-radius: 50%; background: var(--c1); box-shadow: 0 0 8px 2px var(--c1); animation: festTwinkle var(--t, 3.2s) ease-in-out var(--d, 0s) infinite; }
+
+    /* ---- ปีใหม่: พลุขนาดเล็กที่ขอบจอ ---- */
+    @keyframes festBurst { 0% { transform: scale(.15); opacity: 0; } 8% { opacity: .9; } 38% { transform: scale(1); opacity: .75; } 52% { transform: scale(1.12); opacity: 0; } 100% { transform: scale(1.12); opacity: 0; } }
+    .fest-layer .fp-burst { left: var(--x); top: var(--y); width: var(--sz, 84px); height: var(--sz, 84px); margin: calc(var(--sz, 84px) / -2) 0 0 calc(var(--sz, 84px) / -2); opacity: 0;
+      background:
+        radial-gradient(circle at 50% 4%, var(--c1) 0 2.4px, transparent 3.2px), radial-gradient(circle at 82.5% 17.5%, var(--c2) 0 2.4px, transparent 3.2px),
+        radial-gradient(circle at 96% 50%, var(--c1) 0 2.4px, transparent 3.2px), radial-gradient(circle at 82.5% 82.5%, var(--c2) 0 2.4px, transparent 3.2px),
+        radial-gradient(circle at 50% 96%, var(--c1) 0 2.4px, transparent 3.2px), radial-gradient(circle at 17.5% 82.5%, var(--c2) 0 2.4px, transparent 3.2px),
+        radial-gradient(circle at 4% 50%, var(--c1) 0 2.4px, transparent 3.2px), radial-gradient(circle at 17.5% 17.5%, var(--c2) 0 2.4px, transparent 3.2px),
+        radial-gradient(circle at 50% 24%, var(--c3) 0 1.8px, transparent 2.6px), radial-gradient(circle at 68.4% 31.6%, var(--c3) 0 1.8px, transparent 2.6px),
+        radial-gradient(circle at 76% 50%, var(--c3) 0 1.8px, transparent 2.6px), radial-gradient(circle at 68.4% 68.4%, var(--c3) 0 1.8px, transparent 2.6px),
+        radial-gradient(circle at 50% 76%, var(--c3) 0 1.8px, transparent 2.6px), radial-gradient(circle at 31.6% 68.4%, var(--c3) 0 1.8px, transparent 2.6px),
+        radial-gradient(circle at 24% 50%, var(--c3) 0 1.8px, transparent 2.6px), radial-gradient(circle at 31.6% 31.6%, var(--c3) 0 1.8px, transparent 2.6px);
+      animation: festBurst 6.5s ease-out var(--d, 0s) infinite; }
+
+    /* ---- สงกรานต์: ฟองน้ำ หยดน้ำ และคลื่นริมขอบล่าง ---- */
+    .fest-layer .fp-bubble { width: var(--s, 12px); height: var(--s, 12px); border-radius: 50%; border: 1px solid rgba(255, 255, 255, .55);
+      background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, .85), rgba(125, 211, 252, .28) 55%, rgba(56, 189, 248, .12)); }
+    .fest-layer .fp-drop { width: 6px; height: 9px; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: linear-gradient(180deg, rgba(186, 230, 253, .9), rgba(14, 165, 233, .55)); }
+    @keyframes festWave { to { transform: translate3d(-28px, 0, 0); } }
+    .fest-layer .fest-wave { position: absolute; left: 0; bottom: 0; width: calc(100% + 28px); height: 16px; opacity: .3;
+      background: radial-gradient(circle at 14px -3px, transparent 12px, var(--c1) 13px) repeat-x 0 0 / 28px 16px; animation: festWave 2.6s linear infinite; will-change: transform; }
+    .fest-layer .fest-wave.w2 { opacity: .2; height: 12px; bottom: 0; background: radial-gradient(circle at 14px -3px, transparent 12px, var(--c2) 13px) repeat-x 0 0 / 28px 12px; animation-duration: 4.2s; animation-direction: reverse; }
+
+    /* ---- ลอยกระทง: กระทงเล็กเคลื่อนช้า ๆ + แสงเทียน ---- */
+    @keyframes festDrift { 0% { transform: translate3d(0, 0, 0); opacity: 0; } 4% { opacity: .85; } 96% { opacity: .85; } 100% { transform: translate3d(calc(100vw + 90px), 0, 0); opacity: 0; } }
+    @keyframes festBob { 0%, 100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-2.5px) rotate(1.5deg); } }
+    @keyframes festFlame { 0%, 100% { transform: scale(1, 1); opacity: .95; } 35% { transform: scale(.88, 1.12); opacity: .75; } 70% { transform: scale(1.06, .92); opacity: 1; } }
+    .fest-layer .fp-kr { left: -50px; bottom: var(--b, 8px); width: 28px; height: 20px; animation: festDrift var(--t, 70s) linear var(--d, 0s) infinite; }
+    .fest-layer .fp-kr b { position: absolute; inset: 0; display: block; animation: festBob 3.4s ease-in-out infinite; }
+    .fest-layer .fp-kr b::before { content: ""; position: absolute; left: 50%; top: 0; width: 6px; height: 11px; margin-left: -3px; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+      background: radial-gradient(ellipse at 50% 70%, #fff7d6, #fbbf24 55%, #f97316); box-shadow: 0 0 10px 3px rgba(251, 191, 36, .55); animation: festFlame 1.3s ease-in-out infinite; transform-origin: 50% 100%; }
+    .fest-layer .fp-kr b::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 9px; border-radius: 3px 3px 14px 14px;
+      background: linear-gradient(180deg, #86efac, #16a34a 60%, #166534); box-shadow: 0 2px 6px rgba(0, 0, 0, .25), inset 0 -2px 0 rgba(250, 204, 21, .75); }
+    .fest-layer .fest-strip { position: absolute; left: 0; right: 0; bottom: 0; height: 26px; background: linear-gradient(0deg, var(--c2), transparent); opacity: .16; }
+
+    /* ---- ตรุษจีน: โคมแดงเล็ก + ประกายทอง ---- */
+    @keyframes festSway { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+    .fest-layer .fp-lantern { width: 15px; height: 19px; border-radius: 46%; background: radial-gradient(circle at 50% 35%, #ef4444, #b91c1c 70%, #7f1d1d); box-shadow: 0 0 10px 2px rgba(251, 191, 36, .45); }
+    .fest-layer .fp-lantern::before { content: ""; position: absolute; left: 50%; top: -3px; width: 9px; height: 3px; margin-left: -4.5px; border-radius: 1px; background: #fbbf24; }
+    .fest-layer .fp-lantern::after { content: ""; position: absolute; left: 50%; bottom: -8px; width: 2px; height: 8px; margin-left: -1px; background: linear-gradient(#fbbf24, transparent); }
+
+    /* ---- วาเลนไทน์: หัวใจเล็กเบา ๆ ---- */
+    .fest-layer .fp-heart { font-size: var(--s, 13px); line-height: 1; color: var(--c1); text-shadow: 0 0 6px var(--c2); }
+
+    /* ---- วันพระใหญ่ (มาฆะ/วิสาขะ/อาสาฬหะ): แสงเทียนนุ่ม ๆ ---- */
+    .fest-layer .fp-candle { left: var(--x); bottom: var(--b, 10px); width: 6px; height: 11px; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+      background: radial-gradient(ellipse at 50% 70%, #fffbe6, #fbbf24 55%, #f97316); box-shadow: 0 0 12px 4px rgba(251, 191, 36, .5); transform-origin: 50% 100%; animation: festFlame 1.6s ease-in-out var(--d, 0s) infinite; }
+
+    /* ---- จอเล็ก: ลดขนาด/จำนวน ---- */
+    @media (max-width: 640px) { .fest-layer .fp-burst { --sz: 58px !important; } .fest-layer .fest-wave { height: 12px; } }
+    /* ---- ลดการเคลื่อนไหว: เหลือเพียงแสงเรืองจาง ๆ ที่ขอบจอ (ไม่มีอนุภาค/ไม่มี Animation) ---- */
+    @media (prefers-reduced-motion: reduce) { .fest-layer .fp, .fest-layer .fest-wave, .fest-layer .fest-strip { display: none !important; } .fest-layer::before { animation: none; opacity: 1; } }
+    @media print { .fest-layer { display: none !important; } }
+  </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -13149,6 +13225,160 @@ window.addEventListener("DOMContentLoaded", () => {
       }, 0);
     });
   } catch (err) { /* ไม่กระทบการทำงานของระบบเดิม */ }
+})();
+</script>
+<script id="festival-theme-js">
+/* ==========================================================================
+   [FESTIVAL-THEME] Automatic Festival Theme — ส่วนเสริมแยกจากระบบหลัก (ไม่แตะ Login / สิทธิ์ / Firebase / Firestore / Dashboard / ระบบแจ้งเตือน)
+   • ตรวจวันที่ตามเวลาไทย (Asia/Bangkok = UTC+7) ตอนเปิดเว็บ, ทุก 60 วินาที, ตอนกลับมาที่แท็บ และเมื่อข้ามเที่ยงคืนเวลาไทย
+   • แสดงล่วงหน้า lead วัน (ค่าเริ่มต้น 3) จนถึงวันสุดท้ายของเทศกาล  เช่น สงกรานต์ 13–15 เม.ย. → แสดง 10–15 เม.ย.
+   • เทศกาลซ้อนกัน → เลือกธีมเดียว: priority สูงกว่าชนะ  ถ้าเท่ากันเลือกอันที่เริ่มก่อน
+   • แหล่งข้อมูล: ตารางวันเทศกาลไทยด้านล่าง (ตรวจเทียบกับปฏิทินวันหยุดทางการ/festivals.day) ใช้งานได้แม้เว็บต้นทางล่ม
+     เทศกาลตามจันทรคติต้องเติมวันที่ของปีถัดไปในช่อง byYear ทุกปี (ปีที่ไม่มีข้อมูลจะไม่แสดงธีม ไม่ทำให้ระบบเสีย)
+   • ทดสอบ: เปิดเว็บด้วย ?festdate=2027-04-10  หรือเรียก FestivalTheme.resolve("2027-04-10") ใน Console
+   ========================================================================== */
+(function () {
+  "use strict";
+  /* -------- ตั้งค่า/ข้อมูลเทศกาล (เพิ่ม-แก้ไขได้ที่นี่ที่เดียว) --------
+     id        รหัสเทศกาล            name      ชื่อภาษาไทย
+     enabled   เปิด/ปิดเอฟเฟกต์       lead      จำนวนวันแสดงล่วงหน้า
+     priority  ยิ่งมากยิ่งสำคัญ        effect    fireworks | water | krathong | lantern | heart | candle
+     colors    [c1,c2,c3] สีอนุภาค     glow      สีแสงเรืองที่ขอบจอ
+     fixed     {m,d,days} วันเดิมทุกปี   byYear    {ปี:[วันเริ่ม,วันสุดท้าย]} วันที่เปลี่ยนทุกปี (รูปแบบ YYYY-MM-DD) */
+  var FESTIVALS = [
+    { id: "newyear", name: "เทศกาลปีใหม่", enabled: true, lead: 3, priority: 60, effect: "fireworks",
+      colors: ["#fbbf24", "#f472b6", "#60a5fa"], glow: "rgba(251,191,36,.16)", fixed: { m: 1, d: 1, days: 1 } },
+    { id: "valentine", name: "วันวาเลนไทน์", enabled: true, lead: 3, priority: 20, effect: "heart",
+      colors: ["#fb7185", "#fecdd3", "#f9a8d4"], glow: "rgba(251,113,133,.13)", fixed: { m: 2, d: 14, days: 1 } },
+    { id: "cny", name: "เทศกาลตรุษจีน", enabled: true, lead: 3, priority: 55, effect: "lantern",
+      colors: ["#fbbf24", "#ef4444", "#f59e0b"], glow: "rgba(220,38,38,.15)",
+      byYear: { 2026: ["2026-02-17", "2026-02-17"], 2027: ["2027-02-06", "2027-02-06"] } },
+    { id: "makha", name: "วันมาฆบูชา", enabled: true, lead: 3, priority: 50, effect: "candle",
+      colors: ["#fde68a", "#fbbf24", "#fff7d6"], glow: "rgba(251,191,36,.12)",
+      byYear: { 2026: ["2026-03-03", "2026-03-03"], 2027: ["2027-02-21", "2027-02-21"] } },
+    { id: "songkran", name: "เทศกาลสงกรานต์", enabled: true, lead: 3, priority: 70, effect: "water",
+      colors: ["#38bdf8", "#0ea5e9", "#facc15"], glow: "rgba(56,189,248,.16)", fixed: { m: 4, d: 13, days: 3 } },
+    { id: "visakha", name: "วันวิสาขบูชา", enabled: true, lead: 3, priority: 50, effect: "candle",
+      colors: ["#fde68a", "#fbbf24", "#fff7d6"], glow: "rgba(251,191,36,.12)",
+      byYear: { 2027: ["2027-05-20", "2027-05-20"] } },
+    { id: "asalha", name: "วันอาสาฬหบูชาและวันเข้าพรรษา", enabled: true, lead: 3, priority: 50, effect: "candle",
+      colors: ["#fde68a", "#fbbf24", "#fff7d6"], glow: "rgba(251,191,36,.12)",
+      byYear: { 2026: ["2026-07-29", "2026-07-30"], 2027: ["2027-07-18", "2027-07-19"] } },
+    { id: "loykrathong", name: "เทศกาลลอยกระทง", enabled: true, lead: 3, priority: 65, effect: "krathong",
+      colors: ["#fbbf24", "#38bdf8", "#fde68a"], glow: "rgba(30,64,175,.20)",
+      byYear: { 2026: ["2026-11-24", "2026-11-24"], 2027: ["2027-11-13", "2027-11-13"] } }
+  ];
+
+  /* -------- ตัวช่วยวันที่ (เวลาไทย) -------- */
+  var DAY = 86400000;
+  function bkkToday(now) { return new Date((now == null ? Date.now() : now) + 7 * 3600000).toISOString().slice(0, 10); }   // YYYY-MM-DD ตามเวลาไทย
+  function dnum(s) { var p = String(s).split("-"); return Date.UTC(+p[0], +p[1] - 1, +p[2]) / DAY; }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function occurrences(f, year) {
+    var out = [];
+    if (f.fixed) for (var y = year - 1; y <= year + 1; y++) { var s = y + "-" + pad(f.fixed.m) + "-" + pad(f.fixed.d); out.push([s, new Date((dnum(s) + (f.fixed.days || 1) - 1) * DAY).toISOString().slice(0, 10)]); }
+    if (f.byYear) for (var k in f.byYear) { var r = f.byYear[k]; if (r && r[0]) out.push([r[0], r[1] || r[0]]); }
+    return out;
+  }
+  /* คืนเทศกาลที่ต้องแสดง ณ วันที่ที่ระบุ (YYYY-MM-DD เวลาไทย) หรือ null  — ปรับค่าได้ผ่านพารามิเตอร์ list เพื่อทดสอบ */
+  function resolve(dateStr, list) {
+    var today = dnum(dateStr || bkkToday()), year = +String(dateStr || bkkToday()).slice(0, 4), best = null;
+    (list || FESTIVALS).forEach(function (f) {
+      if (!f || f.enabled === false) return;
+      var lead = f.lead == null ? 3 : f.lead;
+      occurrences(f, year).forEach(function (o) {
+        var st = dnum(o[0]), en = dnum(o[1]);
+        if (isNaN(st) || isNaN(en) || today < st - lead || today > en) return;
+        var cand = { f: f, start: st };
+        if (!best || (f.priority || 0) > (best.f.priority || 0) || ((f.priority || 0) === (best.f.priority || 0) && st < best.start)) best = cand;
+      });
+    });
+    return best ? best.f : null;
+  }
+
+  /* -------- สร้างเอฟเฟกต์ (CSS Animation ล้วน • อนุภาคน้อยและอยู่ที่ขอบจอ) -------- */
+  var layer = null, current = null;
+  function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function lowEnd() {
+    var small = window.innerWidth <= 640, mem = navigator.deviceMemory, cpu = navigator.hardwareConcurrency;
+    return small || (mem && mem <= 4) || (cpu && cpu <= 4);
+  }
+  function reduced() { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
+  function build(f) {
+    var low = lowEnd(), R = rng(f.id.length * 97 + f.id.charCodeAt(0)), n = 0, html = "";
+    var edgeW = window.innerWidth <= 640 ? 5 : 8;
+    function x(i) { var v = R() * edgeW; return (i % 2 ? 99 - v : v).toFixed(1) + "vw"; }      // อยู่เฉพาะแถบซ้าย/ขวาสุดของจอ
+    function p(cls, st, inner) { n++; return '<i class="fp ' + cls + '" style="' + st + '">' + (inner || "") + "</i>"; }
+    function sparks(c) { var h = ""; for (var i = 0; i < c; i++) h += p("fp-spark", "--x:" + x(i) + ";--y:" + (8 + R() * 82).toFixed(0) + "%;--d:" + (R() * 3).toFixed(1) + "s;--t:" + (2.6 + R() * 2).toFixed(1) + "s"); return h; }
+    switch (f.effect) {
+      case "fireworks": {
+        var pos = [[3, 18], [96, 28], [2, 60], [97, 72]], c = low ? 2 : 4;
+        for (var i = 0; i < c; i++) html += p("fp-burst", "--x:" + pos[i][0] + "vw;--y:" + pos[i][1] + "vh;--d:" + (i * 1.7).toFixed(1) + "s;--sz:" + (70 + R() * 24).toFixed(0) + "px");
+        html += sparks(low ? 4 : 7); break; }
+      case "water": {
+        var b = low ? 6 : 10;
+        for (var j = 0; j < b; j++) html += p("fp-rise fp-bubble", "--x:" + x(j) + ";--s:" + (8 + R() * 10).toFixed(0) + "px;--t:" + (15 + R() * 9).toFixed(1) + "s;--d:-" + (R() * 18).toFixed(1) + "s;--sw:" + (R() * 24 - 12).toFixed(0) + "px;--o:.6");
+        for (var k = 0; k < (low ? 2 : 4); k++) html += p("fp-fall fp-drop", "--x:" + x(k) + ";--t:" + (8 + R() * 4).toFixed(1) + "s;--d:-" + (R() * 8).toFixed(1) + "s;--sw:" + (R() * 10 - 5).toFixed(0) + "px;--o:.5");
+        html += '<i class="fest-wave"></i><i class="fest-wave w2"></i>'; break; }
+      case "krathong": {
+        var kc = low ? 2 : 3;
+        for (var m = 0; m < kc; m++) html += p("fp-kr", "--t:" + (62 + m * 14) + "s;--d:-" + (m * 22 + R() * 6).toFixed(0) + "s;--b:" + (6 + m * 7) + "px", "<b></b>");
+        html += '<i class="fest-strip"></i>' + sparks(low ? 5 : 8); break; }
+      case "lantern": {
+        var lc = low ? 4 : 6;
+        for (var q = 0; q < lc; q++) html += p("fp-rise fp-lantern", "--x:" + x(q) + ";--t:" + (24 + R() * 10).toFixed(1) + "s;--d:-" + (R() * 24).toFixed(1) + "s;--sw:" + (R() * 20 - 10).toFixed(0) + "px;--o:.75");
+        html += sparks(low ? 4 : 7); break; }
+      case "heart": {
+        var hc = low ? 5 : 8;
+        for (var h = 0; h < hc; h++) html += p("fp-rise fp-heart", "--x:" + x(h) + ";--s:" + (10 + R() * 7).toFixed(0) + "px;--t:" + (17 + R() * 9).toFixed(1) + "s;--d:-" + (R() * 20).toFixed(1) + "s;--sw:" + (R() * 22 - 11).toFixed(0) + "px;--o:.5", "♥");
+        break; }
+      case "candle": {
+        var cc = low ? 3 : 6;
+        for (var e = 0; e < cc; e++) html += p("fp-candle", "--x:" + x(e) + ";--b:" + (8 + R() * 16).toFixed(0) + "px;--d:-" + (R() * 2).toFixed(1) + "s");
+        html += sparks(low ? 3 : 5); break; }
+    }
+    return html;
+  }
+  function ensureLayer() {
+    if (layer && layer.parentNode) return layer;
+    layer = document.createElement("div"); layer.id = "festLayer"; layer.className = "fest-layer no-print"; layer.setAttribute("aria-hidden", "true");
+    document.body.appendChild(layer); return layer;
+  }
+  function apply(f) {
+    if (!f) {
+      if (layer && layer.parentNode) layer.parentNode.removeChild(layer);
+      layer = null; current = null; document.documentElement.removeAttribute("data-festival"); return;
+    }
+    if (current === f.id && layer && layer.parentNode) return;       // ธีมเดิม ไม่สร้างซ้ำ
+    var el = ensureLayer(), c = f.colors || [];
+    el.style.setProperty("--c1", c[0] || "#fbbf24"); el.style.setProperty("--c2", c[1] || "#fde68a"); el.style.setProperty("--c3", c[2] || c[0] || "#fff");
+    el.style.setProperty("--glow", f.glow || "transparent");
+    el.innerHTML = reduced() ? "" : build(f);                        // reduced-motion: ไม่สร้างอนุภาคเลย เหลือเฉพาะแสงเรืองจาง ๆ
+    el.classList.toggle("fest-paused", document.hidden);
+    el.setAttribute("data-fest", f.id); current = f.id;
+    document.documentElement.setAttribute("data-festival", f.id);
+  }
+  function qsDate() { try { var m = /[?&]festdate=(\d{4}-\d{2}-\d{2})/.exec(location.search); return m ? m[1] : null; } catch (e) { return null; } }
+  function refresh() { try { apply(resolve(qsDate() || bkkToday())); } catch (e) { /* ห้ามกระทบระบบหลัก */ } }
+  function scheduleMidnight() {                                       // รองรับเปิดเว็บค้างข้ามวัน: ตั้งเวลาตรวจที่เที่ยงคืนเวลาไทย
+    try {
+      var ms = DAY - ((Date.now() + 7 * 3600000) % DAY) + 1500;
+      setTimeout(function () { refresh(); scheduleMidnight(); }, Math.min(ms, 2147000000));
+    } catch (e) {}
+  }
+
+  function start() {
+    refresh(); scheduleMidnight();
+    setInterval(refresh, 60000);
+    document.addEventListener("visibilitychange", function () {       // พักเมื่อแท็บไม่ถูกใช้งาน
+      if (layer) layer.classList.toggle("fest-paused", document.hidden);
+      if (!document.hidden) refresh();
+    });
+    window.addEventListener("focus", refresh);
+    try { var mq = window.matchMedia("(prefers-reduced-motion: reduce)"); (mq.addEventListener ? mq.addEventListener.bind(mq, "change") : mq.addListener.bind(mq))(function () { current = null; refresh(); }); } catch (e) {}
+  }
+  window.FestivalTheme = { data: FESTIVALS, resolve: resolve, today: bkkToday, refresh: refresh };
+  try { if (document.body) start(); else document.addEventListener("DOMContentLoaded", start); } catch (e) {}
 })();
 </script>
 </body>
