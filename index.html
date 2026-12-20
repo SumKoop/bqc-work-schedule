@@ -1186,6 +1186,82 @@
       #kpiCards > *, #teamSplitSideBySide > *, #dashBottomGrid > *, #dashTimeline { box-shadow: none !important; }
     }
   </style>
+  <style id="auroraUiV3Nav">
+    /* ==========================================================================
+       AURORA UI v3 — Login polish + Sticky header + แท็บไม่ล้น (เพิ่มเข้า ไม่แตะ Logic)
+       ========================================================================== */
+    @keyframes auFieldIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    @keyframes auSheen { from { transform: translateX(-120%) skewX(-18deg); } to { transform: translateX(260%) skewX(-18deg); } }
+
+    /* ---------- Login: เหลือไอคอนตาเพียงปุ่มเดียว (ซ่อนปุ่มแสดงรหัสผ่านของ Edge/IE) ---------- */
+    #loginPassword::-ms-reveal, #loginPassword::-ms-clear { display: none; }
+    #loginPassword::-webkit-credentials-auto-fill-button { visibility: hidden; position: absolute; right: 0; }
+    /* ปุ่มตา: จัดตำแหน่งขวาให้พอดี + พื้นที่กดชัดเจน */
+    #loginScreen .relative > button[onclick*="toggleLoginPasswordVisibility"] {
+      right: 4px; top: 4px; bottom: 4px; padding: 0 .6rem; border-radius: .7rem; width: 40px; justify-content: center;
+      transition: background-color .18s ease, color .18s ease;
+    }
+    #loginScreen .relative > button[onclick*="toggleLoginPasswordVisibility"]:hover { background: #f1f5f9; color: #1d4ed8; }
+    #loginScreen .relative > button[onclick*="toggleLoginPasswordVisibility"]:focus-visible { outline: 2px solid rgba(37, 99, 235, .6); outline-offset: 0; }
+    /* สลับไอคอนตาแบบสมูท (ซ้อนทับกัน เฟด+หมุนเล็กน้อย) */
+    #eyeIconOpen, #eyeIconClosed { transition: opacity .2s ease, transform .28s var(--au-ease); }
+    #eyeIconOpen.hidden, #eyeIconClosed.hidden {
+      display: block; position: absolute; opacity: 0; transform: scale(.5) rotate(-35deg); pointer-events: none;
+    }
+    /* เอฟเฟกต์โฟกัสช่องกรอก + ฟิลด์เข้าทีละช่อง */
+    #loginScreen form > div > label { transition: color .2s ease; }
+    #loginScreen form > div:focus-within > label { color: #1d4ed8; }
+    #loginScreen form input[type="text"], #loginScreen form input[type="password"] { transition: border-color .18s ease, box-shadow .22s ease, translate .22s var(--au-ease); }
+    #loginScreen form input[type="text"]:focus, #loginScreen form input[type="password"]:focus { translate: 0 -1px; }
+    #loginScreen form > * { animation: auFieldIn .5s var(--au-ease) both; }
+    #loginScreen form > *:nth-child(1) { animation-delay: .12s; }
+    #loginScreen form > *:nth-child(2) { animation-delay: .20s; }
+    #loginScreen form > *:nth-child(3) { animation-delay: .28s; }
+    #loginScreen form > *:nth-child(4) { animation-delay: .36s; }
+    /* ปุ่มเข้าสู่ระบบ: ยกตัว + แสงกวาดเมื่อ hover, กดแล้วยุบ */
+    #loginScreen button[type="submit"] { position: relative; overflow: hidden; transition: translate .2s var(--au-ease), box-shadow .25s ease, filter .2s ease; }
+    #loginScreen button[type="submit"]::after {
+      content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 38%; pointer-events: none;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .38), transparent); transform: translateX(-120%) skewX(-18deg);
+    }
+    #loginScreen button[type="submit"]:hover:not(:disabled) { translate: 0 -2px; box-shadow: 0 16px 28px -12px rgba(37, 99, 235, .95), inset 0 1px 0 rgba(255, 255, 255, .25); }
+    #loginScreen button[type="submit"]:hover:not(:disabled)::after { animation: auSheen .85s ease; }
+    #loginScreen button[type="submit"]:active:not(:disabled) { translate: 0 0; }
+
+    /* ---------- Sticky header: แถบประกาศ + หัวเว็บ + แท็บ ---------- */
+    body > #annBar { position: sticky; top: 0; z-index: 62; }
+    body > header.bg-slate-900 { position: sticky; top: var(--au-ann-h, 0px); z-index: 60; }
+    html { scroll-padding-top: calc(var(--au-stick-h, 0px) + 8px); }
+    /* แท็บ: จอกว้างให้ขึ้นบรรทัดใหม่แทนการล้น/ถูกตัด */
+    @media (min-width: 768px) {
+      body > header nav > div { flex-wrap: wrap; overflow: visible; row-gap: 4px; }
+      body > header nav .nav-btn { padding: .45rem .8rem; font-size: 13px; }
+    }
+    /* จอเล็ก/จอเตี้ย: ตรึงเฉพาะแถบแท็บ (ส่วนบนเลื่อนหายไปเพื่อไม่กินพื้นที่) และไล่เฟดขอบแท็บที่เลื่อนได้ */
+    @media (max-width: 767px), (max-height: 700px) {
+      body > header.bg-slate-900 { top: calc(var(--au-ann-h, 0px) - var(--au-hdr-off, 0px)); }
+    }
+    @media (max-width: 767px) {
+      body > header nav > div {
+        -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 28px), transparent 100%);
+        mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 28px), transparent 100%);
+        scroll-padding-inline: 24px;
+      }
+    }
+
+    /* ---------- Lucky Hunt: ปุ่ม ดูทั้งหมด / ย่อกลับ ---------- */
+    #lhLogToggle { transition: background-color .18s ease, translate .18s var(--au-ease); }
+    #lhLogToggle.hidden { display: none; }
+
+    @media (prefers-reduced-motion: reduce) {
+      #loginScreen form > *, #loginScreen button[type="submit"]::after { animation: none !important; }
+      #loginScreen button[type="submit"]:hover:not(:disabled), #loginScreen form input:focus { translate: none; }
+      #eyeIconOpen, #eyeIconClosed { transition: none; }
+    }
+    @media print {
+      body > #annBar, body > header.bg-slate-900 { position: static !important; }
+    }
+  </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -2151,7 +2227,10 @@
         </div>
         <div class="overflow-x-auto"><table class="w-full text-sm"><thead class="bg-slate-50 text-slate-700 text-xs"><tr><th class="p-2.5 w-14">อันดับ</th><th class="p-2.5 text-left">ชื่อพนักงาน</th><th class="p-2.5 text-left">สาขา/ทีม</th><th class="p-2.5">จับได้</th><th class="p-2.5">คะแนน</th></tr></thead><tbody id="lhPastBoard" class="divide-y"></tbody></table></div>
         <div class="role-admin border-t">
-          <div class="px-4 py-2.5 text-xs font-bold text-slate-700 bg-slate-50">🧾 ประวัติการจับเอโซร่า (Admin) • ⚠ = จับได้เร็วผิดปกติ (ต่ำกว่า 0.6 วินาที) ควรตรวจสอบ</div>
+          <div class="px-4 py-2.5 text-xs font-bold text-slate-700 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+            <span>🧾 ประวัติการจับเอโซร่า (Admin) • ⚠ = จับได้เร็วผิดปกติ (ต่ำกว่า 0.6 วินาที) ควรตรวจสอบ</span>
+            <button type="button" id="lhLogToggle" onclick="lhToggleLog()" aria-expanded="false" class="hidden bg-slate-900 hover:bg-slate-700 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg shadow-sm whitespace-nowrap"></button>
+          </div>
           <div class="overflow-x-auto"><table class="w-full text-xs min-w-[760px]"><thead class="bg-slate-900 text-white"><tr><th class="p-2 text-left">วัน-เวลา</th><th class="p-2 text-left">ผู้จับ</th><th class="p-2 text-left">สาขา/ทีม</th><th class="p-2">คะแนน</th><th class="p-2">เวลาตอบสนอง</th><th class="p-2">ที่มา</th><th class="p-2">จัดการ</th></tr></thead><tbody id="lhLog" class="divide-y"></tbody></table></div>
         </div>
       </div>
@@ -10179,6 +10258,10 @@ function lhRenderDash() {
 
 // ---------- เมนู 9: Lucky Hunt ----------
 let lhViewWeek = "";
+// ประวัติการจับ (Admin): แสดง 5 รายการล่าสุดเป็นค่าเริ่มต้น กด "ดูทั้งหมด" เพื่อขยาย (แสดงผลเท่านั้น ข้อมูลไม่เปลี่ยน)
+const LH_LOG_PREVIEW = 5;
+let lhLogAll = false;
+function lhToggleLog() { lhLogAll = !lhLogAll; lhSelectWeek(lhViewWeek); }
 let lhPastKey = "";
 function lhRenderTab() {
   const root = document.getElementById("view-lucky");
@@ -10255,7 +10338,7 @@ async function lhSelectWeek(wk) {
   const log = document.getElementById("lhLog");
   if (log && isAdmin()) {
     const rows = W && W.catches ? Object.values(W.catches).sort((a, b) => b.at - a.at) : [];
-    log.innerHTML = rows.length ? rows.map(c => `
+    log.innerHTML = rows.length ? (lhLogAll ? rows : rows.slice(0, LH_LOG_PREVIEW)).map(c => `
       <tr class="${c.void ? "opacity-50 line-through" : ""}">
         <td class="p-2 whitespace-nowrap">${lhEsc(lhFmtTime(c.at))}</td>
         <td class="p-2">${lhEsc(c.name)} <span class="text-slate-400">(${lhEsc(c.nickname || "")})</span></td>
@@ -10265,6 +10348,12 @@ async function lhSelectWeek(wk) {
         <td class="p-2 text-center">${c.manual ? "ปล่อยโดย Admin" : "สุ่ม"}</td>
         <td class="p-2 text-center">${c.void ? "ยกเลิกแล้ว" : `<button onclick="lhVoidCatch('${lhViewWeek}','${c.roundId}')" class="text-[11px] font-bold px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700">ยกเลิกคะแนน</button>`}</td>
       </tr>`).join("") : `<tr><td colspan="7" class="p-5 text-center text-slate-400">ยังไม่มีประวัติการจับเอโซร่าในสัปดาห์นี้</td></tr>`;
+    const tg = document.getElementById("lhLogToggle");
+    if (tg) {
+      tg.classList.toggle("hidden", rows.length <= LH_LOG_PREVIEW);
+      tg.textContent = lhLogAll ? `ย่อเหลือ ${LH_LOG_PREVIEW} รายการล่าสุด` : `ดูทั้งหมด (${rows.length})`;
+      tg.setAttribute("aria-expanded", lhLogAll ? "true" : "false");
+    }
   }
 }
 
@@ -12515,6 +12604,7 @@ Object.assign(window, {
   satClaimChanged,
   satClaimReset,
   lhSelectWeek,
+  lhToggleLog,
   lhSaveSettings,
   lhSpawnNow,
   lhVoidCatch,
@@ -12870,6 +12960,47 @@ window.addEventListener("DOMContentLoaded", () => {
   loadRememberedCredentials();
   initCloudDatabase();
 });
+</script>
+<script id="auroraStickyVars">
+/* AURORA UI v3 — คำนวณความสูงแถบหัวเว็บให้ CSS (Sticky) เท่านั้น ไม่เกี่ยวข้องกับข้อมูล/สิทธิ์/สูตรใด ๆ */
+(function () {
+  try {
+    var root = document.documentElement;
+    var ann = document.getElementById("annBar");
+    var hdr = document.querySelector("body > header");
+    if (!hdr) return;
+    var nav = hdr.querySelector("nav");
+    var rm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var raf = 0;
+    function measure() {
+      raf = 0;
+      var annH = ann && !ann.hidden ? ann.offsetHeight : 0;
+      var navH = nav ? nav.offsetHeight : 0;
+      var hdrH = hdr.offsetHeight;
+      var compact = window.matchMedia("(max-width: 767px), (max-height: 700px)").matches;
+      root.style.setProperty("--au-ann-h", annH + "px");
+      root.style.setProperty("--au-hdr-off", Math.max(0, hdrH - navH) + "px");
+      root.style.setProperty("--au-stick-h", (annH + (compact ? navH : hdrH)) + "px");
+    }
+    function schedule() { if (!raf) raf = requestAnimationFrame(measure); }
+    if (window.ResizeObserver) {
+      var ro = new ResizeObserver(schedule);
+      ro.observe(hdr); if (nav) ro.observe(nav); if (ann) ro.observe(ann);
+    }
+    if (ann && window.MutationObserver) new MutationObserver(schedule).observe(ann, { attributes: true, attributeFilter: ["hidden", "style", "class"] });
+    window.addEventListener("resize", schedule, { passive: true });
+    window.addEventListener("load", schedule);
+    schedule();
+    /* เปลี่ยนแท็บแล้ว เลื่อนแท็บที่เลือกให้อยู่ในมุมมอง (กันแท็บถูกตัดขาดบนจอเล็ก) */
+    if (nav) nav.addEventListener("click", function (e) {
+      if (!e.target.closest || !e.target.closest(".nav-btn")) return;
+      setTimeout(function () {
+        var a = nav.querySelector(".nav-btn.bg-blue-600");
+        if (a && a.scrollIntoView) a.scrollIntoView({ inline: "nearest", block: "nearest", behavior: rm ? "auto" : "smooth" });
+      }, 0);
+    });
+  } catch (err) { /* ไม่กระทบการทำงานของระบบเดิม */ }
+})();
 </script>
 </body>
 </html>
