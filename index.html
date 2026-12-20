@@ -6270,10 +6270,15 @@ function buildSatFormData(mKey) {
 
   const rows = [];
   if (hasData) {
-    const satPeople = [
-      ...otWrRoster(),
-      ...otWrExtraEmployees().map(e => ({ id: e.id, name: String(e.name || e.id), extra: true }))
-    ].sort((a, b) => a.id.localeCompare(b.id));
+    // อัตโนมัติทุกเดือน: รายชื่อมาตรฐาน + พนักงานที่ "ปฏิบัติงาน" ทุกคนในระบบ (พนักงานใหม่ถูกรวมเองทันที ไม่ต้องแก้โค้ด)
+    // • พนักงานที่ปฏิบัติงาน → ใช้กติกาเดียวกับรายชื่อมาตรฐาน (ไม่มีบันทึกสถานะ = ค่าเริ่มต้น จันทร์–เสาร์ทำงาน)
+    // • พนักงานที่ไม่ได้ปฏิบัติงานแล้ว (เช่น ลาออก) → นับเฉพาะวันเสาร์ที่มีบันทึกสถานะจริง
+    // • ไม่รวม admin / Monitoring Manager / บัญชีตัวอย่าง / บัญชี System User (กรองใน otWrExtraEmployees)
+    const stdRoster = otWrRoster();
+    const autoPeople = otWrExtraEmployees()
+      .filter(e => String(e.position || "") !== "System User")
+      .map(e => ({ id: e.id, name: String(e.name || e.id), extra: e.active !== "ปฏิบัติงาน" }));
+    const satPeople = [...stdRoster, ...autoPeople].sort((a, b) => a.id.localeCompare(b.id));
     satPeople.forEach(r => {
       const emp = state.employees.find(e => e.id === r.id);
       if (!emp) return;
