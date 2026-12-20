@@ -1747,6 +1747,8 @@
       </div>
 
       <!-- แสดงรายชื่อสมาชิกในทีมทั้งหมด แบ่งฝั่งทีม A และทีม B ชัดเจนพร้อมสถานะวันนี้ -->
+      <!-- [UX-PREMIUM] Activity Timeline: กิจกรรมล่าสุดจาก Audit Log เดิม (อ่านอย่างเดียว • แสดงเฉพาะผู้ที่มีสิทธิ์เปิดหน้า "รายงาน") -->
+      <section id="uxpActivity" class="uxp-act hidden no-print" aria-labelledby="uxpActTitle"></section>
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5" id="teamSplitSideBySide"></div>
 
       <!-- Grid ด้านล่าง: ตารางประวัติการลา และ ตารางสรุป OT ประจำเดือน เรียงตัวเป็นระเบียบ -->
@@ -13498,6 +13500,55 @@ setInterval(() => {
 setInterval(camPoll, CAM_NOTIFY.pollMs);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) camPoll(); });
 
+// ==================== [UX-PREMIUM] Activity Timeline บน Dashboard ====================
+// อ่าน state.auditLogs (ข้อมูลเดิมที่ addLog บันทึก) แบบอ่านอย่างเดียว ไม่เขียน/ไม่ส่งข้อมูลใด ๆ
+// แสดงเฉพาะเมื่อผู้ใช้มีสิทธิ์เปิดหน้า "รายงาน" (getTabVisibility().reports) — สิทธิ์เดียวกับหน้าที่แสดง Audit Log อยู่แล้ว
+let uxpActSig = "";
+function uxpParseLog(raw) {
+  const s = String(raw || ""), m = /^\[([^\]]*)\]\s*\[([^\]]*)\]\s*([\s\S]*)$/.exec(s);
+  if (!m) return { date: "", time: "", who: "", role: "", msg: s };
+  const dt = m[1].trim().split(/\s+/), who = m[2].trim(), r = /^(.*?)\s*\(([^)]*)\)\s*$/.exec(who);
+  return { date: dt[0] || "", time: (dt[1] || "").slice(0, 5), who: r ? r[1] : who, role: r ? r[2] : "", msg: m[3].trim() };
+}
+function uxpLogKind(msg) {
+  const t = String(msg);
+  if (/ลบ|ยกเลิก|ปฏิเสธ|รีเซ็ต/.test(t)) return { k: "del", ico: "🗑️" };
+  if (/อนุมัติ|ยืนยัน|รับทราบ|ลงนาม/.test(t)) return { k: "ok", ico: "✅" };
+  if (/OT|โอที/.test(t)) return { k: "ot", ico: "⏱️" };
+  if (/ลา|วันหยุด|สลับ/.test(t)) return { k: "leave", ico: "🗓️" };
+  if (/เพิ่ม|สร้าง|นำเข้า|ปล่อย/.test(t)) return { k: "add", ico: "➕" };
+  return { k: "edit", ico: "✏️" };
+}
+function uxpRenderActivity() {
+  const box = document.getElementById("uxpActivity"); if (!box) return;
+  let can = false;
+  try { can = !!state.currentUser && getTabVisibility().reports === true; } catch (e) { can = false; }
+  const all = Array.isArray(state.auditLogs) ? state.auditLogs : [];
+  const sig = (can ? "1" : "0") + "|" + all.length + "|" + (all[0] || "");
+  if (sig === uxpActSig) return;
+  const first = !uxpActSig || uxpActSig.charAt(0) !== "1";
+  uxpActSig = sig;
+  box.classList.toggle("hidden", !can);
+  if (!can) { box.innerHTML = ""; return; }
+  const items = all.slice(0, 6).map(uxpParseLog);
+  box.innerHTML = `
+    <div class="uxp-act-head">
+      <span class="uxp-act-ico" aria-hidden="true">🕘</span>
+      <div class="uxp-act-hd"><h3 id="uxpActTitle" class="uxp-act-title">กิจกรรมล่าสุด</h3><p class="uxp-act-sub">การแก้ไขข้อมูลล่าสุดในระบบ (จาก Audit Log)</p></div>
+      <button type="button" class="uxp-act-all" onclick="switchTab('reports')">ดูทั้งหมด <span aria-hidden="true">→</span></button>
+    </div>
+    ${items.length ? `<ol class="uxp-tl">${items.map((it, i) => { const kd = uxpLogKind(it.msg); return `
+      <li class="uxp-tl-item uxp-k-${kd.k}${first ? " uxp-tl-anim" : ""}" style="--i:${i}">
+        <span class="uxp-tl-dot" aria-hidden="true">${kd.ico}</span>
+        <div class="uxp-tl-body">
+          <div class="uxp-tl-msg">${escH(it.msg)}</div>
+          <div class="uxp-tl-meta">${it.who ? `<b>${escH(it.who)}</b>` : ""}${it.role ? `<span class="uxp-tl-role">${escH(it.role)}</span>` : ""}${it.time || it.date ? `<span>${escH(it.time)}${it.date ? ` • ${escH(it.date)}` : ""}</span>` : ""}</div>
+        </div>
+      </li>`; }).join("")}</ol>`
+    : `<div class="uxp-tl-empty">ยังไม่มีกิจกรรม — เมื่อมีการบันทึกหรือแก้ไขข้อมูล จะแสดงที่นี่</div>`}`;
+}
+setInterval(uxpRenderActivity, 1200);
+
 // Start App
 window.addEventListener("DOMContentLoaded", () => {
   loadRememberedCredentials();
@@ -13838,6 +13889,167 @@ window.addEventListener("DOMContentLoaded", () => {
     idleTitle: "เปิด AURORA Traffic Data Entry ในหน้าต่างแยกด้านขวา", liveTitle: "หน้าต่าง AURORA Traffic Data Entry เปิดอยู่ — กดเพื่อสลับไปหน้าต่างนั้น"
   });
   window.atOpenTrafficPopup = function (force) { openTraffic(force); };
+})();
+</script>
+<!-- ===== [UX-PREMIUM] ชั้นดีไซน์และ Motion เพิ่มเติม (โมดูลแยก): ความลึกการ์ด • ปรากฏตามการเลื่อน • เอียง 3D • ปุ่มกลับขึ้นบน • Activity Timeline
+     ไม่แตะ Logic/ฐานข้อมูล/สิทธิ์ • ใช้ transform/opacity เป็นหลัก • ปิด Motion ทั้งหมดเมื่อผู้ใช้ตั้งค่าลดการเคลื่อนไหว ===== -->
+<style id="ux-premium-css">
+  :root {
+    --uxp-ease: cubic-bezier(.2,.8,.2,1);
+    --uxp-sh-1: 0 1px 2px rgba(15,23,42,.05), 0 10px 26px -18px rgba(15,23,42,.28);
+    --uxp-sh-2: 0 2px 4px rgba(15,23,42,.05), 0 18px 36px -20px rgba(15,23,42,.38);
+  }
+  /* ความลึกแบบหลายชั้น (Layered depth) ให้การ์ดทุกหน้าเป็นมาตรฐานเดียวกัน — ไม่เปลี่ยนขนาด/ระยะ */
+  .view-section .bg-white.rounded-2xl.shadow-sm, .view-section .bg-white.rounded-3xl.shadow-sm, .view-section .bg-white.rounded-2xl.shadow { box-shadow: var(--uxp-sh-1); }
+  /* การ์ดปรากฏตามการเลื่อน (เฉพาะการ์ดที่อยู่นอกจอ ณ ตอนเปิดหน้า — การ์ดในจอแรกใช้ Animation เปลี่ยนหน้าเดิม) */
+  .uxp-pre { opacity: 0; translate: 0 18px; }
+  .uxp-in { opacity: 1; translate: 0 0; transition: opacity .5s var(--uxp-ease), translate .55s var(--uxp-ease); transition-delay: calc(var(--uxp-d, 0) * 60ms); }
+  /* เอียง 3D ตามตำแหน่งเมาส์ (การ์ด KPI / เมนูงานประจำวัน) — ใช้คุณสมบัติ rotate แยก จึงไม่ชนกับ transform/animation เดิม */
+  #kpiCards, .dt-grid { perspective: 900px; }
+  .uxp-tilt { rotate: var(--uxp-ax, 0) var(--uxp-ay, 1) 0 var(--uxp-deg, 0deg); transition: rotate .12s linear; will-change: rotate; }
+  .uxp-tilt-out { transition: rotate .45s var(--uxp-ease); }
+  /* ปุ่มกลับขึ้นด้านบน + วงแหวนแสดงความคืบหน้าการเลื่อน */
+  .uxp-top { position: fixed; left: 18px; bottom: 18px; z-index: 58; width: 46px; height: 46px; border: 0; border-radius: 50%; cursor: pointer; display: grid; place-items: center;
+    background: #fff; color: #0f172a; box-shadow: var(--uxp-sh-2); opacity: 0; translate: 0 14px; scale: .9; pointer-events: none;
+    transition: opacity .25s var(--uxp-ease), translate .3s var(--uxp-ease), scale .3s var(--uxp-ease), box-shadow .2s ease; }
+  .uxp-top.uxp-show { opacity: 1; translate: 0 0; scale: 1; pointer-events: auto; }
+  .uxp-top:hover { translate: 0 -2px; box-shadow: 0 6px 10px rgba(15,23,42,.08), 0 22px 40px -20px rgba(15,23,42,.45); }
+  .uxp-top:active { scale: .92; }
+  .uxp-top:focus-visible { outline: 3px solid #60a5fa; outline-offset: 3px; }
+  .uxp-top svg.uxp-ring { position: absolute; inset: 0; width: 100%; height: 100%; rotate: -90deg; }
+  .uxp-top .uxp-ring-track { stroke: #e2e8f0; } .uxp-top .uxp-ring-bar { stroke: #2563eb; transition: stroke-dashoffset .12s linear; }
+  .uxp-top .uxp-arrow { position: relative; font-size: 18px; font-weight: 900; line-height: 1; transition: translate .2s var(--uxp-ease); }
+  .uxp-top:hover .uxp-arrow { translate: 0 -2px; }
+  /* Activity Timeline */
+  .uxp-act { padding: 14px 16px; border-radius: 20px; background: linear-gradient(180deg, #fff, #f8fafc); border: 1px solid #e2e8f0; box-shadow: var(--uxp-sh-1); }
+  .uxp-act-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .uxp-act-ico { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; background: linear-gradient(135deg, #e0e7ff, #dbeafe); font-size: 18px; }
+  .uxp-act-hd { flex: 1; min-width: 0; }
+  .uxp-act-title { margin: 0; font-size: 15px; font-weight: 800; color: #0f172a; }
+  .uxp-act-sub { margin: 1px 0 0; font-size: 11.5px; color: #64748b; }
+  .uxp-act-all { flex: none; padding: 6px 12px; border-radius: 10px; border: 1px solid #c7d2fe; background: #eef2ff; color: #3730a3; font-size: 12px; font-weight: 800; cursor: pointer; transition: background-color .2s ease, translate .2s var(--uxp-ease); }
+  .uxp-act-all:hover { background: #e0e7ff; translate: 2px 0; }
+  .uxp-act-all span { display: inline-block; transition: translate .2s var(--uxp-ease); } .uxp-act-all:hover span { translate: 3px 0; }
+  .uxp-tl { position: relative; margin: 0; padding: 0 0 0 4px; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 18px; }
+  .uxp-tl-item { position: relative; display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: 12px; transition: background-color .2s ease; }
+  .uxp-tl-item:hover { background: #f1f5f9; }
+  .uxp-tl-anim { animation: dashFadeUp .5s var(--uxp-ease) both; animation-delay: calc(var(--i, 0) * 60ms); }
+  .uxp-tl-dot { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 10px; font-size: 14px; background: var(--uxp-k-bg, #f1f5f9); box-shadow: inset 0 0 0 1px var(--uxp-k-bd, #e2e8f0); }
+  .uxp-k-del { --uxp-k-bg: #fff1f2; --uxp-k-bd: #fecdd3; } .uxp-k-ok { --uxp-k-bg: #f0fdf4; --uxp-k-bd: #bbf7d0; } .uxp-k-ot { --uxp-k-bg: #fefce8; --uxp-k-bd: #fde68a; }
+  .uxp-k-leave { --uxp-k-bg: #f0f9ff; --uxp-k-bd: #bae6fd; } .uxp-k-add { --uxp-k-bg: #eef2ff; --uxp-k-bd: #c7d2fe; } .uxp-k-edit { --uxp-k-bg: #f8fafc; --uxp-k-bd: #e2e8f0; }
+  .uxp-tl-body { min-width: 0; flex: 1; }
+  .uxp-tl-msg { font-size: 12.5px; font-weight: 600; color: #1e293b; line-height: 1.4; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-word; }
+  .uxp-tl-meta { display: flex; flex-wrap: wrap; gap: 4px 8px; margin-top: 2px; font-size: 11px; color: #64748b; }
+  .uxp-tl-meta b { color: #334155; }
+  .uxp-tl-role { padding: 0 6px; border-radius: 999px; background: #f1f5f9; border: 1px solid #e2e8f0; font-size: 10px; font-weight: 700; }
+  .uxp-tl-empty { padding: 14px; border-radius: 12px; background: #f8fafc; border: 1px dashed #cbd5e1; color: #64748b; font-size: 12.5px; text-align: center; }
+  @media (max-width: 767px) { .uxp-tl { grid-template-columns: 1fr; } .uxp-act { padding: 12px; } .uxp-top { left: 12px; bottom: 12px; width: 42px; height: 42px; } }
+  @media (prefers-reduced-motion: reduce) {
+    .uxp-pre { opacity: 1 !important; translate: none !important; } .uxp-in, .uxp-tilt, .uxp-top, .uxp-act-all, .uxp-act-all span, .uxp-top .uxp-arrow { transition: none !important; }
+    .uxp-tilt { rotate: none !important; } .uxp-tl-anim { animation: none !important; }
+  }
+  @media print { .uxp-top, .uxp-act { display: none !important; } .uxp-pre { opacity: 1 !important; translate: none !important; } }
+</style>
+<button type="button" id="uxpTopBtn" class="uxp-top no-print" aria-label="กลับขึ้นด้านบน" title="กลับขึ้นด้านบน">
+  <svg class="uxp-ring" viewBox="0 0 46 46" aria-hidden="true"><circle class="uxp-ring-track" cx="23" cy="23" r="20" fill="none" stroke-width="3"/><circle class="uxp-ring-bar" id="uxpTopRing" cx="23" cy="23" r="20" fill="none" stroke-width="3" stroke-linecap="round" stroke-dasharray="125.66" stroke-dashoffset="125.66"/></svg>
+  <span class="uxp-arrow" aria-hidden="true">↑</span>
+</button>
+<script id="ux-premium-js">
+(function () {
+  var mqReduce = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
+  var mqFine = window.matchMedia ? window.matchMedia("(hover: hover) and (pointer: fine)") : { matches: false };
+  function reduced() { return !!mqReduce.matches; }
+
+  // ---------- 1) การ์ดปรากฏตามการเลื่อน (Scroll Reveal) — ทุกหน้า ยกเว้น Dashboard (มี Animation ของตัวเองแล้ว) ----------
+  var io = ("IntersectionObserver" in window) ? new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (!en.isIntersecting) return;
+      var el = en.target; io.unobserve(el);
+      requestAnimationFrame(function () { el.classList.add("uxp-in"); el.classList.remove("uxp-pre"); });
+      setTimeout(function () { el.classList.remove("uxp-in"); el.style.removeProperty("--uxp-d"); }, 1200);   // คืนสภาพเดิมหลังจบ (ไม่ทิ้ง transform/transition ค้าง)
+    });
+  }, { rootMargin: "0px 0px -8% 0px", threshold: 0.06 }) : null;
+  function revealTargets(view) {
+    var out = [];
+    Array.prototype.forEach.call(view.children, function (c) {
+      if (c.offsetParent === null) return;
+      var kids = c.children, grid = /\bgrid\b/.test(c.className) && kids.length > 1 && kids.length <= 24;
+      if (grid) Array.prototype.forEach.call(kids, function (k) { if (k.offsetHeight > 40) out.push(k); });
+      else if (c.offsetHeight > 40) out.push(c);
+    });
+    return out;
+  }
+  function armReveal(view) {
+    if (!io || reduced() || !view || view.id === "view-dashboard") return;
+    var vh = window.innerHeight, n = 0;
+    revealTargets(view).forEach(function (el) {
+      if (el.classList.contains("uxp-pre")) return;
+      var r = el.getBoundingClientRect();
+      if (r.top < vh * 0.92) return;                       // อยู่ในจอแรกแล้ว → ไม่ซ่อน (ไม่มีกระพริบ)
+      el.style.setProperty("--uxp-d", String(n++ % 4));
+      el.classList.add("uxp-pre"); io.observe(el);
+    });
+  }
+  function disarm(view) {
+    if (!view) return;
+    Array.prototype.forEach.call(view.querySelectorAll(".uxp-pre"), function (el) { if (io) io.unobserve(el); el.classList.remove("uxp-pre"); });
+  }
+  var lastView = null;
+  function onViewChange() {
+    var v = document.querySelector(".view-section:not(.hidden)");
+    if (v === lastView) return;
+    disarm(lastView); lastView = v;
+    setTimeout(function () { armReveal(v); }, 60);           // รอให้หน้าเรนเดอร์เสร็จ
+  }
+  function hookViews() {
+    var mo = new MutationObserver(onViewChange);
+    Array.prototype.forEach.call(document.querySelectorAll(".view-section"), function (v) { mo.observe(v, { attributes: true, attributeFilter: ["class"] }); });
+    onViewChange();
+  }
+
+  // ---------- 2) เอียง 3D ตามเมาส์ (การ์ด KPI / เมนูงานประจำวัน) — เฉพาะอุปกรณ์ที่มีเมาส์ ----------
+  var TILT_SEL = "#kpiCards .dash-card, .dt-tile", tiltEl = null, tiltRaf = 0, tx = 0, ty = 0;
+  function tiltApply() {
+    tiltRaf = 0; if (!tiltEl) return;
+    var r = tiltEl.getBoundingClientRect(); if (!r.width) return;
+    var px = (tx - r.left) / r.width - 0.5, py = (ty - r.top) / r.height - 0.5;
+    var max = tiltEl.classList.contains("dt-tile") ? 5 : 7;
+    var deg = Math.min(1, Math.hypot(px, py) * 1.6) * max;
+    tiltEl.style.setProperty("--uxp-ax", (-py).toFixed(3)); tiltEl.style.setProperty("--uxp-ay", px.toFixed(3)); tiltEl.style.setProperty("--uxp-deg", deg.toFixed(2) + "deg");
+  }
+  function tiltRelease(el) {
+    if (!el) return;
+    el.classList.add("uxp-tilt-out"); el.style.setProperty("--uxp-deg", "0deg");
+    setTimeout(function () { if (el !== tiltEl) { el.classList.remove("uxp-tilt", "uxp-tilt-out"); ["--uxp-ax", "--uxp-ay", "--uxp-deg"].forEach(function (k) { el.style.removeProperty(k); }); } }, 460);
+  }
+  document.addEventListener("pointermove", function (e) {
+    if (e.pointerType !== "mouse" || !mqFine.matches || reduced()) return;
+    var el = e.target && e.target.closest ? e.target.closest(TILT_SEL) : null;
+    if (el !== tiltEl) { tiltRelease(tiltEl); tiltEl = el; if (el) { el.classList.remove("uxp-tilt-out"); el.classList.add("uxp-tilt"); } }
+    if (!el) return;
+    tx = e.clientX; ty = e.clientY;
+    if (!tiltRaf) tiltRaf = requestAnimationFrame(tiltApply);
+  }, { passive: true });
+  document.addEventListener("pointerleave", function () { tiltRelease(tiltEl); tiltEl = null; }, true);
+
+  // ---------- 3) ปุ่มกลับขึ้นด้านบน + ความคืบหน้าการเลื่อน ----------
+  var topBtn = null, ring = null, topRaf = 0, CIRC = 125.66;
+  function topUpdate() {
+    topRaf = 0; if (!topBtn) return;
+    var se = document.scrollingElement || document.documentElement, max = se.scrollHeight - window.innerHeight, y = se.scrollTop;
+    topBtn.classList.toggle("uxp-show", y > 480 && max > 900);
+    if (ring) ring.style.strokeDashoffset = String(CIRC * (1 - (max > 0 ? Math.min(1, y / max) : 0)));
+  }
+  function initTop() {
+    topBtn = document.getElementById("uxpTopBtn"); ring = document.getElementById("uxpTopRing"); if (!topBtn) return;
+    topBtn.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: reduced() ? "auto" : "smooth" }); });
+    window.addEventListener("scroll", function () { if (!topRaf) topRaf = requestAnimationFrame(topUpdate); }, { passive: true });
+    window.addEventListener("resize", function () { if (!topRaf) topRaf = requestAnimationFrame(topUpdate); }, { passive: true });
+    topUpdate();
+  }
+
+  function init() { try { hookViews(); } catch (e) { } try { initTop(); } catch (e) { } }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();
 </script>
 </body>
