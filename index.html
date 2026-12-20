@@ -1662,7 +1662,7 @@
           <button onclick="printDashboardPdf()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl shadow-sm">
             🖨️ พิมพ์ / บันทึก PDF ภาพรวม
           </button>
-          <button type="button" id="brOpenBtn" class="br-open-btn" onclick="brOpenModal()" aria-haspopup="dialog" aria-controls="behaviorRecordModal">
+          <button type="button" id="brOpenBtn" class="br-open-btn" onclick="brOpenModal()" aria-haspopup="dialog" aria-controls="behaviorRecordWin">
             <span class="br-open-ico" aria-hidden="true">📝</span><span>บันทึกพฤติกรรม</span>
           </button>
         </div>
@@ -13675,7 +13675,7 @@ window.addEventListener("DOMContentLoaded", () => {
   try { if (document.body) start(); else document.addEventListener("DOMContentLoaded", start); } catch (e) {}
 })();
 </script>
-<!-- ===== [BEHAVIOR-RECORD] โมดูลแยก: บันทึกพฤติกรรม (Google Forms ต้นฉบับใน Modal) — ไม่แตะระบบเดิม ===== -->
+<!-- ===== [BEHAVIOR-RECORD] โมดูลแยก: บันทึกพฤติกรรม (Google Forms ต้นฉบับในหน้าต่างลอย) — ไม่แตะระบบเดิม ===== -->
 <style id="behavior-record-css">
   .br-open-btn { position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 6px; padding: 8px 15px; border: 0; border-radius: 12px; cursor: pointer;
     font-size: 12px; font-weight: 800; color: #fff; letter-spacing: .01em; background: linear-gradient(135deg, #f59e0b 0%, #ea580c 55%, #c2410c 100%);
@@ -13690,106 +13690,146 @@ window.addEventListener("DOMContentLoaded", () => {
   .br-open-btn:hover .br-open-ico { animation: brWiggle .5s ease; }
   @keyframes brWiggle { 0%,100% { transform: rotate(0); } 30% { transform: rotate(-12deg); } 65% { transform: rotate(9deg); } }
 
-  #behaviorRecordModal { z-index: 66; align-items: center; justify-content: center; padding: 24px; background: rgba(2,6,23,.62); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); overflow: hidden !important; }
-  #behaviorRecordModal.flex { animation: brFade .2s ease; }
-  #behaviorRecordModal > .br-dialog { margin: 0 !important; }
-  .br-dialog { display: flex; flex-direction: column; width: min(980px, 100%); height: min(920px, calc(100vh - 48px)); height: min(920px, calc(100dvh - 48px));
-    background: #fff; border-radius: 22px; overflow: hidden; box-shadow: 0 30px 70px -20px rgba(2,6,23,.7), 0 0 0 1px rgba(255,255,255,.06); animation: brPop .24s cubic-bezier(.2,.9,.3,1.15); }
-  .br-head { display: flex; align-items: center; gap: 12px; padding: 14px 16px 14px 20px; color: #fff; background: linear-gradient(120deg, #0f172a 0%, #1e293b 60%, #7c2d12 140%); border-bottom: 3px solid #f59e0b; }
-  .br-head-ico { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; font-size: 20px; background: linear-gradient(135deg, #f59e0b, #ea580c); box-shadow: 0 6px 14px -6px rgba(234,88,12,.8); }
+  /* หน้าต่างลอย (ไม่มีฉากบังด้านหลัง → ส่วนอื่นของเว็บกดได้ตามปกติ) • ชั้น 63: เหนือหัวเว็บ (60–62) ใต้เอโซร่า (64) และลดลงใต้หน้าต่างระบบเมื่อมีหน้าต่างระบบเปิด */
+  .br-win { position: fixed; z-index: 63; display: none; flex-direction: column; min-width: 300px; min-height: 220px; background: #fff; border-radius: 18px; overflow: hidden;
+    box-shadow: 0 28px 64px -18px rgba(2,6,23,.6), 0 0 0 1px rgba(15,23,42,.12); }
+  .br-win.br-show { display: flex; animation: brPop .22s cubic-bezier(.2,.9,.3,1.15); }
+  .br-win.br-under { z-index: 45; }
+  .br-win.br-max { border-radius: 12px; }
+  .br-win.br-min { min-height: 0; height: auto !important; }
+  .br-win.br-min .br-body, .br-win.br-min .br-foot, .br-win.br-min .br-rz { display: none; }
+  .br-head { display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 14px; color: #fff; cursor: move; user-select: none; touch-action: none;
+    background: linear-gradient(120deg, #0f172a 0%, #1e293b 60%, #7c2d12 140%); border-bottom: 3px solid #f59e0b; }
+  .br-head-ico { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; font-size: 17px; background: linear-gradient(135deg, #f59e0b, #ea580c); box-shadow: 0 6px 14px -6px rgba(234,88,12,.8); }
   .br-head-txt { flex: 1; min-width: 0; }
-  .br-title { margin: 0; font-size: 17px; font-weight: 800; line-height: 1.25; }
-  .br-sub { margin: 2px 0 0; font-size: 12px; color: #cbd5e1; line-height: 1.4; }
-  .br-x { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border: 1px solid rgba(255,255,255,.18); border-radius: 12px; background: rgba(255,255,255,.08); color: #fff; font-size: 20px; line-height: 1; cursor: pointer; transition: background .15s ease, transform .15s ease; }
-  .br-x:hover { background: rgba(244,63,94,.85); transform: rotate(90deg); }
-  .br-x:focus-visible, .br-btn:focus-visible { outline: 3px solid #fdba74; outline-offset: 2px; }
+  .br-title { margin: 0; font-size: 15px; font-weight: 800; line-height: 1.25; }
+  .br-sub { margin: 1px 0 0; font-size: 11px; color: #cbd5e1; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .br-hbtn { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid rgba(255,255,255,.18); border-radius: 10px; background: rgba(255,255,255,.08);
+    color: #fff; font-size: 15px; line-height: 1; cursor: pointer; transition: background .15s ease, transform .15s ease; }
+  .br-hbtn:hover { background: rgba(255,255,255,.2); }
+  .br-x:hover { background: rgba(244,63,94,.9); transform: rotate(90deg); }
+  .br-hbtn:focus-visible, .br-btn:focus-visible { outline: 3px solid #fdba74; outline-offset: 2px; }
   .br-body { position: relative; flex: 1; min-height: 0; background: #f1f5f9; }
   .br-frame { display: block; width: 100%; height: 100%; border: 0; background: #fff; }
-  .br-loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: #475569; font-size: 13px; font-weight: 600; background: #f8fafc; transition: opacity .25s ease; }
+  .br-win.br-drag .br-frame { pointer-events: none; }   /* ระหว่างลาก/ปรับขนาด ไม่ให้ iframe แย่งเมาส์ */
+  .br-win.br-drag { user-select: none; }
+  .br-loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 16px; text-align: center; color: #475569; font-size: 13px; font-weight: 600; background: #f8fafc; transition: opacity .25s ease; }
   .br-loading.br-done { opacity: 0; pointer-events: none; }
   .br-spin { width: 34px; height: 34px; border-radius: 50%; border: 4px solid #fed7aa; border-top-color: #ea580c; animation: brSpin .8s linear infinite; }
-  .br-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 16px; background: #fff; border-top: 1px solid #e2e8f0; }
-  .br-note { flex: 1; min-width: 220px; margin: 0; font-size: 11.5px; color: #64748b; line-height: 1.45; }
-  .br-note button { padding: 0; border: 0; background: none; color: #c2410c; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
-  .br-btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: 12px; font-size: 13px; font-weight: 700; cursor: pointer; transition: background .15s ease, transform .12s ease; }
+  .br-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 12px; background: #fff; border-top: 1px solid #e2e8f0; }
+  .br-note { flex: 1; min-width: 180px; margin: 0; font-size: 11px; color: #64748b; line-height: 1.4; }
+  .br-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 11px; font-size: 12.5px; font-weight: 700; cursor: pointer; transition: background .15s ease, transform .12s ease; }
   .br-btn:active { transform: scale(.96); }
   .br-btn-ghost { border: 1px solid #cbd5e1; background: #fff; color: #334155; }
   .br-btn-ghost:hover { background: #f1f5f9; }
   .br-btn-ghost.br-arm { border-color: #f59e0b; background: #fff7ed; color: #9a3412; }
   .br-btn-close { border: 0; background: #0f172a; color: #fff; }
   .br-btn-close:hover { background: #1e293b; }
-  @keyframes brFade { from { opacity: 0; } to { opacity: 1; } }
+  /* จุดจับปรับขนาด 8 ทิศ */
+  .br-rz { position: absolute; z-index: 3; touch-action: none; }
+  .br-rz-n, .br-rz-s { left: 12px; right: 12px; height: 8px; cursor: ns-resize; } .br-rz-n { top: -3px; } .br-rz-s { bottom: -3px; }
+  .br-rz-e, .br-rz-w { top: 12px; bottom: 12px; width: 8px; cursor: ew-resize; } .br-rz-e { right: -3px; } .br-rz-w { left: -3px; }
+  .br-rz-ne, .br-rz-nw, .br-rz-se, .br-rz-sw { width: 18px; height: 18px; } .br-rz-ne { top: -3px; right: -3px; cursor: nesw-resize; } .br-rz-sw { bottom: -3px; left: -3px; cursor: nesw-resize; }
+  .br-rz-nw { top: -3px; left: -3px; cursor: nwse-resize; } .br-rz-se { bottom: -3px; right: -3px; cursor: nwse-resize; }
+  .br-rz-se::after { content: ""; position: absolute; right: 6px; bottom: 6px; width: 9px; height: 9px; border-right: 2px solid #94a3b8; border-bottom: 2px solid #94a3b8; border-radius: 0 0 3px 0; }
+  .br-win.br-max .br-rz { display: none; }
   @keyframes brPop { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
   @keyframes brSpin { to { transform: rotate(360deg); } }
-  @media (max-width: 640px) {
-    #behaviorRecordModal { padding: 0; }
-    .br-dialog { width: 100%; height: 100vh; height: 100dvh; border-radius: 0; }
-    .br-head { padding: 10px 12px; } .br-head-ico { width: 34px; height: 34px; font-size: 17px; } .br-title { font-size: 15px; } .br-sub { font-size: 11px; }
-    .br-foot { padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); } .br-note { min-width: 100%; order: 3; }
-    .br-foot .br-btn { flex: 1; justify-content: center; }
-  }
-  @media (prefers-reduced-motion: reduce) { .br-open-btn, .br-open-btn::after, #behaviorRecordModal.flex, .br-dialog, .br-x { animation: none !important; transition: none !important; } }
-  @media print { #behaviorRecordModal, .br-open-btn { display: none !important; } }
+  @media (max-width: 640px) { .br-sub { display: none; } .br-rz-n, .br-rz-s { height: 14px; } .br-rz-e, .br-rz-w { width: 14px; } .br-rz-se, .br-rz-sw, .br-rz-ne, .br-rz-nw { width: 26px; height: 26px; } }
+  @media (prefers-reduced-motion: reduce) { .br-open-btn, .br-open-btn::after, .br-win.br-show, .br-hbtn { animation: none !important; transition: none !important; } }
+  @media print { .br-win, .br-open-btn { display: none !important; } }
 </style>
-<div id="behaviorRecordModal" class="fixed inset-0 hidden no-print" role="dialog" aria-modal="true" aria-labelledby="brTitle" aria-describedby="brSub">
-  <div class="br-dialog">
-    <div class="br-head">
-      <div class="br-head-ico" aria-hidden="true">📝</div>
-      <div class="br-head-txt">
-        <h2 id="brTitle" class="br-title">บันทึกพฤติกรรม</h2>
-        <p id="brSub" class="br-sub">กรอกแบบฟอร์ม War Room (Google Forms ต้นฉบับ) • ข้อมูลบันทึกลง Google Sheets เดิมโดยตรง</p>
-      </div>
-      <button type="button" class="br-x" onclick="brCloseModal()" aria-label="ปิดหน้าต่างบันทึกพฤติกรรม" title="ปิด">✕</button>
+<div id="behaviorRecordWin" class="br-win no-print" role="dialog" aria-modal="false" aria-labelledby="brTitle" aria-describedby="brSub">
+  <div class="br-head" id="brHead" title="ลากเพื่อย้ายหน้าต่าง • ดับเบิลคลิกเพื่อขยาย/คืนขนาด">
+    <div class="br-head-ico" aria-hidden="true">📝</div>
+    <div class="br-head-txt">
+      <h2 id="brTitle" class="br-title">บันทึกพฤติกรรม</h2>
+      <p id="brSub" class="br-sub">แบบฟอร์ม War Room (Google Forms ต้นฉบับ) • บันทึกลง Google Sheets เดิมโดยตรง</p>
     </div>
-    <div class="br-body">
-      <div id="brLoading" class="br-loading" aria-live="polite"><div class="br-spin"></div><span id="brLoadingTxt">กำลังโหลดแบบฟอร์ม…</span></div>
-      <!-- sandbox: ไม่อนุญาตให้แบบฟอร์มพาหน้า Dashboard ไปหน้าอื่น (ไม่มี allow-top-navigation) — เนื้อหาฟอร์มไม่ถูกแก้ไข -->
-      <iframe id="brFrame" class="br-frame" title="แบบฟอร์มบันทึกพฤติกรรม (Google Forms)" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"
-        sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads allow-storage-access-by-user-activation"></iframe>
-    </div>
-    <div class="br-foot">
-      <p class="br-note">ส่งข้อมูลด้วยปุ่ม “ส่ง” ของแบบฟอร์ม • หน้าต่างนี้จะไม่ปิดเอง • หากแบบฟอร์มขอให้ลงชื่อเข้าใช้หรือแสดงไม่ได้ <button type="button" onclick="brOpenPopup()">เปิดแบบฟอร์มในหน้าต่างแยก</button></p>
-      <button type="button" id="brReloadBtn" class="br-btn br-btn-ghost" onclick="brReload()">↻ โหลดแบบฟอร์มใหม่</button>
-      <button type="button" class="br-btn br-btn-close" onclick="brCloseModal()">ปิดหน้าต่าง</button>
-    </div>
+    <button type="button" class="br-hbtn" id="brMinBtn" onclick="brToggleMin()" aria-label="ย่อหน้าต่าง" title="ย่อ/ขยายหน้าต่าง">▁</button>
+    <button type="button" class="br-hbtn" id="brMaxBtn" onclick="brToggleMax()" aria-label="ขยายเต็มจอ" title="ขยายเต็มจอ/คืนขนาด">▢</button>
+    <button type="button" class="br-hbtn br-x" onclick="brCloseModal()" aria-label="ปิดหน้าต่างบันทึกพฤติกรรม" title="ปิด">✕</button>
   </div>
+  <div class="br-body">
+    <div id="brLoading" class="br-loading" aria-live="polite"><div class="br-spin"></div><span id="brLoadingTxt">กำลังโหลดแบบฟอร์ม…</span></div>
+    <!-- sandbox: ไม่อนุญาตให้แบบฟอร์มพาหน้า Dashboard ไปหน้าอื่น (ไม่มี allow-top-navigation) — เนื้อหาฟอร์มไม่ถูกแก้ไข -->
+    <iframe id="brFrame" class="br-frame" title="แบบฟอร์มบันทึกพฤติกรรม (Google Forms)" referrerpolicy="strict-origin-when-cross-origin"
+      allow="storage-access; clipboard-write"
+      sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads allow-storage-access-by-user-activation"></iframe>
+  </div>
+  <div class="br-foot">
+    <p class="br-note">ส่งข้อมูลด้วยปุ่ม “ส่ง” ของแบบฟอร์ม • ลากแถบหัวเพื่อย้าย ลากขอบ/มุมเพื่อปรับขนาด • ระหว่างเปิด ใช้งานส่วนอื่นของเว็บได้ตามปกติ</p>
+    <button type="button" id="brReloadBtn" class="br-btn br-btn-ghost" onclick="brReload()">↻ โหลดแบบฟอร์มใหม่</button>
+    <button type="button" class="br-btn br-btn-close" onclick="brCloseModal()">ปิดหน้าต่าง</button>
+  </div>
+  <span class="br-rz br-rz-n" data-rz="n"></span><span class="br-rz br-rz-s" data-rz="s"></span><span class="br-rz br-rz-e" data-rz="e"></span><span class="br-rz br-rz-w" data-rz="w"></span>
+  <span class="br-rz br-rz-ne" data-rz="ne"></span><span class="br-rz br-rz-nw" data-rz="nw"></span><span class="br-rz br-rz-se" data-rz="se" title="ลากเพื่อปรับขนาด"></span><span class="br-rz br-rz-sw" data-rz="sw"></span>
 </div>
 <script id="behavior-record-js">
-/* [BEHAVIOR-RECORD] หน้าต่างค้างจนกว่าจะกดปุ่มปิด (✕ / ปิดหน้าต่าง) เท่านั้น:
-   ไม่มีการปิดจากคลิกพื้นหลัง, Esc, การคลิกใน iframe หรือการส่งแบบฟอร์ม • iframe โหลดครั้งแรกที่เปิด แล้วคงไว้ (ข้อมูลที่กรอกค้างไม่หายเมื่อปิด-เปิด) */
+/* [BEHAVIOR-RECORD] หน้าต่างลอยแบบไม่บังหน้าเว็บ: ลากย้าย / ปรับขนาดได้อิสระ / ย่อ / ขยายเต็มจอ
+   ปิดได้ด้วยปุ่ม ✕ และ "ปิดหน้าต่าง" เท่านั้น (ไม่ปิดจากการคลิกที่อื่น, Esc, คลิกใน iframe หรือการส่งแบบฟอร์ม)
+   iframe โหลดครั้งแรกที่เปิด แล้วคงไว้ — ปิด/เปิดใหม่ ข้อมูลที่กรอกค้างไม่หาย • ขนาด/ตำแหน่งจำไว้ในเครื่อง */
 (function () {
   var FORM_ID = "1FAIpQLSd-UQZ8xpI8aamoJko0sz3wehUki1KBl7m9S_UDCvr2ITsnRw";
   var EMBED_URL = "https://docs.google.com/forms/d/e/" + FORM_ID + "/viewform?embedded=true";
-  var FULL_URL = "https://docs.google.com/forms/d/e/" + FORM_ID + "/viewform";
-  var lastFocus = null, prevOverflow = "", loaded = false, slowTimer = 0, armTimer = 0;
+  var KEY = "bqcBrWinGeom", MINW = 300, MINH = 220, M = 8;
+  var loaded = false, slowTimer = 0, armTimer = 0, underTimer = 0;
+  var g = null, maxed = false, minned = false;   // g = {x, y, w, h} ตำแหน่ง/ขนาดปกติ
   function $(id) { return document.getElementById(id); }
-  function setLoading(on, txt) {
-    var L = $("brLoading"); if (!L) return;
-    L.classList.toggle("br-done", !on);
-    if (txt) $("brLoadingTxt").textContent = txt;
+  function win() { return $("behaviorRecordWin"); }
+  function vw() { return document.documentElement.clientWidth || window.innerWidth; }
+  function vh() { return window.innerHeight; }
+  function defGeom() {
+    var W = vw(), H = vh();
+    if (W <= 640) { var mh = Math.round(H * 0.88); return { x: 0, y: H - mh, w: W, h: mh }; }   // มือถือ: เว้นด้านบนให้เห็น/กดหน้าเว็บได้
+    var w = Math.min(960, W - 48), h = Math.min(860, H - 48);
+    return { x: Math.round((W - w) / 2), y: Math.round((H - h) / 2), w: w, h: h };
   }
+  function clampGeom(q) {
+    var W = vw(), H = vh();
+    q.w = Math.max(Math.min(MINW, W), Math.min(q.w, W)); q.h = Math.max(Math.min(MINH, H), Math.min(q.h, H));
+    q.x = Math.min(Math.max(q.x, 0), W - q.w); q.y = Math.min(Math.max(q.y, 0), H - q.h);
+    return q;
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(g)); } catch (e) { } }
+  function restore() { try { var q = JSON.parse(localStorage.getItem(KEY) || "null"); if (q && isFinite(q.x) && isFinite(q.y) && q.w > 0 && q.h > 0) return q; } catch (e) { } return null; }
+  function apply() {
+    var el = win(); if (!el) return;
+    if (maxed) { el.style.left = M + "px"; el.style.top = M + "px"; el.style.width = (vw() - 2 * M) + "px"; el.style.height = (vh() - 2 * M) + "px"; }
+    else { clampGeom(g); el.style.left = g.x + "px"; el.style.top = g.y + "px"; el.style.width = g.w + "px"; el.style.height = g.h + "px"; }
+    el.classList.toggle("br-max", maxed); el.classList.toggle("br-min", minned);
+    $("brMaxBtn").textContent = maxed ? "❐" : "▢"; $("brMaxBtn").setAttribute("aria-label", maxed ? "คืนขนาดหน้าต่าง" : "ขยายเต็มจอ");
+    $("brMinBtn").textContent = minned ? "▔" : "▁"; $("brMinBtn").setAttribute("aria-label", minned ? "ขยายหน้าต่างกลับ" : "ย่อหน้าต่าง");
+  }
+  function setLoading(on, txt) { var L = $("brLoading"); if (!L) return; L.classList.toggle("br-done", !on); if (txt) $("brLoadingTxt").textContent = txt; }
   function load() {
     var f = $("brFrame"); if (!f) return;
-    loaded = false; setLoading(true, "กำลังโหลดแบบฟอร์ม…");
-    clearTimeout(slowTimer);
-    slowTimer = setTimeout(function () { if (!loaded) setLoading(true, "แบบฟอร์มโหลดช้ากว่าปกติ… ตรวจสอบอินเทอร์เน็ต หรือใช้ “เปิดแบบฟอร์มในหน้าต่างแยก” ด้านล่าง"); }, 15000);
+    loaded = false; setLoading(true, "กำลังโหลดแบบฟอร์ม…"); clearTimeout(slowTimer);
+    slowTimer = setTimeout(function () { if (!loaded) setLoading(true, "แบบฟอร์มโหลดช้ากว่าปกติ… ตรวจสอบอินเทอร์เน็ต แล้วกด “โหลดแบบฟอร์มใหม่”"); }, 15000);
     f.onload = function () { loaded = true; clearTimeout(slowTimer); setLoading(false); };
     f.src = EMBED_URL;
   }
+  // มีหน้าต่างระบบเดิม (Modal ของแอป) เปิดอยู่ → ลดชั้นลงไปอยู่ใต้หน้าต่างนั้น เพื่อไม่บังกล่องยืนยัน/ฟอร์มของระบบ
+  function watchUnder() {
+    var el = win(); if (!el || !el.classList.contains("br-show")) return;
+    el.classList.toggle("br-under", !!document.querySelector('[id$="Modal"].fixed.inset-0.flex, #hrReminderOverlay.flex, #loginScreen.flex, #accountLockedScreen.flex'));
+  }
   window.brOpenModal = function () {
-    var m = $("behaviorRecordModal"); if (!m) return;
-    lastFocus = document.activeElement;
+    var el = win(); if (!el) return;
     if (!$("brFrame").getAttribute("src")) load();
-    m.classList.remove("hidden"); m.classList.add("flex");
-    prevOverflow = document.body.style.overflow; document.body.style.overflow = "hidden";   // ล็อกการเลื่อนหน้า Dashboard ด้านหลัง
-    setTimeout(function () { var x = m.querySelector(".br-x"); if (x) x.focus(); }, 30);
+    if (!g) g = restore() || defGeom();
+    minned = false;
+    el.classList.add("br-show"); apply(); watchUnder();
+    clearInterval(underTimer); underTimer = setInterval(watchUnder, 400);
+    setTimeout(function () { var x = el.querySelector(".br-x"); if (x) x.focus({ preventScroll: true }); }, 30);
   };
   window.brCloseModal = function () {   // ทางเดียวที่ปิดหน้าต่าง (ปุ่ม ✕ และ "ปิดหน้าต่าง")
-    var m = $("behaviorRecordModal"); if (!m || m.classList.contains("hidden")) return;
-    m.classList.remove("flex"); m.classList.add("hidden");
-    document.body.style.overflow = prevOverflow;
-    if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch (e) { } }
+    var el = win(); if (!el || !el.classList.contains("br-show")) return;
+    el.classList.remove("br-show", "br-under"); clearInterval(underTimer);
+    var b = $("brOpenBtn"); if (b && b.offsetParent) { try { b.focus({ preventScroll: true }); } catch (e) { } }
   };
+  window.brToggleMax = function () { maxed = !maxed; minned = false; apply(); };
+  window.brToggleMin = function () { minned = !minned; apply(); };
   window.brReload = function () {   // กดสองครั้งเพื่อยืนยัน กันข้อมูลที่กรอกค้างหายโดยไม่ตั้งใจ
     var b = $("brReloadBtn");
     if (!b.classList.contains("br-arm")) {
@@ -13800,19 +13840,51 @@ window.addEventListener("DOMContentLoaded", () => {
     clearTimeout(armTimer); b.classList.remove("br-arm"); b.textContent = "↻ โหลดแบบฟอร์มใหม่";
     $("brFrame").removeAttribute("src"); load();
   };
-  window.brOpenPopup = function () {   // ทางสำรองเมื่อ Google ไม่ยอมให้แสดง/ลงชื่อเข้าใช้ใน iframe — เปิดเป็นหน้าต่างแยก Dashboard ยังอยู่ที่เดิม
-    var w = Math.min(820, screen.availWidth - 40), h = Math.min(960, screen.availHeight - 60);
-    var win = window.open(FULL_URL, "bqcBehaviorForm", "popup=yes,width=" + w + ",height=" + h + ",left=" + Math.max(0, (screen.availWidth - w) / 2) + ",top=" + Math.max(0, (screen.availHeight - h) / 2));
-    if (win) { try { win.opener = null; win.focus(); } catch (e) { } } else window.open(FULL_URL, "_blank", "noopener");
-  };
-  // วนโฟกัสคีย์บอร์ดอยู่ในหน้าต่าง (Tab/Shift+Tab) — ไม่มีการปิดด้วย Esc ตามข้อกำหนด
-  document.addEventListener("keydown", function (e) {
-    var m = $("behaviorRecordModal");
-    if (e.key !== "Tab" || !m || m.classList.contains("hidden")) return;
-    var els = m.querySelectorAll("button, iframe"), first = els[0], last = els[els.length - 1];
-    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-  });
+  // ลากย้าย (แถบหัว) และปรับขนาด (ขอบ/มุม) — Pointer Events ใช้ได้ทั้งเมาส์และนิ้ว
+  function startDrag(e, mode) {
+    if (e.button !== undefined && e.button !== 0) return;
+    var el = win(); if (!el) return;
+    if (mode === "move" && e.target.closest(".br-hbtn")) return;
+    if (maxed) {   // ลากหน้าต่างที่ขยายเต็มจอ → คืนขนาดเดิมโดยให้เมาส์อยู่ตำแหน่งเดิมบนแถบหัว
+      if (mode !== "move") return;
+      maxed = false; g.x = Math.round(e.clientX - g.w * (e.clientX / vw())); g.y = Math.max(0, e.clientY - 20); apply();
+    }
+    e.preventDefault();
+    var sx = e.clientX, sy = e.clientY, o = { x: g.x, y: g.y, w: g.w, h: g.h }, tgt = e.currentTarget;
+    try { tgt.setPointerCapture(e.pointerId); } catch (_) { }
+    el.classList.add("br-drag");
+    function mv(ev) {
+      var dx = ev.clientX - sx, dy = ev.clientY - sy, W = vw(), H = vh();
+      if (mode === "move") {
+        var hh = minned ? el.offsetHeight : o.h;   // ทั้งหน้าต่างอยู่ในจอเสมอ (มุมปรับขนาด/ปุ่มปิดด้านล่างเข้าถึงได้)
+        g.x = Math.min(Math.max(o.x + dx, 0), Math.max(0, W - o.w)); g.y = Math.min(Math.max(o.y + dy, 0), Math.max(0, H - hh));
+        el.style.left = g.x + "px"; el.style.top = g.y + "px"; return;
+      }
+      var x = o.x, y = o.y, w = o.w, h = o.h;
+      if (mode.indexOf("e") >= 0) w = Math.min(Math.max(o.w + dx, MINW), W - o.x);
+      if (mode.indexOf("s") >= 0) h = Math.min(Math.max(o.h + dy, MINH), H - o.y);
+      if (mode.indexOf("w") >= 0) { w = Math.min(Math.max(o.w - dx, MINW), o.x + o.w); x = o.x + o.w - w; }
+      if (mode.indexOf("n") >= 0) { h = Math.min(Math.max(o.h - dy, MINH), o.y + o.h); y = o.y + o.h - h; }
+      g.x = x; g.y = y; g.w = w; g.h = h;
+      el.style.left = x + "px"; el.style.top = y + "px"; el.style.width = w + "px"; el.style.height = h + "px";
+    }
+    function up() {
+      tgt.removeEventListener("pointermove", mv); tgt.removeEventListener("pointerup", up); tgt.removeEventListener("pointercancel", up);
+      el.classList.remove("br-drag");
+      if (mode === "move") { g.x = Math.min(Math.max(g.x, 0), Math.max(0, vw() - g.w)); el.style.left = g.x + "px"; }
+      save();
+    }
+    tgt.addEventListener("pointermove", mv); tgt.addEventListener("pointerup", up); tgt.addEventListener("pointercancel", up);
+  }
+  function init() {
+    var el = win(); if (!el) return;
+    var head = $("brHead");
+    head.addEventListener("pointerdown", function (e) { startDrag(e, "move"); });
+    head.addEventListener("dblclick", function (e) { if (!e.target.closest(".br-hbtn")) brToggleMax(); });
+    el.querySelectorAll(".br-rz").forEach(function (h) { h.addEventListener("pointerdown", function (e) { startDrag(e, h.getAttribute("data-rz")); }); });
+    window.addEventListener("resize", function () { if (el.classList.contains("br-show") && g) apply(); });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();
 </script>
 </body>
