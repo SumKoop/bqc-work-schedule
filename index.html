@@ -13763,7 +13763,7 @@ window.addEventListener("DOMContentLoaded", () => {
       sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-downloads allow-storage-access-by-user-activation"></iframe>
   </div>
   <div class="br-foot">
-    <p class="br-note">ส่งข้อมูลด้วยปุ่ม “ส่ง” ของแบบฟอร์ม • แบบฟอร์มนี้มีช่องอัปโหลดไฟล์ Google จึงกำหนดให้ลงชื่อเข้าใช้บัญชี Google ในเบราว์เซอร์นี้ไว้ก่อน • ลากแถบหัวเพื่อย้าย ลากขอบ/มุมเพื่อปรับขนาด</p>
+    <p class="br-note">ส่งข้อมูลด้วยปุ่ม “ส่ง” ของแบบฟอร์ม • ลากแถบหัวเพื่อย้าย ลากขอบ/มุมเพื่อปรับขนาด • ระหว่างเปิด ใช้งานส่วนอื่นของเว็บได้ตามปกติ</p>
     <button type="button" id="brReloadBtn" class="br-btn br-btn-ghost" onclick="brReload()">↻ โหลดแบบฟอร์มใหม่</button>
     <button type="button" class="br-btn br-btn-close" onclick="brCloseModal()">ปิดหน้าต่าง</button>
   </div>
@@ -13776,9 +13776,9 @@ window.addEventListener("DOMContentLoaded", () => {
    iframe โหลดครั้งแรกที่เปิด แล้วคงไว้ — ปิด/เปิดใหม่ ข้อมูลที่กรอกค้างไม่หาย • ขนาด/ตำแหน่งจำไว้ในเครื่อง */
 (function () {
   var FORM_ID = "1FAIpQLSd-UQZ8xpI8aamoJko0sz3wehUki1KBl7m9S_UDCvr2ITsnRw";
-  // ใช้หน้า viewform ปกติ: โหมด embedded=true ของ Google จะแสดง "หน้ากั้น" + ปุ่มเปิดแท็บใหม่ เมื่อฟอร์มบังคับลงชื่อเข้าใช้ (มีคำถามอัปโหลดไฟล์)
-  // ฟอร์ม/คำถาม/ปลายทางส่งข้อมูลเป็นของ Google เดิมทั้งหมด — เปลี่ยนเฉพาะวิธีแสดงผล
-  var EMBED_URL = "https://docs.google.com/forms/d/e/" + FORM_ID + "/viewform";
+  // ลิงก์ฝังทางการของ Google Forms (ฟอร์ม War Room ต้นฉบับ) — แสดงในกรอบได้เมื่อฟอร์มไม่บังคับลงชื่อเข้าใช้
+  // (ไม่มีคำถามอัปโหลดไฟล์ และไม่เก็บอีเมลแบบ "ยืนยันแล้ว") • ปลายทางส่งข้อมูลเป็นของ Google เดิมทั้งหมด
+  var EMBED_URL = "https://docs.google.com/forms/d/e/" + FORM_ID + "/viewform?embedded=true";
   var KEY = "bqcBrWinGeom", MINW = 300, MINH = 220, M = 8;
   var loaded = false, slowTimer = 0, armTimer = 0, underTimer = 0;
   var g = null, maxed = false, minned = false;   // g = {x, y, w, h} ตำแหน่ง/ขนาดปกติ
