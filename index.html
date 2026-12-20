@@ -256,41 +256,22 @@
     .lh-stopped .lh-pose-run { opacity: 0; animation: none; }
     .lh-stopped .lh-pose-hover { opacity: 1; }
     .lh-stopped::before { display: none; }
-    /* ===== [AESORA-FLEE] สเก็ตบอร์ด: เอโซร่าขี่สเก็ตบอร์ด • ถูกจับครั้งที่ 1/2 → ตกจากบอร์ด → นอนพักบนพื้น → กระโดดขึ้นบอร์ดใหม่ → ขี่หนีทันที (ไม่หายตัว ไม่มุดดิน) ===== */
-    .lh-skate { position: absolute; left: -15%; bottom: -3px; width: 130%; pointer-events: auto; opacity: 0; transition: opacity .2s ease; transform-origin: 8% 80%; }
+    /* ===== [AESORA-FLEE] สเก็ตบอร์ด: ไม่มีบอร์ดก่อนโดนจับ • ครั้งที่ 1 กระโดดขึ้นบอร์ด • ครั้งที่ 2 ตก→นั่ง 1 วิ→กระโดดขึ้น • ครั้งที่ 3 ตก→เศร้า→วิ่งเข้าโลโก้ (ท่าทางทั้งหมดคำนวณทุกเฟรมใน JS) ===== */
+    .lh-skate { position: absolute; left: -15%; bottom: -3px; width: 130%; pointer-events: auto; opacity: 0; transform-origin: 50% 100%; will-change: transform; }
     .lh-skate svg { display: block; width: 100%; height: auto; overflow: visible; }
     .lh-skate-wheel { transform-box: fill-box; transform-origin: center; animation: lhWheel .2s linear infinite; }
-    .lh-char.lh-sk-busy .lh-skate-wheel { animation: none; }     /* บอร์ดหยุดนิ่งขณะเอโซร่าตก/นอนพัก/กระโดดขึ้น */
+    .lh-char.lh-sk-busy .lh-skate-wheel { animation: none; }       /* ล้อหยุดเมื่อบอร์ดอยู่กับที่ */
     @keyframes lhWheel { to { transform: rotate(360deg); } }
-    .lh-char.lh-skate-on .lh-skate { opacity: 1; }
-    .lh-char.lh-skate-on .lh-pose { translate: 0 -14%; }          /* ตำแหน่งยืนบนบอร์ด (จุดอ้างอิงเดียวกับท่าจบของแอนิเมชันกระโดดขึ้น) */
-    .lh-char.lh-skate-on.lh-run .lh-pose-run { animation: none; }
-    .lh-char.lh-sk-fall .lh-pose { animation: lhSkFall .7s cubic-bezier(.4,.1,.6,1) both; }
-    .lh-char.lh-sk-ground .lh-pose { animation: lhSkLie .01s both; }
-    .lh-char.lh-sk-mount .lh-pose { animation: lhSkMount .62s cubic-bezier(.3,.7,.4,1) both; }
-    .lh-char.lh-sk-fall .lh-skate { animation: lhSkTip .7s ease-out both; }   /* บอร์ดเอียงปลายขึ้นแล้วนิ่ง — ไม่เคลื่อนที่ไปไหน */
-    .lh-char.lh-sk-mount .lh-skate { animation: lhSkLand .62s ease-out both; }
+    .lh-char.lh-sk-on .lh-pose { animation: none !important; transform-origin: 50% 100%; }   /* ท่าทางถูกควบคุมจาก JS ทุกเฟรม ไม่ให้ animation ซ้อนทับ */
     .lh-char.lh-sk-busy::before { display: none; }
-    @keyframes lhSkFall {
-      0% { translate: 0 -14%; rotate: 0deg; }
-      22% { translate: 4% -22%; rotate: -16deg; }
-      55% { translate: 62% -52%; rotate: 48deg; }
-      80% { translate: 100% 3%; rotate: 96deg; }
-      90% { translate: 100% -9%; rotate: 88deg; }
-      100% { translate: 100% 3%; rotate: 90deg; } }
-    @keyframes lhSkLie { to { translate: 100% 3%; rotate: 90deg; } }
-    @keyframes lhSkMount {
-      0% { translate: 100% 3%; rotate: 90deg; }
-      30% { translate: 78% -42%; rotate: 42deg; }
-      65% { translate: 14% -58%; rotate: -8deg; }
-      85% { translate: 0 -14%; rotate: 0deg; }
-      93% { translate: 0 -11%; rotate: 0deg; }
-      100% { translate: 0 -14%; rotate: 0deg; } }
-    @keyframes lhSkTip { 0% { rotate: 0deg; } 30% { rotate: -14deg; } 60% { rotate: 4deg; } 100% { rotate: 0deg; } }
-    @keyframes lhSkLand { 0%, 70% { translate: 0 0; } 85% { translate: 0 2px; } 100% { translate: 0 0; } }
-    .lh-skate-stars { position: absolute; left: 150%; bottom: 40%; font-size: 15px; line-height: 1; opacity: 0; pointer-events: none; animation: lhSkStars .5s linear infinite; }
-    .lh-char.lh-sk-ground .lh-skate-stars { opacity: 1; }
+    .lh-sk-fx { position: absolute; left: 24%; bottom: 96%; font-size: 15px; line-height: 1; pointer-events: none; opacity: 0; will-change: transform; }
+    .lh-sk-fx i { display: block; font-style: normal; }
+    .lh-char.lh-fx-stars .lh-sk-stars { opacity: 1; }
+    .lh-char.lh-fx-stars .lh-sk-stars i { animation: lhSkStars .5s linear infinite; }
+    .lh-char.lh-fx-sad .lh-sk-sad, .lh-char.lh-sad-on .lh-sk-sad { opacity: 1; }
+    .lh-char .lh-sk-sad i { animation: lhSkSad .9s ease-in-out infinite alternate; }
     @keyframes lhSkStars { to { transform: rotate(360deg); } }
+    @keyframes lhSkSad { from { transform: translateY(0); } to { transform: translateY(3px); } }
     .lh-say { position: absolute; left: 50%; bottom: calc(100% + 12px); transform: translateX(calc(-50% + var(--lh-say-dx, 0px))) scale(.6); opacity: 0; pointer-events: none; white-space: normal; width: max-content; max-width: min(240px, 64vw); text-align: center;
       background: #fff; color: #9a3412; font-size: 12px; font-weight: 800; line-height: 1.25; padding: 6px 10px; border-radius: 12px; border: 2px solid #fb923c; box-shadow: 0 8px 18px -8px rgba(124,45,18,.55); transition: opacity .18s ease, transform .22s cubic-bezier(.3,1.6,.5,1); z-index: 2; }
     .lh-say::after { content: ""; position: absolute; left: calc(50% - var(--lh-say-dx, 0px)); top: 100%; transform: translateX(-50%); border: 7px solid transparent; border-top-color: #fb923c; }
@@ -1022,419 +1003,6 @@
     @media (max-width: 640px) { #camNotifyOverlay { right: 10px; bottom: 10px; width: 345px; max-width: calc(100vw - 20px); } .camn-card { max-height: 42vh; } }
     @media (prefers-reduced-motion: reduce) { .camn-card, .camn-owner { animation: none !important; } }
     @media print { #camNotifyOverlay { display: none !important; } }
-  </style>
-
-  <!-- BQC AURORA UI/UX enhancement layer: CSS-only; existing logic untouched -->
-  <style id="bqc-uiux-refresh-20261220">
-/* ============================================================================
-   BQC AURORA — UI/UX Enhancement Layer (CSS only)
-   Added: 2026-12-20
-   Scope: presentation, responsive polish, focus states and restrained motion.
-   Existing HTML structure, JavaScript, Firebase, data and business rules remain
-   unchanged. Original print-form styling is intentionally preserved.
-   ============================================================================ */
-:root {
-  --bqc-accent: #e4572e;
-  --bqc-accent-deep: #c84620;
-  --bqc-accent-soft: #fff1eb;
-  --bqc-ink: #182337;
-  --bqc-muted: #64748b;
-  --bqc-line: #e3e9f1;
-  --bqc-surface: #ffffff;
-  --bqc-canvas: #f4f6fa;
-  --bqc-shadow-sm: 0 2px 8px rgba(19, 34, 56, .045);
-  --bqc-shadow-md: 0 12px 32px rgba(19, 34, 56, .075);
-  --bqc-radius: 18px;
-}
-
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 130px;
-}
-
-body.min-h-screen {
-  color: var(--bqc-ink);
-  background:
-    radial-gradient(ellipse at 8% 0%, rgba(228, 87, 46, .055), transparent 34rem),
-    radial-gradient(ellipse at 92% 12%, rgba(44, 91, 145, .045), transparent 32rem),
-    var(--bqc-canvas);
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-}
-
-/* App header and primary navigation */
-header.bg-slate-900 {
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  background: linear-gradient(118deg, #111c2e 0%, #1b2b43 58%, #233650 100%) !important;
-  border-bottom: 1px solid rgba(255, 255, 255, .10);
-  box-shadow: 0 10px 28px rgba(15, 23, 42, .16);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
-}
-
-header.bg-slate-900 > div:first-child {
-  padding-top: 13px;
-  padding-bottom: 13px;
-}
-
-header h1 {
-  letter-spacing: -.018em;
-}
-
-header .hdr-logo img {
-  transition: transform .28s cubic-bezier(.2, .75, .25, 1), filter .28s ease;
-}
-
-header .hdr-logo:hover img {
-  transform: translateY(-2px) scale(1.035);
-  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .22));
-}
-
-header nav.bg-slate-800 {
-  background: rgba(13, 24, 41, .72) !important;
-  border-top-color: rgba(255, 255, 255, .09) !important;
-}
-
-header nav > div {
-  gap: 7px;
-  padding-top: 9px;
-  padding-bottom: 9px;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-}
-
-header nav > div::-webkit-scrollbar {
-  display: none;
-}
-
-header nav .nav-btn {
-  min-height: 39px;
-  padding-left: 14px;
-  padding-right: 14px;
-  border: 1px solid transparent;
-  border-radius: 12px;
-  letter-spacing: .005em;
-  transition: color .2s ease, background-color .2s ease, border-color .2s ease,
-              box-shadow .2s ease, transform .2s ease;
-}
-
-header nav .nav-btn:not(.bg-blue-600) {
-  color: #cbd5e1;
-  background: transparent;
-}
-
-header nav .nav-btn:not(.bg-blue-600):hover {
-  color: #fff;
-  background: rgba(255, 255, 255, .085);
-  border-color: rgba(255, 255, 255, .10);
-  transform: translateY(-1px);
-}
-
-header nav .nav-btn.bg-blue-600 {
-  color: #fff !important;
-  background: linear-gradient(135deg, #f07843 0%, #df572e 100%) !important;
-  border-color: rgba(255, 255, 255, .15);
-  box-shadow: 0 5px 16px rgba(228, 87, 46, .26), inset 0 1px 0 rgba(255, 255, 255, .18);
-}
-
-header nav .nav-btn:active {
-  transform: translateY(0) scale(.985);
-}
-
-/* Main canvas and page transitions */
-main.flex-1 {
-  padding-top: 22px;
-  padding-bottom: 36px;
-}
-
-.view-section:not(.hidden) {
-  animation: bqcSectionEnter .34s cubic-bezier(.2, .75, .25, 1) both;
-}
-
-@keyframes bqcSectionEnter {
-  from { opacity: 0; transform: translate3d(0, 9px, 0); }
-  to { opacity: 1; transform: translate3d(0, 0, 0); }
-}
-
-.view-section h2,
-.view-section h3 {
-  letter-spacing: -.012em;
-}
-
-/* Shared surfaces: restrained border and elevation, without shifting layouts. */
-main .view-section .bg-white.rounded-2xl.border,
-main .view-section .bg-white.rounded-2xl.border-2:not(#dashOtFormSection):not(#dashSatFormSection) {
-  border-color: var(--bqc-line);
-  box-shadow: var(--bqc-shadow-sm);
-  background-color: var(--bqc-surface);
-}
-
-main .view-section .dash-card {
-  border-color: rgba(226, 232, 240, .92);
-  box-shadow: var(--bqc-shadow-sm);
-  transition: transform .22s cubic-bezier(.2, .75, .25, 1),
-              box-shadow .22s ease, border-color .22s ease;
-}
-
-main .view-section .dash-card:hover {
-  transform: translateY(-2px);
-  border-color: rgba(228, 87, 46, .24);
-  box-shadow: var(--bqc-shadow-md);
-}
-
-#dashTimeline,
-#dashBottomGrid > div,
-#teamSplitSideBySide > div,
-#view-schedule > div:first-child,
-#view-leave > div:first-child,
-#view-ot > div:first-child,
-#view-approvals > div:first-child,
-#view-employees > div:first-child,
-#view-policy > div:first-child,
-#view-monitor > div:first-child,
-#view-reports > div:first-child {
-  border-color: var(--bqc-line);
-  box-shadow: var(--bqc-shadow-sm);
-}
-
-#dashTimeline {
-  border-radius: var(--bqc-radius);
-}
-
-/* The dashboard command-centre remains dark and high contrast. */
-#dashHero {
-  border: 1px solid rgba(255, 255, 255, .10);
-  box-shadow: 0 18px 42px -24px rgba(15, 23, 42, .72);
-}
-
-/* Inputs and filters */
-main input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
-main select,
-main textarea,
-#loginScreen input:not([type="checkbox"]),
-[id$="Modal"] input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
-[id$="Modal"] select,
-[id$="Modal"] textarea {
-  border-color: #d8e0ea;
-  transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
-}
-
-main input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus,
-main select:focus,
-main textarea:focus,
-#loginScreen input:not([type="checkbox"]):focus,
-[id$="Modal"] input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus,
-[id$="Modal"] select:focus,
-[id$="Modal"] textarea:focus {
-  border-color: rgba(228, 87, 46, .68) !important;
-  box-shadow: 0 0 0 3px rgba(228, 87, 46, .12) !important;
-  outline: none;
-}
-
-input[type="checkbox"],
-input[type="radio"] {
-  accent-color: var(--bqc-accent);
-}
-
-/* Button feedback: no new actions or event handlers are introduced. */
-button:not(:disabled) {
-  transition: transform .18s cubic-bezier(.2, .75, .25, 1),
-              box-shadow .18s ease, filter .18s ease,
-              background-color .18s ease, border-color .18s ease;
-}
-
-button:not(:disabled):hover {
-  filter: brightness(1.025);
-}
-
-button:not(:disabled):active {
-  transform: translateY(1px) scale(.985);
-}
-
-button:disabled {
-  filter: saturate(.65);
-}
-
-/* Keep the existing brand palette coherent across action controls. */
-main button.bg-blue-600,
-#loginScreen button[type="submit"] {
-  box-shadow: 0 5px 13px rgba(228, 87, 46, .16);
-}
-
-.month-nav-btn {
-  min-width: 34px;
-  min-height: 32px;
-  border-radius: 10px;
-  border-color: #dce3ec;
-  transition: background-color .18s ease, color .18s ease, border-color .18s ease,
-              transform .18s ease;
-}
-
-.month-nav-btn:hover {
-  background: var(--bqc-accent-soft);
-  border-color: rgba(228, 87, 46, .4);
-  color: var(--bqc-accent-deep);
-}
-
-/* Data tables: cleaner reading rhythm. Preserve matrix and print forms. */
-main table:not(.matrix-table):not(#otWrTable):not(#satFormTable) thead th {
-  border-bottom-color: #dce4ee;
-}
-
-main table:not(.matrix-table):not(#otWrTable):not(#satFormTable) tbody tr {
-  transition: background-color .16s ease;
-}
-
-main table:not(.matrix-table):not(#otWrTable):not(#satFormTable) tbody tr:hover {
-  background-color: #f8fafc;
-}
-
-.matrix-wrapper {
-  border: 1px solid #dfe6ef;
-  border-radius: 16px;
-  box-shadow: var(--bqc-shadow-sm);
-  scrollbar-color: #cbd5e1 #f1f5f9;
-}
-
-.matrix-table .day-cell:hover {
-  outline-color: var(--bqc-accent);
-  box-shadow: inset 0 0 0 1px rgba(228, 87, 46, .10);
-}
-
-.overflow-x-auto {
-  scrollbar-color: #cbd5e1 #f1f5f9;
-  scrollbar-width: thin;
-}
-
-.overflow-x-auto::-webkit-scrollbar {
-  height: 8px;
-}
-
-.overflow-x-auto::-webkit-scrollbar-track {
-  background: #f1f5f9;
-  border-radius: 999px;
-}
-
-.overflow-x-auto::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border: 2px solid #f1f5f9;
-  border-radius: 999px;
-}
-
-/* Modals and login: clearer separation from the workspace. */
-#loginScreen,
-#accountLockedScreen {
-  background:
-    radial-gradient(ellipse at 18% 16%, rgba(228, 87, 46, .20), transparent 28rem),
-    radial-gradient(ellipse at 86% 82%, rgba(59, 130, 246, .15), transparent 30rem),
-    rgba(10, 19, 34, .94) !important;
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-}
-
-#loginScreen > div,
-#accountLockedScreen > div.lock-card-in {
-  border: 1px solid rgba(255, 255, 255, .7);
-  border-radius: 24px;
-  box-shadow: 0 28px 72px rgba(0, 0, 0, .30), 0 4px 16px rgba(15, 23, 42, .10);
-}
-
-[id$="Modal"].fixed.inset-0 {
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
-}
-
-[id$="Modal"].fixed.inset-0 > div {
-  border-color: rgba(226, 232, 240, .95);
-  box-shadow: 0 24px 64px rgba(15, 23, 42, .24);
-}
-
-#toastContainer {
-  filter: drop-shadow(0 8px 16px rgba(15, 23, 42, .10));
-}
-
-/* Keyboard focus: warm brand ring, visible only for keyboard navigation. */
-button:focus-visible,
-a:focus-visible,
-select:focus-visible,
-input:focus-visible,
-textarea:focus-visible,
-[tabindex]:focus-visible {
-  outline: 3px solid rgba(228, 87, 46, .42) !important;
-  outline-offset: 2px;
-}
-
-/* Responsive refinements */
-@media (max-width: 767px) {
-  html { scroll-padding-top: 150px; }
-
-  main.flex-1 {
-    padding: 15px 12px 28px;
-  }
-
-  header.bg-slate-900 > div:first-child {
-    gap: 10px;
-  }
-
-  header nav > div {
-    padding-left: 12px;
-    padding-right: 12px;
-    gap: 6px;
-  }
-
-  header nav .nav-btn {
-    min-height: 37px;
-    padding: 8px 11px;
-    font-size: 12px;
-  }
-
-  #toastContainer {
-    left: 12px;
-    right: 12px;
-    bottom: 12px;
-  }
-}
-
-@media (min-width: 768px) and (max-width: 1100px) {
-  main.flex-1 {
-    padding-left: 18px;
-    padding-right: 18px;
-  }
-}
-
-/* Respect the operating system's reduced-motion preference. */
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto !important; }
-
-  *,
-  *::before,
-  *::after {
-    animation-duration: .01ms !important;
-    animation-iteration-count: 1 !important;
-    scroll-behavior: auto !important;
-    transition-duration: .01ms !important;
-  }
-}
-
-/* Do not let screen-only polish alter paper forms or PDF output. */
-@media print {
-  html { scroll-behavior: auto !important; }
-
-  header.bg-slate-900 {
-    position: static !important;
-    box-shadow: none !important;
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-  }
-
-  main .view-section .bg-white.rounded-2xl.border,
-  main .view-section .bg-white.rounded-2xl.border-2:not(#dashOtFormSection):not(#dashSatFormSection) {
-    box-shadow: none !important;
-  }
-}
-
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -9950,8 +9518,6 @@ function lhShowCharacter(round) {
   el.addEventListener("pointerenter", () => { if (lhCharState) { lhCharState.hover = true; el.classList.add("lh-hover"); } });
   el.addEventListener("pointerleave", () => { if (lhCharState) { lhCharState.hover = false; el.classList.remove("lh-hover"); } });
   el.addEventListener("pointerdown", ev => { ev.preventDefault(); el.classList.add("lh-hover"); lhOnCharHit(); });
-  { const inner = el.querySelector(".lh-char-inner"); const b = document.createElement("span"); b.className = "lh-skate"; b.setAttribute("aria-hidden", "true"); b.innerHTML = LH_SKATE_SVG; inner.appendChild(b);   // [AESORA-FLEE] เอโซร่าขี่สเก็ตบอร์ด
-    const st = document.createElement("span"); st.className = "lh-skate-stars"; st.setAttribute("aria-hidden", "true"); st.textContent = "💫"; inner.appendChild(st); el.classList.add("lh-skate-on"); }
   layer.appendChild(el);
   const vw = window.innerWidth;
   const rnd = (round.seed % 1000) / 1000;
@@ -9960,7 +9526,7 @@ function lhShowCharacter(round) {
     el, roundId: round.id, size, h, dir, speed: Math.max(70, Math.min(170, vw * 0.11)) * (0.85 + rnd * 0.4),
     x: dir === 1 ? -size : vw, y: 0, lane: 0, hover: false, last: performance.now(), hopT: 0, leaving: false,
     hits: 0, mul: 1, stopped: false, hitLockUntil: 0, escapeUntil: 0, finalUntil: 0,   // ระบบคลิก 3 ครั้ง (เริ่มใหม่ทุกรอบ)
-    phase: "ride", gen: 0, phaseTimer: 0, skate: true, holdUntil: 0, fleeDone: false   // [AESORA-FLEE] สเก็ตบอร์ด: phase ride → fall → ground → mount → ride • ตัวจับเวลาเดียวต่อตัวละคร
+    sk: null, riding: false, rest: null, skTotal: 0, skEls: null   // [AESORA-FLEE] ลำดับท่าทางสเก็ตบอร์ดชุดเดียว (sk) ต่อตัวละคร • เริ่มรอบใหม่ = สถานะใหม่ทั้งหมด (ตัวนับ 0, ไม่มีบอร์ด)
   };
   lhPickLane();
   lhCharState.y = lhCharState.lane;
@@ -9980,16 +9546,18 @@ function lhCharLoop(t) {
   s.el.style.display = visible ? "" : "none";
   const r = lhCache.live && lhCache.live.round;
   if (!s.leaving && r && r.id === s.roundId && hrNow() > r.expireAt) s.leaving = true;   // หมดเวลา → วิ่งออกนอกจอ
-  if (s.leaving && s.phase !== "ride" && s.phase !== "done" && !s.fleeDone) { s.fleeDone = true; lhFleeCancel(s); }   // [AESORA-FLEE] หมดเวลารอบกลางลำ (กำลังตก/พัก/กระโดด) → กลับขึ้นบอร์ดแล้ววิ่งออกนอกจอตามระบบเดิม
+  if (s.leaving && s.sk) lhSkFinish(s);   // [AESORA-FLEE] หมดเวลารอบกลางลำ → จบลำดับท่าทางทันทีแล้ววิ่งออกนอกจอตามระบบเดิม
   const slowOnHover = s.hover && performance.now() > s.escapeUntil;   // หลังโดนคลิก ไม่ชะลอช่วงหนี เพื่อให้เห็นความเร็วที่เพิ่มขึ้น
-  const sp = s.speed * (slowOnHover ? 0.3 : 1) * (s.leaving ? 1.8 : 1) * (s.mul || 1) * (s.stopped && !s.leaving ? 0 : 1) * (performance.now() < s.holdUntil && !s.leaving ? 0 : 1);   // บอร์ดไม่เคลื่อนที่ขณะเอโซร่าตก/นอนพัก/กระโดดขึ้น
+  const sp = s.speed * (slowOnHover ? 0.3 : 1) * (s.leaving ? 1.8 : 1) * (s.mul || 1) * (s.stopped && !s.leaving ? 0 : 1) * (s.sk && !s.leaving ? 0 : 1);   // อยู่กับที่ตลอดลำดับตก/นั่ง/กระโดดขึ้น (บอร์ดไม่เคลื่อนที่)
   s.x += s.dir * sp * dt;
   s.hopT += dt;
-  if (!s.leaving && ((s.dir > 0 && s.x > vw - s.size - 6) || (s.dir < 0 && s.x < 6))) { s.dir *= -1; lhPickLane(); }   // ชนขอบจอฝั่งที่กำลังวิ่งไป → กลับตัว
+  if (!s.leaving && !s.sk && ((s.dir > 0 && s.x > vw - s.size - 6) || (s.dir < 0 && s.x < 6))) { s.dir *= -1; lhPickLane(); }   // ชนขอบจอฝั่งที่กำลังวิ่งไป → กลับตัว
   if (s.leaving && (s.x > vw + s.size || s.x < -s.size * 2)) { lhHideCharacter("gone", true); return; }
-  s.y += (s.lane - s.y) * Math.min(1, dt * 2.2);
-  const hop = ((s.stopped || performance.now() < s.holdUntil) && !s.leaving) || s.skate ? 0 : Math.abs(Math.sin(s.hopT * (s.hover ? 9 : 5.5) * (s.mul || 1))) * (s.h || s.size) * (s.hover ? 0.12 : 0.06);
+  if (s.sk) { if (s.hover) { s.hover = false; s.el.classList.remove("lh-hover"); } lhSkStep(s); } else if (s.rest) lhSkApply(s, s.rest);   // [AESORA-FLEE] ท่าทาง+ตำแหน่งบอร์ดซิงก์กันทุกเฟรม
+  if (!s.sk) s.y += (s.lane - s.y) * Math.min(1, dt * 2.2);   // ระหว่างลำดับท่าทางไม่ไถลขึ้นลง
+  const hop = ((s.stopped || s.sk) && !s.leaving) || s.riding ? 0 : Math.abs(Math.sin(s.hopT * (s.hover ? 9 : 5.5) * (s.mul || 1))) * (s.h || s.size) * (s.hover ? 0.12 : 0.06);
   s.el.style.transform = `translate3d(${s.x.toFixed(1)}px, ${(s.y - hop).toFixed(1)}px, 0)`;
+  if (s.skTr) { s.skTr = false; const e_ = s.el; requestAnimationFrame(() => { e_.style.transition = ""; }); }   // [AESORA-FLEE] คืน transition หลังเฟรมที่ย้ายตำแหน่ง
   s.el.querySelector(".lh-char-inner").style.transform = `scaleX(${s.dir})`;
   s.el.classList.toggle("lh-dir-left", s.dir < 0);
   if (s.sayEl && s.sayEl.classList.contains("lh-say-show")) {             // กล่องข้อความไม่ล้นขอบจอ
@@ -10035,52 +9603,119 @@ function lhCatcherName() {
   const pick = [e && e.nickname, u.nickname, e && e.name, u.name, u.id].find(v => typeof v === "string" && v.trim());
   return pick ? pick.trim() : "";
 }
-// ---------- [AESORA-FLEE] พฤติกรรมหลบหนีตามจำนวนครั้งที่จับ (สเก็ตบอร์ด) ----------
-// เอโซร่าขี่สเก็ตบอร์ด • ถูกจับครั้งที่ 1 และ 2: ตกจากบอร์ด → นอนพักบนพื้นชั่วครู่ → กระโดดขึ้นบอร์ดอีกครั้ง → เริ่มขี่หนีทันที (ครั้งที่ 2 ความเร็วสูงกว่าครั้งที่ 1)
-// ครั้งที่ 3: ใช้ระบบเดิมทั้งหมด (หยุดทันที → ข้อความสุดท้าย → บันทึกการจับ/รางวัลตามเดิม) — ไม่แตะเงื่อนไขการจับ คะแนน หรือระบบจบรอบ  • ไม่มีการหายตัว/มุดดิน
-const LH_SK_FALL_MS = 700, LH_SK_GROUND_MS = 900, LH_SK_MOUNT_MS = 620;
+// ---------- [AESORA-FLEE] สถานะ/แอนิเมชันตามจำนวนครั้งที่ถูกจับ ----------
+// ก่อนจับ: เดินสำรวจ 100% • ครั้งที่ 1: ย่อตัว→กระโดด→วางเท้า→ทรงตัวบนสเก็ตบอร์ด แล้ววิ่ง 140% • ครั้งที่ 2: ตกจากบอร์ด→นั่งพื้น 1 วิ→ลุก→ย่อ→กระโดดขึ้น→ทรงตัว แล้ววิ่ง 180%
+// ครั้งที่ 3: ตกจากบอร์ด→ท่าเศร้า แล้ววิ่งตรงเข้าโลโก้ด้วยระบบเดิม (lhExitThroughLogo)
+// การทำงาน: ลำดับท่าทางเป็น "ชุดเดียว" (s.sk) ขับด้วยเวลาในลูปวาดภาพ (ไม่มี setTimeout) → ไม่มี Timer/Animation ซ้อนหรือค้าง และตำแหน่งตัวละคร/บอร์ดคำนวณพร้อมกันทุกเฟรม
+const LH_SK = { A: 0.95, F: 1.1, SIT_MS: 1000 };   // A = ระยะบอร์ดที่วางไว้ข้างหน้า • F = ระยะที่ตกไปนั่ง (หน่วย: เท่าของความกว้างตัวละคร)
 const LH_SKATE_SVG = '<svg viewBox="0 0 100 30" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true">'
   + '<path d="M5 8Q3 5 8 5H92Q97 5 95 8L91 12H9Z" fill="#0ea5e9" stroke="#0369a1" stroke-width="1.5" stroke-linejoin="round"/>'
   + '<rect x="19" y="12" width="14" height="4" rx="1.5" fill="#64748b"/><rect x="67" y="12" width="14" height="4" rx="1.5" fill="#64748b"/>'
   + '<g class="lh-skate-wheel"><circle cx="26" cy="22" r="6.5" fill="#f97316" stroke="#9a3412" stroke-width="1.2"/><path d="M26 17v10M21 22h10" stroke="#9a3412" stroke-width="1.2"/></g>'
   + '<g class="lh-skate-wheel"><circle cx="74" cy="22" r="6.5" fill="#f97316" stroke="#9a3412" stroke-width="1.2"/><path d="M74 17v10M69 22h10" stroke="#9a3412" stroke-width="1.2"/></g></svg>';
-const LH_SK_CLASSES = ["lh-sk-fall", "lh-sk-ground", "lh-sk-mount", "lh-sk-busy"];
-// Timer เดียวต่อตัวละคร: ตั้งใหม่ = ยกเลิกของเดิมก่อน + ตรวจรุ่น (gen) ว่ายังเป็นตัวเดิมและยังไม่ถูกยกเลิก → ไม่มี Timer/Animation ทำงานซ้อนหรือค้าง
-function lhFleeTimer(s, ms, fn) {
-  clearTimeout(s.phaseTimer);
-  const g = ++s.gen;
-  s.phaseTimer = setTimeout(() => { if (lhCharState === s && s.gen === g && !s.stopped) fn(); }, ms);
+const lhSm = u => u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u);
+const lhPose = o => Object.assign({ dx: 0, dy: 0, rot: 0, sy: 1, bx: 0, by: 0, brot: 0, bo: 1, fx: "" }, o);
+function lhSkEls(s) {
+  if (s.skEls) return s.skEls;
+  const inner = s.el.querySelector(".lh-char-inner");
+  const mk = (cls, txt) => { const w = document.createElement("span"); w.className = cls; w.setAttribute("aria-hidden", "true"); w.innerHTML = txt; inner.appendChild(w); return w; };
+  const board = mk("lh-skate", LH_SKATE_SVG);
+  s.skEls = { board, stars: mk("lh-sk-fx lh-sk-stars", "<i>💫</i>"), sad: mk("lh-sk-fx lh-sk-sad", "<i>😢</i>"), poses: [...s.el.querySelectorAll(".lh-pose")] };
+  return s.skEls;
 }
-function lhFleeClear(s) { clearTimeout(s.phaseTimer); s.phaseTimer = 0; s.gen++; }
-function lhFleeCancel(s) {   // ยกเลิกลำดับตก/พัก/กระโดด → กลับมาขี่บอร์ดในท่ามาตรฐาน
-  lhFleeClear(s);
-  s.phase = "ride"; s.holdUntil = 0;
-  if (s.el) s.el.classList.remove(...LH_SK_CLASSES);
+// วาง 1 เฟรม: ตัวละคร (translate/rotate/squash รอบเท้า) + บอร์ด + เอฟเฟกต์ — ใช้ค่าชุดเดียวกัน จึงไม่มีทางเหลื่อมกัน
+function lhSkApply(s, p) {
+  const E = lhSkEls(s);
+  const tf = `translate(${p.dx.toFixed(2)}px, ${p.dy.toFixed(2)}px) rotate(${p.rot.toFixed(2)}deg) scale(1, ${p.sy.toFixed(3)})`;
+  E.poses.forEach(e => { e.style.transform = tf; });
+  E.board.style.opacity = p.bo; E.board.style.transform = `translate(${p.bx.toFixed(2)}px, ${p.by.toFixed(2)}px) rotate(${p.brot.toFixed(2)}deg)`;
+  const fx = `translate(${p.dx.toFixed(2)}px, ${(p.dy - (1 - p.sy) * (s.h || s.size)).toFixed(2)}px)`;
+  E.stars.style.transform = fx; E.sad.style.transform = fx;
+  s.el.classList.toggle("lh-fx-stars", p.fx === "stars"); s.el.classList.toggle("lh-fx-sad", p.fx === "sad");
 }
-function lhSkateFall(s) {    // ถูกจับครั้งที่ 1 / 2
-  if (s.phase !== "ride" || !s.skate) return;     // กันเริ่มซ้อน (กระโดดซ้ำ/แอนิเมชันซ้อนกัน)
-  s.phase = "fall";
-  const now = performance.now(), total = LH_SK_FALL_MS + LH_SK_GROUND_MS + LH_SK_MOUNT_MS;
-  s.holdUntil = now + total;                      // ทั้งเอโซร่าและบอร์ดอยู่กับที่ ไม่เคลื่อนที่จนกว่าจะกระโดดขึ้นเสร็จ
-  s.hitLockUntil = now + total + 100;
-  s.hover = false; s.el.classList.remove("lh-hover");
-  s.el.classList.add("lh-sk-busy", "lh-sk-fall");   // 1) ตกจากสเก็ตบอร์ด
-  lhFleeTimer(s, LH_SK_FALL_MS, () => {
-    s.phase = "ground"; s.el.classList.replace("lh-sk-fall", "lh-sk-ground");   // 2) นอนพักบนพื้นชั่วครู่
-    lhFleeTimer(s, LH_SK_GROUND_MS, () => {
-      s.phase = "mount"; s.el.classList.replace("lh-sk-ground", "lh-sk-mount");   // 3) กระโดดขึ้นบอร์ด (ท่าจบ = ตำแหน่งยืนบนบอร์ดพอดี)
-      lhFleeTimer(s, LH_SK_MOUNT_MS, () => {
-        s.el.classList.remove(...LH_SK_CLASSES);
-        s.phase = "ride"; s.holdUntil = 0;       // 4) ขึ้นบอร์ดเรียบร้อย → เริ่มขี่หนีทันทีด้วยความเร็วของขั้นนั้น
-      });
-    });
-  });
+function lhSkGeom(s) { const W = s.size; return { W, H: s.h || W, L: 0.3348 * W - 3, A: LH_SK.A * W }; }   // L = ความสูงดาดฟ้าบอร์ดเหนือพื้น (px) ตามรูปบอร์ดจริง
+// ท่าขึ้นบอร์ด: ย่อตัว → กระโดด → วางเท้า (ยุบเล็กน้อย บอร์ดยวบ) → ทรงตัว (โยกซ้าย-ขวาแล้วนิ่ง) • x0 → xe = จุดเริ่ม/จุดลงของตัวละคร, bx = ตำแหน่งบอร์ด
+function lhSkMountSteps(g, x0, xe, bx, crouchMs) {
+  const { H, L } = g, sg = xe >= x0 ? 1 : -1;
+  return [
+    { d: crouchMs, f: u => lhPose({ dx: x0, rot: 8 * sg * lhSm(u), sy: 1 - 0.22 * lhSm(u), bx }) },
+    { d: 380, f: u => {
+        const rot = u < 0.5 ? sg * (8 - 14 * lhSm(u / 0.5)) : sg * (-6 * (1 - lhSm((u - 0.5) / 0.5)));
+        const sy = u < 0.3 ? 0.78 + 0.32 * lhSm(u / 0.3) : 1.1 - 0.1 * lhSm((u - 0.3) / 0.7);
+        return lhPose({ dx: x0 + (xe - x0) * u, dy: -L * lhSm(u) - 0.55 * H * 4 * u * (1 - u), rot, sy, bx }); } },
+    { d: 160, f: u => lhPose({ dx: xe, dy: -L, sy: 1 - 0.12 * Math.sin(Math.PI * u), bx, by: 2.5 * Math.sin(Math.PI * u) }) },
+    { d: 440, f: u => lhPose({ dx: xe, dy: -L, rot: 6 * Math.sin(2 * Math.PI * 2.2 * u) * (1 - u), bx, brot: 2.5 * Math.sin(2 * Math.PI * 2.2 * u + 0.6) * (1 - u) }) }
+  ];
 }
-function lhFleeStop(s) {   // ครั้งที่ 3: หยุดพฤติกรรมสเก็ตบอร์ดทั้งหมด แล้วปล่อยให้ระบบเดิมทำงานต่อ
-  s.phase = "done"; s.fleeDone = true; s.skate = false;
-  lhFleeCancel(s); s.phase = "done";
-  s.el.classList.remove("lh-skate-on");            // เอโซร่าลงยืนบนพื้นตามท่าเดิม แล้วเข้าสู่ลำดับหยุด/จบภารกิจเดิม
+// ท่าตกจากบอร์ด: เซถอยหลัง (บอร์ดปลายเชิด) → ถูกเหวี่ยงไปข้างหน้าเป็นวงโค้ง ตีลังกาครึ่ง → ก้นถึงพื้นเด้งเล็กน้อยแล้วนั่ง • บอร์ดอยู่กับที่ที่เดิม
+function lhSkFallSteps(g, F) {
+  const { H, L } = g, sg = F >= 0 ? 1 : -1;
+  return [
+    { d: 150, f: u => lhPose({ dy: -L, rot: -18 * sg * lhSm(u), brot: -10 * sg * lhSm(u) }) },
+    { d: 550, f: u => {
+        const rot = sg * (u < 0.55 ? -18 + 88 * lhSm(u / 0.55) : 70 - 62 * lhSm((u - 0.55) / 0.45));
+        const bounce = -0.06 * H * Math.sin(Math.PI * Math.min(1, Math.max(0, (u - 0.85) / 0.15)));
+        return lhPose({ dx: F * (1 - (1 - u) * (1 - u)), dy: -L * (1 - lhSm(u)) - 0.35 * H * 4 * u * (1 - u) + bounce, rot,
+          sy: 1 - 0.28 * lhSm((u - 0.8) / 0.2), brot: -10 * sg * (1 - lhSm(u / 0.4)) }); } }
+  ];
 }
+function lhSkShift(s, dxPx) { s.x += s.dir * dxPx; }   // ปิด transition ของปุ่ม (transform .12s ของแอป) เฉพาะเฟรมที่ย้าย เพื่อให้ตำแหน่งต่อเนื่องไม่ลื่นไถล   // ย้ายกล่องตัวละครไปที่ตัวละครยืนอยู่จริง พร้อมรีเซ็ตออฟเซ็ตท่าทางในเฟรมเดียวกัน (ภาพต่อเนื่อง ไม่กระตุก)
+function lhSkStart(s, kind) {
+  if (s.sk || !kind) return;                       // ล็อก: มีลำดับท่าทางกำลังเล่นอยู่ → ไม่เริ่มซ้ำ
+  try { const m = new DOMMatrix(getComputedStyle(s.el).transform); if (isFinite(m.m41) && isFinite(m.m42)) { s.x = m.m41; s.y = m.m42; } } catch (_) { }   // หยุดนิ่งที่ตำแหน่งที่เห็นอยู่จริง (ไม่ให้ transition ของปุ่มทำให้ไถลต่อ)
+  s.el.style.transition = "none"; s.skTr = false;      // ตลอดลำดับท่าทางตำแหน่งต้องตรงทุกเฟรม — คืนค่าเมื่อจบ
+  const g = lhSkGeom(s), vw = window.innerWidth, { A, W } = g;
+  const room = d => { const x = s.x + s.dir * d; return x > 6 && x < vw - W - 6; };
+  let F = LH_SK.F * W;
+  if (!room(F)) F = -F;                            // ด้านหน้าไม่พอ → ตกไปทางด้านหลังแทน
+  let steps, done;
+  if (kind === "mount") {
+    if (!room(A)) s.dir *= -1;                     // ไม่มีที่วางบอร์ดข้างหน้า → หันกลับก่อน
+    const bx = A;
+    steps = [{ d: 220, f: u => lhPose({ bx, by: -1.3 * g.H * (1 - u * u) }) }, ...lhSkMountSteps(g, 0, A, bx, 300)];   // เตะบอร์ดลงพื้นข้างหน้า แล้วขึ้นบอร์ด
+    done = () => { lhSkShift(s, A); s.riding = true; s.rest = lhPose({ dy: -g.L }); };
+  } else if (kind === "refall") {
+    steps = [...lhSkFallSteps(g, F),
+      { d: LH_SK.SIT_MS, f: u => lhPose({ dx: F, sy: 0.72, rot: Math.sign(F) * (8 + 2.5 * Math.sin(2 * Math.PI * 1.2 * u)), fx: "stars" }) },   // นั่งที่พื้น 1 วินาที
+      { d: 250, f: u => lhPose({ dx: F, sy: 0.72 + 0.28 * lhSm(u), rot: Math.sign(F) * 8 * (1 - lhSm(u)) }) },                                          // ลุกขึ้น
+      ...lhSkMountSteps(g, F, 0, 0, 250)];
+    done = () => { s.riding = true; s.rest = lhPose({ dy: -g.L }); };
+  } else {   // final: ครั้งที่ 3
+    steps = [...lhSkFallSteps(g, F),
+      { d: 400, f: u => lhPose({ dx: F, sy: 0.72 + 0.23 * lhSm(u), rot: Math.sign(F) * (8 - 3 * lhSm(u)), fx: "sad" }) },
+      { d: 1000, f: u => lhPose({ dx: F, sy: 0.95, rot: Math.sign(F) * (5 + 1.5 * Math.sin(2 * Math.PI * 1.5 * u)), fx: "sad" }) }];   // สีหน้า/ท่าทางเศร้า
+    done = () => {
+      lhSkShift(s, F); s.riding = false; s.rest = null;
+      const E = lhSkEls(s); E.board.remove(); E.stars.style.transform = ""; E.sad.style.transform = "";
+      lhSkResetPose(s); s.skEls = null; s.el.classList.add("lh-sad-on");   // เหลือแต่ไอคอนเศร้าให้ติดตัวไปตอนวิ่งเข้าโลโก้
+    };
+  }
+  s.sk = { t0: performance.now(), steps, total: steps.reduce((a, x) => a + x.d, 0), done };
+  s.skTotal = s.sk.total;
+  s.hitLockUntil = s.sk.t0 + s.sk.total + 100;
+  s.el.classList.add("lh-sk-on", "lh-sk-busy");
+  lhSkStep(s);
+}
+function lhSkResetPose(s) {
+  if (s.skEls) s.skEls.poses.forEach(e => { e.style.transform = ""; });
+  s.el.classList.remove("lh-sk-on", "lh-fx-stars", "lh-fx-sad");
+}
+function lhSkStep(s) {
+  const k = s.sk; if (!k) return;
+  let t = performance.now() - k.t0;
+  if (t >= k.total) { lhSkFinish(s); return; }
+  let i = 0; while (t >= k.steps[i].d) { t -= k.steps[i].d; i++; }
+  k.cur = i;
+  lhSkApply(s, k.steps[i].f(t / k.steps[i].d));
+}
+function lhSkFinish(s) {   // จบลำดับ (ปกติ/ถูกบังคับจบเมื่อหมดเวลารอบ) → ใช้ท่าจบของลำดับ แล้วปล่อยให้เคลื่อนที่ต่อทันที
+  const k = s.sk; if (!k) return;
+  s.sk = null; s.skTr = true;   // คืน transition เดิมของปุ่มหลังเฟรมนี้
+  k.done();
+  if (s.rest) lhSkApply(s, s.rest);
+  s.el.classList.remove("lh-sk-busy");
+}
+function lhFleeClear(s) { s.sk = null; }   // รอบจบ/ถูกยกเลิก: ทิ้งลำดับท่าทาง (ไม่มี Timer ค้าง)
 function lhOnCharHit() {
   const s = lhCharState;
   if (!s) return;
@@ -10088,22 +9723,22 @@ function lhOnCharHit() {
   const r = lhCache.live && lhCache.live.round;
   if (!r || r.id !== s.roundId || r.caughtBy || s.leaving || lhCatching) return;
   const now = performance.now();
-  if (s.phase !== "ride" || s.hits >= 3 || now < s.hitLockUntil) return;   // [AESORA-FLEE] ขณะตก/พัก/กระโดดขึ้นบอร์ด ไม่นับซ้ำ                     // ครบ 3 ครั้งแล้ว / กำลังเล่นแอนิเมชัน → ไม่นับซ้ำ
+  if (s.sk || s.hits >= 3 || now < s.hitLockUntil) return;   // [AESORA-FLEE] ล็อกสถานะขณะตก/นั่ง/กระโดดขึ้น ไม่นับซ้ำ                     // ครบ 3 ครั้งแล้ว / กำลังเล่นแอนิเมชัน → ไม่นับซ้ำ
   s.hits += 1;
   s.hitLockUntil = now + 380;
   s.escapeUntil = now + 900;
   s.hover = false; s.el.classList.remove("lh-hover");
-  s.mul = [1, 1.95, 2.15, 2.15][s.hits];   // จับครั้งที่ 1 = ×1.95 (+95%) • ครั้งที่ 2 = ×2.15 (+115%) ของความเร็วฐานเดิม (ไม่ทบกัน)
+  s.mul = [1, 1.4, 1.8, 1.8][s.hits];   // ก่อนจับ 100% • จับครั้งที่ 1 = 140% • ครั้งที่ 2 = 180% ของความเร็วฐานเดิม (ไม่ทบกัน)
   s.el.style.setProperty("--lh-step", `${(0.3 / s.mul).toFixed(3)}s`);
   s.el.dataset.hits = String(s.hits);
   s.el.classList.remove("lh-hit"); void s.el.offsetWidth; s.el.classList.add("lh-hit");
-  if (s.hits < 3) lhSkateFall(s); else lhFleeStop(s);   // [AESORA-FLEE] ครั้งที่ 1/2 = ตกบอร์ด→พัก→กระโดดขึ้น→ขี่หนี (ครั้งที่ 2 เร็วกว่า) • ครั้งที่ 3 = ระบบเดิม
+  lhSkStart(s, ["", "mount", "refall", "final"][s.hits]);   // [AESORA-FLEE] 1 = กระโดดขึ้นบอร์ด • 2 = ตก→นั่ง 1 วิ→กระโดดขึ้น • 3 = ตก→เศร้า→(วิ่งเข้าโลโก้ตามระบบเดิม)
   if (s.hits < 3) { lhSay(s, LH_HIT_LINES[s.hits - 1], false); return; }
   // ครั้งที่ 3: หยุดวิ่งทันที → ท่ายืนนิ่ง → ข้อความสุดท้าย → บันทึกการจับตามระบบเดิม
   s.stopped = true;
   s.el.classList.add("lh-stopped");
   lhSay(s, "แล้วมาเจอกันใหม่นะ", true, lhCatcherName());
-  s.finalUntil = now + 900;
+  s.finalUntil = now + Math.max(900, s.skTotal + 80);   // รอให้ท่าตก/เศร้าจบก่อน แล้วจึงวิ่งเข้าโลโก้
   lhTryCatch();
 }
 
