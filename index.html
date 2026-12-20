@@ -1662,7 +1662,7 @@
           <button onclick="printDashboardPdf()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl shadow-sm">
             🖨️ พิมพ์ / บันทึก PDF ภาพรวม
           </button>
-          <button type="button" id="brOpenBtn" class="br-open-btn" onclick="brOpenModal()" aria-haspopup="dialog" aria-controls="behaviorRecordWin">
+          <button type="button" id="brOpenBtn" class="br-open-btn" onclick="brOpenModal()" title="เปิดแบบฟอร์มบันทึกพฤติกรรม (Google Forms) ในหน้าต่างแยกด้านขวา">
             <span class="br-open-ico" aria-hidden="true">📝</span><span>บันทึกพฤติกรรม</span>
           </button>
         </div>
@@ -13474,47 +13474,6 @@ setInterval(() => {
 setInterval(camPoll, CAM_NOTIFY.pollMs);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) camPoll(); });
 
-// ==================== [BEHAVIOR-RECORD] ลิงก์ของหน้าต่าง "บันทึกข้อมูลพฤติกรรม" — Admin กำหนดได้คนเดียว ====================
-// เก็บในเอกสารแยก wfm_shared/behavior_form { url, updatedById, updatedByName, updatedAt } → ทุกเครื่องเห็นลิงก์เดียวกันแบบเรียลไทม์
-// ไม่แตะเอกสารหลัก (wfm_shared/main) หรือระบบอื่น • หน้าต่าง (สคริปต์แยกท้ายไฟล์) คุยกับส่วนนี้ผ่าน window.brCfgBridge + event "br-config"
-function brRef() { return doc(db, "artifacts", appId, "public", "data", "wfm_shared", "behavior_form"); }
-let brUnsub = null, brLastUid = null, brCloud = { url: "", by: "", at: 0, loaded: false };
-function brEmit() { try { window.dispatchEvent(new CustomEvent("br-config", { detail: Object.assign({}, brCloud) })); } catch (e) {} }
-function brSubscribe() {
-  if (!db || brUnsub) return;
-  try {
-    const un = onSnapshot(brRef(), snap => {
-      const d = snap.exists() ? (snap.data() || {}) : {};
-      brCloud = { url: typeof d.url === "string" ? d.url : "", by: typeof d.updatedByName === "string" ? d.updatedByName : "",
-        at: d.updatedAt && typeof d.updatedAt.toMillis === "function" ? d.updatedAt.toMillis() : 0, loaded: true };
-      brEmit();
-    }, err => {
-      console.warn("[BEHAVIOR-RECORD] อ่านลิงก์จากคลาวด์ไม่ได้ ใช้ลิงก์เริ่มต้นแทน:", err && err.message);
-      brUnsub = null; brCloud = Object.assign({}, brCloud, { loaded: true }); brEmit();
-    });
-    brUnsub = () => { try { un(); } catch (e) {} };
-  } catch (e) { console.warn("[BEHAVIOR-RECORD] เชื่อมต่อคลาวด์ไม่ได้:", e && e.message); }
-}
-window.brCfgBridge = {
-  isAdmin: () => !!state.currentUser && isAdmin(),
-  get: () => Object.assign({}, brCloud),
-  async save(url) {
-    if (!state.currentUser || !isAdmin()) throw new Error("เฉพาะ Admin เท่านั้นที่แก้ไขลิงก์ได้");
-    if (!db) throw new Error("ยังไม่ได้เชื่อมต่อฐานข้อมูลคลาวด์");
-    const u = state.currentUser;
-    await setDoc(brRef(), { url: String(url || ""), updatedById: String(u.id || ""), updatedByName: String(u.nickname || u.name || u.id || ""), updatedAt: serverTimestamp() }, { merge: true });
-  },
-  toast(msg, type) { try { showToast(msg, type); } catch (e) {} }
-};
-setInterval(() => {   // เริ่มฟังเมื่อมีผู้ใช้ล็อกอิน / หยุดเมื่อออกจากระบบ (แบบเดียวกับระบบแจ้งเตือนกล้อง)
-  const uid = state.currentUser ? String(state.currentUser.id) : null;
-  if (uid !== brLastUid) {
-    brLastUid = uid;
-    if (uid) brSubscribe(); else if (brUnsub) { brUnsub(); brUnsub = null; }
-    try { window.dispatchEvent(new CustomEvent("br-auth")); } catch (e) {}
-  } else if (uid && !brUnsub && db) brSubscribe();
-}, 1500);
-
 // Start App
 window.addEventListener("DOMContentLoaded", () => {
   loadRememberedCredentials();
@@ -13716,7 +13675,7 @@ window.addEventListener("DOMContentLoaded", () => {
   try { if (document.body) start(); else document.addEventListener("DOMContentLoaded", start); } catch (e) {}
 })();
 </script>
-<!-- ===== [BEHAVIOR-RECORD] โมดูลแยก: บันทึกพฤติกรรม (Google Forms ต้นฉบับในหน้าต่างลอย) — ไม่แตะระบบเดิม ===== -->
+<!-- ===== [BEHAVIOR-RECORD] โมดูลแยก: ปุ่ม "บันทึกพฤติกรรม" → เปิด Google Forms จริงในหน้าต่าง Browser Popup ด้านขวา (หน้าต่างเดียว) ===== -->
 <style id="behavior-record-css">
   .br-open-btn { position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 6px; padding: 8px 15px; border: 0; border-radius: 12px; cursor: pointer;
     font-size: 12px; font-weight: 800; color: #fff; letter-spacing: .01em; background: linear-gradient(135deg, #f59e0b 0%, #ea580c 55%, #c2410c 100%);
@@ -13730,376 +13689,89 @@ window.addEventListener("DOMContentLoaded", () => {
   .br-open-ico { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 8px; background: rgba(255,255,255,.22); font-size: 13px; line-height: 1; }
   .br-open-btn:hover .br-open-ico { animation: brWiggle .5s ease; }
   @keyframes brWiggle { 0%,100% { transform: rotate(0); } 30% { transform: rotate(-12deg); } 65% { transform: rotate(9deg); } }
-
-  /* หน้าต่างลอยแบบ Non-blocking: ไม่มี Overlay / ไม่เบลอ / ไม่มืด / ไม่ล็อกการเลื่อน — นอกกรอบหน้าต่างคลิกทะลุไปยังเว็บไซต์ได้ตามปกติ • ชั้น 63: เหนือหัวเว็บ (60–62) ใต้เอโซร่า (64) และลดลงใต้หน้าต่างระบบเมื่อมีหน้าต่างระบบเปิด */
-  .br-win { position: fixed; z-index: 63; display: none; flex-direction: column; min-width: 300px; min-height: 220px; background: #fff; border-radius: 14px; overflow: hidden;
-    border: 1px solid #334155; box-shadow: 0 24px 56px -16px rgba(2,6,23,.55), 0 4px 12px -4px rgba(2,6,23,.25); }
-  .br-win.br-show { display: flex; animation: brPop .22s cubic-bezier(.2,.9,.3,1.15); }
-  .br-win.br-under { z-index: 45; }
-  .br-win.br-max { border-radius: 12px; }
-  .br-win.br-min { min-height: 0; height: auto !important; }
-  .br-win.br-min .br-body, .br-win.br-min .br-bar, .br-win.br-min .br-rz { display: none; }
-  .br-head { display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 14px; color: #fff; cursor: move; user-select: none; touch-action: none;
-    background: linear-gradient(120deg, #0f172a 0%, #1e293b 60%, #7c2d12 140%); border-bottom: 3px solid #f59e0b; }
-  .br-head-ico { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; font-size: 17px; background: linear-gradient(135deg, #f59e0b, #ea580c); box-shadow: 0 6px 14px -6px rgba(234,88,12,.8); }
-  .br-head-txt { flex: 1; min-width: 0; }
-  .br-title { margin: 0; font-size: 15px; font-weight: 800; line-height: 1.25; }
-  .br-sub { margin: 1px 0 0; font-size: 11px; color: #cbd5e1; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .br-hbtn { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid rgba(255,255,255,.18); border-radius: 10px; background: rgba(255,255,255,.08);
-    color: #fff; font-size: 15px; line-height: 1; cursor: pointer; transition: background .15s ease, transform .15s ease; }
-  .br-hbtn:hover { background: rgba(255,255,255,.2); }
-  .br-x:hover { background: rgba(244,63,94,.9); transform: rotate(90deg); }
-  .br-hbtn:focus-visible, .br-btn:focus-visible { outline: 3px solid #fdba74; outline-offset: 2px; }
-  .br-bar { display: flex; align-items: center; gap: 6px; padding: 6px 8px; background: #f1f5f9; border-bottom: 1px solid #e2e8f0; }
-  .br-bbtn { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 8px; background: transparent; color: #475569; font-size: 15px; font-weight: 700; line-height: 1; cursor: pointer; transition: background .15s ease, color .15s ease; }
-  .br-bbtn:hover { background: #e2e8f0; color: #0f172a; }
-  .br-bbtn.br-arm { background: #ffedd5; color: #c2410c; }
-  .br-bbtn:focus-visible { outline: 3px solid #fdba74; outline-offset: 1px; }
-  .br-url { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; height: 28px; margin: 0; padding: 0 6px 0 10px; border-radius: 999px; background: #fff; border: 1px solid #e2e8f0;
-    font-size: 12px; color: #64748b; white-space: nowrap; overflow: hidden; transition: border-color .15s ease, box-shadow .15s ease; }
-  .br-lock { font-size: 10px; flex: none; }
-  .br-url-input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: 0; background: transparent; color: #0f172a; font: inherit; font-size: 12px; text-overflow: ellipsis; cursor: default; }
-  .br-url-input[readonly] { color: #334155; }
-  .br-url.br-editable .br-url-input { cursor: text; }
-  .br-url.br-editable:hover { border-color: #94a3b8; }
-  .br-url.br-editing { border-color: #f59e0b; box-shadow: 0 0 0 3px rgba(245,158,11,.25); }
-  .br-url.br-bad { border-color: #e11d48; box-shadow: 0 0 0 3px rgba(225,29,72,.18); }
-  .br-admin-tag { flex: none; padding: 1px 7px; border-radius: 999px; background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; font-size: 10.5px; font-weight: 800; }
-  .br-admin-tag[hidden], .br-url-act[hidden] { display: none; }
-  .br-url-act { flex: none; height: 28px; padding: 0 10px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
-  .br-url-save { border: 0; background: #ea580c; color: #fff; } .br-url-save:hover { background: #c2410c; } .br-url-save:disabled { opacity: .6; cursor: wait; }
-  .br-url-cancel { border: 1px solid #cbd5e1; background: #fff; color: #334155; } .br-url-cancel:hover { background: #f1f5f9; }
-  .br-bbtn.br-pending { background: #fef3c7; color: #b45309; animation: brPulse 1.2s ease-in-out infinite; }
-  @keyframes brPulse { 50% { box-shadow: 0 0 0 4px rgba(245,158,11,.25); } }
-  .br-info { position: absolute; left: 10px; right: 10px; top: 10px; z-index: 2; padding: 12px 14px; border-radius: 12px; background: #fffbeb; border: 1px solid #fcd34d; color: #78350f; font-size: 12.5px; line-height: 1.55; box-shadow: 0 10px 24px -12px rgba(120,53,15,.45); }
-  .br-info[hidden] { display: none; }
-  .br-info-x { display: inline-block; margin-top: 8px; padding: 5px 12px; border: 0; border-radius: 8px; background: #b45309; color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; }
-  .br-fallback { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 10px; background: linear-gradient(90deg, #fff7ed, #fffbeb); border-bottom: 1px solid #fed7aa; }
-  .br-fb-ico { flex: none; font-size: 16px; }
-  .br-fb-txt { flex: 1 1 220px; min-width: 0; margin: 0; font-size: 11.5px; line-height: 1.45; color: #7c2d12; }
-  .br-fb-btn { flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 7px 12px; border: 0; border-radius: 10px; cursor: pointer; font-size: 12.5px; font-weight: 800; color: #fff;
-    background: linear-gradient(135deg, #f59e0b, #ea580c); box-shadow: 0 6px 14px -8px rgba(234,88,12,.8); transition: transform .12s ease, filter .15s ease; }
-  .br-fb-btn:hover { filter: brightness(1.07); transform: translateY(-1px); } .br-fb-btn:active { transform: scale(.96); }
-  .br-fb-btn:focus-visible { outline: 3px solid #fdba74; outline-offset: 2px; }
-  .br-fb-status { flex: 1 1 100%; margin: 0; padding: 6px 8px; border-radius: 8px; font-size: 11.5px; line-height: 1.4; background: #fff; border: 1px solid #fde68a; color: #92400e; }
-  .br-fb-status[hidden] { display: none; }
-  .br-fb-status.br-fb-err { border-color: #fecdd3; background: #fff1f2; color: #9f1239; }
-  .br-win.br-min .br-fallback { display: none; }
-  .br-body { position: relative; flex: 1; min-height: 0; background: #f1f5f9; }
-  .br-frame { display: block; width: 100%; height: 100%; border: 0; background: #fff; }
-  .br-win.br-drag .br-frame { pointer-events: none; }   /* ระหว่างลาก/ปรับขนาด ไม่ให้ iframe แย่งเมาส์ */
-  .br-win.br-drag { user-select: none; }
-  .br-loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 16px; text-align: center; color: #475569; font-size: 13px; font-weight: 600; background: #f8fafc; transition: opacity .25s ease; }
-  .br-loading.br-done { opacity: 0; pointer-events: none; }
-  .br-spin { width: 34px; height: 34px; border-radius: 50%; border: 4px solid #fed7aa; border-top-color: #ea580c; animation: brSpin .8s linear infinite; }
-  .br-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 12px; background: #fff; border-top: 1px solid #e2e8f0; }
-  .br-note { flex: 1; min-width: 180px; margin: 0; font-size: 11px; color: #64748b; line-height: 1.4; }
-  .br-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 11px; font-size: 12.5px; font-weight: 700; cursor: pointer; transition: background .15s ease, transform .12s ease; }
-  .br-btn:active { transform: scale(.96); }
-  .br-btn-ghost { border: 1px solid #cbd5e1; background: #fff; color: #334155; }
-  .br-btn-ghost:hover { background: #f1f5f9; }
-  .br-btn-ghost.br-arm { border-color: #f59e0b; background: #fff7ed; color: #9a3412; }
-  .br-btn-close { border: 0; background: #0f172a; color: #fff; }
-  .br-btn-close:hover { background: #1e293b; }
-  /* จุดจับปรับขนาด 8 ทิศ */
-  .br-rz { position: absolute; z-index: 3; touch-action: none; }
-  .br-rz-n, .br-rz-s { left: 12px; right: 12px; height: 8px; cursor: ns-resize; } .br-rz-n { top: -3px; } .br-rz-s { bottom: -3px; }
-  .br-rz-e, .br-rz-w { top: 12px; bottom: 12px; width: 8px; cursor: ew-resize; } .br-rz-e { right: -3px; } .br-rz-w { left: -3px; }
-  .br-rz-ne, .br-rz-nw, .br-rz-se, .br-rz-sw { width: 18px; height: 18px; } .br-rz-ne { top: -3px; right: -3px; cursor: nesw-resize; } .br-rz-sw { bottom: -3px; left: -3px; cursor: nesw-resize; }
-  .br-rz-nw { top: -3px; left: -3px; cursor: nwse-resize; } .br-rz-se { bottom: -3px; right: -3px; cursor: nwse-resize; }
-  .br-rz-se::after { content: ""; position: absolute; right: 6px; bottom: 6px; width: 9px; height: 9px; border-right: 2px solid #94a3b8; border-bottom: 2px solid #94a3b8; border-radius: 0 0 3px 0; }
-  .br-win.br-max .br-rz { display: none; }
-  @keyframes brPop { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
-  @keyframes brSpin { to { transform: rotate(360deg); } }
-  @media (max-width: 640px) { .br-sub { display: none; } .br-rz-n, .br-rz-s { height: 14px; } .br-rz-e, .br-rz-w { width: 14px; } .br-rz-se, .br-rz-sw, .br-rz-ne, .br-rz-nw { width: 26px; height: 26px; } }
-  @media (prefers-reduced-motion: reduce) { .br-open-btn, .br-open-btn::after, .br-win.br-show, .br-hbtn { animation: none !important; transition: none !important; } }
-  @media print { .br-win, .br-open-btn { display: none !important; } }
+  .br-open-btn.br-live::before { content: ""; position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 0 2px rgba(255,255,255,.85); }
+  /* ข้อความแจ้งสั้น ๆ ใต้ปุ่ม (เช่น ป๊อปอัปถูกบล็อก) — ไม่ใช่ Overlay ไม่บังการใช้งาน */
+  .br-tip { position: fixed; z-index: 66; max-width: min(340px, calc(100vw - 16px)); padding: 10px 12px; border-radius: 12px; font-size: 12.5px; line-height: 1.45; pointer-events: auto;
+    background: #fff; color: #7c2d12; border: 1px solid #fdba74; box-shadow: 0 14px 30px -12px rgba(124,45,18,.45); animation: brTipIn .18s ease; }
+  .br-tip.br-tip-err { color: #9f1239; border-color: #fda4af; }
+  .br-tip button { display: block; margin: 6px 0 0 auto; padding: 3px 10px; border: 0; border-radius: 8px; background: #f1f5f9; color: #334155; font-size: 12px; font-weight: 700; cursor: pointer; }
+  @keyframes brTipIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .br-open-btn, .br-open-btn::after, .br-tip { animation: none !important; transition: none !important; } }
+  @media print { .br-open-btn, .br-tip { display: none !important; } }
 </style>
-<div id="behaviorRecordWin" class="br-win no-print" role="dialog" aria-modal="false" aria-labelledby="brTitle" aria-describedby="brSub">
-  <div class="br-head" id="brHead" title="ลากเพื่อย้ายหน้าต่าง • ดับเบิลคลิกเพื่อขยาย/คืนขนาด">
-    <div class="br-head-ico" aria-hidden="true">📝</div>
-    <div class="br-head-txt">
-      <h2 id="brTitle" class="br-title">บันทึกข้อมูลพฤติกรรม</h2>
-      <p id="brSub" class="br-sub">แบบฟอร์ม War Room • Google Forms ต้นฉบับ</p>
-    </div>
-    <button type="button" class="br-hbtn" id="brMinBtn" onclick="brToggleMin()" aria-label="ย่อหน้าต่าง" title="ย่อ/ขยายหน้าต่าง">▁</button>
-    <button type="button" class="br-hbtn" id="brMaxBtn" onclick="brToggleMax()" aria-label="ขยายเต็มจอ" title="ขยายเต็มจอ/คืนขนาด">▢</button>
-    <button type="button" class="br-hbtn br-x" onclick="brCloseModal()" aria-label="ปิดหน้าต่างบันทึกข้อมูลพฤติกรรม" title="ปิด">✕</button>
-  </div>
-  <div class="br-bar">
-    <button type="button" id="brReloadBtn" class="br-bbtn" onclick="brReload()" aria-label="โหลดแบบฟอร์มใหม่" title="โหลดแบบฟอร์มใหม่ (กด 2 ครั้งเพื่อยืนยัน)">↻</button>
-    <form class="br-url" id="brUrlForm" onsubmit="return brUrlSubmit(event)" autocomplete="off">
-      <span class="br-lock" aria-hidden="true">🔒</span>
-      <input id="brUrlInput" class="br-url-input" type="text" inputmode="url" spellcheck="false" readonly aria-label="ลิงก์ที่แสดงในหน้าต่าง" title="เฉพาะ Admin เท่านั้นที่แก้ไขลิงก์ได้">
-      <span id="brAdminTag" class="br-admin-tag" hidden title="คุณเป็น Admin: คลิกที่ลิงก์เพื่อแก้ไข แล้วกด Enter หรือ “บันทึก”">✎ Admin</span>
-    </form>
-    <button type="button" id="brUrlSave" class="br-url-act br-url-save" onclick="brUrlSubmit()" hidden>บันทึก</button>
-    <button type="button" id="brUrlCancel" class="br-url-act br-url-cancel" onclick="brUrlCancel()" hidden aria-label="ยกเลิกการแก้ไข">ยกเลิก</button>
-    <button type="button" class="br-bbtn" id="brInfoBtn" onclick="brToggleInfo()" aria-expanded="false" aria-controls="brInfo" aria-label="ข้อมูลการใช้งาน" title="แบบฟอร์มไม่แสดงคำถาม?">ⓘ</button>
-  </div>
-  <div class="br-fallback" id="brFallback">
-    <span class="br-fb-ico" aria-hidden="true">📎</span>
-    <p class="br-fb-txt"><b>เห็นปุ่ม “กรอกข้อมูลฟอร์ม” หรือหน้าว่างในกรอบด้านล่าง?</b> แบบฟอร์มนี้มีช่องแนบรูป/ไฟล์หลักฐาน Google จึงให้ลงชื่อเข้าใช้และอัปโหลดไฟล์ได้เฉพาะในหน้าต่างของ Google เอง — กดปุ่มนี้เพื่อกรอกในหน้าต่างแยก (หน้า BQC อยู่ที่เดิม)</p>
-    <button type="button" id="brPopupBtn" class="br-fb-btn" onclick="brOpenPopup()">↗ เปิดแบบฟอร์มสำหรับบันทึกข้อมูล</button>
-    <p id="brFbStatus" class="br-fb-status" aria-live="polite" hidden></p>
-  </div>
-  <div class="br-body">
-    <div id="brInfo" class="br-info" hidden>
-      <b>ทำไมบางครั้งกรอกในกรอบไม่ได้</b><br>
-      แบบฟอร์มที่มีช่องอัปโหลดไฟล์ Google บังคับให้ลงชื่อเข้าใช้บัญชี Google และไม่อนุญาตให้ลงชื่อเข้าใช้หรือแนบไฟล์ในกรอบที่ฝังในเว็บอื่น (รวมถึงเมื่อเบราว์เซอร์บล็อกคุกกี้ของบุคคลที่สาม)
-      เว็บ BQC ตรวจสถานะการลงชื่อเข้าใช้ Google ของคุณไม่ได้ตามหลักความปลอดภัยของเบราว์เซอร์<br>
-      <b>วิธีบันทึก:</b> กด “เปิดแบบฟอร์มสำหรับบันทึกข้อมูล” → ถ้ายังไม่ได้ลงชื่อเข้าใช้ Google จะพาไปลงชื่อเข้าใช้ในหน้าต่างนั้น (ใช้บัญชีที่เจ้าของแบบฟอร์มอนุญาต) → กรอก แนบไฟล์ แล้วกด “ส่ง” → ปิดหน้าต่างเพื่อกลับมาใช้ BQC
-      • หากเบราว์เซอร์บล็อกป๊อปอัป ให้กดอนุญาตป๊อปอัปสำหรับเว็บนี้
-      <button type="button" class="br-info-x" onclick="brToggleInfo()">รับทราบ</button>
-    </div>
-    <div id="brLoading" class="br-loading" aria-live="polite"><div class="br-spin"></div><span id="brLoadingTxt">กำลังโหลดแบบฟอร์ม…</span></div>
-    <!-- sandbox: ไม่มี allow-top-navigation / allow-popups → แบบฟอร์มพาหน้าเว็บไปที่อื่นหรือเปิดแท็บ/หน้าต่างใหม่ไม่ได้ — เนื้อหาฟอร์มไม่ถูกแก้ไข -->
-    <iframe id="brFrame" class="br-frame" title="แบบฟอร์มบันทึกพฤติกรรม (Google Forms)" referrerpolicy="strict-origin-when-cross-origin"
-      allow="storage-access; clipboard-write"
-      sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-downloads allow-storage-access-by-user-activation"></iframe>
-  </div>
-  <span class="br-rz br-rz-n" data-rz="n"></span><span class="br-rz br-rz-s" data-rz="s"></span><span class="br-rz br-rz-e" data-rz="e"></span><span class="br-rz br-rz-w" data-rz="w"></span>
-  <span class="br-rz br-rz-ne" data-rz="ne"></span><span class="br-rz br-rz-nw" data-rz="nw"></span><span class="br-rz br-rz-se" data-rz="se" title="ลากเพื่อปรับขนาด"></span><span class="br-rz br-rz-sw" data-rz="sw"></span>
-</div>
 <script id="behavior-record-js">
-/* [BEHAVIOR-RECORD] หน้าต่างลอยแบบไม่บังหน้าเว็บ: ลากย้าย / ปรับขนาดได้อิสระ / ย่อ / ขยายเต็มจอ
-   ปิดได้ด้วยปุ่ม ✕ และ "ปิดหน้าต่าง" เท่านั้น (ไม่ปิดจากการคลิกที่อื่น, Esc, คลิกใน iframe หรือการส่งแบบฟอร์ม)
-   iframe โหลดครั้งแรกที่เปิด แล้วคงไว้ — ปิด/เปิดใหม่ ข้อมูลที่กรอกค้างไม่หาย • ขนาด/ตำแหน่งจำไว้ในเครื่อง */
+/* [BEHAVIOR-RECORD] เปิด Google Forms ต้นฉบับ (URL เดิม) ในหน้าต่าง Browser Popup แยก ชิดขวาของจอ — ไม่ใช่แท็บใหม่ ไม่มี iframe ไม่มี Overlay
+   • กดซ้ำขณะหน้าต่างยังเปิด → สลับไปหน้าต่างเดิม (ไม่โหลดใหม่ ข้อมูลที่กรอกไม่หาย) • ปิดแล้วจึงเปิดใหม่ได้
+   • หน้า BQC ไม่รีเฟรช/ไม่เปลี่ยนหน้า • คงความเชื่อมโยงกับหน้าต่าง (ไม่ตัด opener) เพื่อให้รีเฟรช BQC แล้วยังหาหน้าต่างเดิมเจอ ไม่เปิดซ้ำ */
 (function () {
-  var FORM_ID = "1FAIpQLSd-UQZ8xpI8aamoJko0sz3wehUki1KBl7m9S_UDCvr2ITsnRw";
-  // ลิงก์ฝังทางการของ Google Forms (ฟอร์ม War Room ต้นฉบับ) — แสดงในกรอบได้เมื่อฟอร์มไม่บังคับลงชื่อเข้าใช้
-  // (ไม่มีคำถามอัปโหลดไฟล์ และไม่เก็บอีเมลแบบ "ยืนยันแล้ว") • ปลายทางส่งข้อมูลเป็นของ Google เดิมทั้งหมด
-  var DEFAULT_URL = "https://docs.google.com/forms/d/e/" + FORM_ID + "/viewform?embedded=true";   // ลิงก์เริ่มต้น เมื่อ Admin ยังไม่ได้กำหนด
-  var loadedUrl = "", editing = false, cfgSeen = "";
-  var KEY = "bqcBrWinGeom2", MINW = 300, MINH = 220, M = 8;
-  var loaded = false, slowTimer = 0, armTimer = 0, underTimer = 0;
-  var g = null, maxed = false, minned = false;   // g = {x, y, w, h} ตำแหน่ง/ขนาดปกติ
-  function $(id) { return document.getElementById(id); }
-  function win() { return $("behaviorRecordWin"); }
-  function vw() { return document.documentElement.clientWidth || window.innerWidth; }
-  function vh() { return window.innerHeight; }
-  function defGeom() {
-    var W = vw(), H = vh();
-    if (W <= 640) { var mh = Math.round(H * 0.82); return { x: 0, y: H - mh, w: W, h: mh }; }   // มือถือ: ชิดล่าง เว้นด้านบนให้เห็น/กดเมนูได้
-    var w = Math.min(560, W - 32), h = Math.min(780, H - 96);                                     // หน้าต่างเล็กชิดขวา ไม่บัง Dashboard ส่วนใหญ่
-    return { x: W - w - 20, y: Math.max(16, Math.round((H - h) / 2) + 24), w: w, h: h };
+  var FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSd-UQZ8xpI8aamoJko0sz3wehUki1KBl7m9S_UDCvr2ITsnRw/viewform";
+  var WIN_NAME = "bqcBehaviorFormPopup";
+  var popWin = null, watch = 0, tipTimer = 0, openedAt = 0;
+  var SEV_KEY = "bqcBrPopupSevered", SEV_TTL = 4 * 3600 * 1000;
+  // บางหน้าเว็บของ Google ตั้งค่าความปลอดภัย (Cross-Origin-Opener-Policy) ที่ตัดการเชื่อมโยงหน้าต่าง → BQC มองไม่เห็นว่าหน้าต่างยังเปิดอยู่
+  // ตรวจจากอาการ "ถูกรายงานว่าปิดภายในไม่กี่วินาทีหลังเปิด" แล้วถามผู้ใช้ก่อนเปิดใหม่ เพื่อไม่ให้เกิดหน้าต่างซ้อน
+  function sevGet() { try { var t = +sessionStorage.getItem(SEV_KEY) || 0; return Date.now() - t < SEV_TTL ? t : 0; } catch (e) { return 0; } }
+  function sevSet(on) { try { if (on) sessionStorage.setItem(SEV_KEY, String(Date.now())); else sessionStorage.removeItem(SEV_KEY); } catch (e) { } }
+  function isOpen(w) { try { return !!(w && !w.closed); } catch (e) { return false; } }
+  function btn() { return document.getElementById("brOpenBtn"); }
+  function markLive(on) {
+    var b = btn(); if (!b) return;
+    b.classList.toggle("br-live", !!on);
+    b.title = on ? "หน้าต่างแบบฟอร์มเปิดอยู่ — กดเพื่อสลับไปหน้าต่างนั้น" : "เปิดแบบฟอร์มบันทึกพฤติกรรม (Google Forms) ในหน้าต่างแยกด้านขวา";
   }
-  function clampGeom(q) {
-    var W = vw(), H = vh();
-    q.w = Math.max(Math.min(MINW, W), Math.min(q.w, W)); q.h = Math.max(Math.min(MINH, H), Math.min(q.h, H));
-    q.x = Math.min(Math.max(q.x, 0), W - q.w); q.y = Math.min(Math.max(q.y, 0), H - q.h);
-    return q;
+  function tip(msg, err, actions) {
+    var old = document.querySelector(".br-tip"); if (old) old.remove();
+    clearTimeout(tipTimer);
+    var b = btn(); if (!b) return;
+    var r = b.getBoundingClientRect(), t = document.createElement("div");
+    t.className = "br-tip no-print" + (err ? " br-tip-err" : ""); t.setAttribute("role", "status");
+    t.textContent = msg;
+    var row = document.createElement("div"); row.style.cssText = "display:flex;gap:6px;justify-content:flex-end;margin-top:6px";
+    (actions || []).concat([{ label: "ปิด" }]).forEach(function (a) {
+      var x = document.createElement("button"); x.type = "button"; x.textContent = a.label; x.style.margin = "0";
+      if (a.primary) { x.style.background = "#ea580c"; x.style.color = "#fff"; }
+      x.onclick = function () { t.remove(); if (a.run) a.run(); }; row.appendChild(x);
+    });
+    t.appendChild(row);
+    document.body.appendChild(t);
+    var w = t.offsetWidth;
+    t.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.right - w)) + "px";
+    t.style.top = Math.min(window.innerHeight - t.offsetHeight - 8, r.bottom + 8) + "px";
+    tipTimer = setTimeout(function () { t.remove(); }, err ? 12000 : 5000);
   }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(g)); } catch (e) { } }
-  function restore() { try { var q = JSON.parse(localStorage.getItem(KEY) || "null"); if (q && isFinite(q.x) && isFinite(q.y) && q.w > 0 && q.h > 0) return q; } catch (e) { } return null; }
-  function apply() {
-    var el = win(); if (!el) return;
-    if (maxed) { el.style.left = M + "px"; el.style.top = M + "px"; el.style.width = (vw() - 2 * M) + "px"; el.style.height = (vh() - 2 * M) + "px"; }
-    else { clampGeom(g); el.style.left = g.x + "px"; el.style.top = g.y + "px"; el.style.width = g.w + "px"; el.style.height = g.h + "px"; }
-    el.classList.toggle("br-max", maxed); el.classList.toggle("br-min", minned);
-    $("brMaxBtn").textContent = maxed ? "❐" : "▢"; $("brMaxBtn").setAttribute("aria-label", maxed ? "คืนขนาดหน้าต่าง" : "ขยายเต็มจอ");
-    $("brMinBtn").textContent = minned ? "▔" : "▁"; $("brMinBtn").setAttribute("aria-label", minned ? "ขยายหน้าต่างกลับ" : "ย่อหน้าต่าง");
+  function geometry() {
+    var s = window.screen || {}, aw = s.availWidth || 1280, ah = s.availHeight || 800, al = s.availLeft || 0, at = s.availTop || 0;
+    var w = Math.min(600, Math.max(360, Math.round(aw * 0.36))), h = Math.max(480, Math.min(ah - 24, 980));
+    return { w: w, h: h, left: al + aw - w - 8, top: at + Math.max(0, Math.round((ah - h) / 2)) };   // ชิดขวาของจอ
   }
-  function setLoading(on, txt) { var L = $("brLoading"); if (!L) return; L.classList.toggle("br-done", !on); if (txt) $("brLoadingTxt").textContent = txt; }
-  function load() {
-    var f = $("brFrame"); if (!f) return;
-    loaded = false; setLoading(true, "กำลังโหลดแบบฟอร์ม…"); clearTimeout(slowTimer);
-    slowTimer = setTimeout(function () { if (!loaded) setLoading(true, "แบบฟอร์มโหลดช้ากว่าปกติ… ตรวจสอบอินเทอร์เน็ต แล้วกด “โหลดแบบฟอร์มใหม่”"); }, 15000);
-    f.onload = function () { loaded = true; clearTimeout(slowTimer); setLoading(false); };
-    loadedUrl = curUrl(); setPending(false);
-    f.src = loadedUrl;
+  function startWatch() {
+    clearInterval(watch); markLive(true);
+    watch = setInterval(function () {
+      if (isOpen(popWin)) return;
+      clearInterval(watch); popWin = null; markLive(false);
+      if (Date.now() - openedAt < 3000) sevSet(true);   // "ปิด" เร็วผิดปกติ = การเชื่อมโยงถูกตัด (หน้าต่างน่าจะยังเปิดอยู่)
+    }, 500);
   }
-  // ---- ลิงก์ที่ Admin กำหนด (อ่านจาก Firestore ผ่าน brCfgBridge) ----
-  function bridge() { return window.brCfgBridge || null; }
-  function amAdmin() { var b = bridge(); try { return !!(b && b.isAdmin()); } catch (e) { return false; } }
-  function toast(m, t) { var b = bridge(); if (b) b.toast(m, t); }
-  // ปรับลิงก์ Google Forms ให้เป็นลิงก์ฝังทางการ (viewform?embedded=true) • ลิงก์อื่นใช้ตามที่ Admin วาง • รับเฉพาะ https://
-  function normalizeUrl(raw) {
-    var t = String(raw || "").trim();
-    if (!t) return "";
-    if (!/^[a-z][a-z0-9+.-]*:/i.test(t)) t = "https://" + t;
-    var u; try { u = new URL(t); } catch (e) { return null; }
-    if (u.protocol !== "https:" || !u.hostname || u.username || u.password) return null;
-    if (u.hostname === "docs.google.com" && /^\/forms\/d\/e\/[^/]+\/(viewform|formResponse)\/?$/.test(u.pathname)) {
-      u.pathname = u.pathname.replace(/\/(viewform|formResponse)\/?$/, "/viewform");
-      ["pli", "usp", "authuser"].forEach(function (k) { u.searchParams.delete(k); });
-      u.searchParams.set("embedded", "true");
-    }
-    return u.toString();
-  }
-  function curUrl() { var b = bridge(), c = b ? b.get() : null, n = c && c.url ? normalizeUrl(c.url) : ""; return n || DEFAULT_URL; }
-  function setPending(on) {
-    var r = $("brReloadBtn"); if (!r) return;
-    r.classList.toggle("br-pending", !!on);
-    r.title = on ? "Admin เปลี่ยนลิงก์แล้ว — กด 2 ครั้งเพื่อโหลดลิงก์ใหม่" : "โหลดแบบฟอร์มใหม่ (กด 2 ครั้งเพื่อยืนยัน)";
-  }
-  function syncBar() {
-    var inp = $("brUrlInput"), form = $("brUrlForm"); if (!inp) return;
-    var admin = amAdmin(), b = bridge(), c = b ? b.get() : {};
-    if (!editing) inp.value = curUrl();
-    inp.readOnly = !admin;
-    inp.title = admin ? "คลิกเพื่อแก้ไขลิงก์ (เฉพาะ Admin) • ลบให้ว่างแล้วบันทึก = กลับไปใช้ลิงก์เริ่มต้น" + (c && c.by ? " • แก้ไขล่าสุดโดย " + c.by : "")
-                      : "เฉพาะ Admin เท่านั้นที่แก้ไขลิงก์ได้" + (c && c.by ? " • กำหนดโดย " + c.by : "");
-    form.classList.toggle("br-editable", admin);
-    $("brAdminTag").hidden = !admin || editing;
-    if (!admin && editing) stopEdit();
-  }
-  function startEdit() { if (!amAdmin() || editing) return; editing = true; $("brUrlForm").classList.add("br-editing"); $("brUrlSave").hidden = false; $("brUrlCancel").hidden = false; $("brAdminTag").hidden = true; }
-  function stopEdit() { editing = false; var f = $("brUrlForm"); f.classList.remove("br-editing", "br-bad"); $("brUrlSave").hidden = true; $("brUrlCancel").hidden = true; syncBar(); }
-  window.brUrlCancel = function () { stopEdit(); $("brUrlInput").blur(); };
-  window.brUrlSubmit = function (ev) {
-    if (ev && ev.preventDefault) ev.preventDefault();
-    var b = bridge();
-    if (!b || !amAdmin()) { toast("เฉพาะ Admin เท่านั้นที่แก้ไขลิงก์ได้", "error"); stopEdit(); return false; }
-    var raw = $("brUrlInput").value, url = normalizeUrl(raw);
-    if (url === null) { $("brUrlForm").classList.add("br-bad"); toast("ลิงก์ไม่ถูกต้อง — ต้องขึ้นต้นด้วย https://", "error"); return false; }
-    var toSave = url && url !== DEFAULT_URL ? url : "";   // ว่าง/เท่ากับค่าเริ่มต้น = ใช้ลิงก์เริ่มต้น
-    var btn = $("brUrlSave"); btn.disabled = true; btn.textContent = "กำลังบันทึก…";
-    b.save(toSave).then(function () {
-      toast(toSave ? "บันทึกลิงก์ใหม่แล้ว — ผู้ใช้ทุกคนจะเห็นลิงก์นี้" : "กลับไปใช้ลิงก์เริ่มต้น (แบบฟอร์ม War Room) แล้ว", "success");
-      editing = false; stopEdit(); $("brUrlInput").value = url || DEFAULT_URL; $("brUrlInput").blur();
-      $("brFrame").removeAttribute("src"); loadedUrl = ""; load();   // Admin เห็นผลทันที
-    }).catch(function (e) {
-      toast("บันทึกลิงก์ไม่สำเร็จ: " + ((e && e.message) || "ไม่ทราบสาเหตุ") + " — ลิงก์เดิมยังใช้งานอยู่", "error");
-    }).then(function () { btn.disabled = false; btn.textContent = "บันทึก"; });
-    return false;
-  };
-  window.addEventListener("br-config", function () {
-    var u = curUrl();
-    if (u === cfgSeen) { syncBar(); return; }
-    cfgSeen = u; syncBar();
-    var f = $("brFrame");
-    if (!f.getAttribute("src")) return;                       // ยังไม่เคยเปิด → ครั้งหน้าที่เปิดจะใช้ลิงก์ใหม่เอง
-    if (u !== loadedUrl) {
-      if (!loaded) load();                                     // ยังโหลดไม่เสร็จ (ยังไม่มีข้อมูลที่กรอก) → เปลี่ยนทันที
-      else { setPending(true); if (!amAdmin()) toast("Admin เปลี่ยนลิงก์ของหน้าต่างบันทึกข้อมูลพฤติกรรมแล้ว — กด ↻ ในหน้าต่างเพื่อโหลดลิงก์ใหม่", "info"); }
-    }
-  });
-  window.addEventListener("br-auth", syncBar);
-  // มีหน้าต่างระบบเดิม (Modal ของแอป) เปิดอยู่ → ลดชั้นลงไปอยู่ใต้หน้าต่างนั้น เพื่อไม่บังกล่องยืนยัน/ฟอร์มของระบบ
-  function watchUnder() {
-    var el = win(); if (!el || !el.classList.contains("br-show")) return;
-    var under = !!document.querySelector('[id$="Modal"].fixed.inset-0.flex, #hrReminderOverlay.flex, #loginScreen.flex, #accountLockedScreen.flex');
-    el.classList.toggle("br-under", under);
-  }
-  window.brOpenModal = function () {
-    var el = win(); if (!el) return;
-    syncBar();
-    if (!$("brFrame").getAttribute("src")) load();
-    if (!g) g = restore() || defGeom();
-    minned = false;
-    el.classList.add("br-show"); apply(); watchUnder();
-    clearInterval(underTimer); underTimer = setInterval(watchUnder, 400);
-    setTimeout(function () { var x = el.querySelector(".br-x"); if (x) x.focus({ preventScroll: true }); }, 30);
-  };
-  window.brCloseModal = function () {   // ทางเดียวที่ปิดหน้าต่าง (ปุ่ม ✕ และ "ปิดหน้าต่าง")
-    var el = win(); if (!el || !el.classList.contains("br-show")) return;
-    el.classList.remove("br-show", "br-under"); clearInterval(underTimer);
-    var b = $("brOpenBtn"); if (b && b.offsetParent) { try { b.focus({ preventScroll: true }); } catch (e) { } }
-  };
-  // ทางสำรอง: เปิด Google Forms (URL เดิม แบบไม่ฝัง) ในหน้าต่าง Browser Popup แยก — ไม่เปิดแท็บ ไม่เปลี่ยน/รีเฟรชหน้า BQC
-  var popWin = null, popTimer = 0;
-  function popupUrl() {
-    var u = curUrl();
-    try { var x = new URL(u); if (x.hostname === "docs.google.com" && /^\/forms\//.test(x.pathname)) { x.searchParams.delete("embedded"); u = x.toString(); } } catch (e) { }
-    return u;
-  }
-  function fbStatus(msg, err) { var el = $("brFbStatus"); if (!el) return; el.hidden = !msg; el.textContent = msg || ""; el.classList.toggle("br-fb-err", !!err); }
-  function popOpen() { try { return !!(popWin && !popWin.closed); } catch (e) { return false; } }
-  function popWatch() {
-    clearInterval(popTimer);
-    popTimer = setInterval(function () {
-      if (popOpen()) return;
-      clearInterval(popTimer); popWin = null;
-      $("brPopupBtn").textContent = "↗ เปิดแบบฟอร์มสำหรับบันทึกข้อมูล";
-      fbStatus("ปิดหน้าต่างแบบฟอร์มแล้ว — ถ้ากด “ส่ง” และ Google แสดงข้อความยืนยัน ข้อมูลจะถูกบันทึกลง Google Sheets ตามระบบเดิม", false);
-    }, 800);
-  }
-  window.brOpenPopup = function () {
-    if (popOpen()) { try { popWin.focus(); } catch (e) { } fbStatus("หน้าต่างแบบฟอร์มเปิดอยู่แล้ว — สลับไปที่หน้าต่างนั้นเพื่อกรอกต่อ", false); return; }   // ไม่เปิดซ้ำ (ข้อมูลที่กรอกค้างไม่หาย)
-    var sw = window.screen.availWidth || 1280, sh = window.screen.availHeight || 800;
-    var w = Math.min(760, sw - 40), h = Math.min(900, sh - 60);
-    var left = Math.max(0, Math.round((window.screenX || 0) + ((window.outerWidth || sw) - w) / 2)), top = Math.max(0, Math.round((window.screenY || 0) + ((window.outerHeight || sh) - h) / 2));
-    var feat = "popup=yes,width=" + w + ",height=" + h + ",left=" + left + ",top=" + top + ",resizable=yes,scrollbars=yes";
-    var win = null;
-    try { win = window.open(popupUrl(), "bqcBehaviorFormPopup", feat); } catch (e) { win = null; }
-    if (!win) {   // ถูกบล็อก: ไม่แอบเปิดเป็นแท็บใหม่ — แจ้งวิธีอนุญาตแทน
-      fbStatus("เบราว์เซอร์บล็อกหน้าต่างป๊อปอัป — กดไอคอนป๊อปอัปที่ถูกบล็อกในแถบที่อยู่ของเบราว์เซอร์ เลือก “อนุญาตเสมอ” สำหรับเว็บนี้ แล้วกดปุ่มอีกครั้ง", true);
+  // ใช้ชื่อเดิมของปุ่ม: onclick="brOpenModal()" → เปิดหน้าต่างแบบฟอร์ม
+  window.brOpenModal = window.brOpenFormPopup = function (force) {
+    if (isOpen(popWin)) { try { popWin.focus(); } catch (e) { } return; }       // มีหน้าต่างอยู่แล้ว → ใช้หน้าต่างเดิม
+    if (force !== true && sevGet()) {
+      tip("หน้าต่างแบบฟอร์มที่เปิดไว้ก่อนหน้าอาจยังเปิดอยู่ (เบราว์เซอร์ไม่อนุญาตให้ BQC ตรวจหน้าต่างของ Google) — ดูที่แถบงาน/Taskbar ด้านล่างจอ หากปิดไปแล้ว กด “เปิดหน้าต่างใหม่”", false,
+        [{ label: "เปิดหน้าต่างใหม่", primary: true, run: function () { sevSet(false); window.brOpenFormPopup(true); } }]);
       return;
     }
-    try { win.opener = null; } catch (e) { }   // หน้าแบบฟอร์มเข้าถึง/เปลี่ยนหน้า BQC ไม่ได้
-    try { win.focus(); } catch (e) { }
-    popWin = win;
-    $("brPopupBtn").textContent = "↗ สลับไปหน้าต่างแบบฟอร์ม";
-    fbStatus("เปิดหน้าต่างแบบฟอร์มแล้ว — ลงชื่อเข้าใช้ Google (ถ้าระบบขอ) กรอกข้อมูล แนบไฟล์ แล้วกด “ส่ง” • ใช้งาน BQC ต่อได้ตามปกติ", false);
-    popWatch();
+    var g = geometry();
+    var feat = "popup=yes,width=" + g.w + ",height=" + g.h + ",left=" + g.left + ",top=" + g.top + ",resizable=yes,scrollbars=yes";
+    var w = null;
+    try { w = window.open("", WIN_NAME, feat); } catch (e) { w = null; }    // เปิดเปล่าก่อน: ถ้ามีหน้าต่างชื่อนี้อยู่แล้ว (เช่น หลังรีเฟรช BQC) จะได้หน้าต่างเดิมโดยไม่โหลดซ้ำ
+    if (!w) { tip("เบราว์เซอร์บล็อกหน้าต่างป๊อปอัป — คลิกไอคอนป๊อปอัปที่ถูกบล็อกท้ายแถบที่อยู่ เลือก “อนุญาตป๊อปอัปจากเว็บนี้เสมอ” แล้วกด “บันทึกพฤติกรรม” อีกครั้ง", true); return; }
+    var fresh = false;
+    try { fresh = !w.location.href || w.location.href === "about:blank"; } catch (e) { fresh = false; }   // อ่านไม่ได้ = เป็นหน้า Google ที่เปิดอยู่แล้ว
+    if (fresh) { try { w.location.replace(FORM_URL); } catch (e) { } }
+    try { w.focus(); } catch (e) { }
+    var oldTip = document.querySelector(".br-tip"); if (oldTip) oldTip.remove();   // ล้างข้อความเตือนเก่า (เช่น ป๊อปอัปถูกบล็อก)
+    popWin = w; openedAt = Date.now(); sevSet(false); startWatch();
   };
-  window.brToggleInfo = function () { var i = $("brInfo"), open = i.hidden; i.hidden = !open; $("brInfoBtn").setAttribute("aria-expanded", String(open)); };
-  window.brToggleMax = function () { maxed = !maxed; minned = false; apply(); };
-  window.brToggleMin = function () { minned = !minned; apply(); };
-  window.brReload = function () {   // กดสองครั้งเพื่อยืนยัน กันข้อมูลที่กรอกค้างหายโดยไม่ตั้งใจ
-    var b = $("brReloadBtn");
-    if (!b.classList.contains("br-arm")) {
-      b.classList.add("br-arm"); b.title = "กดอีกครั้งเพื่อล้างข้อมูลที่กรอกแล้วโหลดใหม่";
-      clearTimeout(armTimer); armTimer = setTimeout(function () { b.classList.remove("br-arm"); b.title = "โหลดแบบฟอร์มใหม่ (กด 2 ครั้งเพื่อยืนยัน)"; }, 3500);
-      return;
-    }
-    clearTimeout(armTimer); b.classList.remove("br-arm"); b.title = "โหลดแบบฟอร์มใหม่ (กด 2 ครั้งเพื่อยืนยัน)";
-    $("brFrame").removeAttribute("src"); load();
-  };
-  // ลากย้าย (แถบหัว) และปรับขนาด (ขอบ/มุม) — Pointer Events ใช้ได้ทั้งเมาส์และนิ้ว
-  function startDrag(e, mode) {
-    if (e.button !== undefined && e.button !== 0) return;
-    var el = win(); if (!el) return;
-    if (mode === "move" && e.target.closest(".br-hbtn")) return;
-    if (maxed) {   // ลากหน้าต่างที่ขยายเต็มจอ → คืนขนาดเดิมโดยให้เมาส์อยู่ตำแหน่งเดิมบนแถบหัว
-      if (mode !== "move") return;
-      maxed = false; g.x = Math.round(e.clientX - g.w * (e.clientX / vw())); g.y = Math.max(0, e.clientY - 20); apply();
-    }
-    e.preventDefault();
-    var sx = e.clientX, sy = e.clientY, o = { x: g.x, y: g.y, w: g.w, h: g.h }, tgt = e.currentTarget;
-    try { tgt.setPointerCapture(e.pointerId); } catch (_) { }
-    el.classList.add("br-drag");
-    function mv(ev) {
-      var dx = ev.clientX - sx, dy = ev.clientY - sy, W = vw(), H = vh();
-      if (mode === "move") {
-        var hh = minned ? el.offsetHeight : o.h;   // ทั้งหน้าต่างอยู่ในจอเสมอ (มุมปรับขนาด/ปุ่มปิดด้านล่างเข้าถึงได้)
-        g.x = Math.min(Math.max(o.x + dx, 0), Math.max(0, W - o.w)); g.y = Math.min(Math.max(o.y + dy, 0), Math.max(0, H - hh));
-        el.style.left = g.x + "px"; el.style.top = g.y + "px"; return;
-      }
-      var x = o.x, y = o.y, w = o.w, h = o.h;
-      if (mode.indexOf("e") >= 0) w = Math.min(Math.max(o.w + dx, MINW), W - o.x);
-      if (mode.indexOf("s") >= 0) h = Math.min(Math.max(o.h + dy, MINH), H - o.y);
-      if (mode.indexOf("w") >= 0) { w = Math.min(Math.max(o.w - dx, MINW), o.x + o.w); x = o.x + o.w - w; }
-      if (mode.indexOf("n") >= 0) { h = Math.min(Math.max(o.h - dy, MINH), o.y + o.h); y = o.y + o.h - h; }
-      g.x = x; g.y = y; g.w = w; g.h = h;
-      el.style.left = x + "px"; el.style.top = y + "px"; el.style.width = w + "px"; el.style.height = h + "px";
-    }
-    function up() {
-      tgt.removeEventListener("pointermove", mv); tgt.removeEventListener("pointerup", up); tgt.removeEventListener("pointercancel", up);
-      el.classList.remove("br-drag");
-      if (mode === "move") { g.x = Math.min(Math.max(g.x, 0), Math.max(0, vw() - g.w)); el.style.left = g.x + "px"; }
-      save();
-    }
-    tgt.addEventListener("pointermove", mv); tgt.addEventListener("pointerup", up); tgt.addEventListener("pointercancel", up);
-  }
-  function init() {
-    var el = win(); if (!el) return;
-    var head = $("brHead"), inp = $("brUrlInput");
-    var selOnUp = false;   // เลือกลิงก์ทั้งหมดเมื่อคลิกเข้าช่อง (พิมพ์ทับได้ทันที) โดยไม่ใช้ตัวหน่วงเวลา
-    inp.addEventListener("focus", function () { if (amAdmin()) { startEdit(); inp.select(); selOnUp = true; } });
-    inp.addEventListener("mouseup", function (e) { if (selOnUp) { selOnUp = false; e.preventDefault(); } });
-    inp.addEventListener("input", function () { $("brUrlForm").classList.remove("br-bad"); startEdit(); });   // พิมพ์ต่อหลังบันทึก (ยังโฟกัสอยู่) ก็เข้าโหมดแก้ไข
-    inp.addEventListener("click", function () { if (amAdmin() && !editing) startEdit(); });
-    inp.addEventListener("keydown", function (e) { if (e.key === "Escape" && editing) { e.preventDefault(); e.stopPropagation(); brUrlCancel(); } });
-    inp.addEventListener("blur", function () { setTimeout(function () { var a = document.activeElement; if (editing && a !== $("brUrlSave") && a !== $("brUrlCancel") && a !== inp && inp.value.trim() === curUrl()) stopEdit(); }, 150); });
-    syncBar();
-    head.addEventListener("pointerdown", function (e) { startDrag(e, "move"); });
-    head.addEventListener("dblclick", function (e) { if (!e.target.closest(".br-hbtn")) brToggleMax(); });
-    el.querySelectorAll(".br-rz").forEach(function (h) { h.addEventListener("pointerdown", function (e) { startDrag(e, h.getAttribute("data-rz")); }); });
-    window.addEventListener("resize", function () { if (el.classList.contains("br-show") && g) apply(); });
-  }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();
 </script>
 </body>
