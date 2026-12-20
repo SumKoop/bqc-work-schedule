@@ -1234,8 +1234,15 @@
     html { scroll-padding-top: calc(var(--au-stick-h, 0px) + 8px); }
     /* แท็บ: จอกว้างให้ขึ้นบรรทัดใหม่แทนการล้น/ถูกตัด */
     @media (min-width: 768px) {
-      body > header nav > div { flex-wrap: wrap; overflow: visible; row-gap: 4px; }
-      body > header nav .nav-btn { padding: .45rem .8rem; font-size: 13px; }
+      body > header nav > div { flex-wrap: wrap; overflow: visible; row-gap: 6px; }
+      body > header nav .nav-btn {
+        padding: .6rem 1rem; font-size: clamp(14.5px, 1.08vw, 16.5px); font-weight: 600; line-height: 1.35;
+        flex: 1 1 auto; text-align: center; justify-content: center;   /* แถวที่ขึ้นบรรทัดใหม่เต็มความกว้างเท่ากัน */
+      }
+      body > header nav .nav-btn:not(.bg-blue-600) { color: #e2e8f0; }
+    }
+    @media (max-width: 767px) {
+      body > header nav .nav-btn { font-size: 14.5px; font-weight: 600; padding: .65rem .95rem; }
     }
     /* จอเล็ก/จอเตี้ย: ตรึงเฉพาะแถบแท็บ (ส่วนบนเลื่อนหายไปเพื่อไม่กินพื้นที่) และไล่เฟดขอบแท็บที่เลื่อนได้ */
     @media (max-width: 767px), (max-height: 700px) {
