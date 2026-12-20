@@ -13474,6 +13474,47 @@ setInterval(() => {
 setInterval(camPoll, CAM_NOTIFY.pollMs);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) camPoll(); });
 
+// ==================== [BEHAVIOR-RECORD] ลิงก์ของหน้าต่าง "บันทึกข้อมูลพฤติกรรม" — Admin กำหนดได้คนเดียว ====================
+// เก็บในเอกสารแยก wfm_shared/behavior_form { url, updatedById, updatedByName, updatedAt } → ทุกเครื่องเห็นลิงก์เดียวกันแบบเรียลไทม์
+// ไม่แตะเอกสารหลัก (wfm_shared/main) หรือระบบอื่น • หน้าต่าง (สคริปต์แยกท้ายไฟล์) คุยกับส่วนนี้ผ่าน window.brCfgBridge + event "br-config"
+function brRef() { return doc(db, "artifacts", appId, "public", "data", "wfm_shared", "behavior_form"); }
+let brUnsub = null, brLastUid = null, brCloud = { url: "", by: "", at: 0, loaded: false };
+function brEmit() { try { window.dispatchEvent(new CustomEvent("br-config", { detail: Object.assign({}, brCloud) })); } catch (e) {} }
+function brSubscribe() {
+  if (!db || brUnsub) return;
+  try {
+    const un = onSnapshot(brRef(), snap => {
+      const d = snap.exists() ? (snap.data() || {}) : {};
+      brCloud = { url: typeof d.url === "string" ? d.url : "", by: typeof d.updatedByName === "string" ? d.updatedByName : "",
+        at: d.updatedAt && typeof d.updatedAt.toMillis === "function" ? d.updatedAt.toMillis() : 0, loaded: true };
+      brEmit();
+    }, err => {
+      console.warn("[BEHAVIOR-RECORD] อ่านลิงก์จากคลาวด์ไม่ได้ ใช้ลิงก์เริ่มต้นแทน:", err && err.message);
+      brUnsub = null; brCloud = Object.assign({}, brCloud, { loaded: true }); brEmit();
+    });
+    brUnsub = () => { try { un(); } catch (e) {} };
+  } catch (e) { console.warn("[BEHAVIOR-RECORD] เชื่อมต่อคลาวด์ไม่ได้:", e && e.message); }
+}
+window.brCfgBridge = {
+  isAdmin: () => !!state.currentUser && isAdmin(),
+  get: () => Object.assign({}, brCloud),
+  async save(url) {
+    if (!state.currentUser || !isAdmin()) throw new Error("เฉพาะ Admin เท่านั้นที่แก้ไขลิงก์ได้");
+    if (!db) throw new Error("ยังไม่ได้เชื่อมต่อฐานข้อมูลคลาวด์");
+    const u = state.currentUser;
+    await setDoc(brRef(), { url: String(url || ""), updatedById: String(u.id || ""), updatedByName: String(u.nickname || u.name || u.id || ""), updatedAt: serverTimestamp() }, { merge: true });
+  },
+  toast(msg, type) { try { showToast(msg, type); } catch (e) {} }
+};
+setInterval(() => {   // เริ่มฟังเมื่อมีผู้ใช้ล็อกอิน / หยุดเมื่อออกจากระบบ (แบบเดียวกับระบบแจ้งเตือนกล้อง)
+  const uid = state.currentUser ? String(state.currentUser.id) : null;
+  if (uid !== brLastUid) {
+    brLastUid = uid;
+    if (uid) brSubscribe(); else if (brUnsub) { brUnsub(); brUnsub = null; }
+    try { window.dispatchEvent(new CustomEvent("br-auth")); } catch (e) {}
+  } else if (uid && !brUnsub && db) brSubscribe();
+}, 1500);
+
 // Start App
 window.addEventListener("DOMContentLoaded", () => {
   loadRememberedCredentials();
@@ -13714,9 +13755,22 @@ window.addEventListener("DOMContentLoaded", () => {
   .br-bbtn:hover { background: #e2e8f0; color: #0f172a; }
   .br-bbtn.br-arm { background: #ffedd5; color: #c2410c; }
   .br-bbtn:focus-visible { outline: 3px solid #fdba74; outline-offset: 1px; }
-  .br-url { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 999px; background: #fff; border: 1px solid #e2e8f0;
-    font-size: 12px; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; user-select: none; }
-  .br-lock { font-size: 10px; } .br-url-host { color: #0f172a; font-weight: 600; } .br-url-path { overflow: hidden; text-overflow: ellipsis; }
+  .br-url { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; height: 28px; margin: 0; padding: 0 6px 0 10px; border-radius: 999px; background: #fff; border: 1px solid #e2e8f0;
+    font-size: 12px; color: #64748b; white-space: nowrap; overflow: hidden; transition: border-color .15s ease, box-shadow .15s ease; }
+  .br-lock { font-size: 10px; flex: none; }
+  .br-url-input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: 0; background: transparent; color: #0f172a; font: inherit; font-size: 12px; text-overflow: ellipsis; cursor: default; }
+  .br-url-input[readonly] { color: #334155; }
+  .br-url.br-editable .br-url-input { cursor: text; }
+  .br-url.br-editable:hover { border-color: #94a3b8; }
+  .br-url.br-editing { border-color: #f59e0b; box-shadow: 0 0 0 3px rgba(245,158,11,.25); }
+  .br-url.br-bad { border-color: #e11d48; box-shadow: 0 0 0 3px rgba(225,29,72,.18); }
+  .br-admin-tag { flex: none; padding: 1px 7px; border-radius: 999px; background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; font-size: 10.5px; font-weight: 800; }
+  .br-admin-tag[hidden], .br-url-act[hidden] { display: none; }
+  .br-url-act { flex: none; height: 28px; padding: 0 10px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .br-url-save { border: 0; background: #ea580c; color: #fff; } .br-url-save:hover { background: #c2410c; } .br-url-save:disabled { opacity: .6; cursor: wait; }
+  .br-url-cancel { border: 1px solid #cbd5e1; background: #fff; color: #334155; } .br-url-cancel:hover { background: #f1f5f9; }
+  .br-bbtn.br-pending { background: #fef3c7; color: #b45309; animation: brPulse 1.2s ease-in-out infinite; }
+  @keyframes brPulse { 50% { box-shadow: 0 0 0 4px rgba(245,158,11,.25); } }
   .br-info { position: absolute; left: 10px; right: 10px; top: 10px; z-index: 2; padding: 12px 14px; border-radius: 12px; background: #fffbeb; border: 1px solid #fcd34d; color: #78350f; font-size: 12.5px; line-height: 1.55; box-shadow: 0 10px 24px -12px rgba(120,53,15,.45); }
   .br-info[hidden] { display: none; }
   .br-info-x { display: inline-block; margin-top: 8px; padding: 5px 12px; border: 0; border-radius: 8px; background: #b45309; color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; }
@@ -13763,7 +13817,13 @@ window.addEventListener("DOMContentLoaded", () => {
   </div>
   <div class="br-bar">
     <button type="button" id="brReloadBtn" class="br-bbtn" onclick="brReload()" aria-label="โหลดแบบฟอร์มใหม่" title="โหลดแบบฟอร์มใหม่ (กด 2 ครั้งเพื่อยืนยัน)">↻</button>
-    <div class="br-url" title="docs.google.com/forms — แบบฟอร์ม War Room"><span class="br-lock" aria-hidden="true">🔒</span><span class="br-url-host">docs.google.com</span><span class="br-url-path">/forms/…/viewform</span></div>
+    <form class="br-url" id="brUrlForm" onsubmit="return brUrlSubmit(event)" autocomplete="off">
+      <span class="br-lock" aria-hidden="true">🔒</span>
+      <input id="brUrlInput" class="br-url-input" type="text" inputmode="url" spellcheck="false" readonly aria-label="ลิงก์ที่แสดงในหน้าต่าง" title="เฉพาะ Admin เท่านั้นที่แก้ไขลิงก์ได้">
+      <span id="brAdminTag" class="br-admin-tag" hidden title="คุณเป็น Admin: คลิกที่ลิงก์เพื่อแก้ไข แล้วกด Enter หรือ “บันทึก”">✎ Admin</span>
+    </form>
+    <button type="button" id="brUrlSave" class="br-url-act br-url-save" onclick="brUrlSubmit()" hidden>บันทึก</button>
+    <button type="button" id="brUrlCancel" class="br-url-act br-url-cancel" onclick="brUrlCancel()" hidden aria-label="ยกเลิกการแก้ไข">ยกเลิก</button>
     <button type="button" class="br-bbtn" id="brInfoBtn" onclick="brToggleInfo()" aria-expanded="false" aria-controls="brInfo" aria-label="ข้อมูลการใช้งาน" title="แบบฟอร์มไม่แสดงคำถาม?">ⓘ</button>
   </div>
   <div class="br-body">
@@ -13790,7 +13850,8 @@ window.addEventListener("DOMContentLoaded", () => {
   var FORM_ID = "1FAIpQLSd-UQZ8xpI8aamoJko0sz3wehUki1KBl7m9S_UDCvr2ITsnRw";
   // ลิงก์ฝังทางการของ Google Forms (ฟอร์ม War Room ต้นฉบับ) — แสดงในกรอบได้เมื่อฟอร์มไม่บังคับลงชื่อเข้าใช้
   // (ไม่มีคำถามอัปโหลดไฟล์ และไม่เก็บอีเมลแบบ "ยืนยันแล้ว") • ปลายทางส่งข้อมูลเป็นของ Google เดิมทั้งหมด
-  var EMBED_URL = "https://docs.google.com/forms/d/e/" + FORM_ID + "/viewform?embedded=true";
+  var DEFAULT_URL = "https://docs.google.com/forms/d/e/" + FORM_ID + "/viewform?embedded=true";   // ลิงก์เริ่มต้น เมื่อ Admin ยังไม่ได้กำหนด
+  var loadedUrl = "", editing = false, cfgSeen = "";
   var KEY = "bqcBrWinGeom2", MINW = 300, MINH = 220, M = 8;
   var loaded = false, slowTimer = 0, armTimer = 0, underTimer = 0;
   var g = null, maxed = false, minned = false;   // g = {x, y, w, h} ตำแหน่ง/ขนาดปกติ
@@ -13826,8 +13887,76 @@ window.addEventListener("DOMContentLoaded", () => {
     loaded = false; setLoading(true, "กำลังโหลดแบบฟอร์ม…"); clearTimeout(slowTimer);
     slowTimer = setTimeout(function () { if (!loaded) setLoading(true, "แบบฟอร์มโหลดช้ากว่าปกติ… ตรวจสอบอินเทอร์เน็ต แล้วกด “โหลดแบบฟอร์มใหม่”"); }, 15000);
     f.onload = function () { loaded = true; clearTimeout(slowTimer); setLoading(false); };
-    f.src = EMBED_URL;
+    loadedUrl = curUrl(); setPending(false);
+    f.src = loadedUrl;
   }
+  // ---- ลิงก์ที่ Admin กำหนด (อ่านจาก Firestore ผ่าน brCfgBridge) ----
+  function bridge() { return window.brCfgBridge || null; }
+  function amAdmin() { var b = bridge(); try { return !!(b && b.isAdmin()); } catch (e) { return false; } }
+  function toast(m, t) { var b = bridge(); if (b) b.toast(m, t); }
+  // ปรับลิงก์ Google Forms ให้เป็นลิงก์ฝังทางการ (viewform?embedded=true) • ลิงก์อื่นใช้ตามที่ Admin วาง • รับเฉพาะ https://
+  function normalizeUrl(raw) {
+    var t = String(raw || "").trim();
+    if (!t) return "";
+    if (!/^[a-z][a-z0-9+.-]*:/i.test(t)) t = "https://" + t;
+    var u; try { u = new URL(t); } catch (e) { return null; }
+    if (u.protocol !== "https:" || !u.hostname || u.username || u.password) return null;
+    if (u.hostname === "docs.google.com" && /^\/forms\/d\/e\/[^/]+\/(viewform|formResponse)\/?$/.test(u.pathname)) {
+      u.pathname = u.pathname.replace(/\/(viewform|formResponse)\/?$/, "/viewform");
+      ["pli", "usp", "authuser"].forEach(function (k) { u.searchParams.delete(k); });
+      u.searchParams.set("embedded", "true");
+    }
+    return u.toString();
+  }
+  function curUrl() { var b = bridge(), c = b ? b.get() : null, n = c && c.url ? normalizeUrl(c.url) : ""; return n || DEFAULT_URL; }
+  function setPending(on) {
+    var r = $("brReloadBtn"); if (!r) return;
+    r.classList.toggle("br-pending", !!on);
+    r.title = on ? "Admin เปลี่ยนลิงก์แล้ว — กด 2 ครั้งเพื่อโหลดลิงก์ใหม่" : "โหลดแบบฟอร์มใหม่ (กด 2 ครั้งเพื่อยืนยัน)";
+  }
+  function syncBar() {
+    var inp = $("brUrlInput"), form = $("brUrlForm"); if (!inp) return;
+    var admin = amAdmin(), b = bridge(), c = b ? b.get() : {};
+    if (!editing) inp.value = curUrl();
+    inp.readOnly = !admin;
+    inp.title = admin ? "คลิกเพื่อแก้ไขลิงก์ (เฉพาะ Admin) • ลบให้ว่างแล้วบันทึก = กลับไปใช้ลิงก์เริ่มต้น" + (c && c.by ? " • แก้ไขล่าสุดโดย " + c.by : "")
+                      : "เฉพาะ Admin เท่านั้นที่แก้ไขลิงก์ได้" + (c && c.by ? " • กำหนดโดย " + c.by : "");
+    form.classList.toggle("br-editable", admin);
+    $("brAdminTag").hidden = !admin || editing;
+    if (!admin && editing) stopEdit();
+  }
+  function startEdit() { if (!amAdmin() || editing) return; editing = true; $("brUrlForm").classList.add("br-editing"); $("brUrlSave").hidden = false; $("brUrlCancel").hidden = false; $("brAdminTag").hidden = true; }
+  function stopEdit() { editing = false; var f = $("brUrlForm"); f.classList.remove("br-editing", "br-bad"); $("brUrlSave").hidden = true; $("brUrlCancel").hidden = true; syncBar(); }
+  window.brUrlCancel = function () { stopEdit(); $("brUrlInput").blur(); };
+  window.brUrlSubmit = function (ev) {
+    if (ev && ev.preventDefault) ev.preventDefault();
+    var b = bridge();
+    if (!b || !amAdmin()) { toast("เฉพาะ Admin เท่านั้นที่แก้ไขลิงก์ได้", "error"); stopEdit(); return false; }
+    var raw = $("brUrlInput").value, url = normalizeUrl(raw);
+    if (url === null) { $("brUrlForm").classList.add("br-bad"); toast("ลิงก์ไม่ถูกต้อง — ต้องขึ้นต้นด้วย https://", "error"); return false; }
+    var toSave = url && url !== DEFAULT_URL ? url : "";   // ว่าง/เท่ากับค่าเริ่มต้น = ใช้ลิงก์เริ่มต้น
+    var btn = $("brUrlSave"); btn.disabled = true; btn.textContent = "กำลังบันทึก…";
+    b.save(toSave).then(function () {
+      toast(toSave ? "บันทึกลิงก์ใหม่แล้ว — ผู้ใช้ทุกคนจะเห็นลิงก์นี้" : "กลับไปใช้ลิงก์เริ่มต้น (แบบฟอร์ม War Room) แล้ว", "success");
+      editing = false; stopEdit(); $("brUrlInput").value = url || DEFAULT_URL; $("brUrlInput").blur();
+      $("brFrame").removeAttribute("src"); loadedUrl = ""; load();   // Admin เห็นผลทันที
+    }).catch(function (e) {
+      toast("บันทึกลิงก์ไม่สำเร็จ: " + ((e && e.message) || "ไม่ทราบสาเหตุ") + " — ลิงก์เดิมยังใช้งานอยู่", "error");
+    }).then(function () { btn.disabled = false; btn.textContent = "บันทึก"; });
+    return false;
+  };
+  window.addEventListener("br-config", function () {
+    var u = curUrl();
+    if (u === cfgSeen) { syncBar(); return; }
+    cfgSeen = u; syncBar();
+    var f = $("brFrame");
+    if (!f.getAttribute("src")) return;                       // ยังไม่เคยเปิด → ครั้งหน้าที่เปิดจะใช้ลิงก์ใหม่เอง
+    if (u !== loadedUrl) {
+      if (!loaded) load();                                     // ยังโหลดไม่เสร็จ (ยังไม่มีข้อมูลที่กรอก) → เปลี่ยนทันที
+      else { setPending(true); if (!amAdmin()) toast("Admin เปลี่ยนลิงก์ของหน้าต่างบันทึกข้อมูลพฤติกรรมแล้ว — กด ↻ ในหน้าต่างเพื่อโหลดลิงก์ใหม่", "info"); }
+    }
+  });
+  window.addEventListener("br-auth", syncBar);
   // มีหน้าต่างระบบเดิม (Modal ของแอป) เปิดอยู่ → ลดชั้นลงไปอยู่ใต้หน้าต่างนั้น เพื่อไม่บังกล่องยืนยัน/ฟอร์มของระบบ
   function watchUnder() {
     var el = win(); if (!el || !el.classList.contains("br-show")) return;
@@ -13836,6 +13965,7 @@ window.addEventListener("DOMContentLoaded", () => {
   }
   window.brOpenModal = function () {
     var el = win(); if (!el) return;
+    syncBar();
     if (!$("brFrame").getAttribute("src")) load();
     if (!g) g = restore() || defGeom();
     minned = false;
@@ -13899,7 +14029,15 @@ window.addEventListener("DOMContentLoaded", () => {
   }
   function init() {
     var el = win(); if (!el) return;
-    var head = $("brHead");
+    var head = $("brHead"), inp = $("brUrlInput");
+    var selOnUp = false;   // เลือกลิงก์ทั้งหมดเมื่อคลิกเข้าช่อง (พิมพ์ทับได้ทันที) โดยไม่ใช้ตัวหน่วงเวลา
+    inp.addEventListener("focus", function () { if (amAdmin()) { startEdit(); inp.select(); selOnUp = true; } });
+    inp.addEventListener("mouseup", function (e) { if (selOnUp) { selOnUp = false; e.preventDefault(); } });
+    inp.addEventListener("input", function () { $("brUrlForm").classList.remove("br-bad"); startEdit(); });   // พิมพ์ต่อหลังบันทึก (ยังโฟกัสอยู่) ก็เข้าโหมดแก้ไข
+    inp.addEventListener("click", function () { if (amAdmin() && !editing) startEdit(); });
+    inp.addEventListener("keydown", function (e) { if (e.key === "Escape" && editing) { e.preventDefault(); e.stopPropagation(); brUrlCancel(); } });
+    inp.addEventListener("blur", function () { setTimeout(function () { var a = document.activeElement; if (editing && a !== $("brUrlSave") && a !== $("brUrlCancel") && a !== inp && inp.value.trim() === curUrl()) stopEdit(); }, 150); });
+    syncBar();
     head.addEventListener("pointerdown", function (e) { startDrag(e, "move"); });
     head.addEventListener("dblclick", function (e) { if (!e.target.closest(".br-hbtn")) brToggleMax(); });
     el.querySelectorAll(".br-rz").forEach(function (h) { h.addEventListener("pointerdown", function (e) { startDrag(e, h.getAttribute("data-rz")); }); });
