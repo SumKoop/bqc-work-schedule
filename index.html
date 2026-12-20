@@ -1662,6 +1662,9 @@
           <button onclick="printDashboardPdf()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl shadow-sm">
             🖨️ พิมพ์ / บันทึก PDF ภาพรวม
           </button>
+          <button type="button" id="brOpenBtn" class="br-open-btn" onclick="brOpenModal()" aria-haspopup="dialog" aria-controls="behaviorRecordModal">
+            <span class="br-open-ico" aria-hidden="true">📝</span><span>บันทึกพฤติกรรม</span>
+          </button>
         </div>
       </div>
 
@@ -13670,6 +13673,146 @@ window.addEventListener("DOMContentLoaded", () => {
   }
   window.FestivalTheme = { data: FESTIVALS, resolve: resolve, today: bkkToday, refresh: refresh };
   try { if (document.body) start(); else document.addEventListener("DOMContentLoaded", start); } catch (e) {}
+})();
+</script>
+<!-- ===== [BEHAVIOR-RECORD] โมดูลแยก: บันทึกพฤติกรรม (Google Forms ต้นฉบับใน Modal) — ไม่แตะระบบเดิม ===== -->
+<style id="behavior-record-css">
+  .br-open-btn { position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 6px; padding: 8px 15px; border: 0; border-radius: 12px; cursor: pointer;
+    font-size: 12px; font-weight: 800; color: #fff; letter-spacing: .01em; background: linear-gradient(135deg, #f59e0b 0%, #ea580c 55%, #c2410c 100%);
+    box-shadow: 0 6px 16px -6px rgba(234,88,12,.65), inset 0 1px 0 rgba(255,255,255,.28); transition: transform .16s ease, box-shadow .2s ease, filter .2s ease; }
+  .br-open-btn::after { content: ""; position: absolute; top: 0; left: -60%; width: 45%; height: 100%; pointer-events: none;
+    background: linear-gradient(105deg, transparent, rgba(255,255,255,.38), transparent); transform: skewX(-18deg); transition: left .55s ease; }
+  .br-open-btn:hover { transform: translateY(-2px); filter: brightness(1.06); box-shadow: 0 10px 22px -8px rgba(234,88,12,.75), inset 0 1px 0 rgba(255,255,255,.3); }
+  .br-open-btn:hover::after { left: 120%; }
+  .br-open-btn:active { transform: translateY(0) scale(.95); box-shadow: 0 3px 8px -4px rgba(234,88,12,.7); transition-duration: .08s; }
+  .br-open-btn:focus-visible { outline: 3px solid #fdba74; outline-offset: 2px; }
+  .br-open-ico { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 8px; background: rgba(255,255,255,.22); font-size: 13px; line-height: 1; }
+  .br-open-btn:hover .br-open-ico { animation: brWiggle .5s ease; }
+  @keyframes brWiggle { 0%,100% { transform: rotate(0); } 30% { transform: rotate(-12deg); } 65% { transform: rotate(9deg); } }
+
+  #behaviorRecordModal { z-index: 66; align-items: center; justify-content: center; padding: 24px; background: rgba(2,6,23,.62); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); overflow: hidden !important; }
+  #behaviorRecordModal.flex { animation: brFade .2s ease; }
+  #behaviorRecordModal > .br-dialog { margin: 0 !important; }
+  .br-dialog { display: flex; flex-direction: column; width: min(980px, 100%); height: min(920px, calc(100vh - 48px)); height: min(920px, calc(100dvh - 48px));
+    background: #fff; border-radius: 22px; overflow: hidden; box-shadow: 0 30px 70px -20px rgba(2,6,23,.7), 0 0 0 1px rgba(255,255,255,.06); animation: brPop .24s cubic-bezier(.2,.9,.3,1.15); }
+  .br-head { display: flex; align-items: center; gap: 12px; padding: 14px 16px 14px 20px; color: #fff; background: linear-gradient(120deg, #0f172a 0%, #1e293b 60%, #7c2d12 140%); border-bottom: 3px solid #f59e0b; }
+  .br-head-ico { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; font-size: 20px; background: linear-gradient(135deg, #f59e0b, #ea580c); box-shadow: 0 6px 14px -6px rgba(234,88,12,.8); }
+  .br-head-txt { flex: 1; min-width: 0; }
+  .br-title { margin: 0; font-size: 17px; font-weight: 800; line-height: 1.25; }
+  .br-sub { margin: 2px 0 0; font-size: 12px; color: #cbd5e1; line-height: 1.4; }
+  .br-x { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border: 1px solid rgba(255,255,255,.18); border-radius: 12px; background: rgba(255,255,255,.08); color: #fff; font-size: 20px; line-height: 1; cursor: pointer; transition: background .15s ease, transform .15s ease; }
+  .br-x:hover { background: rgba(244,63,94,.85); transform: rotate(90deg); }
+  .br-x:focus-visible, .br-btn:focus-visible { outline: 3px solid #fdba74; outline-offset: 2px; }
+  .br-body { position: relative; flex: 1; min-height: 0; background: #f1f5f9; }
+  .br-frame { display: block; width: 100%; height: 100%; border: 0; background: #fff; }
+  .br-loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: #475569; font-size: 13px; font-weight: 600; background: #f8fafc; transition: opacity .25s ease; }
+  .br-loading.br-done { opacity: 0; pointer-events: none; }
+  .br-spin { width: 34px; height: 34px; border-radius: 50%; border: 4px solid #fed7aa; border-top-color: #ea580c; animation: brSpin .8s linear infinite; }
+  .br-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 16px; background: #fff; border-top: 1px solid #e2e8f0; }
+  .br-note { flex: 1; min-width: 220px; margin: 0; font-size: 11.5px; color: #64748b; line-height: 1.45; }
+  .br-note button { padding: 0; border: 0; background: none; color: #c2410c; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+  .br-btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: 12px; font-size: 13px; font-weight: 700; cursor: pointer; transition: background .15s ease, transform .12s ease; }
+  .br-btn:active { transform: scale(.96); }
+  .br-btn-ghost { border: 1px solid #cbd5e1; background: #fff; color: #334155; }
+  .br-btn-ghost:hover { background: #f1f5f9; }
+  .br-btn-ghost.br-arm { border-color: #f59e0b; background: #fff7ed; color: #9a3412; }
+  .br-btn-close { border: 0; background: #0f172a; color: #fff; }
+  .br-btn-close:hover { background: #1e293b; }
+  @keyframes brFade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes brPop { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
+  @keyframes brSpin { to { transform: rotate(360deg); } }
+  @media (max-width: 640px) {
+    #behaviorRecordModal { padding: 0; }
+    .br-dialog { width: 100%; height: 100vh; height: 100dvh; border-radius: 0; }
+    .br-head { padding: 10px 12px; } .br-head-ico { width: 34px; height: 34px; font-size: 17px; } .br-title { font-size: 15px; } .br-sub { font-size: 11px; }
+    .br-foot { padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); } .br-note { min-width: 100%; order: 3; }
+    .br-foot .br-btn { flex: 1; justify-content: center; }
+  }
+  @media (prefers-reduced-motion: reduce) { .br-open-btn, .br-open-btn::after, #behaviorRecordModal.flex, .br-dialog, .br-x { animation: none !important; transition: none !important; } }
+  @media print { #behaviorRecordModal, .br-open-btn { display: none !important; } }
+</style>
+<div id="behaviorRecordModal" class="fixed inset-0 hidden no-print" role="dialog" aria-modal="true" aria-labelledby="brTitle" aria-describedby="brSub">
+  <div class="br-dialog">
+    <div class="br-head">
+      <div class="br-head-ico" aria-hidden="true">📝</div>
+      <div class="br-head-txt">
+        <h2 id="brTitle" class="br-title">บันทึกพฤติกรรม</h2>
+        <p id="brSub" class="br-sub">กรอกแบบฟอร์ม War Room (Google Forms ต้นฉบับ) • ข้อมูลบันทึกลง Google Sheets เดิมโดยตรง</p>
+      </div>
+      <button type="button" class="br-x" onclick="brCloseModal()" aria-label="ปิดหน้าต่างบันทึกพฤติกรรม" title="ปิด">✕</button>
+    </div>
+    <div class="br-body">
+      <div id="brLoading" class="br-loading" aria-live="polite"><div class="br-spin"></div><span id="brLoadingTxt">กำลังโหลดแบบฟอร์ม…</span></div>
+      <!-- sandbox: ไม่อนุญาตให้แบบฟอร์มพาหน้า Dashboard ไปหน้าอื่น (ไม่มี allow-top-navigation) — เนื้อหาฟอร์มไม่ถูกแก้ไข -->
+      <iframe id="brFrame" class="br-frame" title="แบบฟอร์มบันทึกพฤติกรรม (Google Forms)" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"
+        sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads allow-storage-access-by-user-activation"></iframe>
+    </div>
+    <div class="br-foot">
+      <p class="br-note">ส่งข้อมูลด้วยปุ่ม “ส่ง” ของแบบฟอร์ม • หน้าต่างนี้จะไม่ปิดเอง • หากแบบฟอร์มขอให้ลงชื่อเข้าใช้หรือแสดงไม่ได้ <button type="button" onclick="brOpenPopup()">เปิดแบบฟอร์มในหน้าต่างแยก</button></p>
+      <button type="button" id="brReloadBtn" class="br-btn br-btn-ghost" onclick="brReload()">↻ โหลดแบบฟอร์มใหม่</button>
+      <button type="button" class="br-btn br-btn-close" onclick="brCloseModal()">ปิดหน้าต่าง</button>
+    </div>
+  </div>
+</div>
+<script id="behavior-record-js">
+/* [BEHAVIOR-RECORD] หน้าต่างค้างจนกว่าจะกดปุ่มปิด (✕ / ปิดหน้าต่าง) เท่านั้น:
+   ไม่มีการปิดจากคลิกพื้นหลัง, Esc, การคลิกใน iframe หรือการส่งแบบฟอร์ม • iframe โหลดครั้งแรกที่เปิด แล้วคงไว้ (ข้อมูลที่กรอกค้างไม่หายเมื่อปิด-เปิด) */
+(function () {
+  var FORM_ID = "1FAIpQLSd-UQZ8xpI8aamoJko0sz3wehUki1KBl7m9S_UDCvr2ITsnRw";
+  var EMBED_URL = "https://docs.google.com/forms/d/e/" + FORM_ID + "/viewform?embedded=true";
+  var FULL_URL = "https://docs.google.com/forms/d/e/" + FORM_ID + "/viewform";
+  var lastFocus = null, prevOverflow = "", loaded = false, slowTimer = 0, armTimer = 0;
+  function $(id) { return document.getElementById(id); }
+  function setLoading(on, txt) {
+    var L = $("brLoading"); if (!L) return;
+    L.classList.toggle("br-done", !on);
+    if (txt) $("brLoadingTxt").textContent = txt;
+  }
+  function load() {
+    var f = $("brFrame"); if (!f) return;
+    loaded = false; setLoading(true, "กำลังโหลดแบบฟอร์ม…");
+    clearTimeout(slowTimer);
+    slowTimer = setTimeout(function () { if (!loaded) setLoading(true, "แบบฟอร์มโหลดช้ากว่าปกติ… ตรวจสอบอินเทอร์เน็ต หรือใช้ “เปิดแบบฟอร์มในหน้าต่างแยก” ด้านล่าง"); }, 15000);
+    f.onload = function () { loaded = true; clearTimeout(slowTimer); setLoading(false); };
+    f.src = EMBED_URL;
+  }
+  window.brOpenModal = function () {
+    var m = $("behaviorRecordModal"); if (!m) return;
+    lastFocus = document.activeElement;
+    if (!$("brFrame").getAttribute("src")) load();
+    m.classList.remove("hidden"); m.classList.add("flex");
+    prevOverflow = document.body.style.overflow; document.body.style.overflow = "hidden";   // ล็อกการเลื่อนหน้า Dashboard ด้านหลัง
+    setTimeout(function () { var x = m.querySelector(".br-x"); if (x) x.focus(); }, 30);
+  };
+  window.brCloseModal = function () {   // ทางเดียวที่ปิดหน้าต่าง (ปุ่ม ✕ และ "ปิดหน้าต่าง")
+    var m = $("behaviorRecordModal"); if (!m || m.classList.contains("hidden")) return;
+    m.classList.remove("flex"); m.classList.add("hidden");
+    document.body.style.overflow = prevOverflow;
+    if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch (e) { } }
+  };
+  window.brReload = function () {   // กดสองครั้งเพื่อยืนยัน กันข้อมูลที่กรอกค้างหายโดยไม่ตั้งใจ
+    var b = $("brReloadBtn");
+    if (!b.classList.contains("br-arm")) {
+      b.classList.add("br-arm"); b.textContent = "กดอีกครั้งเพื่อล้างแล้วโหลดใหม่";
+      clearTimeout(armTimer); armTimer = setTimeout(function () { b.classList.remove("br-arm"); b.textContent = "↻ โหลดแบบฟอร์มใหม่"; }, 3500);
+      return;
+    }
+    clearTimeout(armTimer); b.classList.remove("br-arm"); b.textContent = "↻ โหลดแบบฟอร์มใหม่";
+    $("brFrame").removeAttribute("src"); load();
+  };
+  window.brOpenPopup = function () {   // ทางสำรองเมื่อ Google ไม่ยอมให้แสดง/ลงชื่อเข้าใช้ใน iframe — เปิดเป็นหน้าต่างแยก Dashboard ยังอยู่ที่เดิม
+    var w = Math.min(820, screen.availWidth - 40), h = Math.min(960, screen.availHeight - 60);
+    var win = window.open(FULL_URL, "bqcBehaviorForm", "popup=yes,width=" + w + ",height=" + h + ",left=" + Math.max(0, (screen.availWidth - w) / 2) + ",top=" + Math.max(0, (screen.availHeight - h) / 2));
+    if (win) { try { win.opener = null; win.focus(); } catch (e) { } } else window.open(FULL_URL, "_blank", "noopener");
+  };
+  // วนโฟกัสคีย์บอร์ดอยู่ในหน้าต่าง (Tab/Shift+Tab) — ไม่มีการปิดด้วย Esc ตามข้อกำหนด
+  document.addEventListener("keydown", function (e) {
+    var m = $("behaviorRecordModal");
+    if (e.key !== "Tab" || !m || m.classList.contains("hidden")) return;
+    var els = m.querySelectorAll("button, iframe"), first = els[0], last = els[els.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
 })();
 </script>
 </body>
