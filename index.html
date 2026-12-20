@@ -1665,6 +1665,9 @@
           <button type="button" id="brOpenBtn" class="br-open-btn" onclick="brOpenModal()" title="เปิดแบบฟอร์มบันทึกพฤติกรรม (Google Forms) ในหน้าต่างแยกด้านขวา">
             <span class="br-open-ico" aria-hidden="true">📝</span><span>บันทึกพฤติกรรม</span>
           </button>
+          <button type="button" id="atOpenBtn" class="br-open-btn" onclick="atOpenTrafficPopup()" title="เปิด AURORA Traffic Data Entry ในหน้าต่างแยกด้านขวา">
+            <span class="br-open-ico" aria-hidden="true">💎</span><span>AURORA Traffic Data Entry</span>
+          </button>
         </div>
       </div>
 
@@ -13675,7 +13678,7 @@ window.addEventListener("DOMContentLoaded", () => {
   try { if (document.body) start(); else document.addEventListener("DOMContentLoaded", start); } catch (e) {}
 })();
 </script>
-<!-- ===== [BEHAVIOR-RECORD] โมดูลแยก: ปุ่ม "บันทึกพฤติกรรม" → เปิด Google Forms จริงในหน้าต่าง Browser Popup ด้านขวา (หน้าต่างเดียว) ===== -->
+<!-- ===== [BEHAVIOR-RECORD / BQC-POPUP] โมดูลแยก: ปุ่ม "บันทึกพฤติกรรม" และ "AURORA Traffic Data Entry" → เปิดหน้าต่าง Browser Popup ด้านขวา (ปุ่มละหนึ่งหน้าต่าง) ===== -->
 <style id="behavior-record-css">
   .br-open-btn { position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 6px; padding: 8px 15px; border: 0; border-radius: 12px; cursor: pointer;
     font-size: 12px; font-weight: 800; color: #fff; letter-spacing: .01em; background: linear-gradient(135deg, #f59e0b 0%, #ea580c 55%, #c2410c 100%);
@@ -13700,30 +13703,25 @@ window.addEventListener("DOMContentLoaded", () => {
   @media print { .br-open-btn, .br-tip { display: none !important; } }
 </style>
 <script id="behavior-record-js">
-/* [BEHAVIOR-RECORD] เปิด Google Forms ต้นฉบับ (URL เดิม) ในหน้าต่าง Browser Popup แยก ชิดขวาของจอ — ไม่ใช่แท็บใหม่ ไม่มี iframe ไม่มี Overlay
+/* [BQC-POPUP] ระบบเปิด "หน้าต่าง Browser Popup ด้านขวา" มาตรฐานเดียวกันสำหรับหลายปุ่ม (แต่ละปุ่มมีหน้าต่างของตัวเอง ใช้คนละ URL)
+   • เปิดเป็นหน้าต่างแยก (popup=yes) ไม่ใช่แท็บใหม่ ไม่มี iframe ไม่มี Overlay • ขนาด/ตำแหน่งเดียวกันทุกปุ่ม (ชิดขวาของจอ)
    • กดซ้ำขณะหน้าต่างยังเปิด → สลับไปหน้าต่างเดิม (ไม่โหลดใหม่ ข้อมูลที่กรอกไม่หาย) • ปิดแล้วจึงเปิดใหม่ได้
-   • หน้า BQC ไม่รีเฟรช/ไม่เปลี่ยนหน้า • คงความเชื่อมโยงกับหน้าต่าง (ไม่ตัด opener) เพื่อให้รีเฟรช BQC แล้วยังหาหน้าต่างเดิมเจอ ไม่เปิดซ้ำ */
+   • หน้า BQC ไม่รีเฟรช/ไม่เปลี่ยนหน้า • คงความเชื่อมโยงกับหน้าต่าง (ไม่ตัด opener) เพื่อให้รีเฟรช BQC แล้วยังหาหน้าต่างเดิมเจอ ไม่เปิดซ้ำ
+   • บางเว็บของ Google ตั้ง Cross-Origin-Opener-Policy ที่ตัดการเชื่อมโยงหน้าต่าง → BQC มองไม่เห็นว่าหน้าต่างยังเปิดอยู่
+     ตรวจจากอาการ "ถูกรายงานว่าปิดภายในไม่กี่วินาทีหลังเปิด" แล้วถามผู้ใช้ก่อนเปิดใหม่ เพื่อไม่ให้เกิดหน้าต่างซ้อน */
 (function () {
-  var FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSd-UQZ8xpI8aamoJko0sz3wehUki1KBl7m9S_UDCvr2ITsnRw/viewform";
-  var WIN_NAME = "bqcBehaviorFormPopup";
-  var popWin = null, watch = 0, tipTimer = 0, openedAt = 0;
-  var SEV_KEY = "bqcBrPopupSevered", SEV_TTL = 4 * 3600 * 1000;
-  // บางหน้าเว็บของ Google ตั้งค่าความปลอดภัย (Cross-Origin-Opener-Policy) ที่ตัดการเชื่อมโยงหน้าต่าง → BQC มองไม่เห็นว่าหน้าต่างยังเปิดอยู่
-  // ตรวจจากอาการ "ถูกรายงานว่าปิดภายในไม่กี่วินาทีหลังเปิด" แล้วถามผู้ใช้ก่อนเปิดใหม่ เพื่อไม่ให้เกิดหน้าต่างซ้อน
-  function sevGet() { try { var t = +sessionStorage.getItem(SEV_KEY) || 0; return Date.now() - t < SEV_TTL ? t : 0; } catch (e) { return 0; } }
-  function sevSet(on) { try { if (on) sessionStorage.setItem(SEV_KEY, String(Date.now())); else sessionStorage.removeItem(SEV_KEY); } catch (e) { } }
+  var SEV_TTL = 4 * 3600 * 1000, tipTimer = 0;
   function isOpen(w) { try { return !!(w && !w.closed); } catch (e) { return false; } }
-  function btn() { return document.getElementById("brOpenBtn"); }
-  function markLive(on) {
-    var b = btn(); if (!b) return;
-    b.classList.toggle("br-live", !!on);
-    b.title = on ? "หน้าต่างแบบฟอร์มเปิดอยู่ — กดเพื่อสลับไปหน้าต่างนั้น" : "เปิดแบบฟอร์มบันทึกพฤติกรรม (Google Forms) ในหน้าต่างแยกด้านขวา";
+  function geometry() {   // มาตรฐานเดียวกันทุกหน้าต่าง: กว้าง ~36% ของจอ (360–600 px) สูงเกือบเต็มจอ ชิดขวา
+    var s = window.screen || {}, aw = s.availWidth || 1280, ah = s.availHeight || 800, al = s.availLeft || 0, at = s.availTop || 0;
+    var w = Math.min(600, Math.max(360, Math.round(aw * 0.36))), h = Math.max(480, Math.min(ah - 24, 980));
+    return { w: w, h: h, left: al + aw - w - 8, top: at + Math.max(0, Math.round((ah - h) / 2)) };
   }
-  function tip(msg, err, actions) {
+  function tip(btnEl, msg, err, actions) {
     var old = document.querySelector(".br-tip"); if (old) old.remove();
     clearTimeout(tipTimer);
-    var b = btn(); if (!b) return;
-    var r = b.getBoundingClientRect(), t = document.createElement("div");
+    if (!btnEl) return;
+    var r = btnEl.getBoundingClientRect(), t = document.createElement("div");
     t.className = "br-tip no-print" + (err ? " br-tip-err" : ""); t.setAttribute("role", "status");
     t.textContent = msg;
     var row = document.createElement("div"); row.style.cssText = "display:flex;gap:6px;justify-content:flex-end;margin-top:6px";
@@ -13739,39 +13737,58 @@ window.addEventListener("DOMContentLoaded", () => {
     t.style.top = Math.min(window.innerHeight - t.offsetHeight - 8, r.bottom + 8) + "px";
     tipTimer = setTimeout(function () { t.remove(); }, err ? 12000 : 5000);
   }
-  function geometry() {
-    var s = window.screen || {}, aw = s.availWidth || 1280, ah = s.availHeight || 800, al = s.availLeft || 0, at = s.availTop || 0;
-    var w = Math.min(600, Math.max(360, Math.round(aw * 0.36))), h = Math.max(480, Math.min(ah - 24, 980));
-    return { w: w, h: h, left: al + aw - w - 8, top: at + Math.max(0, Math.round((ah - h) / 2)) };   // ชิดขวาของจอ
-  }
-  function startWatch() {
-    clearInterval(watch); markLive(true);
-    watch = setInterval(function () {
-      if (isOpen(popWin)) return;
-      clearInterval(watch); popWin = null; markLive(false);
-      if (Date.now() - openedAt < 3000) sevSet(true);   // "ปิด" เร็วผิดปกติ = การเชื่อมโยงถูกตัด (หน้าต่างน่าจะยังเปิดอยู่)
-    }, 500);
-  }
-  // ใช้ชื่อเดิมของปุ่ม: onclick="brOpenModal()" → เปิดหน้าต่างแบบฟอร์ม
-  window.brOpenModal = window.brOpenFormPopup = function (force) {
-    if (isOpen(popWin)) { try { popWin.focus(); } catch (e) { } return; }       // มีหน้าต่างอยู่แล้ว → ใช้หน้าต่างเดิม
-    if (force !== true && sevGet()) {
-      tip("หน้าต่างแบบฟอร์มที่เปิดไว้ก่อนหน้าอาจยังเปิดอยู่ (เบราว์เซอร์ไม่อนุญาตให้ BQC ตรวจหน้าต่างของ Google) — ดูที่แถบงาน/Taskbar ด้านล่างจอ หากปิดไปแล้ว กด “เปิดหน้าต่างใหม่”", false,
-        [{ label: "เปิดหน้าต่างใหม่", primary: true, run: function () { sevSet(false); window.brOpenFormPopup(true); } }]);
-      return;
+  // cfg: { url, name (ชื่อหน้าต่าง), btnId, sevKey, label (ชื่อปุ่ม), what (ชื่อเรียกหน้าต่างในข้อความ), idleTitle, liveTitle }
+  function makePopup(cfg) {
+    var popWin = null, watch = 0, openedAt = 0;
+    function btn() { return document.getElementById(cfg.btnId); }
+    function sevGet() { try { var t = +sessionStorage.getItem(cfg.sevKey) || 0; return Date.now() - t < SEV_TTL ? t : 0; } catch (e) { return 0; } }
+    function sevSet(on) { try { if (on) sessionStorage.setItem(cfg.sevKey, String(Date.now())); else sessionStorage.removeItem(cfg.sevKey); } catch (e) { } }
+    function markLive(on) { var b = btn(); if (!b) return; b.classList.toggle("br-live", !!on); b.title = on ? cfg.liveTitle : cfg.idleTitle; }
+    function startWatch() {
+      clearInterval(watch); markLive(true);
+      watch = setInterval(function () {
+        if (isOpen(popWin)) return;
+        clearInterval(watch); popWin = null; markLive(false);
+        if (Date.now() - openedAt < 3000) sevSet(true);   // "ปิด" เร็วผิดปกติ = การเชื่อมโยงถูกตัด (หน้าต่างน่าจะยังเปิดอยู่)
+      }, 500);
     }
-    var g = geometry();
-    var feat = "popup=yes,width=" + g.w + ",height=" + g.h + ",left=" + g.left + ",top=" + g.top + ",resizable=yes,scrollbars=yes";
-    var w = null;
-    try { w = window.open("", WIN_NAME, feat); } catch (e) { w = null; }    // เปิดเปล่าก่อน: ถ้ามีหน้าต่างชื่อนี้อยู่แล้ว (เช่น หลังรีเฟรช BQC) จะได้หน้าต่างเดิมโดยไม่โหลดซ้ำ
-    if (!w) { tip("เบราว์เซอร์บล็อกหน้าต่างป๊อปอัป — คลิกไอคอนป๊อปอัปที่ถูกบล็อกท้ายแถบที่อยู่ เลือก “อนุญาตป๊อปอัปจากเว็บนี้เสมอ” แล้วกด “บันทึกพฤติกรรม” อีกครั้ง", true); return; }
-    var fresh = false;
-    try { fresh = !w.location.href || w.location.href === "about:blank"; } catch (e) { fresh = false; }   // อ่านไม่ได้ = เป็นหน้า Google ที่เปิดอยู่แล้ว
-    if (fresh) { try { w.location.replace(FORM_URL); } catch (e) { } }
-    try { w.focus(); } catch (e) { }
-    var oldTip = document.querySelector(".br-tip"); if (oldTip) oldTip.remove();   // ล้างข้อความเตือนเก่า (เช่น ป๊อปอัปถูกบล็อก)
-    popWin = w; openedAt = Date.now(); sevSet(false); startWatch();
-  };
+    function open(force) {
+      if (isOpen(popWin)) { try { popWin.focus(); } catch (e) { } return; }       // มีหน้าต่างอยู่แล้ว → ใช้หน้าต่างเดิม
+      if (force !== true && sevGet()) {
+        tip(btn(), "หน้าต่าง" + cfg.what + "ที่เปิดไว้ก่อนหน้าอาจยังเปิดอยู่ (เบราว์เซอร์ไม่อนุญาตให้ BQC ตรวจหน้าต่างของ Google) — ดูที่แถบงาน/Taskbar ด้านล่างจอ หากปิดไปแล้ว กด “เปิดหน้าต่างใหม่”", false,
+          [{ label: "เปิดหน้าต่างใหม่", primary: true, run: function () { sevSet(false); open(true); } }]);
+        return;
+      }
+      var g = geometry();
+      var feat = "popup=yes,width=" + g.w + ",height=" + g.h + ",left=" + g.left + ",top=" + g.top + ",resizable=yes,scrollbars=yes";
+      var w = null;
+      try { w = window.open("", cfg.name, feat); } catch (e) { w = null; }    // เปิดเปล่าก่อน: ถ้ามีหน้าต่างชื่อนี้อยู่แล้ว (เช่น หลังรีเฟรช BQC) จะได้หน้าต่างเดิมโดยไม่โหลดซ้ำ
+      if (!w) { tip(btn(), "เบราว์เซอร์บล็อกหน้าต่างป๊อปอัป — คลิกไอคอนป๊อปอัปที่ถูกบล็อกท้ายแถบที่อยู่ เลือก “อนุญาตป๊อปอัปจากเว็บนี้เสมอ” แล้วกด “" + cfg.label + "” อีกครั้ง", true); return; }
+      var fresh = false;
+      try { fresh = !w.location.href || w.location.href === "about:blank"; } catch (e) { fresh = false; }   // อ่านไม่ได้ = เป็นหน้าเว็บที่เปิดอยู่แล้ว
+      if (fresh) { try { w.location.replace(cfg.url); } catch (e) { } }
+      try { w.focus(); } catch (e) { }
+      var oldTip = document.querySelector(".br-tip"); if (oldTip) oldTip.remove();   // ล้างข้อความเตือนเก่า (เช่น ป๊อปอัปถูกบล็อก)
+      popWin = w; openedAt = fresh ? Date.now() : 0; sevSet(false); startWatch();   // นับเวลาเฉพาะหน้าต่างที่เพิ่งเปิดใหม่ (กลับไปใช้หน้าต่างเดิมไม่นับ)
+    }
+    return open;
+  }
+
+  // ---- บันทึกพฤติกรรม (Google Forms ต้นฉบับ) — ค่าเดิมทุกอย่าง ----
+  var openBehavior = makePopup({
+    url: "https://docs.google.com/forms/d/e/1FAIpQLSd-UQZ8xpI8aamoJko0sz3wehUki1KBl7m9S_UDCvr2ITsnRw/viewform",
+    name: "bqcBehaviorFormPopup", btnId: "brOpenBtn", sevKey: "bqcBrPopupSevered", label: "บันทึกพฤติกรรม", what: "แบบฟอร์ม",
+    idleTitle: "เปิดแบบฟอร์มบันทึกพฤติกรรม (Google Forms) ในหน้าต่างแยกด้านขวา", liveTitle: "หน้าต่างแบบฟอร์มเปิดอยู่ — กดเพื่อสลับไปหน้าต่างนั้น"
+  });
+  window.brOpenModal = window.brOpenFormPopup = function (force) { openBehavior(force); };   // ชื่อเดิมของปุ่ม onclick="brOpenModal()"
+
+  // ---- AURORA Traffic Data Entry (Google Apps Script Web App) ----
+  var openTraffic = makePopup({
+    url: "https://script.google.com/macros/s/AKfycbwQIV6ohWQIRxUjg-yvL3Dj92jsQX2s6oaSbVRWTl1X-MXyUubngOVVAL_TYK0loetSnA/exec",
+    name: "bqcAuroraTrafficPopup", btnId: "atOpenBtn", sevKey: "bqcAtPopupSevered", label: "AURORA Traffic Data Entry", what: " AURORA Traffic Data Entry ",
+    idleTitle: "เปิด AURORA Traffic Data Entry ในหน้าต่างแยกด้านขวา", liveTitle: "หน้าต่าง AURORA Traffic Data Entry เปิดอยู่ — กดเพื่อสลับไปหน้าต่างนั้น"
+  });
+  window.atOpenTrafficPopup = function (force) { openTraffic(force); };
 })();
 </script>
 </body>
