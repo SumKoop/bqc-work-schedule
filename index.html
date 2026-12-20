@@ -1360,6 +1360,17 @@
       background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .22), transparent); transform: translateX(-130%) skewX(-18deg);
     }
     body > header nav .nav-btn:hover::before { animation: auTabSheen .8s ease; }
+    /* [NAV-BORDER] ขอบเมนูมาตรฐานเดียวกันทุกปุ่ม ทั้ง 2 แถว ทุกสถานะ (ปกติ / Hover / Active / Focus / เมนูที่เลือก / เมนู Admin)
+       สีเทาอมฟ้า (Blue Gray) หนา 1px เท่ากัน — เปลี่ยนเฉพาะสีขอบ ไม่แตะพื้นหลัง ตัวอักษร ขนาด หรือขอบมน */
+    body > header nav { --au-nav-border: rgba(148, 163, 184, .38); }
+    body > header nav .nav-btn,
+    body > header nav .nav-btn:hover,
+    body > header nav .nav-btn:active,
+    body > header nav .nav-btn:focus,
+    body > header nav .nav-btn:focus-visible,
+    body > header nav .nav-btn.role-admin,
+    body > header nav .nav-btn.bg-blue-600,
+    body > header nav .nav-btn.role-admin.bg-blue-600 { border-width: 1px !important; border-style: solid !important; border-color: var(--au-nav-border) !important; }
 
     /* เข้าทีละแท็บหลังเข้าสู่ระบบ + เด้งเบา ๆ เมื่อเปลี่ยนแท็บ */
     body > header nav .nav-btn:nth-child(1) { --d: 0ms; }
@@ -3607,7 +3618,7 @@ service cloud.firestore {
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
 import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, onSnapshot, runTransaction, serverTimestamp, deleteField, deleteDoc, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, onSnapshot, runTransaction, serverTimestamp, deleteField, deleteDoc, collection, waitForPendingWrites } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
 // ==================== 0. EMBEDDED FIREBASE CONFIG ====================
 // Firebase App Check (reCAPTCHA Enterprise / Fraud Defense): ใส่ Site Key ของ reCAPTCHA Enterprise แล้วระบบจะเปิดใช้เอง (ปล่อยว่าง = ไม่เปิด)
@@ -4904,7 +4915,12 @@ function toggleEmployeeLock(idx) {
 }
 
 // ==================== รีเฟรชข้อมูลล่าสุด ====================
-async function refreshDataNow() {
+// ปุ่ม "🔄 รีเฟรช" (หน้าตาเดิม): Admin → หน้าต่างยืนยัน "รีเฟรชเว็บไซต์ของผู้ใช้งานทุกคน" [GLOBAL-REFRESH] • ผู้ใช้อื่น → ดึงข้อมูลล่าสุดเหมือนเดิม
+function refreshDataNow() {
+  if (isAdmin()) { grOpenDlg(); return; }
+  return refreshDataLocal();
+}
+async function refreshDataLocal() {
   const btn = document.getElementById("refreshDataBtn");
   if (btn && btn.disabled) return;
   const btnHtml = btn ? btn.innerHTML : "";
@@ -7843,6 +7859,491 @@ function presInit() {
   });
 }
 presInit();
+
+// ==================== [GLOBAL-REFRESH] Admin สั่งรีเฟรชเว็บไซต์ของผู้ใช้งานทุกเครื่องพร้อมกัน ====================
+// • คำสั่ง = เอกสาร wfm_shared/global_refresh { refreshId, triggeredBy, triggeredAt (เวลาเซิร์ฟเวอร์), status, ttlMs }
+// • ทุกหน้าต่าง/แท็บฟังเอกสารนี้แบบ Real-time ตั้งแต่เปิดเว็บ (ไม่ขึ้นกับเมนูที่เปิดอยู่) + BroadcastChannel ระหว่างแท็บ
+// • กันซ้ำ: คำสั่งที่มีอยู่ก่อนเปิดหน้า = คำสั่งเก่า ไม่ทำ • รหัสที่ทำแล้วจำไว้ในแท็บ (sessionStorage) จึงไม่รีเฟรชวน
+// • กลับมาออนไลน์/ปลุกเครื่อง: ทำเฉพาะคำสั่งที่ยังไม่หมดอายุ (ttlMs) • มีข้อมูลที่กำลังกรอก → ถามก่อน ไม่ทิ้งข้อมูล
+// • ประวัติ: wfm_shared/global_refresh_log (ไม่ลบ) + Audit Log เดิม • ผลการรีเฟรชแต่ละเครื่อง: wfm_shared/global_refresh_ack
+// • สิทธิ์: เฉพาะ Admin (ตรวจที่หน้าเว็บ + Firestore Security Rules ฝั่งเซิร์ฟเวอร์ ตามไฟล์ global-refresh rules)
+const GR_DOC = "global_refresh", GR_LOG_DOC = "global_refresh_log", GR_ACK_DOC = "global_refresh_ack";
+const GR_DELAY_MS = 2800, GR_TTL_MS = 5 * 60000, GR_COOLDOWN_MS = 15000, GR_ACK_KEEP = 6;
+const GR_SEEN_KEY = "bqcGrSeen", GR_PEND_KEY = "bqcGrPending", GR_TAB_KEY = "bqcGrTab";
+const grLoadedAt = Date.now();
+const gr = { unsub: null, base: undefined, localInit: false, gapAt: 0, hiddenAt: 0, errAt: 0, errUser: null, busy: false, bc: null, active: null, forced: false, waitIv: null, reloadT: null, finT: null };
+const grSleep = ms => new Promise(r => setTimeout(r, ms));
+function grRef(n) { return doc(db, "artifacts", appId, "public", "data", "wfm_shared", n); }
+function grCloud() { return !!db; }
+function grLocalKey(n) { return `BQC_${n}_${appId}`; }
+function grLocalGet(n) { try { return JSON.parse(localStorage.getItem(grLocalKey(n)) || "null"); } catch (e) { return null; } }
+function grLocalPut(n, v) { try { localStorage.setItem(grLocalKey(n), JSON.stringify(v)); } catch (e) {} }
+function grMs(v) {
+  if (typeof v === "number") return v;
+  if (v && typeof v.toMillis === "function") return v.toMillis();
+  if (v && typeof v.seconds === "number") return v.seconds * 1000 + Math.floor((v.nanoseconds || 0) / 1e6);
+  return 0;
+}
+function grNow() { return Date.now() + (presOffset || 0); }                 // เวลาโดยประมาณของเซิร์ฟเวอร์ (กันนาฬิกาเครื่องเพี้ยน)
+function grTabId() {
+  try {
+    let t = sessionStorage.getItem(GR_TAB_KEY);
+    if (!t) { t = "t" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); sessionStorage.setItem(GR_TAB_KEY, t); }
+    return t;
+  } catch (e) { return presSid; }
+}
+function grSeenList() { try { return JSON.parse(sessionStorage.getItem(GR_SEEN_KEY) || "[]"); } catch (e) { return []; } }
+function grSeen(rid) { return grSeenList().includes(rid); }
+function grMarkSeen(rid) { try { const l = grSeenList().filter(x => x !== rid); l.push(rid); sessionStorage.setItem(GR_SEEN_KEY, JSON.stringify(l.slice(-30))); } catch (e) {} }
+function grValid(c) { return !!(c && typeof c.refreshId === "string" && /^[A-Za-z0-9_-]{6,64}$/.test(c.refreshId)); }
+
+// ---------- ตรวจข้อมูลที่กำลังกรอกและยังไม่ได้บันทึก ----------
+// นับเฉพาะช่องที่ "ผู้ใช้พิมพ์/เลือกเอง" และค่ายังต่างจากตอนเริ่ม • ไม่นับช่องค้นหา/ตัวกรอง/หน้าเข้าสู่ระบบ/ช่องที่ซ่อนอยู่
+const grEdit = new WeakMap();
+function grVal(t) { return (t.type === "checkbox" || t.type === "radio") ? String(t.checked) : String(t.value == null ? "" : t.value); }
+function grTrackable(t) { return !!(t && t.matches && t.matches("input, textarea, select") && t.type !== "hidden" && t.type !== "button" && t.type !== "submit"); }
+document.addEventListener("focusin", ev => {
+  const t = ev.target; if (!grTrackable(t)) return;
+  const r = grEdit.get(t);
+  if (!r || grVal(t) !== r.last) grEdit.set(t, { init: grVal(t), last: grVal(t), touched: false });   // ค่าถูกตั้งใหม่โดยระบบ = เริ่มนับใหม่
+}, true);
+function grOnEdit(ev) {
+  const t = ev.target; if (!grTrackable(t) || !ev.isTrusted) return;
+  let r = grEdit.get(t);
+  if (!r) { r = { init: "", last: "", touched: false }; grEdit.set(t, r); }
+  r.touched = true; r.last = grVal(t);
+}
+document.addEventListener("input", grOnEdit, true);
+document.addEventListener("change", grOnEdit, true);
+function grDirtyFields() {
+  return [...document.querySelectorAll("input, textarea, select")].filter(t => {
+    const r = grEdit.get(t);
+    if (!r || !r.touched) return false;
+    const v = grVal(t);
+    if (v !== r.last || v === r.init) return false;                 // ระบบล้าง/ตั้งค่าใหม่หลังบันทึก หรือแก้กลับเป็นค่าเดิม
+    if (t.disabled || t.readOnly || !t.getClientRects().length) return false;
+    if (t.closest("#loginScreen, .gr-ov, .gr-dlg, header, [data-gr-ignore]")) return false;
+    const label = `${t.id} ${t.name || ""} ${t.className || ""} ${t.placeholder || ""} ${t.getAttribute("aria-label") || ""}`;
+    if (t.type === "search" || /search|filter|find|ค้นหา|กรอง/i.test(label)) return false;
+    const inDialog = !!t.closest('[role="dialog"], .fixed.inset-0, [id$="Modal"], .modal');
+    if (!inDialog && (t.tagName === "SELECT" || /^(checkbox|radio|range|month|date|week|color)$/.test(t.type))) return false;   // ตัวเลือกบนหน้า = ตัวกรองมุมมอง
+    return true;
+  });
+}
+
+// ---------- Animation แจ้งเตือน (ทุกเครื่อง) ----------
+function grLogoSrc() { const i = document.querySelector(".hdr-logo img"); return i && i.src ? i.src : ""; }
+function grOverlay() {
+  let ov = document.getElementById("grOverlay");
+  if (ov) return ov;
+  ov = document.createElement("div");
+  ov.id = "grOverlay"; ov.className = "gr-ov no-print";
+  ov.setAttribute("role", "alertdialog"); ov.setAttribute("aria-modal", "true");
+  ov.setAttribute("aria-labelledby", "grOvTitle"); ov.setAttribute("aria-describedby", "grOvDesc");
+  const src = grLogoSrc();
+  ov.innerHTML = `
+    <div class="gr-card">
+      <div class="gr-sweep" aria-hidden="true"></div>
+      <div class="gr-logo-wrap" aria-hidden="true">
+        <div class="gr-ring gr-ring-a"></div><div class="gr-ring gr-ring-b"></div><div class="gr-ring-glow"></div>
+        <div class="gr-logo">${src ? `<img alt="" src="${src}">` : `<span>AURORA</span>`}</div>
+      </div>
+      <div class="gr-brand">AURORA <i>•</i> BQC</div>
+      <h2 id="grOvTitle" class="gr-title">ระบบกำลังรีเฟรชเว็บไซต์</h2>
+      <p id="grOvDesc" class="gr-desc">ผู้ดูแลระบบกำลังปรับปรุงและโหลดข้อมูลใหม่ เพื่อให้ระบบทำงานได้อย่างสมบูรณ์<br>กรุณารอสักครู่ ระบบจะพาท่านกลับเข้าสู่เว็บไซต์โดยอัตโนมัติ</p>
+      <div class="gr-run">
+        <div class="gr-bar"><i id="grBarFill"></i></div>
+        <div class="gr-status" id="grStatus" aria-live="polite">กำลังเตรียมระบบใหม่... กรุณารอสักครู่</div>
+      </div>
+      <div class="gr-dirty" id="grDirty" hidden>
+        <div class="gr-dirty-msg"><b>พบข้อมูลที่คุณกำลังกรอกและยังไม่ได้บันทึก</b><span>ระบบจะรอให้คุณบันทึกก่อน แล้วจึงรีเฟรชให้อัตโนมัติ</span></div>
+        <div class="gr-dirty-btns">
+          <button type="button" class="gr-btn gr-btn-gold" id="grKeepBtn">กลับไปบันทึกข้อมูลก่อน</button>
+          <button type="button" class="gr-btn gr-btn-ghost" id="grNowBtn">รีเฟรชทันที (ข้อมูลที่ยังไม่บันทึกจะหายไป)</button>
+        </div>
+      </div>
+      <div class="gr-by" id="grBy"></div>
+    </div>`;
+  document.body.appendChild(ov);
+  ov.querySelector("#grKeepBtn").addEventListener("click", grKeepEditing);
+  ov.querySelector("#grNowBtn").addEventListener("click", () => { gr.forced = true; grShowOverlay(gr.active, "count"); grScheduleReload(gr.active, 1200); });
+  ov.addEventListener("keydown", ev => { if (ev.key === "Tab") { const b = [...ov.querySelectorAll("button:not([hidden])")].filter(x => x.offsetParent); if (!b.length) { ev.preventDefault(); return; } const i = b.indexOf(document.activeElement); if (ev.shiftKey ? i <= 0 : i === b.length - 1) { ev.preventDefault(); b[ev.shiftKey ? b.length - 1 : 0].focus(); } } });
+  return ov;
+}
+function grShowOverlay(c, mode) {
+  const ov = grOverlay();
+  const by = c && c.triggeredBy && c.triggeredBy.name ? `สั่งโดย ${escH(c.triggeredBy.name)}` : "";
+  ov.querySelector("#grBy").innerHTML = by;
+  const dirty = mode === "dirty";
+  ov.querySelector("#grDirty").hidden = !dirty;
+  ov.querySelector(".gr-run").hidden = dirty;
+  ov.classList.toggle("is-dirty", dirty);
+  grHideWaitBar();
+  if (!ov.classList.contains("show")) { void ov.offsetWidth; ov.classList.add("show"); }
+  try { document.body.classList.add("gr-lock"); } catch (e) {}
+  setTimeout(() => { const b = dirty ? ov.querySelector("#grKeepBtn") : ov; if (b) { if (!dirty) b.setAttribute("tabindex", "-1"); b.focus({ preventScroll: true }); } }, 60);
+}
+function grHideOverlay() {
+  const ov = document.getElementById("grOverlay");
+  if (ov) ov.classList.remove("show");
+  document.body.classList.remove("gr-lock");
+}
+function grRunProgress(ms) {
+  const f = document.getElementById("grBarFill");
+  if (!f) return;
+  f.style.transition = "none"; f.style.width = "0%"; void f.offsetWidth;
+  f.style.transition = `width ${ms}ms cubic-bezier(.45,.05,.35,1)`; f.style.width = "100%";
+}
+function grShowWaitBar() {
+  let b = document.getElementById("grWaitBar");
+  if (!b) {
+    b = document.createElement("div");
+    b.id = "grWaitBar"; b.className = "gr-wait no-print"; b.setAttribute("role", "status");
+    b.innerHTML = `<span class="gr-wait-dot" aria-hidden="true"></span><span class="gr-wait-txt"><b>ผู้ดูแลระบบสั่งรีเฟรชเว็บไซต์</b> ระบบจะรีเฟรชให้อัตโนมัติเมื่อคุณบันทึกหรือปิดฟอร์มเสร็จ</span><button type="button" class="gr-wait-btn">รีเฟรชตอนนี้</button>`;
+    b.querySelector("button").addEventListener("click", () => { gr.forced = true; grStartCountdown(gr.active, 1200); });
+    document.body.appendChild(b);
+  }
+  b.classList.add("show");
+}
+function grHideWaitBar() { const b = document.getElementById("grWaitBar"); if (b) b.classList.remove("show"); }
+function grKeepEditing() {
+  grHideOverlay();
+  grShowWaitBar();
+  clearInterval(gr.waitIv);
+  gr.waitIv = setInterval(() => {                                  // บันทึก/ปิดฟอร์มแล้ว → รีเฟรชต่อทันที
+    if (!gr.active) { clearInterval(gr.waitIv); return; }
+    if (!grDirtyFields().length) { clearInterval(gr.waitIv); gr.waitIv = null; grStartCountdown(gr.active, GR_DELAY_MS); }
+  }, 1000);
+}
+
+// ---------- รับคำสั่ง → แจ้งเตือน → รีเฟรช ----------
+function grHandle(raw, how) {
+  if (!raw) return;
+  const c = secClean(raw);
+  if (!grValid(c)) return;
+  const rid = c.refreshId;
+  if (grSeen(rid) || (gr.active && gr.active.refreshId === rid)) return;
+  const at = grMs(c.triggeredAt) || grMs(c.triggeredAtMs);
+  const ttl = Math.min(Math.max(+c.ttlMs || GR_TTL_MS, 30000), 30 * 60000);
+  const age = at ? grNow() - at : 0;
+  if (how === "first") {
+    // เอกสารที่อ่านได้ครั้งแรกตอนเปิดหน้า: ทำเฉพาะคำสั่งที่ออกหลังเปิดหน้านี้และยังไม่หมดอายุ (กรณีเปิดหน้าตอนออฟไลน์)
+    if (!(at && at > grLoadedAt + (presOffset || 0) + 1500 && age < ttl)) { grMarkSeen(rid); return; }
+  } else if (gr.gapAt && at && age > ttl) {                       // ออฟไลน์/พักเครื่องนานจนคำสั่งหมดอายุ → ไม่ใช้คำสั่งเก่า
+    grMarkSeen(rid); return;
+  }
+  grMarkSeen(rid);
+  try { if (gr.bc) gr.bc.postMessage({ t: "gr", c: { refreshId: rid, triggeredAt: at || grNow(), ttlMs: ttl, triggeredBy: c.triggeredBy || null } }); } catch (e) {}
+  gr.active = { refreshId: rid, triggeredBy: c.triggeredBy || null, at };
+  gr.forced = false;
+  if (grDirtyFields().length) {
+    grShowOverlay(gr.active, "dirty");
+    grAck(rid, "wait");
+  } else {
+    grStartCountdown(gr.active, GR_DELAY_MS);
+  }
+}
+function grStartCountdown(c, ms) {
+  grShowOverlay(c, "count");
+  const st = document.getElementById("grStatus");
+  if (st) st.textContent = "กำลังเตรียมระบบใหม่... กรุณารอสักครู่";
+  grScheduleReload(c, ms);
+}
+function grScheduleReload(c, ms) {
+  clearTimeout(gr.reloadT);
+  grRunProgress(ms);
+  gr.reloadT = setTimeout(() => grReloadNow(c), ms);
+}
+async function grReloadNow(c) {
+  if (!gr.forced && grDirtyFields().length) { grShowOverlay(c, "dirty"); grAck(c.refreshId, "wait"); return; }   // เริ่มพิมพ์ระหว่างนับถอยหลัง
+  const st = document.getElementById("grStatus");
+  if (navigator.onLine === false) {                                 // ไม่มีอินเทอร์เน็ต: รีโหลดตอนนี้จะได้หน้าแสดงข้อผิดพลาด → รอเชื่อมต่อก่อน
+    if (st) st.textContent = "รอการเชื่อมต่ออินเทอร์เน็ต แล้วจะรีเฟรชให้อัตโนมัติ";
+    window.addEventListener("online", () => setTimeout(() => grReloadNow(c), 800), { once: true });
+    return;
+  }
+  if (st) st.textContent = "กำลังโหลดหน้าเว็บใหม่...";
+  try { if (db && typeof waitForPendingWrites === "function") await Promise.race([waitForPendingWrites(db), grSleep(4000)]); } catch (e) {}   // รอข้อมูลที่กำลังส่งขึ้นคลาวด์ให้เสร็จก่อน
+  try { sessionStorage.setItem(GR_PEND_KEY, JSON.stringify({ rid: c.refreshId, at: Date.now() })); } catch (e) {}
+  location.reload();
+}
+
+// ---------- รายงานผล (Ack) จากแต่ละหน้าต่าง ----------
+async function grAck(rid, phase) {
+  const u = state.currentUser;
+  const rec = { p: phase, dev: presDevice(), uid: u ? String(u.id || "") : "", nick: u ? String(u.nickname || "") : "" };
+  const tab = grTabId();
+  try {
+    if (grCloud()) await setDoc(grRef(GR_ACK_DOC), { a: { [rid]: { [tab]: { ...rec, at: serverTimestamp() } } } }, { merge: true });
+    else {
+      const d = grLocalGet(GR_ACK_DOC) || { a: {} };
+      if (!d.a) d.a = {};
+      (d.a[rid] = d.a[rid] || {})[tab] = { ...rec, at: Date.now() };
+      grLocalPut(GR_ACK_DOC, d);
+    }
+    return true;
+  } catch (e) { console.warn("Global refresh ack:", e && e.message); return false; }
+}
+async function grAfterReload() {
+  let p = null;
+  try { p = JSON.parse(sessionStorage.getItem(GR_PEND_KEY) || "null"); } catch (e) {}
+  if (!p || !p.rid) return;
+  if (Date.now() - (+p.at || 0) > GR_TTL_MS) { try { sessionStorage.removeItem(GR_PEND_KEY); } catch (e) {} return; }
+  setTimeout(() => { try { showToast("รีเฟรชเว็บไซต์เรียบร้อยแล้ว ใช้งานได้ตามปกติ", "success"); } catch (e) {} }, 900);
+  for (let i = 0; i < 40; i++) {                                   // รอการเชื่อมต่อ/เข้าสู่ระบบอัตโนมัติ แล้วจึงรายงาน (สูงสุด ~2 นาที)
+    await grSleep(i < 4 ? 1500 + Math.random() * 1500 : 3000);
+    if (i < 4 && !state.currentUser) continue;
+    if (await grAck(p.rid, "done")) { try { sessionStorage.removeItem(GR_PEND_KEY); } catch (e) {} return; }
+  }
+}
+
+// ---------- ฟังคำสั่งแบบ Real-time (ทุกหน้า ทุกแท็บ ทุกอุปกรณ์) ----------
+function grEnsure() {
+  if (grCloud()) {
+    if (gr.unsub) return;
+    const uid = state.currentUser ? String(state.currentUser.id) : "";
+    if (gr.errAt && gr.errUser === uid && Date.now() - gr.errAt < 60000) return;   // ไม่มีสิทธิ์อ่าน (ยังไม่เข้าสู่ระบบ) → รอเข้าสู่ระบบ/ลองใหม่ทุก 1 นาที
+    try {
+      gr.unsub = onSnapshot(grRef(GR_DOC), snap => {
+        const d = snap.exists() ? (snap.data({ serverTimestamps: "estimate" }) || null) : null;
+        const first = gr.base === undefined;
+        if (first) gr.base = d && d.refreshId ? d.refreshId : null;
+        gr.errAt = 0;
+        if (d) grHandle(d, first ? "first" : "live");
+      }, err => {
+        gr.unsub = null; gr.errAt = Date.now(); gr.errUser = uid;
+        if (!gr.gapAt) gr.gapAt = Date.now();
+        console.warn("Global refresh listen:", err && err.message);
+      });
+    } catch (e) { gr.unsub = null; gr.errAt = Date.now(); gr.errUser = uid; }
+  } else if (!gr.localInit) {                                        // โหมดในเครื่อง (ไม่มีคลาวด์): ใช้ได้ระหว่างแท็บในเครื่องเดียวกัน
+    gr.localInit = true;
+    const d = grLocalGet(GR_DOC);
+    gr.base = d && d.refreshId ? d.refreshId : null;
+    if (d) grHandle(d, "first");
+  }
+}
+async function grRecheck() {
+  grEnsure();
+  try {
+    if (grCloud()) {
+      const s = await getDoc(grRef(GR_DOC));
+      if (s.exists()) grHandle(s.data({ serverTimestamps: "estimate" }), gr.base === undefined ? "first" : "live");
+    } else grHandle(grLocalGet(GR_DOC), "live");
+    gr.gapAt = 0;
+  } catch (e) {}
+}
+function grMarkGap() { if (!gr.gapAt) gr.gapAt = Date.now(); }
+function grInit() {
+  try {
+    if ("BroadcastChannel" in window) {
+      gr.bc = new BroadcastChannel(`bqc-global-refresh-${appId}`);
+      gr.bc.onmessage = ev => { const m = ev && ev.data; if (m && m.t === "gr" && m.c) grHandle(m.c, "live"); };
+    }
+  } catch (e) { gr.bc = null; }
+  window.addEventListener("storage", ev => {
+    if (ev.key === grLocalKey(GR_DOC) && !grCloud() && ev.newValue) { try { grHandle(JSON.parse(ev.newValue), "live"); } catch (e) {} }
+  });
+  window.addEventListener("offline", grMarkGap);
+  window.addEventListener("online", () => { grMarkGap(); setTimeout(grRecheck, 1200); });
+  window.addEventListener("pageshow", ev => { if (ev.persisted) { grMarkGap(); grRecheck(); } });
+  document.addEventListener("freeze", grMarkGap);
+  document.addEventListener("resume", () => { grMarkGap(); grRecheck(); });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") gr.hiddenAt = Date.now();
+    else {
+      if (gr.hiddenAt && Date.now() - gr.hiddenAt > 20000) { if (!gr.gapAt) gr.gapAt = gr.hiddenAt; grRecheck(); }   // มือถือพักแอป/ปิดจอ
+      gr.hiddenAt = 0;
+    }
+  });
+  setInterval(() => { grEnsure(); if (isAdmin() && !gr.finT) gr.finT = setTimeout(grFinalize, 45000); }, 2000);
+  setInterval(() => { if (!gr.unsub && grCloud() && !gr.active) grRecheck(); }, 120000);   // สำรอง: listener ใช้ไม่ได้ → ตรวจทุก 2 นาที
+  grAfterReload();
+}
+
+// ---------- Admin: นับผู้ใช้งานที่ออนไลน์ / ส่งคำสั่ง / ประวัติ ----------
+function grTargets() {
+  const now = Date.now() + (presOffset || 0);
+  const list = Object.entries(presData || {}).filter(([, v]) => v && v.id && now - presAt(v) < PRES_STALE_MS);
+  if (presMeOnline() && !list.some(([k]) => k === presSid)) list.push([presSid, { id: presMine.uid, dev: presDevice() }]);
+  const dev = {};
+  list.forEach(([, v]) => { const k = v.dev || "อื่น ๆ"; dev[k] = (dev[k] || 0) + 1; });
+  return { sessions: list.length, users: new Set(list.map(([, v]) => v.id)).size, dev };
+}
+function grSummarize(entry, acks) {
+  const m = (acks && acks[entry.id]) || {};
+  const recs = Object.values(m);
+  const done = recs.filter(r => r && r.p === "done").length;
+  const wait = recs.filter(r => r && r.p === "wait").length;
+  const tgt = +entry.targets || 0;
+  const age = grNow() - (grMs(entry.at) || +entry.atMs || 0);
+  const status = done === 0 && wait === 0 ? (age < 60000 ? "sent" : "no-ack") : (done >= tgt && wait === 0 ? "completed" : "partial");   // tgt = ผู้ที่ตรวจพบว่าออนไลน์ตอนสั่ง (หน้าเข้าสู่ระบบไม่ถูกนับ)
+  return { done, wait, status };
+}
+async function grSend() {
+  if (!isAdmin() || !state.currentUser) { showToast("เฉพาะผู้ดูแลระบบ (Admin) เท่านั้นที่สั่งรีเฟรชทุกเครื่องได้", "error"); return; }
+  if (gr.busy) return;
+  gr.busy = true;
+  const btn = document.getElementById("grSendBtn");
+  if (btn) { btn.disabled = true; btn.innerHTML = `<span class="ux-spinner"></span> กำลังส่งคำสั่ง…`; }
+  const u = state.currentUser;
+  const by = { id: secNormId(u.id), name: String(u.nickname || u.name || u.id) };
+  const rid = `gr_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+  const t = grTargets();
+  const cmd = { refreshId: rid, triggeredBy: by, status: "sent", ttlMs: GR_TTL_MS, delayMs: GR_DELAY_MS, targets: t.sessions };
+  const logE = { atMs: Date.now(), byId: by.id, byName: by.name, targets: t.sessions, users: t.users, dev: t.dev, status: "sent", done: 0, wait: 0 };
+  try {
+    if (grCloud()) {
+      await runTransaction(db, async tx => {
+        const s = await tx.get(grRef(GR_DOC));
+        const prev = s.exists() ? s.data() : null;
+        const pAt = prev ? grMs(prev.triggeredAt) : 0;
+        if (pAt && grNow() - pAt < GR_COOLDOWN_MS) throw Object.assign(new Error("cooldown"), { code: "gr-cooldown", left: Math.ceil((GR_COOLDOWN_MS - (grNow() - pAt)) / 1000) });
+        tx.set(grRef(GR_DOC), { ...cmd, triggeredAt: serverTimestamp(), triggeredAtMs: Date.now() });
+        tx.set(grRef(GR_LOG_DOC), { e: { [rid]: { ...logE, at: serverTimestamp() } } }, { merge: true });
+      });
+    } else {
+      const prev = grLocalGet(GR_DOC);
+      const pAt = prev ? grMs(prev.triggeredAt) : 0;
+      if (pAt && Date.now() - pAt < GR_COOLDOWN_MS) throw Object.assign(new Error("cooldown"), { code: "gr-cooldown", left: Math.ceil((GR_COOLDOWN_MS - (Date.now() - pAt)) / 1000) });
+      const lg = grLocalGet(GR_LOG_DOC) || { e: {} };
+      if (!lg.e) lg.e = {};
+      lg.e[rid] = { ...logE, at: Date.now() };
+      grLocalPut(GR_LOG_DOC, lg);
+      grLocalPut(GR_DOC, { ...cmd, triggeredAt: Date.now(), triggeredAtMs: Date.now() });
+    }
+  } catch (e) {
+    gr.busy = false;
+    if (btn) { btn.disabled = false; btn.textContent = "ยืนยันรีเฟรชทุกเครื่อง"; }
+    if (e && e.code === "gr-cooldown") showToast(`เพิ่งสั่งรีเฟรชไปเมื่อสักครู่ กรุณารออีก ${e.left} วินาที`, "warning");
+    else if (/permission|insufficient/i.test(String(e && (e.code || e.message)))) showToast("เซิร์ฟเวอร์ไม่อนุญาตให้ส่งคำสั่ง (ตรวจสอบสิทธิ์ Admin / Security Rules)", "error");
+    else showToast("ส่งคำสั่งรีเฟรชไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อแล้วลองใหม่", "error");
+    console.warn("Global refresh send:", e);
+    return;
+  }
+  const devTxt = Object.entries(t.dev).map(([k, n]) => `${k} ${n}`).join(", ");
+  addLog(`🔄 สั่งรีเฟรชเว็บไซต์ทุกเครื่อง (Global Refresh) • รหัสคำสั่ง ${rid} • ผู้ใช้งานออนไลน์ ${t.users} คน / ${t.sessions} หน้าต่าง${devTxt ? ` (${devTxt})` : ""} • สถานะ: ส่งคำสั่งสำเร็จ`);
+  try { await Promise.race([saveState(), grSleep(3000)]); } catch (e) {}
+  grCloseDlg();
+  gr.busy = false;
+  grHandle({ ...cmd, triggeredAt: grNow() }, "live");             // เครื่อง Admin ที่สั่งงานก็รีเฟรชด้วย
+}
+// สรุปผลคำสั่งที่ผ่านมาลงประวัติ (Admin) + ล้างรายงานผลรายเครื่องของคำสั่งเก่า (ไม่ลบประวัติ)
+async function grFinalize() {
+  if (!isAdmin()) { gr.finT = null; return; }
+  try {
+    const apply = (lg, ak) => {
+      const e = (lg && lg.e) || {}, a = (ak && ak.a) || {};
+      const upd = {}, ackDel = {};
+      Object.entries(e).forEach(([id, x]) => {
+        if (!x || !(x.status === "sent" || x.status === "partial" || x.status === "no-ack")) return;
+        const age = grNow() - (grMs(x.at) || +x.atMs || 0);
+        if (age < 60000 || age > 3 * 86400000) return;
+        const s = grSummarize({ ...x, id }, a);
+        if (s.status !== x.status || s.done !== x.done || s.wait !== x.wait) upd[id] = { status: s.status, done: s.done, wait: s.wait, checkedAtMs: Date.now() };
+      });
+      const keep = Object.entries(e).sort((p, q) => (+q[1].atMs || 0) - (+p[1].atMs || 0)).slice(0, GR_ACK_KEEP).map(([id]) => id);
+      Object.keys(a).forEach(id => { if (!keep.includes(id) && !upd[id] && !(e[id] && e[id].status === "sent")) ackDel[id] = true; });
+      return { upd, ackDel };
+    };
+    if (grCloud()) {
+      await runTransaction(db, async tx => {
+        const ls = await tx.get(grRef(GR_LOG_DOC)), as = await tx.get(grRef(GR_ACK_DOC));
+        const { upd, ackDel } = apply(ls.exists() ? ls.data() : null, as.exists() ? as.data() : null);
+        if (Object.keys(upd).length) tx.set(grRef(GR_LOG_DOC), { e: upd }, { merge: true });
+        if (Object.keys(ackDel).length) tx.set(grRef(GR_ACK_DOC), { a: Object.fromEntries(Object.keys(ackDel).map(k => [k, deleteField()])) }, { merge: true });
+      });
+    } else {
+      const lg = grLocalGet(GR_LOG_DOC), ak = grLocalGet(GR_ACK_DOC);
+      const { upd, ackDel } = apply(lg, ak);
+      if (lg && Object.keys(upd).length) { Object.entries(upd).forEach(([id, v]) => Object.assign(lg.e[id], v)); grLocalPut(GR_LOG_DOC, lg); }
+      if (ak && ak.a && Object.keys(ackDel).length) { Object.keys(ackDel).forEach(k => delete ak.a[k]); grLocalPut(GR_ACK_DOC, ak); }
+    }
+  } catch (e) { console.warn("Global refresh finalize:", e && e.message); }
+  setTimeout(() => { gr.finT = null; }, 10 * 60000);
+}
+
+// ---------- หน้าต่างยืนยันของ Admin ----------
+function grStatusChip(s) {
+  const m = { sent: ["กำลังส่ง/รอผล", "sent"], completed: ["รีเฟรชครบ", "ok"], partial: ["รีเฟรชบางส่วน", "part"], "no-ack": ["ไม่มีการตอบรับ", "none"] };
+  const [t, k] = m[s] || [s || "-", "sent"];
+  return `<span class="gr-chip gr-chip-${k}">${escH(t)}</span>`;
+}
+async function grRenderHistory() {
+  const box = document.getElementById("grHist");
+  if (!box) return;
+  let lg = null, ak = null;
+  try {
+    if (grCloud()) {
+      const [a, b] = await Promise.all([getDoc(grRef(GR_LOG_DOC)), getDoc(grRef(GR_ACK_DOC))]);
+      lg = a.exists() ? a.data() : null; ak = b.exists() ? b.data() : null;
+    } else { lg = grLocalGet(GR_LOG_DOC); ak = grLocalGet(GR_ACK_DOC); }
+  } catch (e) { box.innerHTML = `<div class="gr-hist-empty">อ่านประวัติไม่ได้ (ตรวจสอบสิทธิ์/การเชื่อมต่อ)</div>`; return; }
+  const rows = Object.entries((lg && lg.e) || {}).map(([id, x]) => ({ id, ...secClean(x) })).sort((p, q) => (+q.atMs || 0) - (+p.atMs || 0)).slice(0, 5);
+  if (!rows.length) { box.innerHTML = `<div class="gr-hist-empty">ยังไม่เคยสั่งรีเฟรชทุกเครื่อง</div>`; return; }
+  const a = (ak && ak.a) || {};
+  box.innerHTML = rows.map(r => {
+    const live = a[r.id] ? grSummarize(r, a) : { done: +r.done || 0, wait: +r.wait || 0, status: r.status };
+    const when = new Date(grMs(r.at) || +r.atMs || 0).toLocaleString("th-TH", { timeZone: "Asia/Bangkok", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    return `<div class="gr-hist-row"><div class="gr-hist-main"><b>${escH(when)}</b><span>โดย ${escH(r.byName || "-")} (${escH(r.byId || "-")})</span></div>
+      <div class="gr-hist-side">${grStatusChip(live.status)}<span class="gr-hist-num">รีเฟรชแล้ว ${live.done} หน้าต่าง • ออนไลน์ตอนสั่ง ${+r.targets || 0}${live.wait ? ` • รอบันทึกข้อมูล ${live.wait}` : ""}</span></div></div>`;
+  }).join("");
+}
+function grOpenDlg() {
+  if (!isAdmin()) { refreshDataLocal(); return; }
+  let d = document.getElementById("grDlg");
+  if (!d) {
+    d = document.createElement("div");
+    d.id = "grDlg"; d.className = "gr-dlg no-print";
+    d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-labelledby", "grDlgTitle");
+    d.innerHTML = `
+      <div class="gr-dlg-card">
+        <div class="gr-dlg-head">
+          <div class="gr-dlg-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></div>
+          <div><h3 id="grDlgTitle">รีเฟรชเว็บไซต์ของผู้ใช้งานทุกคน</h3><p>คำสั่งนี้มีผลกับทุกเครื่องที่กำลังเปิด BQC AURORA อยู่ รวมถึงเครื่องนี้</p></div>
+          <button type="button" class="gr-dlg-x" id="grDlgX" aria-label="ปิด">✕</button>
+        </div>
+        <div class="gr-dlg-body">
+          <div class="gr-dlg-stat" id="grDlgStat"></div>
+          <ul class="gr-dlg-list">
+            <li>ทุกเครื่องจะเห็นหน้าต่างแจ้งเตือน แล้วโหลดหน้าเว็บใหม่อัตโนมัติภายในประมาณ 3 วินาที</li>
+            <li>ผู้ที่กำลังกรอกข้อมูลค้างอยู่ จะได้รับตัวเลือกให้บันทึกก่อน ข้อมูลไม่สูญหาย</li>
+            <li>เครื่องที่ออฟไลน์อยู่จะรีเฟรชเมื่อกลับมาออนไลน์ภายใน 5 นาที</li>
+          </ul>
+          <div class="gr-hist-h">ประวัติการสั่งล่าสุด</div>
+          <div class="gr-hist" id="grHist"><div class="gr-hist-empty">กำลังโหลด…</div></div>
+        </div>
+        <div class="gr-dlg-foot">
+          <button type="button" class="gr-dbtn gr-dbtn-link" id="grLocalBtn">ดึงข้อมูลล่าสุดเฉพาะเครื่องนี้</button>
+          <span class="gr-dlg-sp"></span>
+          <button type="button" class="gr-dbtn gr-dbtn-cancel" id="grCancelBtn">ยกเลิก</button>
+          <button type="button" class="gr-dbtn gr-dbtn-go" id="grSendBtn">ยืนยันรีเฟรชทุกเครื่อง</button>
+        </div>
+      </div>`;
+    document.body.appendChild(d);
+    d.addEventListener("click", ev => { if (ev.target === d) grCloseDlg(); });
+    d.querySelector("#grDlgX").addEventListener("click", grCloseDlg);
+    d.querySelector("#grCancelBtn").addEventListener("click", grCloseDlg);
+    d.querySelector("#grLocalBtn").addEventListener("click", () => { grCloseDlg(); refreshDataLocal(); });
+    d.querySelector("#grSendBtn").addEventListener("click", grSend);
+    d.addEventListener("keydown", ev => { if (ev.key === "Escape") { ev.stopPropagation(); grCloseDlg(); } });
+  }
+  const t = grTargets();
+  const devTxt = Object.entries(t.dev).map(([k, n]) => `${escH(k)} ${n}`).join(" • ");
+  d.querySelector("#grDlgStat").innerHTML = `<span class="gr-live-dot" aria-hidden="true"></span><span>ออนไลน์ขณะนี้ <b>${t.users}</b> คน • <b>${t.sessions}</b> หน้าต่าง${devTxt ? `<small>${devTxt}</small>` : ""}</span>`;
+  const sb = d.querySelector("#grSendBtn");
+  sb.disabled = false; sb.textContent = "ยืนยันรีเฟรชทุกเครื่อง";
+  gr.dlgReturn = document.activeElement;
+  d.classList.add("show");
+  setTimeout(() => d.querySelector("#grCancelBtn").focus(), 50);
+  grRenderHistory();
+}
+function grCloseDlg() {
+  const d = document.getElementById("grDlg");
+  if (d) d.classList.remove("show");
+  try { if (gr.dlgReturn && gr.dlgReturn.focus) gr.dlgReturn.focus(); } catch (e) {}
+}
+grInit();
 
 // ==================== ปุ่มแชต / ข้อความลอย (Status Note) บนรูปโปรไฟล์ผู้มาปฏิบัติงาน ====================
 // • ปุ่มแชตโผล่เฉพาะบนรูปของตัวเองเมื่อจุดสถานะเป็นสีเขียว (ออนไลน์) • พิมพ์ได้ไม่เกิน 20 คำ • ข้อความลอยอยู่ 30 วินาทีแล้วจางหาย (ส่งใหม่ = นับ 30 วินาทีใหม่)
@@ -11341,7 +11842,7 @@ function setupPullToRefresh() {
       ind.classList.add("spinning");
       ind.style.transition = "transform .2s ease";
       ind.style.transform = "translateY(24px)";
-      await refreshDataNow();
+      await refreshDataLocal();   // ดึงลงเพื่อรีเฟรช = ดึงข้อมูลเฉพาะเครื่องนี้ (ไม่เปิดคำสั่งรีเฟรชทุกเครื่อง)
       setTimeout(reset, 350);
     } else {
       reset();
@@ -13897,6 +14398,124 @@ window.addEventListener("DOMContentLoaded", () => {
 })();
 </script>
 <!-- ===== [BEHAVIOR-RECORD / BQC-POPUP] โมดูลแยก: ปุ่ม "บันทึกพฤติกรรม" และ "AURORA Traffic Data Entry" → เปิดหน้าต่าง Browser Popup ด้านขวา (ปุ่มละหนึ่งหน้าต่าง) ===== -->
+<style id="global-refresh-css">
+  /* ===== [GLOBAL-REFRESH] Animation แจ้งเตือนรีเฟรชทุกเครื่อง — Navy / Gold / White ===== */
+  .gr-ov { position: fixed; inset: 0; z-index: 2147483000; display: flex; align-items: center; justify-content: center; padding: 18px;
+    background: radial-gradient(1200px 700px at 50% 40%, rgba(18,38,79,.55), rgba(5,11,26,.72)); -webkit-backdrop-filter: blur(7px) saturate(1.1); backdrop-filter: blur(7px) saturate(1.1);
+    opacity: 0; visibility: hidden; transition: opacity .38s ease, visibility 0s linear .38s; }
+  .gr-ov.show { opacity: 1; visibility: visible; transition: opacity .38s ease; }
+  body.gr-lock { overflow: hidden; }
+  .gr-card { position: relative; overflow: hidden; width: min(440px, 100%); box-sizing: border-box; padding: 30px 28px 22px; border-radius: 26px; text-align: center; color: #fff; outline: none;
+    background: linear-gradient(160deg, #0f2350 0%, #0a1838 55%, #081430 100%);
+    border: 1px solid rgba(245,210,122,.45); box-shadow: 0 30px 80px -20px rgba(0,0,0,.65), 0 0 0 1px rgba(255,255,255,.04) inset, 0 1px 0 rgba(255,255,255,.12) inset;
+    transform: translateY(14px) scale(.9); opacity: 0; transition: transform .55s cubic-bezier(.2,.9,.25,1.15), opacity .4s ease; }
+  .gr-ov.show .gr-card { transform: none; opacity: 1; }
+  .gr-card::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    background: radial-gradient(420px 160px at 50% -10%, rgba(245,210,122,.22), transparent 70%); }
+  .gr-sweep { position: absolute; top: -40%; left: -60%; width: 45%; height: 180%; pointer-events: none; transform: rotate(18deg);
+    background: linear-gradient(90deg, transparent, rgba(255,236,179,.13), rgba(255,255,255,.22), rgba(255,236,179,.13), transparent);
+    animation: grSweep 2.6s ease-in-out infinite; }
+  @keyframes grSweep { 0% { left: -60%; } 60%, 100% { left: 130%; } }
+  .gr-logo-wrap { position: relative; width: 118px; height: 118px; margin: 0 auto 14px; }
+  .gr-ring { position: absolute; inset: 0; border-radius: 50%; }
+  .gr-ring-a { background: conic-gradient(from 0deg, rgba(245,210,122,0) 0deg, rgba(245,210,122,.15) 120deg, #f5d27a 300deg, #fff3cf 340deg, rgba(245,210,122,0) 360deg);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px)); mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+    animation: grSpin 1.15s linear infinite; }
+  .gr-ring-b { inset: 11px; border: 2px dashed rgba(255,255,255,.22); animation: grSpin 6s linear infinite reverse; }
+  .gr-ring-glow { position: absolute; inset: 8px; border-radius: 50%; background: radial-gradient(circle, rgba(245,210,122,.32), transparent 68%); animation: grGlow 1.8s ease-in-out infinite; }
+  @keyframes grSpin { to { transform: rotate(360deg); } }
+  @keyframes grGlow { 0%,100% { opacity: .55; transform: scale(.92); } 50% { opacity: 1; transform: scale(1.06); } }
+  .gr-logo { position: absolute; inset: 19px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(160deg, #ffffff, #eef2fb); box-shadow: 0 8px 22px -6px rgba(0,0,0,.5), 0 0 0 3px rgba(245,210,122,.55); animation: grFloat 2.4s ease-in-out infinite; }
+  .gr-logo img { width: 62%; height: auto; max-height: 64px; object-fit: contain; }
+  .gr-logo span { font: 800 13px/1 system-ui, sans-serif; letter-spacing: .06em; color: #0f2350; }
+  @keyframes grFloat { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-3px) scale(1.035); } }
+  .gr-brand { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; margin-bottom: 10px; border-radius: 999px; font-size: 11.5px; font-weight: 800; letter-spacing: .14em;
+    color: #0b1730; background: linear-gradient(90deg, #f7dc8f, #e9b949); box-shadow: 0 4px 14px -4px rgba(233,185,73,.7); }
+  .gr-brand i { font-style: normal; opacity: .7; }
+  .gr-title { margin: 0 0 8px; font-size: 21px; font-weight: 800; line-height: 1.35; color: #fff; letter-spacing: .01em; }
+  .gr-ov:focus, .gr-ov:focus-visible, .gr-card:focus, .gr-card:focus-visible { outline: none !important; }
+  .gr-desc { margin: 0 auto 18px; max-width: 380px; font-size: 13.5px; line-height: 1.7; color: rgba(226,232,245,.88); }
+  .gr-bar { position: relative; height: 8px; border-radius: 999px; overflow: hidden; background: rgba(255,255,255,.1); box-shadow: inset 0 1px 2px rgba(0,0,0,.35); }
+  .gr-bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: inherit; background: linear-gradient(90deg, #c8962e, #f5d27a 60%, #fff4d1); box-shadow: 0 0 12px rgba(245,210,122,.75); overflow: hidden; }
+  .gr-bar i::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.65), transparent); transform: translateX(-100%); animation: grShine 1.1s linear infinite; }
+  @keyframes grShine { to { transform: translateX(100%); } }
+  .gr-status { margin-top: 11px; font-size: 12.5px; font-weight: 600; color: #f5d27a; }
+  .gr-status::after { content: ""; display: inline-block; width: 1.2em; text-align: left; animation: grDots 1.2s steps(4) infinite; }
+  @keyframes grDots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
+  .gr-by { margin-top: 12px; font-size: 11px; color: rgba(203,213,235,.6); min-height: 1em; }
+  .gr-dirty { margin-top: 2px; }
+  .gr-dirty-msg { display: flex; flex-direction: column; gap: 3px; padding: 11px 13px; border-radius: 14px; text-align: left; font-size: 12.5px; line-height: 1.55;
+    background: rgba(245,210,122,.1); border: 1px solid rgba(245,210,122,.4); color: #fde9b0; }
+  .gr-dirty-msg b { color: #fff; font-size: 13.5px; }
+  .gr-dirty-btns { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+  .gr-btn { min-height: 44px; padding: 10px 14px; border-radius: 13px; font-size: 13.5px; font-weight: 700; cursor: pointer; transition: transform .15s ease, filter .15s ease, background .15s ease; }
+  .gr-btn:active { transform: scale(.98); }
+  .gr-btn:focus-visible { outline: 3px solid #fff3cf; outline-offset: 2px; }
+  .gr-btn-gold { border: 0; color: #0b1730; background: linear-gradient(90deg, #f7dc8f, #e9b949); box-shadow: 0 8px 20px -8px rgba(233,185,73,.9); }
+  .gr-btn-gold:hover { filter: brightness(1.06); }
+  .gr-btn-ghost { border: 1px solid rgba(255,255,255,.25); color: rgba(255,255,255,.85); background: rgba(255,255,255,.05); font-weight: 600; font-size: 12.5px; }
+  .gr-btn-ghost:hover { background: rgba(255,255,255,.12); }
+  /* แถบเตือนเมื่อผู้ใช้เลือกบันทึกข้อมูลก่อน */
+  .gr-wait { position: fixed; left: 50%; top: 12px; z-index: 2147482990; display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 20px); box-sizing: border-box;
+    padding: 8px 8px 8px 14px; border-radius: 16px; color: #fff; font-size: 12.5px; line-height: 1.45;
+    background: linear-gradient(90deg, #0f2350, #12295c); border: 1px solid rgba(245,210,122,.55); box-shadow: 0 14px 34px -12px rgba(0,0,0,.55);
+    transform: translate(-50%, -140%); opacity: 0; transition: transform .45s cubic-bezier(.2,.9,.25,1.1), opacity .3s ease; pointer-events: none; }
+  .gr-wait.show { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
+  .gr-wait b { color: #f5d27a; margin-right: 4px; }
+  .gr-wait-dot { flex: 0 0 auto; width: 10px; height: 10px; border-radius: 50%; background: #f5d27a; box-shadow: 0 0 0 0 rgba(245,210,122,.7); animation: grPulse 1.6s ease-out infinite; }
+  @keyframes grPulse { 70% { box-shadow: 0 0 0 9px rgba(245,210,122,0); } 100% { box-shadow: 0 0 0 0 rgba(245,210,122,0); } }
+  .gr-wait-btn { flex: 0 0 auto; min-height: 36px; padding: 6px 12px; border: 0; border-radius: 11px; font-weight: 700; font-size: 12.5px; color: #0b1730; background: linear-gradient(90deg, #f7dc8f, #e9b949); cursor: pointer; }
+  /* หน้าต่างยืนยันของ Admin */
+  .gr-dlg { position: fixed; inset: 0; z-index: 2147482000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(8,15,35,.5);
+    -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility 0s linear .25s; }
+  .gr-dlg.show { opacity: 1; visibility: visible; transition: opacity .25s ease; }
+  .gr-dlg-card { width: min(520px, 100%); max-height: calc(100vh - 32px); overflow: auto; box-sizing: border-box; border-radius: 22px; background: #fff; color: #0f172a;
+    box-shadow: 0 30px 70px -20px rgba(2,8,23,.55); border: 1px solid rgba(15,35,80,.08); transform: translateY(10px) scale(.96); transition: transform .35s cubic-bezier(.2,.9,.25,1.15); }
+  .gr-dlg.show .gr-dlg-card { transform: none; }
+  .gr-dlg-head { display: flex; align-items: flex-start; gap: 12px; padding: 18px 18px 14px; border-radius: 22px 22px 0 0; color: #fff;
+    background: linear-gradient(135deg, #0f2350, #142c63); border-bottom: 3px solid #e9b949; }
+  .gr-dlg-head h3 { margin: 1px 0 3px; font-size: 16.5px; font-weight: 800; }
+  .gr-dlg-head p { margin: 0; font-size: 12.5px; color: rgba(226,232,245,.82); line-height: 1.5; }
+  .gr-dlg-ico { flex: 0 0 auto; width: 42px; height: 42px; border-radius: 13px; display: flex; align-items: center; justify-content: center; color: #0b1730; background: linear-gradient(135deg, #f7dc8f, #e9b949); }
+  .gr-dlg-ico svg { width: 23px; height: 23px; }
+  .gr-dlg-x { margin-left: auto; flex: 0 0 auto; width: 34px; height: 34px; border: 0; border-radius: 10px; color: rgba(255,255,255,.8); background: rgba(255,255,255,.08); cursor: pointer; font-weight: 700; }
+  .gr-dlg-x:hover { background: rgba(255,255,255,.18); color: #fff; }
+  .gr-dlg-body { padding: 14px 18px 4px; font-size: 13px; }
+  .gr-dlg-stat { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: #f1f5fd; border: 1px solid #dbe4f5; color: #1e293b; }
+  .gr-dlg-stat b { color: #0f2350; }
+  .gr-dlg-stat small { display: block; margin-top: 2px; font-size: 11.5px; color: #64748b; }
+  .gr-live-dot { flex: 0 0 auto; width: 10px; height: 10px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 4px rgba(34,197,94,.18); }
+  .gr-dlg-list { list-style: disc; margin: 12px 0 0; padding-left: 20px; color: #334155; line-height: 1.65; font-size: 12.5px; }
+  .gr-hist-h { margin: 14px 0 6px; font-size: 12px; font-weight: 800; color: #0f2350; letter-spacing: .02em; }
+  .gr-hist { display: flex; flex-direction: column; gap: 6px; }
+  .gr-hist-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; padding: 8px 10px; border-radius: 12px; border: 1px solid #e2e8f0; background: #fafbff; font-size: 12px; }
+  .gr-hist-main { display: flex; flex-direction: column; } .gr-hist-main span { color: #64748b; font-size: 11.5px; }
+  .gr-hist-side { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; } .gr-hist-num { color: #475569; font-size: 11.5px; }
+  .gr-hist-empty { padding: 10px; border-radius: 12px; background: #f8fafc; color: #94a3b8; font-size: 12px; text-align: center; }
+  .gr-chip { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+  .gr-chip-ok { background: #dcfce7; color: #15803d; } .gr-chip-part { background: #fef3c7; color: #b45309; } .gr-chip-none { background: #f1f5f9; color: #64748b; } .gr-chip-sent { background: #e0e7ff; color: #3730a3; }
+  .gr-dlg-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 14px 18px 18px; }
+  .gr-dlg-sp { flex: 1 1 auto; }
+  .gr-dbtn { min-height: 40px; padding: 8px 14px; border-radius: 12px; font-size: 12.5px; font-weight: 700; cursor: pointer; border: 0; }
+  .gr-dbtn:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+  .gr-dbtn-link { background: transparent; color: #0369a1; padding-left: 4px; padding-right: 4px; text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
+  .gr-dbtn-cancel { background: #f1f5f9; color: #334155; } .gr-dbtn-cancel:hover { background: #e2e8f0; }
+  .gr-dbtn-go { color: #fff; background: linear-gradient(135deg, #0f2350, #1d3a7a); box-shadow: 0 8px 18px -8px rgba(15,35,80,.8), inset 0 -2px 0 #e9b949; }
+  .gr-dbtn-go:hover { filter: brightness(1.12); } .gr-dbtn-go:disabled { opacity: .7; cursor: wait; }
+  @media (max-width: 480px) {
+    .gr-card { padding: 24px 18px 18px; border-radius: 22px; } .gr-title { font-size: 18.5px; } .gr-desc { font-size: 13px; }
+    .gr-logo-wrap { width: 100px; height: 100px; } .gr-logo { inset: 16px; }
+    .gr-wait { left: 10px; right: 10px; transform: translateY(-140%); flex-wrap: wrap; } .gr-wait.show { transform: none; }
+    .gr-dlg-foot .gr-dbtn-cancel, .gr-dlg-foot .gr-dbtn-go { flex: 1 1 40%; } .gr-dlg-sp { display: none; } .gr-dbtn-link { width: 100%; text-align: center; order: 3; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gr-sweep, .gr-ring-b, .gr-ring-glow, .gr-logo, .gr-bar i::after, .gr-wait-dot { animation: none !important; }
+    .gr-ring-a { animation-duration: 3s; }
+    .gr-card, .gr-dlg-card { transition: opacity .2s ease; transform: none !important; }
+  }
+  @media print { .gr-ov, .gr-dlg, .gr-wait { display: none !important; } }
+</style>
 <style id="behavior-record-css">
   /* ===== [DAILY-TASKS] การ์ด "งานประจำวัน" ===== */
   .dt-card { position: relative; padding: 16px; border-radius: 22px; background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
