@@ -13695,6 +13695,10 @@ window.addEventListener("DOMContentLoaded", () => {
     box-shadow: 0 28px 64px -18px rgba(2,6,23,.6), 0 0 0 1px rgba(15,23,42,.12); }
   .br-win.br-show { display: flex; animation: brPop .22s cubic-bezier(.2,.9,.3,1.15); }
   .br-win.br-under { z-index: 45; }
+  .br-overlay { position: fixed; inset: 0; z-index: 62; display: none; pointer-events: none; background: rgba(2,6,23,.42); -webkit-backdrop-filter: blur(1.5px); backdrop-filter: blur(1.5px); }
+  .br-overlay.br-show { display: block; animation: brFade .2s ease; }
+  .br-overlay.br-under { z-index: 44; }
+  @keyframes brFade { from { opacity: 0; } to { opacity: 1; } }
   .br-win.br-max { border-radius: 12px; }
   .br-win.br-min { min-height: 0; height: auto !important; }
   .br-win.br-min .br-body, .br-win.br-min .br-foot, .br-win.br-min .br-rz { display: none; }
@@ -13737,8 +13741,9 @@ window.addEventListener("DOMContentLoaded", () => {
   @keyframes brSpin { to { transform: rotate(360deg); } }
   @media (max-width: 640px) { .br-sub { display: none; } .br-rz-n, .br-rz-s { height: 14px; } .br-rz-e, .br-rz-w { width: 14px; } .br-rz-se, .br-rz-sw, .br-rz-ne, .br-rz-nw { width: 26px; height: 26px; } }
   @media (prefers-reduced-motion: reduce) { .br-open-btn, .br-open-btn::after, .br-win.br-show, .br-hbtn { animation: none !important; transition: none !important; } }
-  @media print { .br-win, .br-open-btn { display: none !important; } }
+  @media print { .br-win, .br-overlay, .br-open-btn { display: none !important; } }
 </style>
+<div id="brOverlay" class="br-overlay no-print" aria-hidden="true"></div>
 <div id="behaviorRecordWin" class="br-win no-print" role="dialog" aria-modal="false" aria-labelledby="brTitle" aria-describedby="brSub">
   <div class="br-head" id="brHead" title="ลากเพื่อย้ายหน้าต่าง • ดับเบิลคลิกเพื่อขยาย/คืนขนาด">
     <div class="br-head-ico" aria-hidden="true">📝</div>
@@ -13752,13 +13757,13 @@ window.addEventListener("DOMContentLoaded", () => {
   </div>
   <div class="br-body">
     <div id="brLoading" class="br-loading" aria-live="polite"><div class="br-spin"></div><span id="brLoadingTxt">กำลังโหลดแบบฟอร์ม…</span></div>
-    <!-- sandbox: ไม่อนุญาตให้แบบฟอร์มพาหน้า Dashboard ไปหน้าอื่น (ไม่มี allow-top-navigation) — เนื้อหาฟอร์มไม่ถูกแก้ไข -->
+    <!-- sandbox: ไม่มี allow-top-navigation / allow-popups → แบบฟอร์มพาหน้าเว็บไปที่อื่นหรือเปิดแท็บ/หน้าต่างใหม่ไม่ได้ — เนื้อหาฟอร์มไม่ถูกแก้ไข -->
     <iframe id="brFrame" class="br-frame" title="แบบฟอร์มบันทึกพฤติกรรม (Google Forms)" referrerpolicy="strict-origin-when-cross-origin"
       allow="storage-access; clipboard-write"
-      sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads allow-storage-access-by-user-activation"></iframe>
+      sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-downloads allow-storage-access-by-user-activation"></iframe>
   </div>
   <div class="br-foot">
-    <p class="br-note">ส่งข้อมูลด้วยปุ่ม “ส่ง” ของแบบฟอร์ม • ลากแถบหัวเพื่อย้าย ลากขอบ/มุมเพื่อปรับขนาด • ระหว่างเปิด ใช้งานส่วนอื่นของเว็บได้ตามปกติ</p>
+    <p class="br-note">ส่งข้อมูลด้วยปุ่ม “ส่ง” ของแบบฟอร์ม • แบบฟอร์มนี้มีช่องอัปโหลดไฟล์ Google จึงกำหนดให้ลงชื่อเข้าใช้บัญชี Google ในเบราว์เซอร์นี้ไว้ก่อน • ลากแถบหัวเพื่อย้าย ลากขอบ/มุมเพื่อปรับขนาด</p>
     <button type="button" id="brReloadBtn" class="br-btn br-btn-ghost" onclick="brReload()">↻ โหลดแบบฟอร์มใหม่</button>
     <button type="button" class="br-btn br-btn-close" onclick="brCloseModal()">ปิดหน้าต่าง</button>
   </div>
@@ -13771,7 +13776,9 @@ window.addEventListener("DOMContentLoaded", () => {
    iframe โหลดครั้งแรกที่เปิด แล้วคงไว้ — ปิด/เปิดใหม่ ข้อมูลที่กรอกค้างไม่หาย • ขนาด/ตำแหน่งจำไว้ในเครื่อง */
 (function () {
   var FORM_ID = "1FAIpQLSd-UQZ8xpI8aamoJko0sz3wehUki1KBl7m9S_UDCvr2ITsnRw";
-  var EMBED_URL = "https://docs.google.com/forms/d/e/" + FORM_ID + "/viewform?embedded=true";
+  // ใช้หน้า viewform ปกติ: โหมด embedded=true ของ Google จะแสดง "หน้ากั้น" + ปุ่มเปิดแท็บใหม่ เมื่อฟอร์มบังคับลงชื่อเข้าใช้ (มีคำถามอัปโหลดไฟล์)
+  // ฟอร์ม/คำถาม/ปลายทางส่งข้อมูลเป็นของ Google เดิมทั้งหมด — เปลี่ยนเฉพาะวิธีแสดงผล
+  var EMBED_URL = "https://docs.google.com/forms/d/e/" + FORM_ID + "/viewform";
   var KEY = "bqcBrWinGeom", MINW = 300, MINH = 220, M = 8;
   var loaded = false, slowTimer = 0, armTimer = 0, underTimer = 0;
   var g = null, maxed = false, minned = false;   // g = {x, y, w, h} ตำแหน่ง/ขนาดปกติ
@@ -13812,20 +13819,21 @@ window.addEventListener("DOMContentLoaded", () => {
   // มีหน้าต่างระบบเดิม (Modal ของแอป) เปิดอยู่ → ลดชั้นลงไปอยู่ใต้หน้าต่างนั้น เพื่อไม่บังกล่องยืนยัน/ฟอร์มของระบบ
   function watchUnder() {
     var el = win(); if (!el || !el.classList.contains("br-show")) return;
-    el.classList.toggle("br-under", !!document.querySelector('[id$="Modal"].fixed.inset-0.flex, #hrReminderOverlay.flex, #loginScreen.flex, #accountLockedScreen.flex'));
+    var under = !!document.querySelector('[id$="Modal"].fixed.inset-0.flex, #hrReminderOverlay.flex, #loginScreen.flex, #accountLockedScreen.flex');
+    el.classList.toggle("br-under", under); $("brOverlay").classList.toggle("br-under", under);
   }
   window.brOpenModal = function () {
     var el = win(); if (!el) return;
     if (!$("brFrame").getAttribute("src")) load();
     if (!g) g = restore() || defGeom();
     minned = false;
-    el.classList.add("br-show"); apply(); watchUnder();
+    el.classList.add("br-show"); $("brOverlay").classList.add("br-show"); apply(); watchUnder();
     clearInterval(underTimer); underTimer = setInterval(watchUnder, 400);
     setTimeout(function () { var x = el.querySelector(".br-x"); if (x) x.focus({ preventScroll: true }); }, 30);
   };
   window.brCloseModal = function () {   // ทางเดียวที่ปิดหน้าต่าง (ปุ่ม ✕ และ "ปิดหน้าต่าง")
     var el = win(); if (!el || !el.classList.contains("br-show")) return;
-    el.classList.remove("br-show", "br-under"); clearInterval(underTimer);
+    el.classList.remove("br-show", "br-under"); $("brOverlay").classList.remove("br-show", "br-under"); clearInterval(underTimer);
     var b = $("brOpenBtn"); if (b && b.offsetParent) { try { b.focus({ preventScroll: true }); } catch (e) { } }
   };
   window.brToggleMax = function () { maxed = !maxed; minned = false; apply(); };
