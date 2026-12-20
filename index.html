@@ -230,7 +230,7 @@
     @media (prefers-reduced-motion: reduce) { .hdr-logo img { animation: none !important; } }
 
     /* ===== WEEKLY LUCKY HUNT ===== */
-    #lhLayer { position: fixed; inset: 0; z-index: 45; pointer-events: none; overflow: hidden; }
+    #lhLayer { position: fixed; inset: 0; z-index: 64; pointer-events: none; overflow: hidden; }   /* [AESORA-VIS] อยู่เหนือทุกองค์ประกอบในฉาก (หัวเว็บแบบติดบน 60 / แถบประกาศ 62) แต่ยังต่ำกว่าหน้าต่างระบบ (70+) */
     .lh-char { position: absolute; left: 0; top: 0; pointer-events: auto; padding: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; will-change: transform; filter: drop-shadow(0 6px 8px rgba(124,45,18,.35)); }
     .lh-char:focus-visible { outline: 3px solid #f59e0b; outline-offset: 4px; border-radius: 50%; }
     .lh-char-inner { display: block; width: 100%; height: 100%; transition: transform .15s ease; }
@@ -256,6 +256,13 @@
     .lh-stopped .lh-pose-run { opacity: 0; animation: none; }
     .lh-stopped .lh-pose-hover { opacity: 1; }
     .lh-stopped::before { display: none; }
+    /* [AESORA-AI] ตำแหน่ง/ท่าทางขับจาก JS ทุกเฟรม → ปิด transition transform ของปุ่ม (กันตัวละครลากตามหลังตำแหน่งจริงและ clip-path เหลื่อม) */
+    .lh-char.lh-ai { transition: opacity .15s ease, filter .15s ease; }
+    .lh-char.lh-ai .lh-char-inner { transition: none; }
+    .lh-idle .lh-pose-run { opacity: 0; }
+    .lh-idle .lh-pose-hover { opacity: 1; transform-origin: 50% 100%; animation: lhBreathe 1.1s ease-in-out infinite alternate; }
+    @keyframes lhBreathe { from { scale: 1 1; } to { scale: 1.015 .975; } }
+    @media (prefers-reduced-motion: reduce) { .lh-idle .lh-pose-hover { animation: none; } }
     /* ===== [AESORA-FLEE] สเก็ตบอร์ด: ไม่มีบอร์ดก่อนโดนจับ • ครั้งที่ 1 กระโดดขึ้นบอร์ด • ครั้งที่ 2 ตก→นั่ง 1 วิ→กระโดดขึ้น • ครั้งที่ 3 ตก→เศร้า→วิ่งเข้าโลโก้ (ท่าทางทั้งหมดคำนวณทุกเฟรมใน JS) ===== */
     .lh-skate { position: absolute; left: -15%; bottom: -3px; width: 130%; pointer-events: auto; opacity: 0; transform-origin: 50% 100%; will-change: transform; }
     .lh-skate svg { display: block; width: 100%; height: auto; overflow: visible; }
@@ -9971,23 +9978,305 @@ function lhCharLoop(t) {
   if (s.leaving && s.sk) lhSkFinish(s);   // [AESORA-FLEE] หมดเวลารอบกลางลำ → จบลำดับท่าทางทันทีแล้ววิ่งออกนอกจอตามระบบเดิม
   const slowOnHover = s.hover && performance.now() > s.escapeUntil;   // หลังโดนคลิก ไม่ชะลอช่วงหนี เพื่อให้เห็นความเร็วที่เพิ่มขึ้น
   const sp = s.speed * (slowOnHover ? 0.3 : 1) * (s.leaving ? 1.8 : 1) * (s.mul || 1) * (s.stopped && !s.leaving ? 0 : 1) * (s.sk && !s.leaving ? 0 : 1);   // อยู่กับที่ตลอดลำดับตก/นั่ง/กระโดดขึ้น (บอร์ดไม่เคลื่อนที่)
-  s.x += s.dir * sp * dt;
-  s.hopT += dt;
-  if (!s.leaving && !s.sk && ((s.dir > 0 && s.x > vw - s.size - 6) || (s.dir < 0 && s.x < 6))) { s.dir *= -1; lhPickLane(); }   // ชนขอบจอฝั่งที่กำลังวิ่งไป → กลับตัว
+  // [AESORA-AI] เดิม: วิ่งแนวนอนตามเลน + ชนขอบแล้วกลับตัว → ใหม่: บังคับทิศแบบ steering 2 มิติ (ขึ้น/ลง/ซ้าย/ขวา) ใช้ความเร็วฐาน sp ชุดเดิมทุกตัวคูณ
+  lhAiMove(s, sp, dt, t);
   if (s.leaving && (s.x > vw + s.size || s.x < -s.size * 2)) { lhHideCharacter("gone", true); return; }
   if (s.sk) { if (s.hover) { s.hover = false; s.el.classList.remove("lh-hover"); } lhSkStep(s); } else if (s.rest) lhSkApply(s, s.rest);   // [AESORA-FLEE] ท่าทาง+ตำแหน่งบอร์ดซิงก์กันทุกเฟรม
-  if (!s.sk) s.y += (s.lane - s.y) * Math.min(1, dt * 2.2);   // ระหว่างลำดับท่าทางไม่ไถลขึ้นลง
-  const hop = ((s.stopped || s.sk) && !s.leaving) || s.riding ? 0 : Math.abs(Math.sin(s.hopT * (s.hover ? 9 : 5.5) * (s.mul || 1))) * (s.h || s.size) * (s.hover ? 0.12 : 0.06);
+  const hop = ((s.stopped || s.sk) && !s.leaving) || s.riding ? 0 : Math.abs(Math.sin(s.hopT * (s.hover ? 9 : 5.5) * (s.mul || 1))) * (s.h || s.size) * (s.hover ? 0.12 : 0.06) * s.ai.hopAmp;   // [AESORA-AI] ความสูงการก้าวตามความเร็วจริง (หยุด = ไม่เด้ง)
   s.el.style.transform = `translate3d(${s.x.toFixed(1)}px, ${(s.y - hop).toFixed(1)}px, 0)`;
+  lhOccUpdate(s, s.x, s.y - hop, dt, t);   // [AESORA-AI] บดบังด้วยการ์ด/แผงในหน้า Dashboard ตามระยะลึก
   if (s.skTr) { s.skTr = false; const e_ = s.el; requestAnimationFrame(() => { e_.style.transition = ""; }); }   // [AESORA-FLEE] คืน transition หลังเฟรมที่ย้ายตำแหน่ง
-  s.el.querySelector(".lh-char-inner").style.transform = `scaleX(${s.dir})`;
-  s.el.classList.toggle("lh-dir-left", s.dir < 0);
+  lhAiPose(s, dt);   // [AESORA-AI] หันตัวแบบนุ่มนวล + เอนตัวตามทิศ/ความเร็ว + จังหวะก้าวตามความเร็ว (แทน scaleX(dir) ที่สลับทันที)
   if (s.sayEl && s.sayEl.classList.contains("lh-say-show")) {             // กล่องข้อความไม่ล้นขอบจอ
     const er = s.el.getBoundingClientRect(), half = s.sayEl.offsetWidth / 2, cx = er.left + er.width / 2;
     const dx = Math.max(8 + half - cx, Math.min(0, vw - 8 - half - cx));
     s.sayEl.style.setProperty("--lh-say-dx", `${dx.toFixed(1)}px`);
   }
   s.raf = requestAnimationFrame(lhCharLoop);
+}
+// =====================================================================================================
+// [AESORA-AI] ระบบเคลื่อนไหวอิสระ • พฤติกรรม AI • การบดบังจากสิ่งแวดล้อม
+//  - ไม่แตะระบบจับ/คะแนน/รางวัล: ใช้ค่า sp (s.speed × hover 0.3 × leaving 1.8 × mul × stopped × sk) ชุดเดิม
+//    อารมณ์ (mood) ปรับความเร็วชั่วคราวแต่ค่าเฉลี่ยตามเวลา ≈ 1.0 → ความยากโดยรวมเท่าเดิม
+//  - หน้า Dashboard คือ "ฉาก": การ์ด/แผงต่าง ๆ คือวัตถุที่บังตัวละครได้ (ไม่เพิ่มฉากใหม่ ไม่แก้ UI เดิม)
+// =====================================================================================================
+const LH_AI = {
+  TURN: 2.3, TURN_FLEE: 3.3, TURN_LEAVE: 4.5,   // อัตราเลี้ยวสูงสุด (เรเดียน/วินาที) → โค้งนุ่ม ไม่หักมุม
+  ACC: 2.4, DEC: 3.4,                            // เร่ง/ผ่อน (เท่าของความเร็วฐานต่อวินาที)
+  HIDE_MAX: 0.9,                                 // ถูกบังเกือบทั้งตัวได้นานสุด (วินาที) แล้วต้องหาทางออกที่ใกล้ที่สุด → ผู้เล่นยังมีโอกาสจับเสมอ
+  // [ชื่อ, ตัวคูณความเร็ว, เวลาต่ำสุด, เวลาสูงสุด, น้ำหนักสุ่ม] • ค่าเฉลี่ยถ่วงเวลา ≈ 1.0 (ตรวจด้วยการจำลองแล้ว)
+  CALM: [["cruise", 1.2, 1.4, 3.0, 0.38], ["amble", 0.74, 1.0, 2.0, 0.22], ["dash", 1.58, 0.6, 1.2, 0.2], ["pause", 0, 0.45, 1.0, 0.2]],
+  FLEE: [["cruise", 1.0, 1.4, 3.0, 0.5], ["amble", 0.8, 0.8, 1.8, 0.25], ["dash", 1.3, 0.6, 1.2, 0.25]]   // หลังโดนคลิก: ไม่หยุดพัก
+};
+const lhRand = (a, b) => a + Math.random() * (b - a);
+const lhClamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lhWrap = a => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
+// ตำแหน่งเมาส์/นิ้วล่าสุดของผู้เล่น (ใช้หลบหลีก) — อ่านอย่างเดียว ไม่ยุ่งกับ event เดิมของแอป
+const lhPtr = { x: -9999, y: -9999, t: 0, down: 0 };
+window.addEventListener("pointermove", e => { if (e.pointerType !== "touch") { lhPtr.x = e.clientX; lhPtr.y = e.clientY; lhPtr.t = performance.now(); } }, { passive: true });
+window.addEventListener("pointerdown", e => { lhPtr.x = e.clientX; lhPtr.y = e.clientY; lhPtr.t = lhPtr.down = performance.now(); }, { passive: true, capture: true });
+// สัญญาณรบกวนแบบลื่น (ผลรวมไซน์ความถี่ไม่ลงตัว เฟสสุ่มต่อรอบ) → การส่ายทิศ/ความเร็วไม่วนซ้ำเป็นแพตเทิร์น
+function lhNoise(ph, t) { return (Math.sin(t * ph[0] + ph[3]) + 0.6 * Math.sin(t * ph[1] + ph[4]) + 0.35 * Math.sin(t * ph[2] + ph[5])) / 1.95; }
+function lhAiBounds(s) {
+  const vw = window.innerWidth, vh = window.innerHeight, W = s.size, H = s.h || W;
+  const y0 = Math.max(48, vh * 0.18);
+  return { x0: 6, x1: Math.max(7, vw - W - 6), y0, y1: Math.max(y0 + 4, vh * 0.95 - H), vw, vh, W, H };
+}
+function lhAiInit(s) {
+  const ph = () => [lhRand(0.31, 0.47), lhRand(0.83, 1.19), lhRand(1.9, 2.7), lhRand(0, 6.3), lhRand(0, 6.3), lhRand(0, 6.3)];
+  const base = s.speed * (s.mul || 1);
+  s.ai = {
+    hd: (s.dir > 0 ? 0 : Math.PI) + lhRand(-0.25, 0.25), v: base * 0.9, clock: 0, wob: ph(), spd: ph(),
+    target: null, retarget: 0, mood: "cruise", moodF: 1.12, moodT: lhRand(1.2, 2.4), prevMood: "",
+    entered: false, wasSk: false, dirSeen: s.dir, face: s.dir, lean: 0, hopAmp: 1, frame: 0,
+    visits: new Float32Array(20), lastStartle: 0, lookAt: 0,
+    occ: new Map(), hidRatio: 0, hidT: 0, lastHiddenEnd: -1e9, prevBox: null, clip: "", exitDir: 0,
+    inner: s.el.querySelector(".lh-char-inner"), runImg: s.el.querySelector(".lh-pose-run")
+  };
+  s.el.classList.add("lh-ai");
+  lhAiPickTarget(s, lhAiBounds(s), { side: s.dir });
+  return s.ai;
+}
+// เลือกจุดหมายถัดไป: สุ่มหลายจุดแล้วให้คะแนน (พื้นที่ที่ยังไม่ค่อยไป • ระยะไม่ซ้ำเดิม • มุมเลี้ยวพอดี • ห่างผู้เล่น • ที่กำบัง)
+function lhAiPickTarget(s, B, opt = {}) {
+  const ai = s.ai, cx = s.x, cy = s.y, diag = Math.hypot(B.vw, B.vh);
+  const pref = lhRand(0.22, 0.6), flee = (s.hits || 0) > 0;
+  const ptrFresh = performance.now() - lhPtr.t < 2500;
+  const occ = lhOcc.list;
+  let best = null, bestSc = -1e9;
+  for (let i = 0; i < 10; i++) {
+    const mx = Math.min(B.W * 0.8, (B.x1 - B.x0) / 4), my = Math.min(B.H * 0.6, (B.y1 - B.y0) / 4);
+    let x = lhRand(B.x0 + mx, B.x1 - mx), y = lhRand(B.y0 + my, B.y1 - my);
+    if (opt.side) x = opt.side > 0 ? lhRand(Math.max(B.x0, Math.min(B.x1, cx) + (B.x1 - B.x0) * 0.15), B.x1) : lhRand(B.x0, Math.min(B.x1, Math.max(B.x0, cx) - (B.x1 - B.x0) * 0.15));
+    if (opt.away) { const a = Math.atan2(cy - opt.away.y, cx - opt.away.x) + lhRand(-0.9, 0.9), d = lhRand(0.25, 0.5) * diag; x = lhClamp(cx + Math.cos(a) * d, B.x0, B.x1); y = lhClamp(cy + Math.sin(a) * d, B.y0, B.y1); }
+    const cell = Math.min(4, Math.floor((x - B.x0) / Math.max(1, B.x1 - B.x0) * 5)) + 5 * Math.min(3, Math.floor((y - B.y0) / Math.max(1, B.y1 - B.y0) * 4));
+    const dn = Math.hypot(x - cx, y - cy) / diag;
+    const turn = Math.abs(lhWrap(Math.atan2(y - cy, x - cx) - ai.hd));
+    let sc = -ai.visits[cell] * 0.7 - Math.abs(dn - pref) * 2.2 + Math.random() * 0.6;
+    if (turn > 2.7) sc -= 0.7;            // ไม่กลับหลังหันแบบเดิมซ้ำ ๆ
+    else if (turn < 0.2) sc -= 0.35;      // ไม่วิ่งตรงยาวต่อเนื่อง
+    if (ptrFresh) sc += Math.hypot(x - lhPtr.x, y - lhPtr.y) / diag * (flee ? 1.7 : 0.9);
+    let inCover = false;
+    for (const o of occ) if (x + B.W * 0.5 > o.l && x + B.W * 0.5 < o.r && y + B.H * 0.5 > o.t && y + B.H * 0.5 < o.b) { inCover = true; break; }
+    if (opt.open && inCover) sc -= 3;     // ต้องออกจากที่บัง → เลือกจุดโล่ง
+    if (!opt.open && flee && inCover) sc += 0.35;   // ตอนหนี ชอบวิ่งเข้าหลังที่กำบังบ้าง
+    if (sc > bestSc) { bestSc = sc; best = { x, y, cell }; }
+  }
+  for (let i = 0; i < ai.visits.length; i++) ai.visits[i] *= 0.9;
+  ai.visits[best.cell] += 1;
+  ai.target = best;
+  ai.retarget = lhRand(2.2, 5.2);
+}
+function lhAiSetMood(s, name, f, dur) {
+  const ai = s.ai;
+  ai.prevMood = ai.mood; ai.mood = name; ai.moodF = f; ai.moodT = dur;
+  s.el.classList.toggle("lh-idle", name === "pause");
+  ai.lookAt = name === "pause" && Math.random() < 0.55 ? dur * lhRand(0.35, 0.65) : 0;   // หยุดพักแล้วหันมองรอบตัว
+}
+function lhAiNextMood(s, blockPause) {
+  const ai = s.ai, tbl = (s.hits || 0) > 0 ? LH_AI.FLEE : LH_AI.CALM;
+  const opts = tbl.filter(m => !(m[0] === "pause" && blockPause) && m[0] !== ai.mood);   // ไม่ซ้ำอารมณ์เดิมติดกัน → จังหวะเปลี่ยนตลอด
+  let w = opts.reduce((a, m) => a + m[4], 0) * Math.random(), pick = opts[0];
+  for (const m of opts) { w -= m[4]; if (w <= 0) { pick = m; break; } }
+  lhAiSetMood(s, pick[0], pick[1], lhRand(pick[2], pick[3]));
+}
+// ถูกบังนานเกินไป → เลือกทางออกจากหลังวัตถุที่ใกล้ที่สุด (ซ้าย/ขวา/บน/ล่าง) ที่ยังอยู่ในจอ
+function lhAiExitCover(s, B) {
+  const ai = s.ai, W = B.W, H = B.H, cx = s.x + W / 2, cy = s.y + H / 2;
+  const behind = lhOcc.list.filter(o => ai.occ.get(o.el) === "b");
+  if (!behind.length) return false;
+  const inside = (x, y) => behind.some(o => x + W > o.l && x < o.r && y + H > o.t && y < o.b);
+  let best = null, bd = 1e9;
+  for (const o of behind) for (const [x, y] of [[o.l - W - 12, s.y], [o.r + 12, s.y], [s.x, o.t - H - 12], [s.x, o.b + 12]]) {
+    const X = lhClamp(x, B.x0, B.x1), Y = lhClamp(y, B.y0, B.y1);
+    if (inside(X, Y)) continue;
+    const d = Math.hypot(X + W / 2 - cx, Y + H / 2 - cy);
+    if (d < bd) { bd = d; best = { x: X, y: Y, cell: 0 }; }
+  }
+  if (!best) return false;
+  ai.target = best; ai.retarget = lhRand(1.5, 2.5);
+  return true;
+}
+function lhAiMove(s, sp, dt, now) {
+  const ai = s.ai || lhAiInit(s);
+  const B = lhAiBounds(s), { W, H } = B;
+  const base = Math.max(1, s.speed * (s.mul || 1));
+  ai.clock += dt; ai.frame++;
+  // ระหว่างลำดับท่าทางสเก็ตบอร์ด / หยุดนิ่งครั้งที่ 3 → ตรึงตำแหน่งทันที (เหมือนระบบเดิม)
+  if ((s.sk || s.stopped) && !s.leaving) { ai.v = 0; ai.wasSk = ai.wasSk || !!s.sk; ai.dirSeen = s.dir; ai.hopAmp = 0; if (ai.mood === "pause") lhAiSetMood(s, "cruise", 1, 0); return; }
+  if (ai.wasSk) {   // จบท่าทางแล้ว → ออกตัวไปทางที่หันหน้าอยู่ (ตามที่ลำดับท่าทางกำหนด s.dir ไว้)
+    ai.wasSk = false; ai.hd = (s.dir > 0 ? 0 : Math.PI) + lhRand(-0.35, 0.35); ai.v = base * 0.55;
+    lhAiPickTarget(s, B, { side: s.dir }); lhAiSetMood(s, "cruise", (s.hits || 0) > 0 ? 1 : 1.12, lhRand(1, 2));
+  }
+  if (ai.dirSeen !== s.dir) {   // ระบบเดิมสั่งกลับตัว (เช่น หลบเมื่อผู้ดูแลแตะ) → เลี้ยวกลับพร้อมเลือกเลนใหม่จาก lhPickLane()
+    ai.dirSeen = s.dir; ai.hd = lhWrap(ai.hd + Math.PI * 0.85 * (Math.random() < 0.5 ? 1 : -1));
+    ai.target = { x: s.dir > 0 ? lhRand((B.x0 + B.x1) / 2, B.x1) : lhRand(B.x0, (B.x0 + B.x1) / 2), y: lhClamp(s.lane, B.y0, B.y1), cell: 0 };
+    ai.retarget = lhRand(2, 4); ai.v = Math.max(ai.v, base * 0.6);
+    if (ai.mood === "pause") lhAiSetMood(s, "cruise", 1.12, lhRand(1, 2));
+  }
+  const cx = s.x + W / 2, cy = s.y + H / 2;
+  let tx, ty, want, turnRate, wobAmt = 0.55, push = null;
+  if (s.leaving) {   // หมดเวลา: วิ่งออกนอกจอด้านเดิม ความเร็ว ×1.8 ตามระบบเดิม
+    if (!ai.exitDir) { ai.exitDir = s.dir; if (ai.mood === "pause") lhAiSetMood(s, "cruise", 1, 0); }
+    tx = ai.exitDir > 0 ? B.vw + W * 4 : -W * 5; ty = s.y + H / 2; want = sp; turnRate = LH_AI.TURN_LEAVE; wobAmt = 0.15;
+  } else {
+    if (!ai.entered && s.x >= B.x0 && s.x <= B.x1) ai.entered = true;
+    // ผู้เล่นอยู่ใกล้ → หลบ (เลี้ยวหนี / ตกใจวิ่งเร็วเมื่อแตะพลาดใกล้ ๆ)
+    const R = W * ((s.hits || 0) > 0 ? 3.2 : 2.4);
+    const pd = Math.hypot(cx - lhPtr.x, cy - lhPtr.y), ptrNear = now - lhPtr.t < 900 && pd < R && !s.hover;
+    if (lhPtr.down > ai.lastStartle && now - lhPtr.down < 220 && pd < R * 1.3 && !s.hover) {
+      ai.lastStartle = lhPtr.down;
+      lhAiSetMood(s, "dash", (s.hits || 0) > 0 ? 1.3 : 1.55, lhRand(0.6, 0.95));
+      lhAiPickTarget(s, B, { away: lhPtr });
+    }
+    if (ptrNear && ai.mood === "pause") lhAiNextMood(s, true);
+    // ถูกบังเกือบทั้งตัวนานเกินไป → หาทางออกสู่ที่โล่ง (ไม่ซ่อนตลอด เพื่อความยุติธรรมของการจับ)
+    if (ai.hidT > LH_AI.HIDE_MAX && !ai.seekOpen) { ai.seekOpen = true; if (!lhAiExitCover(s, B)) lhAiPickTarget(s, B, { open: true }); if (ai.mood === "pause" || ai.mood === "amble") lhAiSetMood(s, "cruise", (s.hits || 0) > 0 ? 1 : 1.12, lhRand(1, 1.8)); }
+    if (ai.hidRatio < 0.4) ai.seekOpen = false;
+    ai.moodT -= dt;
+    if (ai.moodT <= 0) lhAiNextMood(s, !ai.entered || ai.hidRatio > 0.5 || ptrNear || s.hover);
+    if (ai.lookAt && ai.mood === "pause" && ai.moodT < ai.lookAt) { ai.lookAt = 0; s.dir *= -1; ai.dirSeen = s.dir; }   // หันมองอีกด้าน
+    ai.retarget -= dt;
+    const T = ai.target;
+    if (!T || ai.retarget <= 0 || Math.hypot(T.x - s.x, T.y - s.y) < Math.max(24, W * 0.8)) { if (!(ai.seekOpen && lhAiExitCover(s, B))) lhAiPickTarget(s, B, ai.seekOpen ? { open: true } : {}); }
+    tx = ai.target.x + W / 2; ty = ai.target.y + H / 2;
+    want = sp * ai.moodF * (1 + 0.08 * lhNoise(ai.spd, ai.clock));
+    turnRate = (s.hits || 0) > 0 ? LH_AI.TURN_FLEE : LH_AI.TURN;
+    if (Math.hypot(tx - cx, ty - cy) < W * 3) wobAmt = 0.2;
+    // แรงผลักจากขอบจอ + แรงหลบผู้เล่น
+    push = [0, 0];
+    if (ai.entered) {
+      const m = Math.max(64, W * 1.7), e = q => { q = lhClamp(q, 0, 1); return 2.6 * q * q; };
+      const px = e(1 - (s.x - B.x0) / m) - e(1 - (B.x1 - s.x) / m), py = e(1 - (s.y - B.y0) / m) - e(1 - (B.y1 - s.y) / m);
+      push[0] += px; push[1] += py;
+      if ((px && Math.sign(px) !== Math.sign(Math.cos(ai.hd))) || (py && Math.sign(py) !== Math.sign(Math.sin(ai.hd)))) turnRate *= 1 + Math.min(1.2, Math.hypot(px, py));   // กำลังมุ่งเข้าหาขอบ → เลี้ยวออกเร็วขึ้น (ยังเป็นโค้ง)
+    }
+    if (ptrNear) { const k = (1 - pd / R) * ((s.hits || 0) > 0 ? 2.0 : 1.3) / Math.max(1, pd); push[0] += (cx - lhPtr.x) * k; push[1] += (cy - lhPtr.y) * k; }
+  }
+  // บังคับทิศ: หันเข้าหาเป้าหมาย + ส่ายตามธรรมชาติ + แรงผลัก → จำกัดอัตราเลี้ยว (โค้งนุ่ม)
+  let dx = tx - cx, dy = ty - cy; const dl = Math.hypot(dx, dy) || 1; dx /= dl; dy /= dl;
+  const wa = wobAmt * lhNoise(ai.wob, ai.clock); const c = Math.cos(wa), sn = Math.sin(wa);
+  let ux = dx * c - dy * sn, uy = dx * sn + dy * c;
+  if (push) { ux += push[0]; uy += push[1]; }
+  const diff = lhWrap(Math.atan2(uy, ux) - ai.hd);
+  const slowTurn = 1 + 1.5 * (1 - Math.min(1, ai.v / base));   // ช้า/หยุด → หมุนตัวได้คล่องกว่า
+  const maxT = turnRate * slowTurn * dt;
+  ai.hd = lhWrap(ai.hd + lhClamp(diff * Math.min(1, 3.4 * dt) * 1.6, -maxT, maxT));
+  // เร่ง/ผ่อนความเร็วแบบต่อเนื่อง
+  ai.v = want > ai.v ? Math.min(want, ai.v + LH_AI.ACC * base * dt) : Math.max(want, ai.v - LH_AI.DEC * base * dt);
+  s.x += Math.cos(ai.hd) * ai.v * dt;
+  s.y += Math.sin(ai.hd) * ai.v * dt;
+  if (ai.entered && !s.leaving) {   // กันหลุดจอ (เช่น ย่อหน้าต่าง)
+    const nx = lhClamp(s.x, B.x0, B.x1), ny = lhClamp(s.y, B.y0, B.y1);
+    if (nx !== s.x || ny !== s.y) { s.x = nx; s.y = ny; if (ai.frame % 20 === 0) lhAiPickTarget(s, B, {}); }
+  }
+  // หันหน้าตามทิศการเคลื่อนที่ (มี hysteresis: วิ่งขึ้น/ลงเกือบตรงจะไม่สลับหน้าไปมา)
+  const cs = Math.cos(ai.hd);
+  if (!s.leaving && Math.abs(cs) > 0.3 && ai.v > base * 0.08) { const d = cs > 0 ? 1 : -1; if (d !== s.dir) { s.dir = d; ai.dirSeen = d; } }
+  if (s.leaving && ai.exitDir) { s.dir = ai.exitDir; ai.dirSeen = s.dir; }
+  const ratio = s.hover ? 1 : ai.v / (base * (s.leaving ? 1.8 : 1));
+  ai.hopAmp = s.hover ? 1 : lhClamp(ratio * 1.4, 0, 1);
+  s.hopT += dt * (s.hover ? 1 : lhClamp(ratio, 0.3, 1.6));   // จังหวะก้าวสัมพันธ์กับความเร็วจริง
+}
+// ท่าทางตามการเคลื่อนที่: หันตัวแบบหมุนผ่าน (ไม่สลับวูบ) • เอนไปข้างหน้าเมื่อเร็ว • เงย/ก้มเมื่อวิ่งขึ้น/ลง • ความถี่ท่าวิ่ง = ความเร็ว
+function lhAiPose(s, dt) {
+  const ai = s.ai; if (!ai) return;
+  ai.face += lhClamp(s.dir - ai.face, -dt / 0.11, dt / 0.11);
+  const base = Math.max(1, s.speed * (s.mul || 1) * (s.leaving ? 1.8 : 1));
+  const ratio = ai.v / base;
+  let lean = 0;
+  if (!s.sk && !(s.stopped && !s.leaving)) lean = s.dir * (3.2 * Math.min(1.5, ratio) + 6 * lhClamp(Math.sin(ai.hd) * ratio, -1, 1));
+  ai.lean += (lhClamp(lean, -11, 11) - ai.lean) * Math.min(1, dt * 6);
+  const f = Math.abs(ai.face) < 0.06 ? (s.dir < 0 ? -0.06 : 0.06) : ai.face;
+  if (ai.inner) ai.inner.style.transform = `rotate(${ai.lean.toFixed(2)}deg) scaleX(${f.toFixed(3)})`;
+  s.el.classList.toggle("lh-dir-left", s.dir < 0);
+  if (ai.runImg && ai.frame % 6 === 0 && ai.runImg.getAnimations) {
+    const pr = lhClamp(s.hover ? 1 : ratio, 0.35, 1.6);
+    for (const a of ai.runImg.getAnimations()) if (a.animationName === "lhStep" && Math.abs((a.playbackRate || 1) - pr) > 0.04) { if (a.updatePlaybackRate) a.updatePlaybackRate(pr); else a.playbackRate = pr; }
+  }
+}
+// ---------- [AESORA-AI] การบดบัง: การ์ด/แผงบน Dashboard = วัตถุในฉาก ----------
+// ความลึกตัดสิน "ตอนเริ่มเข้าทับวัตถุ" (ทับกัน ~0 px จึงไม่มีการโผล่/หายวูบ): เข้าจากขอบบน (ด้านหลังวัตถุ) มีโอกาสเดินหลังสูง
+// ขอบล่าง (ด้านหน้า) โอกาสต่ำ • ระหว่างทับอยู่ความลึกคงที่จนกว่าจะออกพ้นวัตถุ → ไม่มีทางทะลุผ่าน
+// ส่วนที่ถูกบังถูกตัดด้วย clip-path ซึ่งตัดพื้นที่แตะด้วย → แตะ/คลิกได้เฉพาะส่วนที่มองเห็นจริง
+const LH_OCC_SEL = ".rounded-2xl, .rounded-3xl, .dash-hero, .matrix-wrapper, [data-lh-occluder]";
+const lhOcc = { list: [], at: -1e9, dirty: true };
+window.addEventListener("scroll", () => { lhOcc.dirty = true; }, { passive: true, capture: true });
+window.addEventListener("resize", () => { lhOcc.dirty = true; }, { passive: true });
+function lhOccScan(now) {
+  if (!lhOcc.dirty && now - lhOcc.at < 250) return lhOcc.list;
+  lhOcc.dirty = false; lhOcc.at = now;
+  const root = document.getElementById("view-dashboard");
+  if (!root || root.classList.contains("hidden")) return (lhOcc.list = []);
+  const vw = window.innerWidth, vh = window.innerHeight, items = [];
+  for (const el of root.querySelectorAll(LH_OCC_SEL)) {
+    if (el.closest(".no-occlude")) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width < 90 || r.height < 44 || r.bottom < -40 || r.top > vh + 40 || r.right < 0 || r.left > vw) continue;
+    if (el.checkVisibility && !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+    const cs = getComputedStyle(el);
+    if (cs.visibility !== "visible" || parseFloat(cs.opacity) < 0.6) continue;
+    const bg = cs.backgroundColor.match(/[\d.]+/g);   // ต้องเป็นวัตถุทึบที่มองเห็นจริง (มีพื้นหลัง) — ไม่ให้ตัวละครถูกตัดโดยกรอบโปร่งใส
+    if (cs.backgroundImage === "none" && !(bg && (bg.length < 4 ? true : parseFloat(bg[3]) >= 0.6) && !/^rgba?\(0, 0, 0, 0\)$/.test(cs.backgroundColor))) continue;
+    items.push({ el, l: r.left, t: r.top, r: r.right, b: r.bottom, a: r.width * r.height });
+  }
+  items.sort((p, q) => q.a - p.a);
+  const kept = [];
+  for (const it of items) {   // เก็บเฉพาะวัตถุชั้นนอกสุด และไม่ซ้อนทับกัน (กันรูบังซ้อนกันจนกลับเป็นมองเห็น)
+    if (kept.some(k => k.el.contains(it.el) || (Math.min(k.r, it.r) > Math.max(k.l, it.l) + 1 && Math.min(k.b, it.b) > Math.max(k.t, it.t) + 1))) continue;
+    kept.push(it);
+  }
+  return (lhOcc.list = kept);
+}
+function lhOccDecide(s, o, prev, frac, now) {
+  return "f";   // [AESORA-VIS] อยู่หน้าวัตถุทุกชิ้นเสมอ — ไม่มีการเดินหลังวัตถุ/ไม่ถูกตัดภาพ (โค้ดด้านล่างคงไว้แต่ไม่ถูกใช้)
+  if (frac > 0.2 || s.stopped || !prev) return "f";     // ทับกันมากตั้งแต่แรก (เพิ่งปรากฏ/เลื่อนจอแรง) → อยู่หน้าวัตถุ ไม่หายวูบ
+  if (s.ai.seekOpen || s.ai.hidT > LH_AI.HIDE_MAX * 0.4 || !s.ai.entered) return "f";   // กำลังหาทางออก/ซ่อนอยู่แล้ว/ยังวิ่งเข้าจอ → ไม่ซ่อนต่อเนื่องข้ามวัตถุ
+  const vw = window.innerWidth, vh = window.innerHeight;
+  if ((o.r - o.l) > vw * 0.55 && (o.b - o.t) > vh * 0.45) return "f";   // แผงใหญ่มาก: ถ้าเดินหลังจะหายนานเกินไป
+  const edge = prev.b <= o.t + 1.5 ? "top" : prev.t >= o.b - 1.5 ? "bottom" : prev.r <= o.l + 1.5 ? "left" : prev.l >= o.r - 1.5 ? "right" : "";
+  if (!edge) return "f";
+  let p = { top: 0.5, bottom: 0.12, left: 0.3, right: 0.3 }[edge];
+  if ((s.hits || 0) > 0) p += 0.1;
+  if (now - s.ai.lastHiddenEnd < 3000) p *= 0.35;       // เพิ่งโผล่ออกมา → ไม่รีบหลบซ้ำ
+  return Math.random() < p ? "b" : "f";
+}
+function lhOccUpdate(s, ox, oy, dt, now) {
+  const ai = s.ai; if (!ai) return;
+  const W = s.size, H = s.h || W, box = { l: ox, t: oy, r: ox + W, b: oy + H };
+  const list = lhOccScan(now), prev = ai.prevBox, seen = new Set(), holes = [];
+  let hidden = 0;
+  for (const o of list) {
+    const ix = Math.min(box.r, o.r) - Math.max(box.l, o.l), iy = Math.min(box.b, o.b) - Math.max(box.t, o.t);
+    if (ix <= 0 || iy <= 0) continue;
+    seen.add(o.el);
+    let st = ai.occ.get(o.el);
+    if (!st) { st = lhOccDecide(s, o, prev, ix * iy / (W * H), now); ai.occ.set(o.el, st); }
+    if (st === "b") { holes.push(o); hidden += ix * iy; }
+  }
+  for (const k of [...ai.occ.keys()]) if (!seen.has(k)) ai.occ.delete(k);
+  ai.prevBox = box;
+  ai.hidRatio = Math.min(1, hidden / (W * H));
+  if (ai.hidRatio > 0.8) ai.hidT += dt;
+  else if (ai.hidRatio < 0.4) { if (ai.hidT > 0.25) ai.lastHiddenEnd = now; ai.hidT = 0; }
+  let clip = "";
+  if (holes.length) {   // พื้นที่ทั้งหมด − ส่วนที่อยู่หลังวัตถุ (evenodd) • กล่องข้อความพูดยังอ่านได้เสมอ
+    const f = v => v.toFixed(1), rect = (l, t, r, b) => `M${f(l)} ${f(t)}H${f(r)}V${f(b)}H${f(l)}Z`;
+    let d = rect(-800, -800, W + 800, H + 800);
+    let say = null;
+    if (s.sayEl && s.sayEl.classList.contains("lh-say-show") && !s.sayEl.classList.contains("lh-say-below")) {
+      const sdx = parseFloat(s.sayEl.style.getPropertyValue("--lh-say-dx")) || 0, sw = s.sayEl.offsetWidth, sh = s.sayEl.offsetHeight;
+      say = { l: W / 2 + sdx - sw / 2 - 2, r: W / 2 + sdx + sw / 2 + 2, t: -12 - sh - 2, b: -4 };
+    }
+    for (const o of holes) {
+      const h = { l: o.l - ox, t: o.t - oy, r: o.r - ox, b: o.b - oy };
+      d += rect(h.l, h.t, h.r, h.b);
+      if (say) { const l = Math.max(h.l, say.l), r = Math.min(h.r, say.r), t = Math.max(h.t, say.t), b = Math.min(h.b, say.b); if (r > l && b > t) d += rect(l, t, r, b); }
+    }
+    clip = `path(evenodd, "${d}")`;
+  }
+  if (clip !== ai.clip) { ai.clip = clip; s.el.style.clipPath = clip; s.el.style.webkitClipPath = clip; }
+  s.el.classList.toggle("lh-behind", holes.length > 0);
 }
 // mode: caught (ฉันจับได้) / taken (คนอื่นจับได้) / escape (หมดเวลา) / gone
 function lhHideCharacter(mode, instant) {
@@ -10191,6 +10480,9 @@ function lhExitThroughLogo(done) {
   el.style.transformOrigin = "50% 100%";
   el.style.transition = "none";                         // ให้ตำแหน่งตรงทุกเฟรม (ไม่หน่วงตาม transition ของปุ่มทั่วไป)
   el.style.zIndex = "3";
+  el.style.clipPath = ""; el.style.webkitClipPath = ""; el.classList.remove("lh-behind", "lh-idle", "lh-ai");   // [AESORA-AI] เดินเข้าโลโก้: เลิกบดบัง/คืนจังหวะท่าวิ่งปกติ
+  if (inner) inner.style.transform = `scaleX(${dir})`;
+  el.querySelectorAll(".lh-pose-run").forEach(im => (im.getAnimations ? im.getAnimations() : []).forEach(a => { a.playbackRate = 1; }));
   if (lr0.bottom < 0 || lr0.top > window.innerHeight) window.scrollTo({ top: 0, behavior: "smooth" });   // โลโก้อยู่นอกจอ → เลื่อนขึ้นให้เห็น
 
   // ประตู (ซ่อนไว้ก่อน จนถึงจังหวะเปิด)
