@@ -13969,6 +13969,38 @@ window.addEventListener("DOMContentLoaded", () => {
     .dt-card { padding: 12px; border-radius: 18px; } .dt-head { margin-bottom: 10px; padding-right: 14px; } .dt-title { font-size: 17px; } .dt-head-ico { width: 34px; height: 34px; }
     .dt-grid { grid-template-columns: 1fr; gap: 10px; } .dt-tile { min-height: 74px; padding: 10px 12px; gap: 12px; } .dt-ico { width: 52px; height: 52px; } .dt-ico svg { width: 38px; height: 38px; }
   }
+  /* ===== [DAILY-TASKS] ขนาดกระชับ (~20–25% เล็กลง) — คงสี/ขอบมน/เงา/ไอคอนเดิม • ตัวอักษร ≥ 10.5px • ปุ่มสูง ≥ 46px ===== */
+  /* จอแคบกว่า 1400px (การ์ดอยู่ใต้แถบเครื่องมือ): จำกัดความกว้าง จัดกึ่งกลาง ลด padding/ระยะห่าง */
+  .dt-hslot > .dt-card { max-width: 720px; margin: 0 auto; }
+  .dt-card { padding: 11px 12px; }
+  .dt-hslot .dt-head, .dt-head { margin: -1px auto 8px; padding: 4px 14px 4px 6px; gap: 8px; }
+  .dt-head-ico { width: 34px; height: 34px; border-radius: 11px; } .dt-head-ico svg { width: 25px; height: 25px; }
+  .dt-title { font-size: 16.5px; }
+  .dt-grid { gap: 10px; }
+  .dt-tile { min-height: 68px; padding: 9px 12px; gap: 10px; border-radius: 16px; }
+  .dt-ico { width: 48px; height: 48px; border-radius: 13px; } .dt-ico svg { width: 35px; height: 35px; }
+  .dt-name { font-size: 15.5px; } .dt-name-lg { font-size: 17px; } .dt-sub { font-size: 12px; }
+  .dt-go { width: 30px; height: 30px; } .dt-go svg { width: 15px; height: 15px; }
+  @media (max-width: 640px) {
+    .dt-card { padding: 10px; } .dt-grid { gap: 8px; }
+    .dt-tile { min-height: 58px; padding: 8px 10px; } .dt-ico { width: 42px; height: 42px; } .dt-ico svg { width: 30px; height: 30px; }
+  }
+  /* จอกว้างตั้งแต่ 1400px (การ์ดอยู่ในพื้นที่ด้านขวาของแถวหัวข้อ) — ตามภาพอ้างอิง */
+  @media (min-width: 1400px) {
+    .dt-hslot > .dt-card { width: 100%; max-width: 352px; margin: 0 auto; }
+    .dt-hslot .dt-card { padding: 7px 9px; border-radius: 16px; }
+    .dt-hslot .dt-head { margin: 0 auto 6px; padding: 3px 12px 3px 4px; gap: 7px; }
+    .dt-hslot .dt-head-ico { width: 26px; height: 26px; border-radius: 8px; } .dt-hslot .dt-head-ico svg { width: 20px; height: 20px; }
+    .dt-hslot .dt-title { font-size: 14.5px; }
+    .dt-hslot .dt-spark { transform: scale(.8); }
+    .dt-hslot .dt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .dt-hslot .dt-tile { min-height: 46px; padding: 6px 8px; gap: 7px; border-radius: 13px; }
+    .dt-hslot .dt-ico { width: 32px; height: 32px; border-radius: 9px; } .dt-hslot .dt-ico svg { width: 24px; height: 24px; }
+    .dt-hslot .dt-go { display: none; }
+    .dt-hslot .dt-name { font-size: 13px; white-space: nowrap; } .dt-hslot .dt-name-lg { font-size: 13.5px; } .dt-hslot .dt-sub { font-size: 10.5px; margin-top: 0; white-space: nowrap; }
+    .dt-hslot .dt-tile.br-live::before { content: ""; top: 4px; right: 5px; width: 8px; height: 8px; padding: 0; border: 2px solid #fff; background: #22c55e; }
+  }
+  @container (max-width: 330px) { .dt-hslot .dt-grid { grid-template-columns: 1fr; gap: 6px; } }   /* พื้นที่ด้านขวาแคบ → เรียงปุ่มซ้อนกัน ข้อความไม่ล้น */
   @media (prefers-reduced-motion: reduce) { .dt-tile, .dt-ico, .dt-go { transition: none !important; } .dt-tile:hover { transform: none; } }
   /* ข้อความแจ้งสั้น ๆ ใต้ปุ่ม (เช่น ป๊อปอัปถูกบล็อก) — ไม่ใช่ Overlay ไม่บังการใช้งาน */
   .br-tip { position: fixed; z-index: 66; max-width: min(340px, calc(100vw - 16px)); padding: 10px 12px; border-radius: 12px; font-size: 12.5px; line-height: 1.45; pointer-events: auto;
