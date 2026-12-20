@@ -1269,6 +1269,71 @@
       body > #annBar, body > header.bg-slate-900 { position: static !important; }
     }
   </style>
+  <style id="auroraUiV3Tabs">
+    /* ==========================================================================
+       AURORA UI v3 — แท็บเมนู: กรอบแต่ละหัวข้อ + อนิเมชัน (แสดงผลเท่านั้น ไม่แตะ switchTab / สิทธิ์)
+       ========================================================================== */
+    @keyframes auTabIn { from { opacity: 0; transform: translateY(-8px) scale(.96); } to { opacity: 1; transform: none; } }
+    @keyframes auTabPop { 0% { transform: scale(.95); } 55% { transform: scale(1.035); } 100% { transform: scale(1); } }
+    @keyframes auBarIn { from { transform: scaleX(0); opacity: 0; } to { transform: scaleX(1); opacity: 1; } }
+    @keyframes auTabSheen { from { transform: translateX(-130%) skewX(-18deg); } to { transform: translateX(330%) skewX(-18deg); } }
+
+    /* กรอบ + พื้นกระจกของแต่ละหัวข้อ */
+    body > header nav .nav-btn {
+      position: relative; overflow: hidden; isolation: isolate;
+      border: 1px solid rgba(148, 163, 184, .32); border-radius: 14px;
+      transition: background-color .2s ease, border-color .2s ease, color .2s ease, box-shadow .25s var(--au-ease), translate .2s var(--au-ease);
+    }
+    body > header nav .nav-btn:not(.bg-blue-600) {
+      background: linear-gradient(180deg, rgba(71, 85, 105, .42), rgba(30, 41, 59, .58));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 4px 10px -8px rgba(2, 6, 23, .9);
+    }
+    body > header nav .nav-btn:not(.bg-blue-600):hover {
+      background: linear-gradient(180deg, rgba(71, 85, 105, .75), rgba(51, 65, 85, .8));
+      border-color: rgba(147, 197, 253, .65); color: #fff; translate: 0 -2px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 10px 20px -10px rgba(59, 130, 246, .65);
+    }
+    body > header nav .nav-btn:not(.bg-blue-600):active { translate: 0 0; }
+    /* แท็บสำหรับ Admin: กรอบโทนอำพัน */
+    body > header nav .nav-btn.role-admin:not(.bg-blue-600) { border-color: rgba(245, 158, 11, .42); }
+    /* แท็บที่เลือก */
+    body > header nav .nav-btn.bg-blue-600 {
+      border-color: rgba(191, 219, 254, .75); color: #fff;
+      box-shadow: 0 10px 22px -8px rgba(59, 130, 246, .9), inset 0 1px 0 rgba(255, 255, 255, .3);
+    }
+    body > header nav .nav-btn.bg-blue-600::after {
+      content: ""; position: absolute; left: 16%; right: 16%; bottom: 3px; height: 2px; border-radius: 2px; z-index: 1; pointer-events: none;
+      background: rgba(255, 255, 255, .92); box-shadow: 0 0 10px 1px rgba(147, 197, 253, .95);
+      transform-origin: center; animation: auBarIn .5s var(--au-ease) both;
+    }
+    /* แสงกวาดเมื่อชี้ */
+    body > header nav .nav-btn::before {
+      content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 30%; z-index: -1; pointer-events: none;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .22), transparent); transform: translateX(-130%) skewX(-18deg);
+    }
+    body > header nav .nav-btn:hover::before { animation: auTabSheen .8s ease; }
+
+    /* เข้าทีละแท็บหลังเข้าสู่ระบบ + เด้งเบา ๆ เมื่อเปลี่ยนแท็บ */
+    body > header nav .nav-btn:nth-child(1) { --d: 0ms; }
+    body > header nav .nav-btn:nth-child(2) { --d: 45ms; }
+    body > header nav .nav-btn:nth-child(3) { --d: 90ms; }
+    body > header nav .nav-btn:nth-child(4) { --d: 135ms; }
+    body > header nav .nav-btn:nth-child(5) { --d: 180ms; }
+    body > header nav .nav-btn:nth-child(6) { --d: 225ms; }
+    body > header nav .nav-btn:nth-child(7) { --d: 270ms; }
+    body > header nav .nav-btn:nth-child(8) { --d: 315ms; }
+    body > header nav .nav-btn:nth-child(9) { --d: 360ms; }
+    body > header nav .nav-btn:nth-child(10) { --d: 405ms; }
+    body > header nav .nav-btn:nth-child(11) { --d: 450ms; }
+    body > header nav .nav-btn:nth-child(12) { --d: 495ms; }
+    body:not(:has(> #loginScreen.flex)) > header nav .nav-btn { animation: auTabIn .5s var(--au-ease) var(--d, 0ms) both; }
+    body:not(:has(> #loginScreen.flex)) > header nav .nav-btn.bg-blue-600 { animation: auTabIn .5s var(--au-ease) var(--d, 0ms) both, auTabPop .45s var(--au-ease) both; }
+
+    @media (prefers-reduced-motion: reduce) {
+      body > header nav .nav-btn, body > header nav .nav-btn.bg-blue-600, body > header nav .nav-btn.bg-blue-600::after, body > header nav .nav-btn:hover::before { animation: none !important; }
+      body > header nav .nav-btn:not(.bg-blue-600):hover { translate: none; }
+    }
+  </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
