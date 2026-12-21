@@ -11754,8 +11754,8 @@ async function lhTryCatch() {
       Object.assign(s, { name: me.name, nickname: me.nickname, branch: me.branch, points: (s.points || 0) + pts, count: (s.count || 0) + 1, lastAt: t });
       W.scores[me.id] = s;
       const HI = d[HM_INV] || { u: {} }; HI.u = HI.u || {}; const hc = HI.u[me.id] || {};   // [HAMMER] จับสำเร็จ = ได้ค้อน +3 (สะสมได้) ทำเฉพาะใน Transaction ผู้ชนะ จึงไม่ซ้ำ
-      HI.u[me.id] = { ...hc, n: (Number(hc.n) || 0) + HM_REWARD, name: me.nickname, last: R.id };
-      const SHg = hmShieldGrant(d[HM_SHD], R.id, me.id, me.nickname, hmSrv());   // [HAMMER-SHIELD] จับสำเร็จ = การ์ด +1 (สูงสุด 3 • กันรับซ้ำด้วยรหัสรอบ)
+      HI.u[me.id] = { ...hc, n: Math.min(HM_CAP, (Number(hc.n) || 0) + HM_REWARD), name: me.nickname, last: R.id };   // ค้อนสูงสุด 99
+      const SHg = hmShieldGrant(d[HM_SHD], R.id, me.id, me.nickname, hmSrv());   // [HAMMER-SHIELD] จับสำเร็จ = การ์ด +1 (สูงสุด 99 • กันรับซ้ำด้วยรหัสรอบ)
       W.catches[R.id] = { roundId: R.id, empId: me.id, name: me.name, nickname: me.nickname, branch: me.branch, points: pts, at: t, spawnAt: R.spawnAt, reactMs: t - R.spawnAt, manual: !!R.manual, serverAt: lhServerTime() };
       return {
         writes: {
@@ -16020,7 +16020,7 @@ function hmRenderChip(pop) {
   let c = document.getElementById("hmChip");
   if (!c) {
     c = document.createElement("div"); c.id = "hmChip"; c.className = "hm-chip dash-glass";
-    c.innerHTML = `<span>🔨</span><b class="hm-n"></b><span class="hm-cd" title="เวลาก่อนเริ่มรอบสะสมยอดโดนค้อนใหม่"></span><span class="hm-sh" title="การ์ดป้องกันค้อน (สูงสุด 3 ใบ)">${hmShieldSvg("c", 16)}<b></b></span><button data-hm="mode" title="เปิด/ปิดโหมดทุบ">🎯</button><button data-hm="mute" title="เปิด/ปิดเสียง">🔊</button><button data-hm="hist" title="ประวัติการใช้ค้อน">📜</button><button data-hm="admin" title="จัดการค้อน (Admin)">⚙️</button>`;
+    c.innerHTML = `<span>🔨</span><b class="hm-n"></b><span class="hm-cd" title="เวลาก่อนเริ่มรอบสะสมยอดโดนค้อนใหม่"></span><span class="hm-sh" title="การ์ดป้องกันค้อน (สูงสุด 99 ใบ)">${hmShieldSvg("c", 16)}<b></b></span><button data-hm="mode" title="เปิด/ปิดโหมดทุบ">🎯</button><button data-hm="mute" title="เปิด/ปิดเสียง">🔊</button><button data-hm="hist" title="ประวัติการใช้ค้อน">📜</button><button data-hm="admin" title="จัดการค้อน (Admin)">⚙️</button>`;
     hero.appendChild(c);
   }
   const adm = isAdmin(), n = hmCount(me.id), nEl = c.querySelector(".hm-n"), txt = adm ? "∞" : `×${n}`;
@@ -16113,7 +16113,7 @@ async function hmAdjust(empId, mode, val) {
   try {
     const r = hmPriv() ? await hmCall("hammerAdjust", { kind: "hammer", targetId: empId, mode, val, eventId: id }) : await lhTransact([HM_INV, HM_EVT], d => {   // [HAMMER-PRIVATE]
       const I = d[HM_INV] || { u: {} }; I.u = I.u || {}; const E = d[HM_EVT] || { list: [] }; E.list = E.list || [];
-      const before = Number(I.u[empId] && I.u[empId].n) || 0, after = Math.min(999, Math.max(-999, mode === "set" ? val : before + val));
+      const before = Number(I.u[empId] && I.u[empId].n) || 0, after = Math.min(HM_CAP, Math.max(-999, mode === "set" ? val : before + val));   // ค้อนสูงสุด 99
       I.u[empId] = { ...I.u[empId], n: after, name: emp.nickname };
       const aev = { id, type: "adjust", at: hrNow(), by: me.id, byName: me.nickname, to: empId, toName: emp.nickname, before, after }; E.list = [aev, ...E.list].slice(0, hmKeep());
       const aw = { [HM_INV]: I, [HM_EVT]: E }; hmHistPut(aw, [aev]); return { writes: aw, result: { before, after } };
@@ -16145,7 +16145,7 @@ function hmOpenModal(admin) {
   if (lhIsCloud()) { hmHistLoad(); hmHistMigrate(); } else hmRenderHist();   // [HAMMER-HISTVIEW] ขอสิทธิ์ดูประวัติ (User นับ 1 ครั้ง • Admin ไม่นับ)
 }
 let hmAdQ = "";
-const HM_CAP = 99;   // ค้อนไม่มีเพดานจริงนอกจากช่วง ±99 ที่ระบบเดิมกำหนด
+const HM_CAP = 99;   // ค้อนสูงสุด 99 (ทั้งตอนจับเอโซร่า และตอน Admin เพิ่ม/ตั้งค่า)
 function hmRenderHist() {
   const m = document.getElementById("hmModal"); if (!m) return;
   if (m.dataset.admin) {
@@ -16394,7 +16394,7 @@ function hmPunSync(ph, P) {
 // ==================== [HAMMER-SHIELD] การ์ดป้องกันค้อน (ต่อยอดระบบค้อน • เอกสาร hammer_shield) ====================
 // hammer_shield = { u:{id:{n,name,last}}, got:{<รหัสรอบเอโซร่า>:ms} (กันรับซ้ำ เก็บ 150), log:[{id,type:gain|use|adjust|award,at,to,toName,before,after,...}] (เก็บ 150) }
 /*HM_SPURE_START*/
-const HM_SHD = "hammer_shield", HM_SMAX = 3, HM_SLOG = 150;
+const HM_SHD = "hammer_shield", HM_SMAX = 99, HM_SLOG = 150;   // การ์ดป้องกันสูงสุด 99 ใบ/คน
 const hmShClamp = v => Math.min(HM_SMAX, Math.max(0, Math.trunc(Number(v)) || 0));
 function hmShNorm(S0) { const S = S0 && typeof S0 === "object" ? S0 : {}; S.u = S.u || {}; S.got = S.got || {}; S.log = Array.isArray(S.log) ? S.log : []; return S; }
 function hmShieldGrant(S0, key, uid, name, t) {   // จับเอโซร่าสำเร็จ: +1 ใบ สูงสุด 3 • รหัสรอบเดิมรับซ้ำไม่ได้
