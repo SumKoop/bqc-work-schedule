@@ -1608,6 +1608,13 @@
 .hm-tag{position:absolute;left:287px;top:-138px;transform:translateX(-50%);white-space:nowrap;padding:5px 22px;border-radius:999px;font:800 28px/1.3 system-ui,sans-serif;color:#fff;background:linear-gradient(#ea580c,#c2410c);border:3px solid #fed7aa;box-shadow:0 4px 12px rgba(0,0,0,.45)}
 .hm-shadow{position:absolute;left:-110px;top:-24px;width:220px;height:48px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.5),transparent);opacity:0}
 .hm-crack{position:absolute;left:-90px;top:-90px;width:180px;height:180px;opacity:0}
+.hm-arow{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;padding:6px 2px;border-bottom:1px solid rgba(148,163,184,.35)}
+.hm-arow .nm{flex:1 1 110px;min-width:90px;font-weight:800}
+.hm-arow .g{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.hm-arow .g input{width:62px;padding:3px 5px;border:1px solid #cbd5e1;border-radius:8px}
+.hm-arow .g b{min-width:38px;text-align:center}
+.hm-arow button[data-ok]{padding:4px 12px;border-radius:9px;background:#2563eb;color:#fff;font-weight:700}
+@media (max-width:560px){.hm-arow .nm{flex-basis:100%}.hm-arow .g input{width:54px}}
 .hm-modal{position:fixed;inset:0;z-index:96;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px}
 .hm-box{background:#fff;color:#1e293b;width:min(560px,100%);max-height:88vh;overflow:auto;border-radius:18px;padding:16px;box-shadow:0 30px 60px -20px rgba(0,0,0,.5);font-size:13px}
 .hm-box h3{font-weight:800;font-size:16px;margin:0 0 8px}.hm-box table{width:100%;border-collapse:collapse}.hm-box td,.hm-box th{padding:5px 6px;border-bottom:1px solid #e2e8f0;text-align:left}
@@ -16110,6 +16117,15 @@ function hmOpenModal(admin) {
   m.addEventListener("click", ev => {
     const t = ev.target; if (t === m || t.dataset.x) return m.remove();
     if (t.dataset && t.dataset.hr) return hmHistRetry();   // [HAMMER-HISTVIEW]
+    const ok = t.closest && t.closest("button[data-ok]");
+    if (ok) {   // [ADMIN-ROW] ยืนยัน: เพิ่ม/ลดค้อนและการ์ดตามที่กรอก (ใช้ฟังก์ชันบันทึกเดิม → Firebase/Functions)
+      const row = ok.closest(".hm-arow"), hi = row.querySelector('[data-k="h"]'), si = row.querySelector('[data-k="s"]');
+      const h = Math.trunc(Number(hi.value)) || 0, sh = Math.trunc(Number(si.value)) || 0, id = ok.dataset.ok;
+      if (!h && !sh) return showToast("กรอกจำนวนที่ต้องการเพิ่มก่อน (ใส่ค่าลบเพื่อลด)", "info");
+      hi.value = si.value = ""; ok.disabled = true;
+      (async () => { try { if (h) await hmAdjust(id, "delta", h); if (sh) await hmShAdjust(id, "delta", sh); } finally { ok.disabled = false; } })();
+      return;
+    }
     const b = t.closest("button[data-e]"); if (!b) return;
     const row = b.closest("tr"), inp = row.querySelector("input");
     if (b.dataset.a === "set") hmAdjust(b.dataset.e, "set", inp.value); else hmAdjust(b.dataset.e, "delta", Number(b.dataset.a));
@@ -16117,11 +16133,20 @@ function hmOpenModal(admin) {
   document.body.appendChild(m);
   if (lhIsCloud()) { hmHistLoad(); hmHistMigrate(); } else hmRenderHist();   // [HAMMER-HISTVIEW] ขอสิทธิ์ดูประวัติ (User นับ 1 ครั้ง • Admin ไม่นับ)
 }
+let hmAdQ = "";
+const HM_CAP = 999;   // ค้อนไม่มีเพดานจริงนอกจากช่วง ±999 ที่ระบบเดิมกำหนด
 function hmRenderHist() {
   const m = document.getElementById("hmModal"); if (!m) return;
   if (m.dataset.admin) {
-    const rows = (state.employees || []).filter(e => e && e.id && e.id !== "admin").map(e => `<tr><td>${crewEsc(e.nickname || e.name)}</td><td><b>${hmCount(e.id)}</b></td><td><button data-e="${crewEsc(e.id)}" data-a="-1">−1</button> <button data-e="${crewEsc(e.id)}" data-a="1">+1</button> <input type="number" min="-999" max="999" value="${hmCount(e.id)}"> <button data-e="${crewEsc(e.id)}" data-a="set">ตั้งค่า</button></td></tr>`).join("");
-    const box = m.querySelector("#hmAdm"); if (!box.contains(document.activeElement)) box.innerHTML = `<table><tr><th>พนักงาน</th><th>ค้อน</th><th>ปรับ</th></tr>${rows}</table><h3 style="margin-top:14px">ประวัติ</h3>`;
+    const q0 = (hmAdQ || "").toLowerCase();
+    const rows = (state.employees || []).filter(e => e && e.id && e.id !== "admin").map(e => {   // [ADMIN-ROW] ชื่อ | ค้อน n/max [ช่องเพิ่ม] | การ์ด n/max [ช่องเพิ่ม] | ยืนยัน
+      const id = crewEsc(e.id), nm = crewEsc(e.nickname || e.name), key = crewEsc(`${e.nickname || ""} ${e.name || ""} ${e.id}`.toLowerCase());
+      return `<div class="hm-arow" data-q="${key}"${q0 && !key.includes(q0) ? ' style="display:none"' : ""}><span class="nm">${nm}</span>` +
+        `<span class="g">🔨 ค้อน <b>${hmCount(e.id)}/${HM_CAP}</b><input type="number" data-k="h" min="-${HM_CAP}" max="${HM_CAP}" placeholder="เพิ่ม" aria-label="เพิ่มค้อนให้ ${nm}"></span>` +
+        `<span class="g">🛡️ การ์ดป้องกัน <b>${hmShN(e.id)}/${HM_SMAX}</b><input type="number" data-k="s" min="-${HM_SMAX}" max="${HM_SMAX}" placeholder="เพิ่ม" aria-label="เพิ่มการ์ดให้ ${nm}"></span>` +
+        `<button data-ok="${id}">ยืนยัน</button></div>`;
+    }).join("");
+    const box = m.querySelector("#hmAdm"); if (!box.contains(document.activeElement)) box.innerHTML = `<input id="hmAdQ" placeholder="ค้นหาพนักงาน…" value="${crewEsc(hmAdQ || "")}" style="width:100%;margin:4px 0 6px"><div>${rows}</div><h3 style="margin-top:14px">ประวัติ</h3>`;
   }
   const bd = m.querySelector("#hmBoard"); if (bd) bd.innerHTML = hmBoardHtml();
   hmRenderSh();   // [HAMMER-SHIELD]   // [HAMMER-STREAK]
@@ -16432,7 +16457,7 @@ async function hmShAdjust(empId, mode, val, type, why) {
 function hmRenderSh() {
   const m = document.getElementById("hmModal"), box = m && m.querySelector("#hmShBox"); if (!box) return;
   const adm = isAdmin();
-  if (!box.firstChild) box.innerHTML = `<h3 style="margin-top:12px">🛡️ การ์ดป้องกันค้อน (สูงสุด ${HM_SMAX} ใบ/คน)</h3>${adm ? `<input id="hmShQ" placeholder="ค้นหาพนักงาน…" style="width:100%;margin:4px 0">` : ""}<div id="hmShT"></div><div id="hmShH"></div>`;
+  if (!box.firstChild) box.innerHTML = `${adm ? "" : `<h3 style="margin-top:12px">🛡️ การ์ดป้องกันค้อน (สูงสุด ${HM_SMAX} ใบ/คน)</h3>`}<div id="hmShT"></div><div id="hmShH"></div>`;
   const t = box.querySelector("#hmShT"), q = ((box.querySelector("#hmShQ") || {}).value || "").trim().toLowerCase();
   if (!t.contains(document.activeElement)) {
     const emps = (state.employees || []).filter(e => e && e.id && e.id !== "admin");
@@ -16440,7 +16465,7 @@ function hmRenderSh() {
       const n = hmShN(e.id), id = crewEsc(e.id);
       return `<tr><td>${crewEsc(e.nickname || e.name)}</td><td><b>${n}/${HM_SMAX}</b></td>${adm ? `<td><button data-se="${id}" data-sa="-1">−1</button> <button data-se="${id}" data-sa="1">+1</button> <button data-se="${id}" data-sa="gift" title="มอบเป็นรางวัลกิจกรรม/ภารกิจ">🎁</button> <input type="number" min="0" max="${HM_SMAX}" value="${n}"> <button data-se="${id}" data-sa="set">ตั้ง</button></td>` : ""}</tr>`;
     }).join("");
-    t.innerHTML = `<table>${rows || `<tr><td>${adm ? "ยังไม่มีใครมีการ์ดป้องกัน" : "คุณยังไม่มีการ์ดป้องกัน"}</td></tr>`}</table>`;
+    t.innerHTML = adm ? "" : `<table>${rows || `<tr><td>${adm ? "ยังไม่มีใครมีการ์ดป้องกัน" : "คุณยังไม่มีการ์ดป้องกัน"}</td></tr>`}</table>`;
   }
   const nm = id => { const e = (state.employees || []).find(x => x.id === id); return crewEsc((e && (e.nickname || e.name)) || id); };
   const L = ((hm.shd && hm.shd.log) || []).filter(e => adm || (e && (e.to === hm.uid || e.by === hm.uid)));   // [HAMMER-PRIVATE] ประวัติการ์ด: User เห็นเฉพาะที่เกี่ยวกับตัวเอง
@@ -16458,6 +16483,10 @@ document.addEventListener("click", ev => {
   else hmShAdjust(id, "delta", Number(a));
 });
 document.addEventListener("input", ev => { if (ev.target && ev.target.id === "hmShQ") hmRenderSh(); });
+document.addEventListener("input", ev => {   // [ADMIN-ROW] ค้นหาพนักงานในหน้าจัดการ (ซ่อน/แสดงแถว ไม่วาดใหม่ระหว่างพิมพ์)
+  if (!ev.target || ev.target.id !== "hmAdQ") return; hmAdQ = ev.target.value.trim(); const q = hmAdQ.toLowerCase();
+  document.querySelectorAll("#hmModal .hm-arow").forEach(r => { r.style.display = !q || (r.dataset.q || "").includes(q) ? "" : "none"; });
+});
 // ---------- Animation ป้องกัน (CSS 3D + Web Animations + Canvas • ไม่แตะข้อมูลจริง) ----------
 const HS_SWING = `<div class="hm-swing"><svg width="400" height="160" viewBox="-30 -80 400 160" style="position:absolute;left:-30px;top:-80px;overflow:visible;filter:drop-shadow(0 7px 7px rgba(0,0,0,.4))"><defs><linearGradient id="hmW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1d3a0"/><stop offset=".45" stop-color="#dcab6c"/><stop offset="1" stop-color="#a86f36"/></linearGradient><linearGradient id="hmR" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#050506"/><stop offset=".22" stop-color="#34343a"/><stop offset=".4" stop-color="#15151a"/><stop offset=".8" stop-color="#08080a"/><stop offset="1" stop-color="#000"/></linearGradient><radialGradient id="hmC" cx=".35" cy=".4" r=".8"><stop offset="0" stop-color="#4a4a52"/><stop offset="1" stop-color="#0c0c0f"/></radialGradient></defs><path d="M8-11 L252-14 L252 14 L8 11 Q-8 11-8 0 Q-8-11 8-11Z" fill="url(#hmW)"/><path d="M14-6 L240-8M10 2 L240 5M20 8 L236 9" stroke="#8a5a2a" stroke-opacity=".35" stroke-width="1.2" fill="none"/><path d="M235-70 L235 70 A52 13 0 0 0 339 70 L339-70Z" fill="url(#hmR)"/><path d="M235-52 A52 13 0 0 0 339-52M235 52 A52 13 0 0 0 339 52" stroke="#fff" stroke-opacity=".09" stroke-width="2" fill="none"/><ellipse cx="287" cy="-70" rx="52" ry="13" fill="url(#hmC)"/><ellipse cx="287" cy="-70" rx="40" ry="8" fill="none" stroke="#fff" stroke-opacity=".07" stroke-width="2"/><rect x="249" y="-62" width="8" height="118" rx="4" fill="#fff" fill-opacity=".2"/><rect x="236" y="-13" width="14" height="26" fill="#6d4420" fill-opacity=".55"/></svg></div>`;
 function hmSoundShield(kind) {
