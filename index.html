@@ -2525,6 +2525,7 @@
         <div class="grid md:grid-cols-3 gap-4 text-xs">
           <div class="space-y-2.5">
             <label class="flex items-center gap-2 font-bold text-slate-800 text-sm"><input type="checkbox" id="lhSetOn" class="ui-switch"> เปิดกิจกรรม</label>
+            <label class="flex items-center gap-2 font-bold text-slate-800 text-sm"><input type="checkbox" id="lhSetBanner" class="ui-switch"> แสดงแบนเนอร์ประกาศผู้ชนะบน Dashboard</label>
             <label class="block space-y-1"><span class="font-semibold text-slate-600">คะแนนต่อการจับ 1 ครั้ง</span><input type="number" id="lhSetPts" data-stepper min="1" max="100" class="w-full border rounded-xl px-3 py-2"></label>
             <label class="block space-y-1"><span class="font-semibold text-slate-600">รูปแบบตัวละคร เอโซร่า (Aesora)</span>
               <select id="lhSetChar" onchange="document.getElementById('lhCharPreview').dataset.k='';lhFillSettings({...lhConfig(),character:this.value})" class="w-full border rounded-xl px-3 py-2"><option value="boy">เอโซร่า (Aesora) – ชาย</option><option value="girl">เอโซร่า (Aesora) – หญิง</option><option value="random">สุ่มชาย/หญิงทุกรอบ</option></select></label>
@@ -11148,8 +11149,8 @@ function lhDefaultConfig() {
     maxSpawnsPerDay: 8,
     maxCatchesPerUserPerDay: 0, // 0 = ไม่จำกัด
     character: "boy",
-    announceText: ""
-  };
+    announceText: "",
+    showChampionBanner: true   // Admin ปิด/เปิดแบนเนอร์ประกาศผู้ชนะ (CONGRATULATIONS!) บน Dashboard ได้
 }
 const lhCache = { config: null, live: null, winners: null, week: null, weekKey: "", error: "", periods: null };   // weekKey = คีย์ "รอบการแข่งขัน" ปัจจุบัน
 let lhMode = "";
@@ -12386,7 +12387,7 @@ function lhRenderDash() {
   const cfg = lhConfig();
   // ---- ประกาศผู้ชนะประจำสัปดาห์ ----
   const champ = lhCurrentChampion();
-  if (champ) {
+  if (champ && cfg.showChampionBanner !== false) {
     const w = champ.winner;
     const photo = champ.photo || lhEmpPhoto(w.empId);
     const key = `${champ.weekKey}|${w.empId}|${champ.photo ? champ.photo.length : 0}|${champ.message}|${cfg.announceText}|${photo.length}`;
@@ -12548,7 +12549,7 @@ async function lhSelectWeek(wk) {
 // ---------- Admin ----------
 function lhFillSettings(cfg) {
   const set = (id, v) => { const el = document.getElementById(id); if (el && document.activeElement !== el) { if (el.type === "checkbox") el.checked = !!v; else el.value = v; } };
-  set("lhSetOn", cfg.enabled); set("lhSetPts", cfg.points); set("lhSetGapMin", cfg.gapMinMin); set("lhSetGapMax", cfg.gapMaxMin);
+  set("lhSetOn", cfg.enabled); set("lhSetBanner", cfg.showChampionBanner !== false); set("lhSetPts", cfg.points); set("lhSetGapMin", cfg.gapMinMin); set("lhSetGapMax", cfg.gapMaxMin);
   set("lhSetRunMin", cfg.runMinSec); set("lhSetRunMax", cfg.runMaxSec); set("lhSetStart", cfg.activeStart); set("lhSetEnd", cfg.activeEnd);
   set("lhSetDaily", cfg.maxSpawnsPerDay); set("lhSetCap", cfg.maxCatchesPerUserPerDay); set("lhSetChar", cfg.character); set("lhSetMsg", cfg.announceText);
   const prev = document.getElementById("lhCharPreview");
@@ -12568,7 +12569,8 @@ async function lhSaveSettings() {
     runMinSec: num("lhSetRunMin", 10, 900), runMaxSec: num("lhSetRunMax", 10, 1800),
     activeStart: v("lhSetStart").value || "08:30", activeEnd: v("lhSetEnd").value || "20:00",
     maxSpawnsPerDay: num("lhSetDaily", 1, 96), maxCatchesPerUserPerDay: num("lhSetCap", 0, 96),
-    character: v("lhSetChar").value, announceText: v("lhSetMsg").value.trim().slice(0, 400)
+    character: v("lhSetChar").value, announceText: v("lhSetMsg").value.trim().slice(0, 400),
+    showChampionBanner: v("lhSetBanner").checked
   };
   if (next.gapMaxMin <= next.gapMinMin) return showToast("ช่วงเวลาสูงสุดต้องมากกว่าช่วงเวลาขั้นต่ำ", "warning");
   if (next.runMaxSec < next.runMinSec) return showToast("เวลาวิ่งสูงสุดต้องไม่น้อยกว่าเวลาวิ่งขั้นต่ำ", "warning");
@@ -17097,6 +17099,30 @@ html[data-theme="dark"] .st-holiday { background-color: var(--hol-bg); color: va
 }
 .matrix-table td.day-cell.st-holiday:hover { background-color: var(--hol-bg-hover); outline: none; }
 
+</style>
+<style id="crew-compact-css">
+/* [CREW-COMPACT] ลดขนาดกล่องผู้มาปฏิบัติงานลง ~20% (ความกว้าง 80% + ขนาดรูป/ตัวอักษร/ระยะห่างลดตามสัดส่วน) • เปลี่ยนเฉพาะ CSS
+   ย้อนกลับ: ลบบล็อก <style id="crew-compact-css"> นี้ */
+@media screen {
+  .dash-crew-box { padding: 14px 14px 11px !important; gap: 11px !important; border-radius: 18px; }
+  .dash-crew-box > div:first-child > div:first-child { font-size: 13px !important; }
+  .dash-crew-box > div:first-child > div:last-child { font-size: 10.5px !important; }
+  .dash-crew-box .dash-crew-row { margin-top: 11px; gap: 16px 6px; }
+  .dash-crew-box .dash-crew-photo { width: min(49px, 100%); }
+  .dash-crew-box .dash-crew-photo .pres-ddot { width: 12px; height: 12px; border-width: 1.8px; }
+  .dash-crew-box .crew-chat-btn { width: 15px; height: 15px; left: 15px; bottom: -3px; }
+  .dash-crew-box .crew-chat-btn svg { width: 9px; height: 9px; }
+  .dash-crew-box .dash-crew-ot { font-size: 8px; padding: 1.5px 4.5px; right: -5px; bottom: -3px; }
+  .dash-crew-box .dash-crew-nick { font-size: 14px; margin-top: 8px; }
+  .dash-crew-box .dash-crew-first { font-size: 11.6px; }
+  .dash-crew-box .pres-legend { margin-top: 11px; font-size: 9.5px; }
+  @container crew (min-width: 280px) { .dash-crew-row { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } }
+  @container crew (min-width: 350px) { .dash-crew-row { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; } }
+  @container crew (min-width: 420px) { .dash-crew-row { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; } }
+}
+@media screen and (min-width: 1024px) {
+  .dash-crew-box { width: 80%; justify-self: start; }
+}
 </style>
 
 
