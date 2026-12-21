@@ -1576,6 +1576,44 @@
     @media (prefers-reduced-motion: reduce) { .fest-layer .fp, .fest-layer .fest-wave, .fest-layer .fest-strip { display: none !important; } .fest-layer::before { animation: none; opacity: 1; } }
     @media print { .fest-layer { display: none !important; } }
   </style>
+<style id="hammer-css">
+/* ===== [HAMMER] ระบบค้อนแกล้งเพื่อน — เพิ่มใหม่ทั้งหมด (ใช้คลาส hm-* เท่านั้น) • ย้อนกลับ: ลบบล็อก <style id="hammer-css"> และโค้ดที่มีเครื่องหมาย [HAMMER] ===== */
+.hm-chip{position:absolute;top:10px;right:14px;z-index:21;display:flex;align-items:center;gap:6px;padding:5px 8px 5px 10px;border-radius:999px;font-size:13px;font-weight:800}
+.hm-chip .hm-n{font-size:17px;min-width:2.2ch;text-align:center;font-variant-numeric:tabular-nums}
+.hm-chip .hm-n.pop{animation:hmPop .5s cubic-bezier(.2,1.6,.4,1)}
+.hm-chip button{width:26px;height:26px;border-radius:50%;border:1px solid rgba(148,163,184,.45);background:rgba(255,255,255,.18);font-size:13px;line-height:1;cursor:pointer}
+.hm-chip button:hover{background:rgba(255,255,255,.35)}.hm-chip button.off{opacity:.45}
+@keyframes hmPop{0%{transform:scale(1)}40%{transform:scale(1.7) rotate(-8deg)}100%{transform:scale(1)}}
+.hm-armed .dash-crew-photo{cursor:crosshair;transition:transform .15s}
+.hm-armed .dash-crew-photo:hover{transform:scale(1.08) rotate(-3deg);filter:drop-shadow(0 0 8px rgba(249,115,22,.8))}
+.hm-fx{position:fixed;inset:0;z-index:95;pointer-events:none;overflow:hidden}
+.hm-fx canvas{position:absolute;inset:0;width:100%;height:100%}
+.hm-flash{position:absolute;inset:0;background:radial-gradient(circle at var(--x) var(--y),rgba(255,248,225,.95),rgba(255,220,160,.35) 40%,transparent 70%);opacity:0}
+.hm-ring{position:absolute;left:var(--x);top:var(--y);width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:4px solid rgba(255,235,200,.9);opacity:0}
+.hm-stage{position:absolute;left:var(--x);top:var(--y);width:0;height:0;perspective:900px}
+.hm-hammer{position:absolute;left:0;top:-330px;width:0;height:0;transform-origin:0 330px;transform-style:preserve-3d;opacity:0}
+.hm-swing{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0;transform-style:preserve-3d}
+.hm-ghost{opacity:0}
+.hm-handle{position:absolute;left:-13px;top:0;width:26px;height:290px;border-radius:12px;background:linear-gradient(90deg,#5a3315,#b9803f 35%,#e0a860 50%,#9a6228 70%,#4a2810);box-shadow:inset 0 0 10px rgba(0,0,0,.5)}
+.hm-handle::before{content:"";position:absolute;left:-4px;right:-4px;top:0;height:70px;border-radius:12px;background:repeating-linear-gradient(0deg,#222 0 6px,#3b3b3b 6px 12px)}
+.hm-head{position:absolute;left:-75px;top:244px;width:150px;height:86px;transform-style:preserve-3d}
+.hm-head i{position:absolute;display:block;backface-visibility:hidden}
+.hm-head .f,.hm-head .b{width:150px;height:86px;background:linear-gradient(160deg,#f1f5f9,#94a3b8 30%,#64748b 60%,#cbd5e1)}
+.hm-head .f{transform:translateZ(40px)}.hm-head .b{transform:rotateY(180deg) translateZ(40px)}
+.hm-head .l,.hm-head .r{width:80px;height:86px;left:35px;background:linear-gradient(90deg,#475569,#94a3b8,#475569)}
+.hm-head .l{transform:rotateY(-90deg) translateZ(75px)}.hm-head .r{transform:rotateY(90deg) translateZ(75px)}
+.hm-head .t,.hm-head .u{width:150px;height:80px;top:3px;background:linear-gradient(#e2e8f0,#94a3b8)}
+.hm-head .t{transform:rotateX(90deg) translateZ(43px)}.hm-head .u{background:linear-gradient(#475569,#1e293b);transform:rotateX(-90deg) translateZ(43px)}
+.hm-tag{position:absolute;left:0;top:-34px;transform:translateX(-50%);white-space:nowrap;padding:3px 12px;border-radius:999px;font:800 15px/1.3 system-ui,sans-serif;color:#fff;background:linear-gradient(#ea580c,#c2410c);border:2px solid #fed7aa;box-shadow:0 4px 12px rgba(0,0,0,.45)}
+.hm-shadow{position:absolute;left:-110px;top:-24px;width:220px;height:48px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.5),transparent);opacity:0}
+.hm-crack{position:absolute;left:-90px;top:-90px;width:180px;height:180px;opacity:0}
+.hm-modal{position:fixed;inset:0;z-index:96;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.hm-box{background:#fff;color:#1e293b;width:min(560px,100%);max-height:88vh;overflow:auto;border-radius:18px;padding:16px;box-shadow:0 30px 60px -20px rgba(0,0,0,.5);font-size:13px}
+.hm-box h3{font-weight:800;font-size:16px;margin:0 0 8px}.hm-box table{width:100%;border-collapse:collapse}.hm-box td,.hm-box th{padding:5px 6px;border-bottom:1px solid #e2e8f0;text-align:left}
+.hm-box button{border:1px solid #cbd5e1;border-radius:8px;padding:2px 9px;font-weight:700;background:#f8fafc}.hm-box button:hover{background:#ffedd5}
+.hm-box input{width:56px;border:1px solid #cbd5e1;border-radius:8px;padding:2px 6px}
+@media (prefers-reduced-motion:reduce){.hm-chip .hm-n.pop{animation:none}}
+</style>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -11571,7 +11609,7 @@ async function lhTryCatch() {
   try {
     let res;
     for (let attempt = 0; attempt < 2; attempt++) {   // [LH-RESET] ถ้าเพิ่งมีการรีเซ็ตรอบ → ลองใหม่กับรอบปัจจุบัน 1 ครั้ง
-    res = await lhTransact([LH_DOC.live, wdoc, LH_DOC.periods], d => {
+    res = await lhTransact([LH_DOC.live, wdoc, LH_DOC.periods, HM_INV], d => {   // [HAMMER] อ่านยอดค้อนใน Transaction เดียวกัน
       const L = d[LH_DOC.live];
       const R = L && L.round;
       const t = hrNow();
@@ -11598,11 +11636,14 @@ async function lhTryCatch() {
       const s = W.scores[me.id] || { empId: me.id, points: 0, count: 0, lastAt: 0 };
       Object.assign(s, { name: me.name, nickname: me.nickname, branch: me.branch, points: (s.points || 0) + pts, count: (s.count || 0) + 1, lastAt: t });
       W.scores[me.id] = s;
+      const HI = d[HM_INV] || { u: {} }; HI.u = HI.u || {}; const hc = HI.u[me.id] || {};   // [HAMMER] จับสำเร็จ = ได้ค้อน +3 (สะสมได้) ทำเฉพาะใน Transaction ผู้ชนะ จึงไม่ซ้ำ
+      HI.u[me.id] = { ...hc, n: (Number(hc.n) || 0) + HM_REWARD, name: me.nickname, last: R.id };
       W.catches[R.id] = { roundId: R.id, empId: me.id, name: me.name, nickname: me.nickname, branch: me.branch, points: pts, at: t, spawnAt: R.spawnAt, reactMs: t - R.spawnAt, manual: !!R.manual, serverAt: lhServerTime() };
       return {
         writes: {
           [LH_DOC.live]: { ...L, round: { ...R, hits: [...hs, nh], caughtBy: { empId: me.id, name: me.name, nickname: me.nickname, branch: me.branch, at: t, points: pts }, endedAt: t, result: "caught", fx }, lastEndAt: t },
-          [wdoc]: W
+          [wdoc]: W,
+          [HM_INV]: HI   // [HAMMER]
         },
         result: { ok: true, points: pts }
       };
@@ -15694,6 +15735,228 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) secC
 window.addEventListener("pageshow", ev => { if (ev.persisted) location.reload(); });
 // [AUTH-GATE] อินเทอร์เน็ตกลับมาหลังถูกล็อกเพราะตรวจสอบไม่ได้ → โหลดใหม่เพื่อตรวจสอบสถานะใหม่
 window.addEventListener("online", () => { if (secOfflineLock) location.reload(); });
+// ==================== [HAMMER] ระบบค้อนแกล้งเพื่อน (เพิ่มใหม่ • แยกจากระบบเดิม) ====================
+// เอกสาร (wfm_shared): hammer_inv = { u: { <empId>: { n: จำนวนค้อน, name, last } } } • hammer_events = { list: [ {id,type:"hit"|"adjust",at,...} ] (ใหม่→เก่า, เก็บ 300)
+// • หักค้อน/เพิ่มค้อน ทำใน Firestore Transaction เดียวกับการบันทึกอีเวนต์ (กันกดซ้ำ/พร้อมกัน) • สิทธิ์จริงตรวจที่ Security Rules (ดูไฟล์ firestore-hammer-rules.txt)
+const HM_INV = "hammer_inv", HM_EVT = "hammer_events", HM_REWARD = 3, HM_COOLDOWN = 3000, HM_KEEP = 300, HM_MUTE = "BQC_HM_MUTE", HM_OFF = "BQC_HM_OFF";
+const hm = { inv: null, evt: null, uid: "", unsubs: [], busy: false, seen: new Set(), first: { inv: true, evt: true }, queue: [], playing: null, prevN: null, armed: false };
+const hmGet = k => { try { return localStorage.getItem(k) === "1"; } catch (e) { return false; } };
+const hmSet = (k, v) => { try { localStorage.setItem(k, v ? "1" : "0"); } catch (e) { } };
+const hmCount = id => Math.max(0, Number(hm.inv && hm.inv.u && hm.inv.u[id] && hm.inv.u[id].n) || 0);
+const hmMe = () => (state.currentUser && db ? lhPlayer() : null);
+function hmStop() { hm.unsubs.forEach(u => { try { u(); } catch (e) { } }); hm.unsubs = []; hm.uid = ""; hm.inv = hm.evt = null; hm.prevN = null; hm.first = { inv: true, evt: true }; hm.armed = false; document.body.classList.remove("hm-armed"); const c = document.getElementById("hmChip"); if (c) c.remove(); }
+function hmStart(me) {
+  hm.uid = me.id;
+  const sub = (name, key) => hm.unsubs.push(onSnapshot(lhRef(name), s => hmOnDoc(key, s.exists() ? secClean(s.data()) : null), err => console.warn("Hammer listen:", err && err.message)));
+  sub(HM_INV, "inv"); sub(HM_EVT, "evt");
+}
+function hmOnDoc(key, data) {
+  hm[key] = data;
+  const me = hmMe(); if (!me) return;
+  if (key === "inv") {
+    const n = hmCount(me.id);
+    if (hm.prevN !== null && n - hm.prevN >= HM_REWARD && !hm.first.inv) showToast(`🔨 ได้รับค้อน ${n - hm.prevN} อัน! (มี ${n} อัน)`, "success");
+    hm.prevN = n; hm.first.inv = false; hmRenderChip(true); hmRenderHist();
+    return;
+  }
+  const list = (data && data.list) || [];
+  if (hm.first.evt) { list.forEach(e => hm.seen.add(e.id)); hm.first.evt = false; return; }   // เปิดหน้าเว็บ: ไม่เล่นเหตุการณ์เก่าซ้ำ
+  list.slice(0, 12).reverse().forEach(e => {
+    if (hm.seen.has(e.id)) return; hm.seen.add(e.id);
+    if (e.type === "hit" && e.to === me.id && Math.abs(Date.now() - Number(e.at || 0)) < 20000) { hm.queue.push(e); if (hm.queue.length > 2) hm.queue.shift(); hmNext(); }
+  });
+  hmRenderHist();
+}
+// ---------- ตัวเลขค้อน (ตำแหน่งวงกลมสีแดงในภาพอ้างอิง: มุมขวาบนของ Dashboard hero) ----------
+function hmRenderChip(pop) {
+  const me = hmMe(), hero = document.getElementById("dashHero");
+  if (!me || !hero) return;
+  let c = document.getElementById("hmChip");
+  if (!c) {
+    c = document.createElement("div"); c.id = "hmChip"; c.className = "hm-chip dash-glass";
+    c.innerHTML = `<span>🔨</span><b class="hm-n"></b><button data-hm="mode" title="เปิด/ปิดโหมดทุบ">🎯</button><button data-hm="mute" title="เปิด/ปิดเสียง">🔊</button><button data-hm="hist" title="ประวัติการใช้ค้อน">📜</button><button data-hm="admin" title="จัดการค้อน (Admin)">⚙️</button>`;
+    hero.appendChild(c);
+  }
+  const adm = isAdmin(), n = hmCount(me.id), nEl = c.querySelector(".hm-n"), txt = adm ? "∞" : `×${n}`;
+  if (nEl.textContent !== txt) { nEl.textContent = txt; if (pop) { nEl.classList.remove("pop"); void nEl.offsetWidth; nEl.classList.add("pop"); } }
+  c.querySelector('[data-hm="admin"]').style.display = adm ? "" : "none";
+  c.querySelector('[data-hm="mute"]').textContent = hmGet(HM_MUTE) ? "🔇" : "🔊";
+  c.querySelector('[data-hm="mode"]').classList.toggle("off", hmGet(HM_OFF));
+  hm.armed = !hmGet(HM_OFF) && (adm || n > 0);
+  document.body.classList.toggle("hm-armed", hm.armed);
+}
+setInterval(() => {   // ผูก/ถอดระบบตามสถานะ Login (ไม่แตะระบบ Auth เดิม)
+  const me = hmMe();
+  if (!me) { if (hm.uid) hmStop(); return; }
+  if (hm.uid !== me.id) { hmStop(); hmStart(me); }
+  if (!document.getElementById("hmChip") || !document.getElementById("hmChip").isConnected) hmRenderChip(false);
+}, 1500);
+// ---------- ใช้ค้อน: Transaction เดียว = ตรวจยอด + หักค้อน + บันทึกอีเวนต์ (ทำซ้ำ/พร้อมกันไม่ทำให้หักเกิน) ----------
+async function hmUse(tid) {
+  const me = hmMe(); if (!me || hm.busy) return;
+  if (tid === me.id) { showToast("ทุบตัวเองไม่ได้นะ 😅", "info"); return; }
+  const adm = isAdmin();
+  if (!adm && hmCount(me.id) < 1) { showToast("คุณไม่มีค้อนเหลือแล้ว — จับเอโซร่าเพื่อรับค้อนเพิ่ม", "info"); return; }
+  const emp = (state.employees || []).find(e => e.id === tid); if (!emp) return;
+  hm.busy = true; const id = `H${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+  try {
+    const r = await lhTransact([HM_INV, HM_EVT], d => {
+      const I = d[HM_INV] || { u: {} }; I.u = I.u || {};
+      const E = d[HM_EVT] || { list: [] }; E.list = E.list || [];
+      const t = hrNow();
+      if (E.list.some(x => x.id === id)) return { result: { ok: false, reason: "dup" } };
+      const last = E.list.find(x => x.type === "hit" && x.from === me.id);
+      if (last && t - last.at < HM_COOLDOWN) return { result: { ok: false, reason: "cool" } };
+      let left = null; const writes = {};
+      if (!adm) {
+        const c = Number(I.u[me.id] && I.u[me.id].n) || 0;
+        if (c < 1) return { result: { ok: false, reason: "empty" } };
+        I.u[me.id] = { ...I.u[me.id], n: c - 1, name: me.nickname }; left = c - 1; writes[HM_INV] = I;
+      }
+      E.list = [{ id, type: "hit", at: t, from: me.id, fromName: me.nickname, to: tid, toName: emp.nickname || emp.name, admin: adm }, ...E.list].slice(0, HM_KEEP);
+      writes[HM_EVT] = E;
+      return { writes, result: { ok: true, left } };
+    });
+    if (r && r.ok) showToast(adm ? `🔨 ทุบ ${emp.nickname} แล้ว (Admin ไม่จำกัด)` : `🔨 ทุบ ${emp.nickname} แล้ว — เหลือค้อน ${r.left} อัน`, "success");
+    else showToast({ cool: "ใจเย็น ๆ รอสักครู่แล้วค่อยทุบอีกครั้ง", empty: "ค้อนหมดแล้ว", dup: "รายการซ้ำ" }[r && r.reason] || "ใช้ค้อนไม่สำเร็จ", "info");
+  } catch (e) {
+    console.warn("Hammer use:", e);
+    showToast(secIsDenied(e) ? "ฐานข้อมูลไม่อนุญาตให้ใช้ค้อน (ตรวจสิทธิ์ที่ Security Rules)" : "เชื่อมต่อไม่สำเร็จ ลองใหม่อีกครั้ง", "error");
+  } finally { setTimeout(() => { hm.busy = false; }, 600); }
+}
+document.addEventListener("click", ev => {   // คลิกรูปโปรไฟล์พนักงานในกล่อง "ผู้มาปฏิบัติงาน" ขณะมีค้อน
+  const t = ev.target, ph = t.closest && t.closest(".dash-crew-photo");
+  if (!ph || !hm.armed || (t.closest && t.closest(".crew-chat-btn"))) return;
+  const tile = ph.closest("[data-crew-id]"); if (!tile) return;
+  ev.preventDefault(); ev.stopPropagation(); hmUse(tile.dataset.crewId);
+}, true);
+document.addEventListener("click", ev => {
+  const b = ev.target.closest && ev.target.closest("#hmChip [data-hm]"); if (!b) return;
+  const a = b.dataset.hm;
+  if (a === "mute") hmSet(HM_MUTE, !hmGet(HM_MUTE)); else if (a === "mode") hmSet(HM_OFF, !hmGet(HM_OFF));
+  else if (a === "hist" || a === "admin") return hmOpenModal(a === "admin" && isAdmin());
+  hmRenderChip(false);
+});
+// ---------- Admin: เพิ่ม/ลด/กำหนดค้อนรายคน + ประวัติ ----------
+async function hmAdjust(empId, mode, val) {
+  if (!isAdmin() || !db) return; const me = hmMe(); val = Math.trunc(Number(val));
+  if (!Number.isFinite(val)) return;
+  const emp = (state.employees || []).find(e => e.id === empId); if (!emp) return;
+  const id = `A${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+  try {
+    const r = await lhTransact([HM_INV, HM_EVT], d => {
+      const I = d[HM_INV] || { u: {} }; I.u = I.u || {}; const E = d[HM_EVT] || { list: [] }; E.list = E.list || [];
+      const before = Number(I.u[empId] && I.u[empId].n) || 0, after = Math.min(999, Math.max(0, mode === "set" ? val : before + val));
+      I.u[empId] = { ...I.u[empId], n: after, name: emp.nickname };
+      E.list = [{ id, type: "adjust", at: hrNow(), by: me.id, byName: me.nickname, to: empId, toName: emp.nickname, before, after }, ...E.list].slice(0, HM_KEEP);
+      return { writes: { [HM_INV]: I, [HM_EVT]: E }, result: { before, after } };
+    });
+    showToast(`ปรับค้อนของ ${emp.nickname}: ${r.before} → ${r.after}`, "success"); addLog(`Admin ปรับค้อนของ ${emp.nickname}: ${r.before} → ${r.after}`);
+  } catch (e) { showToast(secIsDenied(e) ? "ฐานข้อมูลไม่อนุญาต (ตรวจสิทธิ์ Admin ที่ Security Rules)" : "ปรับค้อนไม่สำเร็จ", "error"); }
+}
+function hmOpenModal(admin) {
+  let m = document.getElementById("hmModal"); if (m) m.remove();
+  m = document.createElement("div"); m.id = "hmModal"; m.className = "hm-modal"; m.dataset.admin = admin ? "1" : "";
+  m.innerHTML = `<div class="hm-box"><div style="display:flex;justify-content:space-between"><h3>🔨 ${admin ? "จัดการค้อน & ประวัติ" : "ประวัติการใช้ค้อน"}</h3><button data-x="1">✕</button></div><div id="hmAdm"></div><div id="hmHist"></div></div>`;
+  m.addEventListener("click", ev => {
+    const t = ev.target; if (t === m || t.dataset.x) return m.remove();
+    const b = t.closest("button[data-e]"); if (!b) return;
+    const row = b.closest("tr"), inp = row.querySelector("input");
+    if (b.dataset.a === "set") hmAdjust(b.dataset.e, "set", inp.value); else hmAdjust(b.dataset.e, "delta", Number(b.dataset.a));
+  });
+  document.body.appendChild(m); hmRenderHist();
+}
+function hmRenderHist() {
+  const m = document.getElementById("hmModal"); if (!m) return;
+  if (m.dataset.admin) {
+    const rows = (state.employees || []).filter(e => e && e.id && e.id !== "admin").map(e => `<tr><td>${crewEsc(e.nickname || e.name)}</td><td><b>${hmCount(e.id)}</b></td><td><button data-e="${crewEsc(e.id)}" data-a="-1">−1</button> <button data-e="${crewEsc(e.id)}" data-a="1">+1</button> <input type="number" min="0" max="999" value="${hmCount(e.id)}"> <button data-e="${crewEsc(e.id)}" data-a="set">ตั้งค่า</button></td></tr>`).join("");
+    const box = m.querySelector("#hmAdm"); if (!box.contains(document.activeElement)) box.innerHTML = `<table><tr><th>พนักงาน</th><th>ค้อน</th><th>ปรับ</th></tr>${rows}</table><h3 style="margin-top:14px">ประวัติ</h3>`;
+  }
+  const li = ((hm.evt && hm.evt.list) || []).slice(0, 60).map(e => e.type === "adjust"
+    ? `<tr><td>${lhFmtTime(e.at)}</td><td>⚙️ Admin <b>${crewEsc(e.byName)}</b> ปรับค้อนของ <b>${crewEsc(e.toName)}</b> ${Number(e.before) || 0} → ${Number(e.after) || 0}</td></tr>`
+    : `<tr><td>${lhFmtTime(e.at)}</td><td>🔨 <b>${crewEsc(e.fromName)}</b>${e.admin ? " (Admin)" : ""} ทุบ <b>${crewEsc(e.toName)}</b></td></tr>`).join("");
+  m.querySelector("#hmHist").innerHTML = `<table>${li || "<tr><td>ยังไม่มีประวัติ</td></tr>"}</table>`;
+}
+// ---------- เสียง (สังเคราะห์ด้วย WebAudio • ปิดเสียงได้ที่ปุ่ม 🔊) ----------
+let hmAc = null;
+function hmSound(kind) {
+  if (hmGet(HM_MUTE)) return;
+  try {
+    hmAc = hmAc || new (window.AudioContext || window.webkitAudioContext)(); if (hmAc.state === "suspended") hmAc.resume();
+    const ac = hmAc, t0 = ac.currentTime, noise = (dur, f, q, vol, at, type) => {
+      const b = ac.createBuffer(1, Math.max(1, ac.sampleRate * dur | 0), ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+      const s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; fl.type = type || "lowpass"; fl.frequency.value = f; fl.Q.value = q; g.gain.value = vol;
+      s.connect(fl); fl.connect(g); g.connect(ac.destination); s.start(t0 + at);
+    };
+    if (kind === "swoosh") { noise(0.35, 900, 2, 0.25, 0, "bandpass"); return; }
+    const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(150, t0); o.frequency.exponentialRampToValueAtTime(38, t0 + 0.4);
+    g.gain.setValueAtTime(0.9, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.5); o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0 + 0.55);
+    noise(0.5, 1400, 1, 0.6, 0);
+    for (let i = 0; i < 14; i++) noise(0.07, 2200 + Math.random() * 2500, 4, 0.12 + Math.random() * 0.1, 0.12 + Math.random() * 1.3, "bandpass");   // เศษหินตก
+  } catch (e) { }
+}
+// ---------- Animation ค้อน 3D (เล่นเฉพาะบนจอของผู้ถูกทุบ) ----------
+function hmNext() { if (hm.playing || !hm.queue.length) return; hmPlay(hm.queue.shift()); }
+function hmPlay(ev) {
+  const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches, vw = innerWidth, vh = innerHeight, T = 2500, IMPACT = 1050;
+  const tile = document.querySelector(`[data-crew-id="${CSS.escape(ev.to)}"] .dash-crew-photo`), r = tile && tile.getBoundingClientRect();
+  const x = r && r.width && r.bottom > 0 && r.top < vh ? r.left + r.width / 2 : vw / 2, y = r && r.width && r.bottom > 0 && r.top < vh ? r.top + r.height * 0.55 : vh * 0.55;
+  const fx = document.createElement("div"); fx.className = "hm-fx"; fx.style.setProperty("--x", x + "px"); fx.style.setProperty("--y", y + "px");
+  const swing = `<div class="hm-swing"><div class="hm-handle"></div><div class="hm-head"><i class="f"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="t"></i><i class="u"></i></div></div>`;
+  fx.innerHTML = `<canvas></canvas><div class="hm-flash"></div><div class="hm-ring"></div><div class="hm-stage"><div class="hm-shadow"></div>
+    <svg class="hm-crack" viewBox="0 0 180 180" fill="none" stroke="#1c1917" stroke-width="3" stroke-linecap="round"><path d="M90 90 L20 40 M90 90 L160 30 M90 90 L170 120 M90 90 L110 172 M90 90 L30 150 M60 66 L38 78 M128 60 L140 84"/></svg>
+    <div class="hm-hammer hm-g0">${swing}<div class="hm-tag"></div></div></div>`;
+  fx.querySelector(".hm-tag").textContent = `🔨 ${ev.fromName || "?"} ทุบ!`;
+  document.body.appendChild(fx); hm.playing = fx;
+  const main = fx.querySelector(".hm-hammer"), ghosts = [];
+  if (!reduce) for (let i = 1; i <= 3; i++) { const g = main.cloneNode(true); g.classList.remove("hm-g0"); g.classList.add("hm-ghost"); g.querySelector(".hm-tag").remove(); fx.querySelector(".hm-stage").appendChild(g); ghosts.push(g); }   // ภาพเงาตามหลัง = Motion Blur
+  const rot = [[0, -98], [.14, -70], [.34, -80], [.42, 0], [.47, 7], [.52, 2], [.78, 2], [1, -62]];
+  const anims = [main, ...ghosts].map((el, i) => {
+    const lag = i * 0.012, op = i ? [0, 0, 0, .38 / i, 0, 0, 0] : [0, 1, 1, 1, 1, 1, 0];
+    const sw = el.querySelector(".hm-swing"), sc = [[0, .5, -60], [.14, 1, 0], [.34, 1.06, -6], [.42, 1.2, 12], [.47, 1.13, 4], [.78, 1.12, 4], [1, .8, -90]];
+    sw.animate(rot.map(([o, a], k) => ({ offset: o, transform: `rotateZ(${a}deg) rotateY(${o < .14 ? -35 : o < .42 ? -12 : 0}deg)`, filter: o === .42 && !i ? "blur(4px)" : "blur(0)" })), { duration: T, delay: i * 18, fill: "both", easing: "ease-in-out" });
+    return el.animate(sc.map(([o, s, ty], k) => ({ offset: o, opacity: op[k], transform: `translateY(${ty}px) scale(${s})` })), { duration: T, delay: i * 18, fill: "both", easing: "cubic-bezier(.3,.1,.3,1)" });
+  });
+  const sh = fx.querySelector(".hm-shadow"); sh.animate([{ opacity: 0, transform: "scale(.4)" }, { opacity: .25, transform: "scale(.7)", offset: .3 }, { opacity: .8, transform: "scale(1.15)", offset: .42 }, { opacity: .7, offset: .78 }, { opacity: 0 }], { duration: T, fill: "both" });
+  hmSound("swoosh"); const timers = [];
+  const cv = fx.querySelector("canvas"), dpr = Math.min(1.5, devicePixelRatio || 1); cv.width = vw * dpr; cv.height = vh * dpr;
+  const cx = cv.getContext("2d"); cx.scale(dpr, dpr);
+  const P = [], rnd = (a, b) => a + Math.random() * (b - a), n = reduce ? 0.35 : 1;
+  const addRock = (px, py, vx, vy, delay) => P.push({ k: Math.random() < .6 ? "r" : "d", x: px, y: py, vx, vy, s: rnd(4, 17), a: rnd(0, 6), va: rnd(-9, 9), c: ["#78716c", "#57534e", "#a8a29e", "#7c5a3a", "#5b4330"][Math.random() * 5 | 0], t: delay, poly: Array.from({ length: 5 }, (_, i) => [Math.cos(i * 1.256 + rnd(-.3, .3)) * rnd(.6, 1), Math.sin(i * 1.256 + rnd(-.3, .3)) * rnd(.6, 1)]) });
+  const impact = () => {
+    hmSound("hit"); const t1 = performance.now();
+    fx.querySelector(".hm-flash").animate([{ opacity: .9 }, { opacity: 0 }], { duration: 260 });
+    fx.querySelector(".hm-ring").animate([{ opacity: .95, transform: "scale(.4)" }, { opacity: 0, transform: "scale(14)" }], { duration: 650, easing: "ease-out" });
+    fx.querySelector(".hm-crack").animate([{ opacity: 0, transform: "scale(.5)" }, { opacity: .85, transform: "scale(1)", offset: .12 }, { opacity: .85, offset: .6 }, { opacity: 0 }], { duration: 1300 });
+    if (tile) tile.animate([{ transform: "scale(1.15,.45) translateY(8px)" }, { transform: "scale(.9,1.12)", offset: .3 }, { transform: "scale(1.04,.96)", offset: .55 }, { transform: "none" }], { duration: 800, easing: "ease-out" });
+    for (let i = 0; i < 26 * n; i++) addRock(x + rnd(-30, 30), y, rnd(-420, 420), rnd(-720, -180), 0);                     // เศษกระเด็นจากจุดกระแทก
+    for (let i = 0; i < 70 * n; i++) addRock(Math.random() < .6 ? x + rnd(-320, 320) : rnd(0, vw), -20, rnd(-60, 60), rnd(80, 320), rnd(0, 1.5));   // เศษหิน/ดินร่วงจากด้านบนจอ
+    for (let i = 0; i < 14 * n; i++) P.push({ k: "u", x: x + rnd(-70, 70), y: y + rnd(-20, 20), vx: rnd(-90, 90), vy: rnd(-50, -5), s: rnd(26, 70), t: rnd(0, .25), life: rnd(1.2, 2.1), age: 0 });   // ฝุ่น
+    let last = t1; const loop = now => {
+      if (!fx.isConnected) return; const dt = Math.min(.04, (now - last) / 1000); last = now; cx.clearRect(0, 0, vw, vh);
+      for (const p of P) {
+        if (p.t > 0) { p.t -= dt; continue; }
+        if (p.k === "u") { p.age += dt; const q = p.age / p.life; if (q >= 1) continue; p.x += p.vx * dt; p.y += p.vy * dt; p.s += 40 * dt; const g = cx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.s); g.addColorStop(0, `rgba(214,200,180,${.5 * (1 - q)})`); g.addColorStop(1, "rgba(214,200,180,0)"); cx.fillStyle = g; cx.beginPath(); cx.arc(p.x, p.y, p.s, 0, 6.3); cx.fill(); continue; }
+        p.vy += 1500 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.a += p.va * dt; if (p.y > vh + 40) continue;
+        cx.save(); cx.translate(p.x, p.y); cx.rotate(p.a); cx.fillStyle = p.c; cx.strokeStyle = "rgba(0,0,0,.35)"; cx.beginPath();
+        if (p.k === "r") { p.poly.forEach(([a, b], i) => cx[i ? "lineTo" : "moveTo"](a * p.s, b * p.s)); cx.closePath(); } else cx.rect(-p.s / 3, -p.s / 3, p.s / 1.5, p.s / 1.5);
+        cx.fill(); cx.stroke(); cx.restore();
+      }
+      requestAnimationFrame(loop);
+    }; requestAnimationFrame(loop);
+    if (!reduce) hmShake(650);
+  };
+  timers.push(setTimeout(impact, IMPACT));
+  const end = () => { timers.forEach(clearTimeout); anims.forEach(a => { try { a.cancel(); } catch (e) { } }); fx.remove(); hm.playing = null; setTimeout(hmNext, 250); };
+  timers.push(setTimeout(end, T + 1700), setTimeout(() => { if (fx.isConnected) fx.style.transition = "opacity .5s", fx.style.opacity = "0"; }, T + 1200));   // จบ Animation → คืนทุกอย่างสู่ปกติ
+}
+function hmShake(ms) {   // จอสั่นแรงตอนกระแทก แล้วลดลง • ใช้ left/top (ไม่ใช้ transform จึงไม่กระทบองค์ประกอบ fixed) • คืนค่าเดิมทั้งหมดเมื่อจบ
+  const b = document.body, h = document.documentElement, old = [b.style.position, b.style.left, b.style.top, h.style.overflowX], t0 = performance.now();
+  if (getComputedStyle(b).position === "static") b.style.position = "relative"; h.style.overflowX = "hidden";
+  const f = now => { const q = (now - t0) / ms; if (q >= 1) { [b.style.position, b.style.left, b.style.top, h.style.overflowX] = old; return; } const a = 18 * Math.pow(1 - q, 2); b.style.left = Math.sin(now / 14) * a + "px"; b.style.top = Math.cos(now / 11) * a * .8 + "px"; requestAnimationFrame(f); };
+  requestAnimationFrame(f);
+}
+// ==================== [HAMMER] จบ ====================
 </script>
 <script id="auroraStickyVars">
 /* AURORA UI v3 — คำนวณความสูงแถบหัวเว็บให้ CSS (Sticky) เท่านั้น ไม่เกี่ยวข้องกับข้อมูล/สิทธิ์/สูตรใด ๆ */
