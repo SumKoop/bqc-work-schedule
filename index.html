@@ -16960,6 +16960,29 @@ window.addEventListener("online", () => { if (secOfflineLock) location.reload();
   html[data-theme="dark"] .text-blue-900\/80 { color: var(--tm-accent) !important; }
   html[data-theme="dark"] .text-orange-900\/70, html[data-theme="dark"] .text-orange-900\/80 { color: var(--tm-accent); }
 
+  /* ตารางงาน: เซลล์ "ทำงาน" ในคอลัมน์เสาร์-อาทิตย์ (ระบบเดิมกำหนดพื้น #f8fafc ตายตัว → เซลล์ขาวและตัวอักษรหาย) */
+  html[data-theme="dark"] .day-cell.col-wknd.st-work { background-color: #1B2430; color: var(--tm-text); }
+
+  /* ---------- Dashboard Hero (พื้นสว่าง Gradient ตายตัวในระบบเดิม → ข้อความสถานะกำลังพลหาย) ---------- */
+  html[data-theme="dark"] .dash-hero { color: var(--tm-text); background: linear-gradient(135deg, #202B38 0%, #202B38 52%, #2E2319 100%); border-color: var(--tm-border); box-shadow: inset 0 1px 0 rgba(255,255,255,.05), var(--ao-shadow); --c1: rgba(247, 148, 29, .16); }
+  html[data-theme="dark"] .dash-hero .text-white { color: var(--tm-text); }
+  html[data-theme="dark"] .dash-hero .text-slate-100, html[data-theme="dark"] .dash-hero .text-slate-200 { color: var(--tm-text-2); }
+  html[data-theme="dark"] .dash-hero .text-slate-300, html[data-theme="dark"] .dash-hero .text-slate-400 { color: var(--tm-text-3); }
+  html[data-theme="dark"] .dash-hero .text-emerald-200, html[data-theme="dark"] .dash-hero .text-emerald-300 { color: var(--tm-ok); }
+  html[data-theme="dark"] .dash-hero .text-rose-100, html[data-theme="dark"] .dash-hero .text-rose-200 { color: #FCA5A5; }
+  html[data-theme="dark"] .dash-hero .text-amber-300, html[data-theme="dark"] .dash-hero .text-amber-200 { color: var(--tm-warn); }
+  html[data-theme="dark"] .dash-hero .bg-rose-500\/20 { background-color: rgba(248,113,113,.14); border-color: rgba(248,113,113,.4); }
+  html[data-theme="dark"] .dash-hero .hover\:bg-rose-500\/35:hover { background-color: rgba(248,113,113,.26); }
+  html[data-theme="dark"] .dash-hero .dash-btn.dash-glass:hover, html[data-theme="dark"] .dash-hero .hover\:bg-white\/15:hover { background: var(--tm-hover); border-color: rgba(253,186,116,.45); color: var(--tm-accent); }
+  html[data-theme="dark"] .dash-hero .dash-ring-track { stroke: rgba(255,255,255,.14); }
+  html[data-theme="dark"] .dash-hero-logo { background: var(--tm-card); border-color: var(--tm-border); }
+  html[data-theme="dark"] .dash-hero-photo img { filter: drop-shadow(0 12px 18px rgba(0,0,0,.45)); }
+
+  /* ---------- แบนเนอร์ Gradient สว่างตายตัว: "กำหนดส่งตาราง" (Dashboard) และหัว Lucky Hunt ---------- */
+  html[data-theme="dark"] .bg-gradient-to-r.from-amber-50, html[data-theme="dark"] .bg-gradient-to-br.from-amber-50 { background-image: linear-gradient(to right, #3A2D1C, #2F2519); border-color: rgba(251,191,36,.38); }
+  html[data-theme="dark"] .from-amber-50.to-orange-50 b { color: var(--tm-text); }
+  html[data-theme="dark"] #view-lucky > div[style*="linear-gradient"] { background: linear-gradient(120deg, #3A2A1B 0%, #2E2319 55%, #33291A 100%) !important; border-color: rgba(253,186,116,.38); }
+
   /* ===== การเปลี่ยนธีมแบบนุ่มนวล =====
      1) เบราว์เซอร์ที่รองรับ View Transitions: ถ่ายภาพหน้าเดิม-ใหม่แล้ว Cross-fade ทั้งหน้าพร้อมกัน (Gradient / เงา / ทุกองค์ประกอบเปลี่ยนพร้อมกัน ไม่กระตุก ไม่กระทบ Layout)
      2) เบราว์เซอร์อื่น: Transition เฉพาะสี/เส้นขอบ/เงา ช่วงสั้น ๆ ตอนกดสลับเท่านั้น (class tm-anim ถูกถอดออกอัตโนมัติ) */
