@@ -17084,8 +17084,8 @@ window.addEventListener("online", () => { if (secOfflineLock) location.reload();
    • ใช้สถานะ "หยุดนักขัตฤกษ์" จากข้อมูลเดิมเท่านั้น • ไม่แตะข้อมูลงาน/OT/สูตรคำนวณ/Database
    • ย้อนกลับ: ลบบล็อก <style id="holiday-highlight-css"> และโค้ด col-holiday ใน decorateScheduleMatrix
    ===================================================================================== */
-:root { --hol-bg: #166534; --hol-text: #FFFFFF; --hol-bg-hover: #1B7A40; }
-html[data-theme="dark"] { --hol-bg: #14532D; --hol-text: #FFFFFF; --hol-bg-hover: #1A663A; }
+:root { --hol-bg: #B7E4C7; --hol-text: #14532D; --hol-bg-hover: #A3D9B6; }
+html[data-theme="dark"] { --hol-bg: #1F6B3E; --hol-text: #FFFFFF; --hol-bg-hover: #25804A; }
 
 .st-holiday { background-color: var(--hol-bg); color: var(--hol-text); font-weight: 600; }
 html[data-theme="dark"] .st-holiday { background-color: var(--hol-bg); color: var(--hol-text); }
@@ -17097,11 +17097,6 @@ html[data-theme="dark"] .st-holiday { background-color: var(--hol-bg); color: va
 }
 .matrix-table td.day-cell.st-holiday:hover { background-color: var(--hol-bg-hover); outline: none; }
 
-/* หัวคอลัมน์ของวันที่มีวันหยุดนักขัตฤกษ์: สีเขียวเดียวกัน ไม่มีไอคอน/เส้นขอบ */
-.matrix-table thead tr th.col-holiday:not(.col-today) {
-  background-color: var(--hol-bg) !important; color: var(--hol-text) !important; font-weight: 700; box-shadow: none;
-}
-html[data-theme="dark"] .matrix-table thead tr th.col-holiday:not(.col-today) { background-color: var(--hol-bg) !important; color: var(--hol-text) !important; }
 </style>
 
 
