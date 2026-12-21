@@ -16556,7 +16556,11 @@ window.addEventListener("online", () => { if (secOfflineLock) location.reload();
   .dash-crew-box .dash-crew-row { margin-top: 14px; }
   .dash-crew-box .dash-crew-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 8px; }
   .dash-crew-box .dash-crew-tile { max-width: 130px; }
-  .dash-crew-box .dash-crew-photo { width: min(76px, 100%); }
+  .dash-crew-box .dash-crew-photo { width: min(61px, 100%); }   /* ลดจาก 76px → 61px (−20%) */
+  .dash-crew-box .dash-crew-photo .pres-ddot { width: 15px; height: 15px; border-width: 2.2px; }
+  .dash-crew-box .crew-chat-btn { width: 18px; height: 18px; left: 19px; bottom: -4px; }
+  .dash-crew-box .crew-chat-btn svg { width: 11px; height: 11px; }
+  .dash-crew-box .dash-crew-ot { font-size: 10px; padding: 2px 5.5px; right: -6px; bottom: -4px; }
   .dash-crew-box .dash-crew-nick, .dash-crew-box .dash-crew-first {
     width: 100%; max-width: 100%; white-space: normal; overflow: visible; text-overflow: clip;
     overflow-wrap: anywhere; word-break: normal; text-align: center;
@@ -16567,6 +16571,10 @@ window.addEventListener("online", () => { if (secOfflineLock) location.reload();
   @container crew (min-width: 320px) { .dash-crew-row { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } }
   @container crew (min-width: 400px) { .dash-crew-row { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; } }
   @container crew (min-width: 480px) { .dash-crew-row { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; } }
+}
+/* ขยับกล่องผู้มาปฏิบัติงานไปทางซ้ายเล็กน้อยให้ได้สัดส่วน (ปรับค่า --crew-shift ได้: ยิ่งติดลบยิ่งชิดซ้าย) */
+@media screen and (min-width: 1024px) {
+  .dash-crew-box { --crew-shift: -18px; transform: translateX(var(--crew-shift)); }
 }
 /* จอ ≥1280px: วงแหวน + สถานะ + กล่องผู้มาปฏิบัติงาน อยู่แถวเดียวกัน (ตัวกล่องปรับจำนวนคอลัมน์ตามความกว้างเอง) */
 @media screen and (min-width: 1280px) {
