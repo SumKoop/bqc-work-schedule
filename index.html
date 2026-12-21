@@ -425,6 +425,18 @@
     .lh-dg-head { position: absolute; left: calc(var(--u) * 98); top: calc(var(--u) * 34); width: calc(var(--u) * 104); height: calc(var(--u) * 104); transform-origin: 50% 92%; animation: lhDgBob .5s ease-in-out infinite alternate; }
     .lh-dg-face { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; border: calc(var(--u) * 5) solid #fff; box-shadow: 0 calc(var(--u) * 5) 0 rgba(0,0,0,.14), 0 0 calc(var(--u) * 16) rgba(251,191,36,.7); background: #fde68a; box-sizing: border-box; }
     .lh-dg-face img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    /* [AESORA-3D] ใบหน้าตัวละคร 3D การ์ตูน: วาดใหม่จากลักษณะของผู้จับ (สีผิว/สีผม/สัดส่วนใบหน้า) ไม่ใช้ภาพถ่ายแปะ */
+    .lh-dg-face.p3d { border: 0; background: none; box-shadow: none; overflow: visible; border-radius: 0; }
+    .lh-dg-face.p3d svg { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 calc(var(--u) * 4) calc(var(--u) * 5) rgba(0,0,0,.28)); }
+    .lh-dg-root .lh-dg-arm b { background: radial-gradient(circle at 35% 30%, var(--lh-skin-l, #fde6cf), var(--lh-skin, #fcd9b6) 60%, var(--lh-skin-d, #e8b98f)); }
+    .lh-3d-eye { transform-box: fill-box; transform-origin: center; animation: lh3dBlink 3.4s infinite; }
+    .lh-3d-brow { animation: lh3dBrow 1.1s ease-in-out infinite alternate; }
+    .lh-3d-mouth { transform-box: fill-box; transform-origin: 50% 0; animation: lh3dMouth .55s ease-in-out infinite alternate; }
+    .lh-3d-blush { animation: lh3dBlush 1.4s ease-in-out infinite alternate; }
+    @keyframes lh3dBlink { 0%, 90%, 100% { transform: scaleY(1); } 94% { transform: scaleY(.08); } }
+    @keyframes lh3dBrow { from { transform: translateY(0); } to { transform: translateY(-2.2px); } }
+    @keyframes lh3dMouth { from { transform: scaleY(1); } to { transform: scaleY(.55); } }
+    @keyframes lh3dBlush { from { opacity: .35; } to { opacity: .6; } }
     .lh-dg-face.ini { display: flex; align-items: center; justify-content: center; background: linear-gradient(145deg, #fcd34d, #f97316); color: #fff; font-weight: 900; font-size: calc(var(--u) * 52); }
     .lh-dg-hat { position: absolute; left: calc(50% - var(--u) * 5); top: calc(var(--u) * -42); width: 0; height: 0; border-left: calc(var(--u) * 22) solid transparent; border-right: calc(var(--u) * 22) solid transparent; border-bottom: calc(var(--u) * 46) solid #ec4899; transform: rotate(14deg); transform-origin: 50% 100%; filter: drop-shadow(0 calc(var(--u) * 2) 0 rgba(0,0,0,.15)); }
     .lh-dg-hat::after { content: ""; position: absolute; left: calc(var(--u) * -7); top: calc(var(--u) * -54); width: calc(var(--u) * 14); height: calc(var(--u) * 14); border-radius: 50%; background: #fde047; box-shadow: 0 0 calc(var(--u) * 8) #fde047; }
@@ -12484,6 +12496,49 @@ function lhBurst(x, y, gold) {
   }
 }
 // ---------- [AESORA-DIG] หลังจับสำเร็จ: ตัวละครการ์ตูนใบหน้าผู้จับมุดโผล่จากพื้นดินกลางจอ → เต้นฉลอง 10 วินาที → มุดกลับลงดิน → จอกลับสู่สภาพปกติ (เพิ่มใหม่ • ไม่ยุ่งกับระบบจับ/คะแนน/ฐานข้อมูลเดิม • เรียกจาก lhCelebrateCatch เท่านั้น) ----------
+// [AESORA-3D] สร้างหัวการ์ตูน 3D (SVG ไล่เฉดแสง-เงา) ตามลักษณะผู้จับ: สีผิว • สีผม • สัดส่วนใบหน้า — ไม่นำภาพถ่ายมาตัดแปะ
+function lhDigFaceSvg() {
+  return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs>'
+  + '<radialGradient id="lg3s" cx="36%" cy="30%" r="80%"><stop offset="0" stop-color="var(--lh-skin-l,#fde6cf)"/><stop offset=".55" stop-color="var(--lh-skin,#f1c9a5)"/><stop offset="1" stop-color="var(--lh-skin-d,#d9a47c)"/></radialGradient>'
+  + '<linearGradient id="lg3h" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--lh-hair-l,#5a4030)"/><stop offset="1" stop-color="var(--lh-hair,#3b2a20)"/></linearGradient>'
+  + '<radialGradient id="lg3i" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#8b5e3c"/><stop offset="1" stop-color="#2b1a10"/></radialGradient></defs>'
+  + '<rect x="39" y="78" width="22" height="30" rx="9" fill="var(--lh-skin-d,#d9a47c)"/>'
+  + '<g style="transform:scaleX(var(--lh-fw,1));transform-origin:50% 54%">'
+  + '<ellipse cx="7" cy="57" rx="7" ry="10" fill="var(--lh-skin-d,#d9a47c)"/><ellipse cx="93" cy="57" rx="7" ry="10" fill="var(--lh-skin-d,#d9a47c)"/>'
+  + '<ellipse cx="50" cy="55" rx="43" ry="43" fill="url(#lg3s)"/>'
+  + '<ellipse class="lh-3d-blush" cx="24" cy="70" rx="9" ry="5.5" fill="#f87171"/><ellipse class="lh-3d-blush" cx="76" cy="70" rx="9" ry="5.5" fill="#f87171"/>'
+  + '<path d="M5 52C2 20 26 3 50 4C74 3 98 20 95 52C90 34 80 27 66 28C55 38 34 32 22 40C13 42 8 47 5 52Z" fill="url(#lg3h)"/>'
+  + '<path d="M24 16C34 9 46 8 56 9" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round" fill="none"/>'
+  + '<g class="lh-3d-brow" fill="none" stroke="var(--lh-hair,#3b2a20)" stroke-width="3.4" stroke-linecap="round"><path d="M22 41Q32 35 42 40"/><path d="M58 40Q68 35 78 41"/></g>'
+  + '<g class="lh-3d-eye"><ellipse cx="32" cy="55" rx="9.5" ry="10.5" fill="#fff"/><circle cx="33" cy="56" r="6.6" fill="url(#lg3i)"/><circle cx="33" cy="56" r="3.2" fill="#120a05"/><circle cx="35.5" cy="52.8" r="2.1" fill="#fff"/>'
+  + '<ellipse cx="68" cy="55" rx="9.5" ry="10.5" fill="#fff"/><circle cx="67" cy="56" r="6.6" fill="url(#lg3i)"/><circle cx="67" cy="56" r="3.2" fill="#120a05"/><circle cx="69.5" cy="52.8" r="2.1" fill="#fff"/></g>'
+  + '<path d="M46 66Q50 74 54 66Q50 69 46 66Z" fill="var(--lh-skin-d,#d9a47c)" opacity=".75"/>'
+  + '<g class="lh-3d-mouth"><path d="M33 76Q50 98 67 76Z" fill="#7f1d1d"/><path d="M36 76H64Q50 82 36 76Z" fill="#fff"/><ellipse cx="50" cy="89" rx="8" ry="4" fill="#f472b6"/></g>'
+  + '<path d="M33 76Q50 98 67 76" fill="none" stroke="#7f1d1d" stroke-width="1.6" stroke-linecap="round"/></g></svg>';
+}
+function lhDigTraits(src, apply) {   // อ่านลักษณะจากภาพ (ในเครื่อง ไม่อัปโหลดที่ใด) → ค่าสี/สัดส่วนเท่านั้น
+  const img = new Image(); img.crossOrigin = "anonymous";
+  img.onerror = () => { };
+  img.onload = async () => {
+    try {
+      const c = document.createElement("canvas"); c.width = c.height = 64;
+      const x = c.getContext("2d", { willReadFrequently: true }), m = Math.min(img.width, img.height);
+      x.drawImage(img, (img.width - m) / 2, (img.height - m) * 0.25, m, m, 0, 0, 64, 64);
+      const px = (x0, y0, x1, y1) => { const o = [], d = x.getImageData(x0, y0, x1 - x0, y1 - y0).data; for (let i = 0; i < d.length; i += 4) o.push([d[i], d[i + 1], d[i + 2]]); return o; };
+      const lum = p => 0.299 * p[0] + 0.587 * p[1] + 0.114 * p[2];
+      const avg = a => a.reduce((r, p) => [r[0] + p[0] / a.length, r[1] + p[1] / a.length, r[2] + p[2] / a.length], [0, 0, 0]);
+      const cheeks = px(18, 36, 30, 46).concat(px(34, 36, 46, 46)).sort((a, b) => lum(a) - lum(b));
+      const skin = avg(cheeks.slice(Math.floor(cheeks.length * 0.25), Math.floor(cheeks.length * 0.75)));
+      const top = px(18, 3, 46, 14).sort((a, b) => lum(a) - lum(b));
+      let hair = avg(top.slice(0, Math.ceil(top.length * 0.5)));
+      if (lum(hair) > 150) hair = hair.map((v, i) => skin[i] * 0.3);   // บริเวณนั้นน่าจะเป็นพื้นหลัง/ผมสว่างมาก → ใช้โทนเข้มจากสีผิว
+      let fw = 1;
+      if (window.FaceDetector) { try { const f = (await new FaceDetector({ fastMode: true }).detect(img))[0]; if (f) fw = Math.max(0.9, Math.min(1.1, f.boundingBox.width / f.boundingBox.height / 0.9)); } catch (_) { } }
+      apply({ skin, hair, fw });
+    } catch (e) { }
+  };
+  img.src = src;
+}
 let lhDigBusy = false;
 function lhDigUpCelebrate(opt) {
   opt = opt || {};
@@ -12532,15 +12587,13 @@ function lhDigUpCelebrate(opt) {
     const stage = q(".lh-dg-stage"), fx = q(".lh-dg-fx"), rain = q(".lh-dg-rain"), shade = q(".lh-dg-shade"), rays = q(".lh-dg-rays");
     const hole = q(".lh-dg-hole"), lip = q(".lh-dg-lip"), cracks = q(".lh-dg-cracks"), rise = q(".lh-dg-rise"), all = q(".lh-dg-all"), face = q(".lh-dg-face");
 
-    // ใบหน้า: รูปพนักงานที่จับได้ (ถ้าไม่มี/โหลดไม่ได้ → ตัวอักษรแรกของชื่อ)
-    const showInitial = () => { face.classList.add("ini"); face.textContent = initial; };
-    if (photo) {
-      const img = document.createElement("img");
-      img.alt = ""; img.draggable = false;
-      img.addEventListener("error", showInitial);
-      img.src = photo;
-      face.appendChild(img);
-    } else showInitial();
+    // [AESORA-3D] ใบหน้า: หัวการ์ตูน 3D วาดใหม่ตามลักษณะผู้จับ (ไม่ใช้รูปถ่ายแปะ) — ค่าเริ่มต้นแสดงทันที แล้วปรับสีตามผู้จับเมื่ออ่านลักษณะเสร็จ
+    face.classList.add("p3d"); face.innerHTML = lhDigFaceSvg();
+    if (photo) lhDigTraits(photo, t => {
+      const css = c => `rgb(${c.map(v => Math.round(Math.max(0, Math.min(255, v)))).join(",")})`, mix = (c, k, w) => c.map(v => v * (1 - w) + k * w);
+      root.style.setProperty("--lh-skin", css(t.skin)); root.style.setProperty("--lh-skin-l", css(mix(t.skin, 255, 0.35))); root.style.setProperty("--lh-skin-d", css(mix(t.skin, 0, 0.22)));
+      root.style.setProperty("--lh-hair", css(t.hair)); root.style.setProperty("--lh-hair-l", css(mix(t.hair, 255, 0.22))); root.style.setProperty("--lh-fw", t.fw.toFixed(3));
+    });
 
     // รอยแตกของพื้นดิน
     [-24, -8, 10, 26, 154, 170, 188, 204].forEach(a => {
