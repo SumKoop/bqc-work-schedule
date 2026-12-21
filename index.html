@@ -16225,7 +16225,25 @@ function hmPlay(ev) {
     fx.querySelector(".hm-flash").animate([{ opacity: .9 }, { opacity: 0 }], { duration: 260 });
     fx.querySelector(".hm-ring").animate([{ opacity: .95, transform: "scale(.4)" }, { opacity: 0, transform: "scale(14)" }], { duration: 650, easing: "ease-out" });
     fx.querySelector(".hm-crack").animate([{ opacity: 0, transform: "scale(.5)" }, { opacity: .85, transform: "scale(1)", offset: .12 }, { opacity: .85, offset: .6 }, { opacity: 0 }], { duration: 1300 });
-    if (tile) tile.animate([{ transform: "scale(1.15,.45) translateY(8px)" }, { transform: "scale(.9,1.12)", offset: .3 }, { transform: "scale(1.04,.96)", offset: .55 }, { transform: "none" }], { duration: 800, easing: "ease-out" });
+    if (tile) {   // [HAMMER-SQUASH] ผู้ถูกทุบ (ทุกเครื่องเห็นพร้อมกันจากอีเวนต์เดียวกัน): ยุบแบนติดพื้นเร็ว ๆ → ค้าง ~2 วินาที → เด้งกลับนุ่ม ๆ • ใช้ transform ที่กรอบรูปเท่านั้น (ไม่แตะรูปจริง) • บล็อกด้วยการ์ดป้องกันไม่เรียก hmPlay จึงไม่ยุบ
+      const D = 2800, sq = "scale(1.3,.36)", kf = [{ transform: "none", offset: 0, easing: "cubic-bezier(.5,0,.9,.4)" }, { transform: sq, offset: .055, easing: "ease-in-out" },
+        { transform: "scale(1.27,.4)", offset: .12, easing: "ease-in-out" }, { transform: "scale(1.31,.37)", offset: .3, easing: "ease-in-out" }, { transform: "scale(1.28,.39)", offset: .55, easing: "ease-in-out" }, { transform: sq, offset: .769, easing: "cubic-bezier(.2,.7,.3,1)" },
+        { transform: "scale(.9,1.16)", offset: .87, easing: "ease-in-out" }, { transform: "scale(1.04,.97)", offset: .94, easing: "ease-out" }, { transform: "none", offset: 1 }];
+      const ts = performance.now(); let el = tile, an = null, poll = 0;
+      const free = n => { if (n) n.style.transformOrigin = n._hmO != null ? n._hmO : ""; };
+      const run = n => { if (an) { try { an.cancel(); } catch (e) { } } free(el); el = n; if (n._hmO == null) n._hmO = n.style.transformOrigin; n.style.transformOrigin = "50% 100%"; an = n.animate(kf, { duration: D, fill: "none" }); an.currentTime = Math.min(D - 1, performance.now() - ts); };
+      const done = () => { clearInterval(poll); free(el); if (el) el._hmO = null; };
+      run(tile); an.onfinish = done;
+      poll = setInterval(() => {   // ถ้า Dashboard วาดการ์ดพนักงานใหม่ระหว่างเล่น ให้เล่นต่อบนองค์ประกอบใหม่ให้ต่อเนื่อง
+        const cur = document.querySelector(`[data-crew-id="${CSS.escape(ev.to)}"] .dash-crew-photo`);
+        if (performance.now() - ts >= D) return done();
+        if (cur && cur !== el) { const f = an; run(cur); an.onfinish = done; if (f) f.onfinish = null; }
+      }, 120);
+      timers.push(poll);
+      const gy = r && r.width ? r.bottom - r.height * .06 : y, gx = x, w = r && r.width ? r.width : 90;
+      const puff = (dx, vx) => P.push({ k: "u", x: gx + dx, y: gy + rnd(-6, 6), vx, vy: rnd(-40, -8), s: rnd(14, 34), t: rnd(0, .08), life: rnd(.9, 1.5), age: 0 });
+      if (!reduce) { for (let i = 0; i < 14; i++) puff(rnd(-w * .5, w * .5), rnd(-170, 170)); setTimeout(() => { for (let i = 0; i < 8; i++) puff(rnd(-w * .5, w * .5), rnd(-120, 120)); }, 2150); }   // ฝุ่นตอนยุบ + ฝุ่นเล็กน้อยตอนเด้งกลับ
+    }
     for (let i = 0; i < 39 * n; i++) addRock(x + rnd(-30, 30), y, rnd(-420, 420), rnd(-720, -180), 0);                     // เศษกระเด็นจากจุดกระแทก
     for (let i = 0; i < 105 * n; i++) addRock(Math.random() < .6 ? x + rnd(-320, 320) : rnd(0, vw), -20, rnd(-60, 60), rnd(80, 320), rnd(0, 2.25));   // เศษหิน/ดินร่วงจากด้านบนจอ
     for (let i = 0; i < 21 * n; i++) P.push({ k: "u", x: x + rnd(-70, 70), y: y + rnd(-20, 20), vx: rnd(-90, 90), vy: rnd(-50, -5), s: rnd(26, 70), t: rnd(0, .25), life: rnd(1.2, 2.1), age: 0 });   // ฝุ่น
