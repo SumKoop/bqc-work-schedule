@@ -1659,7 +1659,7 @@
 .hm-dsc{position:absolute;inset:0;background:rgba(10,8,30,.38);overflow:hidden}
 .hm-dsc::before{content:"";position:absolute;left:50%;top:-20%;width:240vmax;height:240vmax;margin-left:-120vmax;background:conic-gradient(rgba(255,0,128,.35),transparent 12%,rgba(0,200,255,.35) 25%,transparent 37%,rgba(255,230,0,.35) 50%,transparent 62%,rgba(120,255,0,.35) 75%,transparent 87%,rgba(255,0,128,.35));animation:hmSpinZ 3s linear infinite}
 .hm-dsc canvas{position:absolute;inset:0;width:100%;height:100%}
-.hm-dn{position:absolute;left:50%;top:62%;width:0;height:0;animation:hmDance .55s ease-in-out infinite alternate}
+.hm-dn{position:absolute;left:50%;top:68%;width:0;height:0;animation:hmDance .55s ease-in-out infinite alternate}
 .hm-dn .hm-av{position:absolute;left:-55px;top:-215px;width:110px;height:110px}
 .hm-dn .tor{position:absolute;left:-42px;top:-100px;width:84px;height:112px;border-radius:30px 30px 20px 20px;background:linear-gradient(145deg,#f472b6,#be185d);box-shadow:inset -10px -12px 18px rgba(0,0,0,.3),inset 6px 6px 12px rgba(255,255,255,.35),0 10px 20px rgba(0,0,0,.35)}
 .hm-dn .arm,.hm-dn .leg{position:absolute;width:20px;border-radius:12px;transform-origin:50% 8px;box-shadow:inset -4px -4px 8px rgba(0,0,0,.3)}
@@ -1691,6 +1691,25 @@
 @keyframes hmArmR{from{transform:rotate(-20deg)}to{transform:rotate(-150deg)}}
 @keyframes hmPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
 @media (prefers-reduced-motion:reduce){.hm-fx.hm-lv *{animation-duration:2s !important;animation-iteration-count:1 !important}}
+
+/* [HAMMER-SHIELD] การ์ดป้องกันค้อน — ชั้นเอฟเฟกต์ fixed + pointer-events:none */
+.hm-chip .hm-sh{display:inline-flex;align-items:center;gap:2px;font-weight:800;font-size:13px}
+.hm-chip .hm-sh svg{filter:drop-shadow(0 0 3px rgba(56,189,248,.8))}
+.hm-chip .hm-sh b.pop{animation:hmPop .5s cubic-bezier(.2,1.6,.4,1)}
+.hm-shd{font-size:9px;line-height:1.15;font-weight:800;color:#bae6fd;text-align:center;text-shadow:0 1px 2px rgba(0,0,0,.6);pointer-events:none}
+.hs-glow{position:absolute;left:var(--x);top:var(--y);width:240px;height:240px;margin:-120px;border-radius:50%;background:radial-gradient(circle,rgba(125,211,252,.75),rgba(56,189,248,.25) 45%,transparent 70%);opacity:0}
+.hs-at{position:absolute;left:var(--x);top:var(--y);width:0;height:0;perspective:520px}
+.hs-3d{position:absolute;left:-58px;top:-84px;transform-style:preserve-3d;animation:hsHover 2.2s ease-in-out infinite alternate}
+.hs-shield{opacity:0;transform-style:preserve-3d;filter:drop-shadow(0 0 14px #38bdf8) drop-shadow(0 8px 10px rgba(0,0,0,.45))}
+.hs-ring{position:absolute;left:-30px;top:-46px;width:60px;height:60px;border-radius:50%;border:4px solid rgba(125,211,252,.95);box-shadow:0 0 18px #38bdf8;opacity:0}
+.hs-msg{position:absolute;left:50%;top:28%;width:max-content;max-width:92vw;text-align:center;animation:hsPop .6s cubic-bezier(.2,1.5,.4,1) 1.3s both}
+.hs-title{font:900 clamp(26px,5vw,48px)/1.2 system-ui,sans-serif;color:#fff;text-shadow:0 0 18px #38bdf8,0 4px 12px rgba(0,0,0,.5);-webkit-text-stroke:1px #0369a1}
+.hs-who{display:flex;gap:12px;align-items:center;margin:10px auto 0;padding:8px 20px 8px 10px;border-radius:999px;background:rgba(15,23,42,.8);border:2px solid #7dd3fc;box-shadow:0 8px 24px rgba(0,0,0,.4);color:#fff;text-align:left;width:max-content;max-width:90vw}
+.hs-who .hm-av{width:54px;height:54px;font-size:22px;flex:none}
+.hs-who b{display:block;font-size:16px}.hs-who span{display:block;font-size:13px;color:#bae6fd;font-weight:700}.hs-who small{display:block;font-size:11px;opacity:.8}
+@keyframes hsPop{from{opacity:0;transform:translateX(-50%) scale(.3)}to{opacity:1;transform:translateX(-50%) scale(1)}}
+@keyframes hsHover{from{transform:rotateY(-12deg) rotateX(4deg)}to{transform:rotateY(12deg) rotateX(-4deg) translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.hs-fx *{animation-duration:2s !important;animation-iteration-count:1 !important}}
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -11689,7 +11708,7 @@ async function lhTryCatch() {
   try {
     let res;
     for (let attempt = 0; attempt < 2; attempt++) {   // [LH-RESET] ถ้าเพิ่งมีการรีเซ็ตรอบ → ลองใหม่กับรอบปัจจุบัน 1 ครั้ง
-    res = await lhTransact([LH_DOC.live, wdoc, LH_DOC.periods, HM_INV], d => {   // [HAMMER] อ่านยอดค้อนใน Transaction เดียวกัน
+    res = await lhTransact([LH_DOC.live, wdoc, LH_DOC.periods, HM_INV, HM_SHD], d => {   // [HAMMER] อ่านยอดค้อนใน Transaction เดียวกัน
       const L = d[LH_DOC.live];
       const R = L && L.round;
       const t = hrNow();
@@ -11718,12 +11737,14 @@ async function lhTryCatch() {
       W.scores[me.id] = s;
       const HI = d[HM_INV] || { u: {} }; HI.u = HI.u || {}; const hc = HI.u[me.id] || {};   // [HAMMER] จับสำเร็จ = ได้ค้อน +3 (สะสมได้) ทำเฉพาะใน Transaction ผู้ชนะ จึงไม่ซ้ำ
       HI.u[me.id] = { ...hc, n: (Number(hc.n) || 0) + HM_REWARD, name: me.nickname, last: R.id };
+      const SHg = hmShieldGrant(d[HM_SHD], R.id, me.id, me.nickname, hmSrv());   // [HAMMER-SHIELD] จับสำเร็จ = การ์ด +1 (สูงสุด 3 • กันรับซ้ำด้วยรหัสรอบ)
       W.catches[R.id] = { roundId: R.id, empId: me.id, name: me.name, nickname: me.nickname, branch: me.branch, points: pts, at: t, spawnAt: R.spawnAt, reactMs: t - R.spawnAt, manual: !!R.manual, serverAt: lhServerTime() };
       return {
         writes: {
           [LH_DOC.live]: { ...L, round: { ...R, hits: [...hs, nh], caughtBy: { empId: me.id, name: me.name, nickname: me.nickname, branch: me.branch, at: t, points: pts }, endedAt: t, result: "caught", fx }, lastEndAt: t },
           [wdoc]: W,
-          [HM_INV]: HI   // [HAMMER]
+          [HM_INV]: HI,   // [HAMMER]
+          [HM_SHD]: Object.assign(SHg.SH, lhIsCloud() ? { srvAt: serverTimestamp() } : {})   // [HAMMER-SHIELD]
         },
         result: { ok: true, points: pts }
       };
@@ -15820,16 +15841,16 @@ window.addEventListener("online", () => { if (secOfflineLock) location.reload();
 // • หักค้อน/เพิ่มค้อน ทำใน Firestore Transaction เดียวกับการบันทึกอีเวนต์ (กันกดซ้ำ/พร้อมกัน) • สิทธิ์จริงตรวจที่ Security Rules (ดูไฟล์ firestore-hammer-rules.txt)
 const HM_INV = "hammer_inv", HM_EVT = "hammer_events", HM_REWARD = 3, HM_COOLDOWN = 3000, HM_KEEP = 300, HM_MUTE = "BQC_HM_MUTE", HM_OFF = "BQC_HM_OFF";
 const HM_STAT = "hammer_stats";   // [HAMMER-STREAK] { p: รอบ(เลขวัน กทม.), u:{id:{n,name,last}}, pair:{"from>to":ms}, hist:{รอบ:{id:n}} } — รอบใหม่ = ยอดเริ่ม 0 อัตโนมัติ (ไม่ต้องมีใครเปิดเว็บ) ประวัติรอบเก่าเก็บใน hist 30 รอบ
-const hm = { inv: null, evt: null, uid: "", unsubs: [], busy: false, seen: new Set(), first: { inv: true, evt: true, stat: true }, queue: [], playing: null, prevN: null, armed: false, stat: null, lvQueue: [], lvPlaying: null, off: 0 };
+const hm = { inv: null, evt: null, uid: "", unsubs: [], busy: false, seen: new Set(), first: { inv: true, evt: true, stat: true, shd: true }, queue: [], playing: null, prevN: null, armed: false, shd: null, prevS: null, stat: null, lvQueue: [], lvPlaying: null, off: 0 };
 const hmGet = k => { try { return localStorage.getItem(k) === "1"; } catch (e) { return false; } };
 const hmSet = (k, v) => { try { localStorage.setItem(k, v ? "1" : "0"); } catch (e) { } };
-const hmCount = id => Math.max(0, Number(hm.inv && hm.inv.u && hm.inv.u[id] && hm.inv.u[id].n) || 0);
+const hmCount = id => Number(hm.inv && hm.inv.u && hm.inv.u[id] && hm.inv.u[id].n) || 0;   // [HAMMER-STREAK] ติดลบได้
 const hmMe = () => (state.currentUser && db ? lhPlayer() : null);
-function hmStop() { hm.unsubs.forEach(u => { try { u(); } catch (e) { } }); hm.unsubs = []; hm.uid = ""; hm.inv = hm.evt = hm.stat = null; hm.lvQueue = []; hm.prevN = null; hm.first = { inv: true, evt: true, stat: true }; hm.armed = false; document.body.classList.remove("hm-armed"); const c = document.getElementById("hmChip"); if (c) c.remove(); }
+function hmStop() { hm.unsubs.forEach(u => { try { u(); } catch (e) { } }); hm.unsubs = []; hm.uid = ""; hm.inv = hm.evt = hm.stat = hm.shd = null; hm.prevS = null; hm.lvQueue = []; hm.prevN = null; hm.first = { inv: true, evt: true, stat: true, shd: true }; hm.armed = false; document.body.classList.remove("hm-armed"); const c = document.getElementById("hmChip"); if (c) c.remove(); }
 function hmStart(me) {
   hm.uid = me.id;
   const sub = (name, key) => hm.unsubs.push(onSnapshot(lhRef(name), s => hmOnDoc(key, s.exists() ? secClean(s.data()) : null), err => console.warn("Hammer listen:", err && err.message)));
-  sub(HM_INV, "inv"); sub(HM_EVT, "evt"); sub(HM_STAT, "stat");
+  sub(HM_INV, "inv"); sub(HM_EVT, "evt"); sub(HM_STAT, "stat"); sub(HM_SHD, "shd");
   (async () => {   // [HAMMER-STREAK] ซิงก์นาฬิกากับ Server (serverTimestamp) — ไม่เชื่อเวลาเครื่องผู้ใช้
     try {
       const t0 = Date.now(); await setDoc(lhRef(HM_STAT), { clk: { [me.id]: serverTimestamp() } }, { merge: true });
@@ -15841,6 +15862,11 @@ function hmStart(me) {
 function hmOnDoc(key, data) {
   hm[key] = data;
   const me = hmMe(); if (!me) return;
+  if (key === "shd") {   // [HAMMER-SHIELD]
+    const sn = hmShN(me.id);
+    if (hm.prevS !== null && sn > hm.prevS && !hm.first.shd) showToast(`🛡️ ได้รับการ์ดป้องกันค้อน! (มี ${sn}/${HM_SMAX} ใบ)`, "success");
+    hm.prevS = sn; hm.first.shd = false; hmRenderChip(true); hmBadges(); hmRenderHist(); return;
+  }
   if (key === "stat") { hm.first.stat = false; hmRenderChip(false); hmBadges(); hmRenderHist(); return; }   // [HAMMER-STREAK]
   if (key === "inv") {
     const n = hmCount(me.id);
@@ -15853,6 +15879,8 @@ function hmOnDoc(key, data) {
   list.slice(0, 12).reverse().forEach(e => {
     if (hm.seen.has(e.id)) return; hm.seen.add(e.id);
     if (e.type === "hit" && Math.abs(hmSrv() - Number(e.at || 0)) < 20000) { hm.queue.push(e); if (hm.queue.length > 3) hm.queue.shift(); hmNext(); }
+    if (e.type === "hit" && e.counted && e.toLeft != null && hmMe() && e.to === hmMe().id && Math.abs(hmSrv() - Number(e.at || 0)) < 20000) setTimeout(() => showToast(`😡 ${e.fromName || "?"} ทุบคุณ! ค้อนของคุณลด 1 อัน (เหลือ ${e.toLeft})`, "info"), 1800);   // [HAMMER-STREAK]
+    if (e.type === "hit" && e.blocked && hmMe() && e.to === hmMe().id && Math.abs(hmSrv() - Number(e.at || 0)) < 20000) setTimeout(() => showToast(`🛡️ การ์ดป้องกันของคุณกันการโจมตีจาก ${e.fromName || "?"} ได้! (เหลือ ${Number(e.sLeft) || 0} ใบ)`, "success"), 1800);   // [HAMMER-SHIELD]
     if (e.type === "level" && Math.abs(hmSrv() - Number(e.at || 0)) < 30000) { hm.lvQueue.push(e); hmNext(); }   // [HAMMER-STREAK] เล่นเฉพาะตอนข้ามระดับ (อีเวนต์ใหม่เท่านั้น • seen กันซ้ำ)
   });
   hmRenderHist();
@@ -15864,11 +15892,12 @@ function hmRenderChip(pop) {
   let c = document.getElementById("hmChip");
   if (!c) {
     c = document.createElement("div"); c.id = "hmChip"; c.className = "hm-chip dash-glass";
-    c.innerHTML = `<span>🔨</span><b class="hm-n"></b><span class="hm-cd" title="เวลาก่อนเริ่มรอบสะสมยอดโดนค้อนใหม่"></span><button data-hm="mode" title="เปิด/ปิดโหมดทุบ">🎯</button><button data-hm="mute" title="เปิด/ปิดเสียง">🔊</button><button data-hm="hist" title="ประวัติการใช้ค้อน">📜</button><button data-hm="admin" title="จัดการค้อน (Admin)">⚙️</button>`;
+    c.innerHTML = `<span>🔨</span><b class="hm-n"></b><span class="hm-cd" title="เวลาก่อนเริ่มรอบสะสมยอดโดนค้อนใหม่"></span><span class="hm-sh" title="การ์ดป้องกันค้อน (สูงสุด 3 ใบ)">${hmShieldSvg("c", 16)}<b></b></span><button data-hm="mode" title="เปิด/ปิดโหมดทุบ">🎯</button><button data-hm="mute" title="เปิด/ปิดเสียง">🔊</button><button data-hm="hist" title="ประวัติการใช้ค้อน">📜</button><button data-hm="admin" title="จัดการค้อน (Admin)">⚙️</button>`;
     hero.appendChild(c);
   }
   const adm = isAdmin(), n = hmCount(me.id), nEl = c.querySelector(".hm-n"), txt = adm ? "∞" : `×${n}`;
   if (nEl.textContent !== txt) { nEl.textContent = txt; if (pop) { nEl.classList.remove("pop"); void nEl.offsetWidth; nEl.classList.add("pop"); } }
+  { const se = c.querySelector(".hm-sh b"), st = `×${hmShN(me.id)}`; if (se && se.textContent !== st) { se.textContent = st; if (pop) { se.classList.remove("pop"); void se.offsetWidth; se.classList.add("pop"); } } }   // [HAMMER-SHIELD]
   c.querySelector('[data-hm="admin"]').style.display = adm ? "" : "none";
   c.querySelector('[data-hm="mute"]').textContent = hmGet(HM_MUTE) ? "🔇" : "🔊";
   c.querySelector('[data-hm="mode"]').classList.toggle("off", hmGet(HM_OFF));
@@ -15890,7 +15919,7 @@ async function hmUse(tid) {
   const emp = (state.employees || []).find(e => e.id === tid); if (!emp) return;
   hm.busy = true; const id = `H${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
   try {
-    const r = await lhTransact([HM_INV, HM_EVT, HM_STAT], d => {
+    const r = await lhTransact([HM_INV, HM_EVT, HM_STAT, HM_SHD], d => {
       const I = d[HM_INV] || { u: {} }; I.u = I.u || {};
       const E = d[HM_EVT] || { list: [] }; E.list = E.list || [];
       const t = hmSrv();   // [HAMMER-STREAK] เวลา Server (ปรับด้วย offset)
@@ -15904,16 +15933,29 @@ async function hmUse(tid) {
         I.u[me.id] = { ...I.u[me.id], n: c - 1, name: me.nickname }; left = c - 1; writes[HM_INV] = I;
       }
       const tn = emp.nickname || emp.name || "";
+      const su = hmShieldUse(d[HM_SHD], tid, tn, me.id, me.nickname, t, id);   // [HAMMER-SHIELD] ผู้ถูกทุบมีการ์ด → ใช้ 1 ใบอัตโนมัติ: ไม่นับยอด/ไม่ลงโทษ/ไม่หักค้อนผู้ถูกทุบ • ผู้ทุบเสียค้อนตามปกติ (หักไปแล้วด้านบน)
+      if (su.used) {
+        writes[HM_SHD] = Object.assign(su.SH, lhIsCloud() ? { srvAt: serverTimestamp() } : {});
+        E.list = [{ id, type: "hit", at: t, from: me.id, fromName: me.nickname, to: tid, toName: tn, admin: adm, blocked: true, sLeft: su.left }, ...E.list].slice(0, HM_KEEP);
+        writes[HM_EVT] = E;
+        return { writes, result: { ok: true, left, blocked: true, sLeft: su.left } };
+      }
       const cr = hmCountHit(d[HM_STAT], me.id, tid, tn, t);   // [HAMMER-STREAK] นับยอด + ตรวจข้ามระดับ ใน Transaction เดียวกัน (พร้อมกันหลายคนไม่พลาด)
+      let toLeft = null;
+      if (cr.counted) {   // [HAMMER-STREAK] ผู้ถูกทุบเสียค้อน 1 อัน (นับเฉพาะครั้งที่นับยอด) ลดต่อเนื่องได้ ติดลบได้ (ต่ำสุด -999)
+        const vc = Number(I.u[tid] && I.u[tid].n) || 0; toLeft = Math.max(-999, vc - 1);
+        I.u[tid] = { ...I.u[tid], n: toLeft, name: tn }; writes[HM_INV] = I;
+      }
       writes[HM_STAT] = Object.assign(cr.S, lhIsCloud() ? { srvAt: serverTimestamp() } : {});
       const lvEv = cr.lvs.map(lv => ({ id: `${id}L${lv}`, type: "level", at: t, to: tid, toName: tn, lv, cnt: cr.n })).reverse();
-      E.list = [...lvEv, { id, type: "hit", at: t, from: me.id, fromName: me.nickname, to: tid, toName: tn, admin: adm, cnt: cr.n, counted: cr.counted }, ...E.list].slice(0, HM_KEEP);
+      E.list = [...lvEv, { id, type: "hit", at: t, from: me.id, fromName: me.nickname, to: tid, toName: tn, admin: adm, cnt: cr.n, counted: cr.counted, toLeft }, ...E.list].slice(0, HM_KEEP);
       writes[HM_EVT] = E;
       return { writes, result: { ok: true, left, counted: cr.counted, n: cr.n } };
     });
-    if (r && r.ok) hm.seen.add(id), hmPlay({ id, to: tid, fromName: me.nickname });
+    if (r && r.ok) hm.seen.add(id), (r.blocked ? hmShield : hmPlay)({ id, to: tid, toName: emp.nickname || emp.name, from: me.id, fromName: me.nickname, blocked: !!r.blocked });
     if (r && r.ok && r.counted === false) setTimeout(() => showToast("ทุบคนเดิมซ้ำภายใน 1 นาที — ไม่นับเป็นยอดโดนค้อน", "info"), 900);   // [HAMMER-STREAK]   // ผู้ทุบเห็นค้อนทุบที่รูปโปรไฟล์เป้าหมายบนจอตัวเองด้วย
-    if (r && r.ok) showToast(adm ? `🔨 ทุบ ${emp.nickname} แล้ว (Admin ไม่จำกัด)` : `🔨 ทุบ ${emp.nickname} แล้ว — เหลือค้อน ${r.left} อัน`, "success");
+    if (r && r.ok && r.blocked) showToast(`🛡️ ${emp.nickname} ใช้การ์ดป้องกัน — การโจมตีถูกป้องกัน!${adm ? "" : ` (คุณเสียค้อน 1 อัน เหลือ ${r.left})`}`, "info");   // [HAMMER-SHIELD]
+    else if (r && r.ok) showToast(adm ? `🔨 ทุบ ${emp.nickname} แล้ว (Admin ไม่จำกัด)` : `🔨 ทุบ ${emp.nickname} แล้ว — เหลือค้อน ${r.left} อัน`, "success");
     else showToast({ cool: "ใจเย็น ๆ รอสักครู่แล้วค่อยทุบอีกครั้ง", empty: "ค้อนหมดแล้ว", dup: "รายการซ้ำ" }[r && r.reason] || "ใช้ค้อนไม่สำเร็จ", "info");
   } catch (e) {
     console.warn("Hammer use:", e);
@@ -15942,7 +15984,7 @@ async function hmAdjust(empId, mode, val) {
   try {
     const r = await lhTransact([HM_INV, HM_EVT], d => {
       const I = d[HM_INV] || { u: {} }; I.u = I.u || {}; const E = d[HM_EVT] || { list: [] }; E.list = E.list || [];
-      const before = Number(I.u[empId] && I.u[empId].n) || 0, after = Math.min(999, Math.max(0, mode === "set" ? val : before + val));
+      const before = Number(I.u[empId] && I.u[empId].n) || 0, after = Math.min(999, Math.max(-999, mode === "set" ? val : before + val));
       I.u[empId] = { ...I.u[empId], n: after, name: emp.nickname };
       E.list = [{ id, type: "adjust", at: hrNow(), by: me.id, byName: me.nickname, to: empId, toName: emp.nickname, before, after }, ...E.list].slice(0, HM_KEEP);
       return { writes: { [HM_INV]: I, [HM_EVT]: E }, result: { before, after } };
@@ -15953,7 +15995,7 @@ async function hmAdjust(empId, mode, val) {
 function hmOpenModal(admin) {
   let m = document.getElementById("hmModal"); if (m) m.remove();
   m = document.createElement("div"); m.id = "hmModal"; m.className = "hm-modal"; m.dataset.admin = admin ? "1" : "";
-  m.innerHTML = `<div class="hm-box"><div style="display:flex;justify-content:space-between"><h3>🔨 ${admin ? "จัดการค้อน & ประวัติ" : "ประวัติการใช้ค้อน"}</h3><button data-x="1">✕</button></div><div id="hmBoard"></div><div id="hmAdm"></div><div id="hmHist"></div></div>`;
+  m.innerHTML = `<div class="hm-box"><div style="display:flex;justify-content:space-between"><h3>🔨 ${admin ? "จัดการค้อน & ประวัติ" : "ประวัติการใช้ค้อน"}</h3><button data-x="1">✕</button></div><div id="hmBoard"></div><div id="hmShBox"></div><div id="hmAdm"></div><div id="hmHist"></div></div>`;
   m.addEventListener("click", ev => {
     const t = ev.target; if (t === m || t.dataset.x) return m.remove();
     const b = t.closest("button[data-e]"); if (!b) return;
@@ -15965,11 +16007,14 @@ function hmOpenModal(admin) {
 function hmRenderHist() {
   const m = document.getElementById("hmModal"); if (!m) return;
   if (m.dataset.admin) {
-    const rows = (state.employees || []).filter(e => e && e.id && e.id !== "admin").map(e => `<tr><td>${crewEsc(e.nickname || e.name)}</td><td><b>${hmCount(e.id)}</b></td><td><button data-e="${crewEsc(e.id)}" data-a="-1">−1</button> <button data-e="${crewEsc(e.id)}" data-a="1">+1</button> <input type="number" min="0" max="999" value="${hmCount(e.id)}"> <button data-e="${crewEsc(e.id)}" data-a="set">ตั้งค่า</button></td></tr>`).join("");
+    const rows = (state.employees || []).filter(e => e && e.id && e.id !== "admin").map(e => `<tr><td>${crewEsc(e.nickname || e.name)}</td><td><b>${hmCount(e.id)}</b></td><td><button data-e="${crewEsc(e.id)}" data-a="-1">−1</button> <button data-e="${crewEsc(e.id)}" data-a="1">+1</button> <input type="number" min="-999" max="999" value="${hmCount(e.id)}"> <button data-e="${crewEsc(e.id)}" data-a="set">ตั้งค่า</button></td></tr>`).join("");
     const box = m.querySelector("#hmAdm"); if (!box.contains(document.activeElement)) box.innerHTML = `<table><tr><th>พนักงาน</th><th>ค้อน</th><th>ปรับ</th></tr>${rows}</table><h3 style="margin-top:14px">ประวัติ</h3>`;
   }
-  const bd = m.querySelector("#hmBoard"); if (bd) bd.innerHTML = hmBoardHtml();   // [HAMMER-STREAK]
-  const li = ((hm.evt && hm.evt.list) || []).slice(0, 60).map(e => e.type === "level"
+  const bd = m.querySelector("#hmBoard"); if (bd) bd.innerHTML = hmBoardHtml();
+  hmRenderSh();   // [HAMMER-SHIELD]   // [HAMMER-STREAK]
+  const li = ((hm.evt && hm.evt.list) || []).slice(0, 60).map(e => e.blocked
+    ? `<tr><td>${lhFmtTime(e.at)}</td><td>🛡️ <b>${crewEsc(e.fromName)}</b> ใช้ค้อนทุบ <b>${crewEsc(e.toName)}</b> • <b>${crewEsc(e.toName)}</b> ป้องกันสำเร็จ (เหลือ ${Number(e.sLeft) || 0} ใบ)</td></tr>`
+    : e.type === "level"
     ? `<tr><td>${lhFmtTime(e.at)}</td><td>⭐ <b>${crewEsc(e.toName)}</b> ถึงระดับ ${Number(e.lv) || 0} (${crewEsc((HM_LV[(e.lv | 0) - 1] || [])[2] || "")}) ยอดสะสม ${Number(e.cnt) || 0}</td></tr>`
     : e.type === "adjust"
     ? `<tr><td>${lhFmtTime(e.at)}</td><td>⚙️ Admin <b>${crewEsc(e.byName)}</b> ปรับค้อนของ <b>${crewEsc(e.toName)}</b> ${Number(e.before) || 0} → ${Number(e.after) || 0}</td></tr>`
@@ -15980,7 +16025,7 @@ function hmRenderHist() {
 const HM_HURT_MS = 20000;
 function hmHurtLeft(id) {
   const l = (hm.evt && hm.evt.list) || []; let at = 0;
-  for (const e of l) { if (e.type === "hit" && e.to === id) { at = Number(e.at) || 0; break; } }
+  for (const e of l) { if (e.type === "hit" && e.to === id && !e.blocked) { at = Number(e.at) || 0; break; } }
   return Math.max(0, at + HM_HURT_MS - hmSrv()) && Math.min(HM_HURT_MS, at + HM_HURT_MS - hmSrv());
 }
 function hmChatLock() { const me = state.currentUser; return me ? hmHurtLeft(me.id) : 0; }
@@ -16016,7 +16061,7 @@ function hmSound(kind) {
   } catch (e) { }
 }
 // ---------- Animation ค้อน 3D (เล่นเฉพาะบนจอของผู้ถูกทุบ) ----------
-function hmNext() { if (hm.playing || hm.lvPlaying) return; if (hm.queue.length) return hmPlay(hm.queue.shift()); if (hm.lvQueue.length) hmLevel(hm.lvQueue.shift()); }   // [HAMMER-STREAK] ค้อนก่อน แล้วค่อยเล่นระดับตามลำดับ
+function hmNext() { if (hm.playing || hm.lvPlaying) return; if (hm.queue.length) { const q = hm.queue.shift(); return q.blocked ? hmShield(q) : hmPlay(q); } /* [HAMMER-SHIELD] */ if (hm.lvQueue.length) hmLevel(hm.lvQueue.shift()); }   // [HAMMER-STREAK] ค้อนก่อน แล้วค่อยเล่นระดับตามลำดับ
 function hmPlay(ev) {
   const me = hmMe(), mine = !!(me && ev.to === me.id);   // ทุกคนเห็นเหมือนกัน • จอสั่นแรงเต็มที่เฉพาะผู้ถูกทุบ คนอื่นสั่นเบา
   const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches, vw = innerWidth, vh = innerHeight, T = 2500, IMPACT = 1050;
@@ -16110,6 +16155,8 @@ function hmBadges() {   // ยอด/ระดับ/ฉายา บนโป�
   if (cd) cd.textContent = "⏳" + hmFmtLeft(hmPeriodEnd(hmPeriod(now)) - now);
   document.querySelectorAll(".dash-crew-tile[data-crew-id]").forEach(t => {
     const id = t.dataset.crewId, n = hmN(id), lv = hmLvOf(n), b = t.querySelector(".hm-cnt"), ph = t.querySelector(".dash-crew-photo"), c = ph && ph.querySelector(".hm-crown");
+    { const sN = hmShN(id); let se = t.querySelector(".hm-shd");   // [HAMMER-SHIELD] จำนวนการ์ดใต้โปรไฟล์ทุกคน
+      if (!sN) { if (se) se.remove(); } else { if (!se) { se = document.createElement("div"); se.className = "hm-shd"; t.appendChild(se); } const tx = `🛡️${sN}`; if (se.textContent !== tx) { se.textContent = tx; se.title = `การ์ดป้องกันค้อน ${sN}/${HM_SMAX} ใบ`; } } }
     if (!n) { if (b) b.remove(); if (c) c.remove(); return; }
     const L = lv ? HM_LV[lv - 1] : null, sig = n + "|" + lv;
     let el = b; if (!el) { el = document.createElement("div"); el.className = "hm-cnt"; t.appendChild(el); }
@@ -16155,8 +16202,9 @@ function hmLevel(ev) {
   const done = () => { clean.forEach(f => { try { f(); } catch (e) { } }); fx.remove(); if (hm.lvPlaying === fx) hm.lvPlaying = null; setTimeout(hmNext, 300); };
   try {
     if (ev.lv === 1) {   // มึนหัว: เซไปมา + ดาวหมุนรอบหัว (วงโคจร 3D)
-      fx.innerHTML = `<div class="hm-at"><div class="hm-orbw" style="top:${-(hh / 2 + 2)}px"><div class="hm-orb">${[0, 1, 2].map(i => `<b style="transform:rotateY(${i * 120}deg) translateZ(30px)">⭐</b>`).join("")}</div></div>${bub("😵‍💫 มึนหัว!", -(hh / 2 + 34))}</div>`;
+      fx.innerHTML = `<div class="hm-at"><div class="hm-orbw" style="top:${-(hh / 2 + 2)}px"><div class="hm-orb" style="animation:none">${[0, 1, 2].map(() => `<b>⭐</b>`).join("")}</div></div>${bub("😵‍💫 มึนหัว!", -(hh / 2 + 34))}</div>`;
       sway([{ transform: "rotate(-14deg) translateX(-6px)" }, { transform: "rotate(14deg) translateX(6px)" }], 520);
+      fx.querySelectorAll(".hm-orb b").forEach((el, i) => { const a = el.animate(Array.from({ length: 25 }, (_, k) => { const g = k / 24 * 6.2832 + i * 2.0944; return { transform: `translate(${Math.cos(g) * 34}px,${Math.sin(g) * 11}px) scale(${.85 + .3 * Math.sin(g)})` }; }), { duration: 1100, iterations: reduce ? 2 : Infinity }); clean.push(() => a.cancel()); });   // ดาวโคจรวงรีรอบหัว
     } else if (ev.lv === 2) {   // เข้าคุก: กรงตกลงมาครอบ + ตกใจ + ข้อความ
       fx.innerHTML = `<div class="hm-at"><div class="hm-cage">${[0, 1, 2, 3, 4, 5, 6].map(i => `<i style="left:${4 + i * 15}px"></i>`).join("")}<u style="top:-4px"></u><u style="bottom:-4px"></u></div><span class="hm-face">😱</span></div>
         <i class="hm-sir" style="left:calc(50% - 250px)"></i><i class="hm-sir" style="right:calc(50% - 250px);animation-direction:reverse"></i><div class="hm-banner" style="background:linear-gradient(#dc2626,#7f1d1d)">🚨 โดนจับแล้ว! 🚨<small>${nm}</small></div>`;
@@ -16182,6 +16230,152 @@ function hmLevel(ev) {
   } catch (e) { console.warn("Hammer level anim:", e); done(); }
 }
 // ==================== [HAMMER-STREAK] จบ ====================
+
+// ==================== [HAMMER-SHIELD] การ์ดป้องกันค้อน (ต่อยอดระบบค้อน • เอกสาร hammer_shield) ====================
+// hammer_shield = { u:{id:{n,name,last}}, got:{<รหัสรอบเอโซร่า>:ms} (กันรับซ้ำ เก็บ 150), log:[{id,type:gain|use|adjust|award,at,to,toName,before,after,...}] (เก็บ 150) }
+/*HM_SPURE_START*/
+const HM_SHD = "hammer_shield", HM_SMAX = 3, HM_SLOG = 150;
+const hmShClamp = v => Math.min(HM_SMAX, Math.max(0, Math.trunc(Number(v)) || 0));
+function hmShNorm(S0) { const S = S0 && typeof S0 === "object" ? S0 : {}; S.u = S.u || {}; S.got = S.got || {}; S.log = Array.isArray(S.log) ? S.log : []; return S; }
+function hmShieldGrant(S0, key, uid, name, t) {   // จับเอโซร่าสำเร็จ: +1 ใบ สูงสุด 3 • รหัสรอบเดิมรับซ้ำไม่ได้
+  const S = hmShNorm(S0), before = hmShClamp(S.u[uid] && S.u[uid].n);
+  if (S.got[key] != null) return { S, ok: false, reason: "dup", n: before };
+  S.got[key] = t; const ks = Object.keys(S.got); if (ks.length > 150) ks.sort((a, b) => S.got[a] - S.got[b]).slice(0, ks.length - 150).forEach(k => delete S.got[k]);
+  if (before >= HM_SMAX) return { S, ok: false, reason: "full", n: before };
+  S.u[uid] = { ...S.u[uid], n: before + 1, name: name || "", last: t };
+  S.log = [{ id: "G" + key, type: "gain", at: t, to: uid, toName: name || "", before, after: before + 1 }, ...S.log].slice(0, HM_SLOG);
+  return { S, ok: true, n: before + 1 };
+}
+function hmShieldUse(S0, uid, name, from, fromName, t, id) {   // ผู้ถูกทุบมีการ์ด → หัก 1 ใบ
+  const S = hmShNorm(S0), c = hmShClamp(S.u[uid] && S.u[uid].n);
+  if (c < 1) return { S, used: false, left: c };
+  S.u[uid] = { ...S.u[uid], n: c - 1, name: name || "", last: t };
+  S.log = [{ id: id + "U", type: "use", at: t, to: uid, toName: name || "", from, fromName: fromName || "", before: c, after: c - 1 }, ...S.log].slice(0, HM_SLOG);
+  return { S, used: true, left: c - 1 };
+}
+function hmShieldSet(S0, uid, name, mode, val, by, byName, t, id, type, why) {   // Admin เพิ่ม/ลด/ตั้งค่า (0..3)
+  const S = hmShNorm(S0), before = hmShClamp(S.u[uid] && S.u[uid].n), v = Math.trunc(Number(val)) || 0;
+  const after = hmShClamp(mode === "set" ? v : before + v);
+  if (after === before) return { S, changed: false, before, after };
+  S.u[uid] = { ...S.u[uid], n: after, name: name || "", last: t };
+  S.log = [{ id, type: type || "adjust", at: t, to: uid, toName: name || "", by, byName: byName || "", before, after, why: why || "" }, ...S.log].slice(0, HM_SLOG);
+  return { S, changed: true, before, after };
+}
+/*HM_SPURE_END*/
+const hmShN = id => hmShClamp(hm.shd && hm.shd.u && hm.shd.u[id] && hm.shd.u[id].n);
+function hmShieldSvg(u, w) {   // ไอคอนโล่ 3D (ไล่เฉด + ขอบทอง + แสงสะท้อน)
+  const P = "M60 4 L112 22 V68 C112 100 90 124 60 136 C30 124 8 100 8 68 V22 Z";
+  return `<svg viewBox="0 0 120 140" width="${w}" height="${Math.round(w * 140 / 120)}" style="overflow:visible"><defs><linearGradient id="hsg${u}" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#e0f2fe"/><stop offset=".45" stop-color="#38bdf8"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient><linearGradient id="hsr${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fef08a"/><stop offset=".5" stop-color="#f59e0b"/><stop offset="1" stop-color="#92400e"/></linearGradient><radialGradient id="hsh${u}" cx=".3" cy=".22" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><path d="${P}" fill="url(#hsg${u})" stroke="url(#hsr${u})" stroke-width="7" stroke-linejoin="round"/><path d="M60 22 L94 34 V68 C94 90 80 106 60 116 C40 106 26 90 26 68 V34 Z" fill="#1e3a8a" fill-opacity=".5"/><path d="M42 68 L56 82 L82 50" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="${P}" fill="url(#hsh${u})"/></svg>`;
+}
+// ---------- Admin: ค้นหา/เพิ่ม/ลด/มอบรางวัล + ประวัติการ์ด ----------
+async function hmShAdjust(empId, mode, val, type, why) {
+  if (!isAdmin() || !db) return; const me = hmMe(), emp = (state.employees || []).find(e => e.id === empId); if (!me || !emp) return;
+  const id = `S${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+  try {
+    const r = await lhTransact([HM_SHD], d => {
+      const o = hmShieldSet(d[HM_SHD], empId, emp.nickname || emp.name, mode, val, me.id, me.nickname, hmSrv(), id, type, why);
+      return o.changed ? { writes: { [HM_SHD]: Object.assign(o.S, lhIsCloud() ? { srvAt: serverTimestamp() } : {}) }, result: o } : { result: o };
+    });
+    if (!r.changed) { showToast(`ไม่มีการเปลี่ยนแปลง (การ์ดของ ${emp.nickname} มี ${r.before}/${HM_SMAX} ใบ — ช่วง 0–${HM_SMAX})`, "info"); return; }
+    showToast(`${type === "award" ? "🎁 มอบการ์ดให้" : "ปรับการ์ดของ"} ${emp.nickname}: ${r.before} → ${r.after}`, "success"); addLog(`Admin ${type === "award" ? "มอบ" : "ปรับ"}การ์ดป้องกันค้อนของ ${emp.nickname}: ${r.before} → ${r.after}${why ? " (" + why + ")" : ""}`);
+  } catch (e) { showToast(secIsDenied(e) ? "ฐานข้อมูลไม่อนุญาต (ตรวจสิทธิ์ Admin ที่ Security Rules)" : "ปรับการ์ดไม่สำเร็จ", "error"); }
+}
+function hmRenderSh() {
+  const m = document.getElementById("hmModal"), box = m && m.querySelector("#hmShBox"); if (!box) return;
+  const adm = isAdmin();
+  if (!box.firstChild) box.innerHTML = `<h3 style="margin-top:12px">🛡️ การ์ดป้องกันค้อน (สูงสุด ${HM_SMAX} ใบ/คน)</h3>${adm ? `<input id="hmShQ" placeholder="ค้นหาพนักงาน…" style="width:100%;margin:4px 0">` : ""}<div id="hmShT"></div><div id="hmShH"></div>`;
+  const t = box.querySelector("#hmShT"), q = ((box.querySelector("#hmShQ") || {}).value || "").trim().toLowerCase();
+  if (!t.contains(document.activeElement)) {
+    const emps = (state.employees || []).filter(e => e && e.id && e.id !== "admin");
+    const rows = emps.filter(e => adm ? (!q || `${e.nickname || ""} ${e.name || ""} ${e.id}`.toLowerCase().includes(q)) : hmShN(e.id) > 0).map(e => {
+      const n = hmShN(e.id), id = crewEsc(e.id);
+      return `<tr><td>${crewEsc(e.nickname || e.name)}</td><td><b>${n}/${HM_SMAX}</b></td>${adm ? `<td><button data-se="${id}" data-sa="-1">−1</button> <button data-se="${id}" data-sa="1">+1</button> <button data-se="${id}" data-sa="gift" title="มอบเป็นรางวัลกิจกรรม/ภารกิจ">🎁</button> <input type="number" min="0" max="${HM_SMAX}" value="${n}"> <button data-se="${id}" data-sa="set">ตั้ง</button></td>` : ""}</tr>`;
+    }).join("");
+    t.innerHTML = `<table>${rows || "<tr><td>ยังไม่มีใครมีการ์ดป้องกัน</td></tr>"}</table>`;
+  }
+  const nm = id => { const e = (state.employees || []).find(x => x.id === id); return crewEsc((e && (e.nickname || e.name)) || id); };
+  const L = (hm.shd && hm.shd.log) || [];
+  box.querySelector("#hmShH").innerHTML = `<div style="font-weight:800;margin:8px 0 2px">ประวัติการ์ดป้องกัน</div><table>${L.slice(0, 40).map(e => `<tr><td>${lhFmtTime(e.at)}</td><td>` + (
+    e.type === "gain" ? `🛡️ <b>${crewEsc(e.toName)}</b> ได้รับการ์ดจากการจับเอโซร่า ${e.before} → ${e.after}` :
+    e.type === "use" ? `🛡️ <b>${crewEsc(e.toName)}</b> ใช้การ์ดป้องกันการโจมตีของ <b>${crewEsc(e.fromName)}</b> (${e.before} → ${e.after})` :
+    e.type === "award" ? `🎁 Admin <b>${crewEsc(e.byName)}</b> มอบการ์ดให้ <b>${crewEsc(e.toName)}</b> ${e.before} → ${e.after}${e.why ? " • " + crewEsc(e.why) : ""}` :
+    `⚙️ Admin <b>${crewEsc(e.byName)}</b> ปรับการ์ดของ <b>${crewEsc(e.toName)}</b> ${e.before} → ${e.after}`) + `</td></tr>`).join("") || "<tr><td>ยังไม่มีประวัติ</td></tr>"}</table>`;
+}
+document.addEventListener("click", ev => {
+  const b = ev.target.closest && ev.target.closest("#hmModal button[data-se]"); if (!b) return;
+  const id = b.dataset.se, a = b.dataset.sa, row = b.closest("tr"), inp = row && row.querySelector("input");
+  if (a === "set") hmShAdjust(id, "set", inp && inp.value);
+  else if (a === "gift") { const why = prompt("ชื่อกิจกรรม/ภารกิจที่มอบการ์ดให้ (บันทึกในประวัติ)", "รางวัลกิจกรรม"); if (why !== null) hmShAdjust(id, "delta", 1, "award", why.trim().slice(0, 80)); }
+  else hmShAdjust(id, "delta", Number(a));
+});
+document.addEventListener("input", ev => { if (ev.target && ev.target.id === "hmShQ") hmRenderSh(); });
+// ---------- Animation ป้องกัน (CSS 3D + Web Animations + Canvas • ไม่แตะข้อมูลจริง) ----------
+const HS_SWING = `<div class="hm-swing"><svg width="400" height="160" viewBox="-30 -80 400 160" style="position:absolute;left:-30px;top:-80px;overflow:visible;filter:drop-shadow(0 7px 7px rgba(0,0,0,.4))"><defs><linearGradient id="hmW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1d3a0"/><stop offset=".45" stop-color="#dcab6c"/><stop offset="1" stop-color="#a86f36"/></linearGradient><linearGradient id="hmR" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#050506"/><stop offset=".22" stop-color="#34343a"/><stop offset=".4" stop-color="#15151a"/><stop offset=".8" stop-color="#08080a"/><stop offset="1" stop-color="#000"/></linearGradient><radialGradient id="hmC" cx=".35" cy=".4" r=".8"><stop offset="0" stop-color="#4a4a52"/><stop offset="1" stop-color="#0c0c0f"/></radialGradient></defs><path d="M8-11 L252-14 L252 14 L8 11 Q-8 11-8 0 Q-8-11 8-11Z" fill="url(#hmW)"/><path d="M14-6 L240-8M10 2 L240 5M20 8 L236 9" stroke="#8a5a2a" stroke-opacity=".35" stroke-width="1.2" fill="none"/><path d="M235-70 L235 70 A52 13 0 0 0 339 70 L339-70Z" fill="url(#hmR)"/><path d="M235-52 A52 13 0 0 0 339-52M235 52 A52 13 0 0 0 339 52" stroke="#fff" stroke-opacity=".09" stroke-width="2" fill="none"/><ellipse cx="287" cy="-70" rx="52" ry="13" fill="url(#hmC)"/><ellipse cx="287" cy="-70" rx="40" ry="8" fill="none" stroke="#fff" stroke-opacity=".07" stroke-width="2"/><rect x="249" y="-62" width="8" height="118" rx="4" fill="#fff" fill-opacity=".2"/><rect x="236" y="-13" width="14" height="26" fill="#6d4420" fill-opacity=".55"/></svg></div>`;
+function hmSoundShield(kind) {
+  if (hmGet(HM_MUTE)) return;
+  try {
+    hmAc = hmAc || new (window.AudioContext || window.webkitAudioContext)(); if (hmAc.state === "suspended") hmAc.resume();
+    const ac = hmAc, t0 = ac.currentTime, tone = (f, d, v, at, type) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = type || "sine"; o.frequency.setValueAtTime(f, t0 + at); g.gain.setValueAtTime(v, t0 + at); g.gain.exponentialRampToValueAtTime(.001, t0 + at + d); o.connect(g); g.connect(ac.destination); o.start(t0 + at); o.stop(t0 + at + d + .05); };
+    if (kind === "open") { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(300, t0); o.frequency.exponentialRampToValueAtTime(1200, t0 + .35); g.gain.setValueAtTime(.18, t0); g.gain.exponentialRampToValueAtTime(.001, t0 + .45); o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0 + .5); return; }
+    tone(1320, .7, .35, 0); tone(1980, .5, .22, 0); tone(220, .25, .5, 0, "square"); tone(990, .9, .15, .05, "triangle");   // กริ๊ง! โลหะกระทบโล่
+  } catch (e) { }
+}
+function hmShield(ev) {
+  const me = hmMe(), mine = !!(me && ev.to === me.id), reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const vw = innerWidth, vh = innerHeight, T = reduce ? 3500 : 6500, IMPACT = 1050, HT = 2500;
+  const tile = document.querySelector(`[data-crew-id="${CSS.escape(ev.to || "")}"] .dash-crew-photo`), r = tile && tile.getBoundingClientRect();
+  const vis = r && r.width && r.bottom > 0 && r.top < vh, x = vis ? r.left + r.width / 2 : vw / 2, y = vis ? r.top + r.height * .55 : vh * .55;
+  const ft = document.querySelector(`[data-crew-id="${CSS.escape(ev.from || "")}"]`);
+  const fx = document.createElement("div"); fx.className = "hm-fx hs-fx"; fx.style.setProperty("--x", x + "px"); fx.style.setProperty("--y", y + "px");
+  fx.innerHTML = `<canvas></canvas><div class="hm-flash"></div><div class="hs-glow"></div>
+    <div class="hs-at"><div class="hs-3d"><div class="hs-shield">${hmShieldSvg("a", 116)}</div></div><i class="hs-ring"></i><i class="hs-ring"></i></div>
+    <div class="hm-stage"><div class="hm-hammer hm-g0">${HS_SWING}<div class="hm-tag"></div></div></div>
+    <div class="hs-msg"><div class="hs-title">🛡️ ป้องกันสำเร็จ!</div><div class="hs-who"><div class="hm-av">${hmAv(ft)}</div><div><b>${crewEsc(ev.fromName || "?")}</b><span>การโจมตีถูกป้องกันแล้ว</span><small>ผู้ป้องกัน: ${crewEsc(ev.toName || "?")}</small></div></div></div>`;
+  fx.querySelector(".hm-tag").textContent = `🔨 ${ev.fromName || "?"} ทุบ!`;
+  document.body.appendChild(fx); hm.playing = fx;
+  const timers = [], anims = [], A = (el, kf, o) => { try { const a = el.animate(kf, o); anims.push(a); return a; } catch (e) { return null; } };
+  const main = fx.querySelector(".hm-hammer"), sw = main.querySelector(".hm-swing"), sh = fx.querySelector(".hs-shield"), glow = fx.querySelector(".hs-glow"), rings = fx.querySelectorAll(".hs-ring");
+  // 1) ค้อนเหวี่ยง → กระแทก → เด้งกลับอย่างมีน้ำหนัก (เร่งเข้าหาโล่ แล้วชะลอตอนเด้ง)
+  const rot = [[0, -98], [.14, -70], [.34, -80], [.42, 0], [.5, -52], [.65, -38], [1, -62]], sc = [[0, .5, -60], [.14, 1, 0], [.34, 1.06, -6], [.42, 1.2, 12], [.5, 1.1, -8], [.8, 1.05, -30], [1, .8, -70]], op = [0, 1, 1, 1, 1, 1, 0];
+  A(sw, rot.map(([o, a]) => ({ offset: o, transform: `rotateZ(${a}deg) rotateY(${o < .14 ? -35 : o < .42 ? -12 : 0}deg)`, easing: o === .34 ? "cubic-bezier(.6,0,1,.6)" : o === .42 ? "cubic-bezier(.1,.8,.3,1)" : "ease-in-out" })), { duration: HT, fill: "both" });
+  A(main, sc.map(([o, s, ty], k) => ({ offset: o, opacity: op[k], transform: `translateY(${ty}px) scale(${s})` })), { duration: HT, fill: "both", easing: "cubic-bezier(.3,.1,.3,1)" });
+  // 2) โล่พลังงานกางออกก่อนค้อนถึง (หมุน 3D + ขยายเกินแล้วเด้งกลับ)
+  timers.push(setTimeout(() => {
+    hmSoundShield("open");
+    A(sh, [{ opacity: 0, transform: "scale(.15) rotateY(110deg)" }, { opacity: 1, transform: "scale(1.3) rotateY(-12deg)", offset: .6 }, { opacity: 1, transform: "scale(1) rotateY(0)" }], { duration: 520, fill: "both", easing: "cubic-bezier(.2,.9,.3,1.2)" });
+    rings.forEach((g, i) => A(g, [{ opacity: .95, transform: "scale(.5)" }, { opacity: 0, transform: "scale(5)" }], { duration: 700, delay: i * 160, easing: "ease-out", fill: "backwards" }));
+    A(glow, [{ opacity: 0, transform: "scale(.4)" }, { opacity: .55, transform: "scale(1)" }], { duration: 600, fill: "both" });
+  }, 200));
+  // canvas: ประกายไฟ + อนุภาคแสง
+  const cv = fx.querySelector("canvas"), dpr = Math.min(1.5, devicePixelRatio || 1); cv.width = vw * dpr; cv.height = vh * dpr; const cx = cv.getContext("2d"); cx.scale(dpr, dpr);
+  const P = [], rnd = (a, b) => a + Math.random() * (b - a), sx = x, sy = y - 16, k = reduce ? .35 : 1;
+  const spark = n => { for (let i = 0; i < n; i++) { const a = rnd(0, 6.283), s = rnd(120, 520); P.push({ k: "s", x: sx, y: sy, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 80, life: rnd(.5, 1.1), age: 0, r: rnd(1.5, 3.5), c: ["#ffffff", "#fde68a", "#fb923c", "#7dd3fc"][i % 4] }); } };
+  const dust = n => { for (let i = 0; i < n; i++) P.push({ k: "d", x: sx + rnd(-50, 50), y: sy + rnd(-60, 60), vx: rnd(-25, 25), vy: rnd(-120, -30), life: rnd(1, 1.8), age: 0, r: rnd(2, 5), c: "#bae6fd" }); };
+  let last = performance.now(); const loop = now => {
+    if (!fx.isConnected) return; const dt = Math.min(.04, (now - last) / 1000); last = now; cx.clearRect(0, 0, vw, vh);
+    for (const p of P) { p.age += dt; const q = p.age / p.life; if (q >= 1) continue; if (p.k === "s") p.vy += 900 * dt; p.x += p.vx * dt; p.y += p.vy * dt; cx.globalAlpha = 1 - q; cx.fillStyle = p.c; cx.shadowColor = p.c; cx.shadowBlur = p.k === "d" ? 12 : 6; cx.beginPath(); cx.arc(p.x, p.y, p.r * (p.k === "d" ? 1 - q * .4 : 1), 0, 6.3); cx.fill(); }
+    cx.globalAlpha = 1; cx.shadowBlur = 0; requestAnimationFrame(loop);
+  }; requestAnimationFrame(loop);
+  // 3) จังหวะกระแทก: ประกายไฟ + คลื่นพลังงาน + โล่สะท้านแล้วคืนตัว + แสงกระจายรอบตัวละคร
+  timers.push(setTimeout(() => {
+    hmSoundShield("clang"); spark(Math.round(90 * k));
+    A(fx.querySelector(".hm-flash"), [{ opacity: .85 }, { opacity: 0 }], { duration: 260 });
+    rings.forEach((g, i) => A(g, [{ opacity: 1, transform: "scale(.6)", borderWidth: "7px" }, { opacity: 0, transform: "scale(9)", borderWidth: "1px" }], { duration: 800 + i * 200, delay: i * 90, easing: "ease-out", fill: "backwards" }));
+    A(sh, [{ transform: "scale(1) translateY(0)", filter: "brightness(2.2) drop-shadow(0 0 24px #fff)" }, { transform: "scale(.8) translateY(12px)", offset: .22 }, { transform: "scale(1.07) translateY(-3px)", offset: .6, filter: "brightness(1.2) drop-shadow(0 0 14px #38bdf8)" }, { transform: "scale(1) translateY(0)", filter: "brightness(1) drop-shadow(0 0 14px #38bdf8)" }], { duration: 650, easing: "ease-out" });
+    A(glow, [{ opacity: .95, transform: "scale(.7)" }, { opacity: .45, transform: "scale(2.4)" }], { duration: 900, easing: "ease-out", fill: "forwards" });
+    if (tile) A(tile, [{ transform: "scale(1.08)" }, { transform: "scale(.97)", offset: .4 }, { transform: "none" }], { duration: 500, easing: "ease-out" });
+    if (!reduce) hmShake(300, mine ? .45 : .15);
+  }, IMPACT));
+  // 4) ปลายเรื่อง: โล่สลายเป็นอนุภาคแสง แล้วจางทั้งฉาก
+  timers.push(setTimeout(() => {
+    A(sh, [{ opacity: 1, transform: "scale(1)", filter: "blur(0)" }, { opacity: 0, transform: "scale(1.3) translateY(-14px)", filter: "blur(6px)" }], { duration: 1000, fill: "forwards", easing: "ease-in" });
+    A(glow, [{ opacity: .45 }, { opacity: 0 }], { duration: 1000, fill: "forwards" });
+    let n = 0; const iv = setInterval(() => { dust(Math.round(14 * k)); if (++n > 14 || !fx.isConnected) clearInterval(iv); }, 70); timers.push(iv);
+  }, T - 2600));
+  timers.push(setTimeout(() => { if (fx.isConnected) { fx.style.transition = "opacity .6s"; fx.style.opacity = "0"; } }, T - 700));
+  timers.push(setTimeout(() => { timers.forEach(t => { clearTimeout(t); clearInterval(t); }); anims.forEach(a => { try { a.cancel(); } catch (e) { } }); fx.remove(); hm.playing = null; setTimeout(hmNext, 250); }, T));
+}
+// ==================== [HAMMER-SHIELD] จบ ====================
 // ==================== [HAMMER] จบ ====================
 </script>
 <script id="auroraStickyVars">
