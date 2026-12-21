@@ -16134,7 +16134,7 @@ function hmOpenModal(admin) {
   if (lhIsCloud()) { hmHistLoad(); hmHistMigrate(); } else hmRenderHist();   // [HAMMER-HISTVIEW] ขอสิทธิ์ดูประวัติ (User นับ 1 ครั้ง • Admin ไม่นับ)
 }
 let hmAdQ = "";
-const HM_CAP = 999;   // ค้อนไม่มีเพดานจริงนอกจากช่วง ±999 ที่ระบบเดิมกำหนด
+const HM_CAP = 99;   // ค้อนไม่มีเพดานจริงนอกจากช่วง ±99 ที่ระบบเดิมกำหนด
 function hmRenderHist() {
   const m = document.getElementById("hmModal"); if (!m) return;
   if (m.dataset.admin) {
