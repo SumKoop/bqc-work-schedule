@@ -1576,76 +1576,6 @@
     @media (prefers-reduced-motion: reduce) { .fest-layer .fp, .fest-layer .fest-wave, .fest-layer .fest-strip { display: none !important; } .fest-layer::before { animation: none; opacity: 1; } }
     @media print { .fest-layer { display: none !important; } }
   </style>
-<style id="punish-css">
-/* ===== [HAMMER-PUNISH] สถานะบทลงโทษ 2 ระดับบนโปรไฟล์ (มึนหัว 3 นาที / ติดคุก 5 นาที) — overlay ซ้อนบน .dash-crew-photo ไม่แตะรูปจริง • CSS ล้วน (ไม่กระทบประสิทธิภาพ) • ย้อนกลับ: ลบบล็อกนี้และโค้ดที่มีเครื่องหมาย [HAMMER-PUNISH] ===== */
-.hm-st{position:absolute;inset:0;pointer-events:none;z-index:4;border-radius:50%}
-.hm-st-dz{box-shadow:0 0 0 2px rgba(250,204,21,.75),0 0 12px rgba(250,204,21,.65);animation:hmStPulse 1.2s ease-in-out infinite}
-.hm-dz-w{position:absolute;left:50%;top:-4px;width:0;height:0}
-.hm-dz-w b{position:absolute;left:-8px;top:-9px;font-size:15px;line-height:1;font-weight:400;filter:drop-shadow(0 2px 2px rgba(0,0,0,.55));animation:hmStOrb 1.3s linear infinite}
-.hm-dz-w b:nth-child(2){animation-delay:-.43s}.hm-dz-w b:nth-child(3){animation-delay:-.87s}
-.hm-st-jl{border-radius:0}
-.hm-jl{position:absolute;left:-5px;right:-5px;top:-7px;bottom:-5px;filter:drop-shadow(0 4px 5px rgba(0,0,0,.6));animation:hmStJit .22s ease-in-out infinite alternate}
-.hm-jl i{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;border-radius:2px;background:linear-gradient(90deg,#1e293b,#f1f5f9 45%,#64748b)}
-.hm-jl u{position:absolute;left:-2px;right:-2px;height:5px;border-radius:3px;background:linear-gradient(#f1f5f9,#475569)}
-.hm-jl u.t{top:0}.hm-jl u.b{bottom:0}
-.hm-jl span{position:absolute;top:40%;font-size:13px;line-height:1;animation:hmStHand .5s ease-in-out infinite alternate}
-.hm-jl span.l{left:-9px}.hm-jl span.r{right:-9px;animation-delay:-.25s}
-.hm-jl em{position:absolute;right:1px;top:-8px;font-size:11px;font-style:normal;animation:hmStSweat 1.2s ease-in infinite}
-.hm-st-new .hm-jl{animation:hmStDrop .7s cubic-bezier(.3,1.6,.5,1) both,hmStJit .22s .7s ease-in-out infinite alternate}
-.hm-st-jl.hm-st-out .hm-jl{animation:hmStOut 1.5s ease-in forwards}
-.hm-st-dz.hm-st-out{animation:hmStFade 1.5s ease-in forwards}
-@keyframes hmStOrb{0%{transform:translate(24px,0) scale(1.05);opacity:1}25%{transform:translate(0,8px) scale(1.3);opacity:1}50%{transform:translate(-24px,0) scale(1.05);opacity:.9}75%{transform:translate(0,-6px) scale(.75);opacity:.55}100%{transform:translate(24px,0) scale(1.05);opacity:1}}
-@keyframes hmStPulse{0%,100%{box-shadow:0 0 0 2px rgba(250,204,21,.75),0 0 8px rgba(250,204,21,.4)}50%{box-shadow:0 0 0 3px rgba(250,204,21,.95),0 0 16px rgba(250,204,21,.85)}}
-@keyframes hmStJit{from{transform:translateX(-1px) rotate(-1.8deg)}to{transform:translateX(1px) rotate(1.8deg)}}
-@keyframes hmStHand{from{transform:translateY(-2px)}to{transform:translateY(3px)}}
-@keyframes hmStSweat{0%{opacity:0;transform:translateY(0)}20%{opacity:1}100%{opacity:0;transform:translateY(16px)}}
-@keyframes hmStDrop{from{transform:translateY(-80px);opacity:0}to{transform:none;opacity:1}}
-@keyframes hmStOut{from{transform:none;opacity:1}to{transform:translateY(-44px);opacity:0}}
-@keyframes hmStFade{from{opacity:1}to{opacity:0}}
-@media (prefers-reduced-motion:reduce){.hm-st,.hm-st *{animation:none!important}}
-</style>
-<style id="reward-css">
-/* ===== [AESORA-REWARD] หน้าต่างสุ่มรางวัลหลังจับเอโซร่า — เพิ่มใหม่ทั้งหมด (ใช้คลาส rw-* เท่านั้น) • ย้อนกลับ: ลบบล็อก <style id="reward-css"> และโค้ดที่มีเครื่องหมาย [AESORA-REWARD] ===== */
-.rw-ov{position:fixed;inset:0;z-index:2147482500;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(circle at 50% 45%,rgba(30,27,75,.55),rgba(8,10,28,.88));opacity:0;transition:opacity .35s;perspective:900px;overflow:hidden}
-.rw-ov.rw-on{opacity:1}
-.rw-stage{position:relative;width:min(88vw,340px);height:470px;transform-style:preserve-3d}
-.rw-glow{position:absolute;left:50%;top:216px;width:300px;height:300px;margin:-150px 0 0 -150px;border-radius:50%;background:radial-gradient(circle,rgba(253,224,71,.65),rgba(251,146,60,.25) 45%,transparent 70%);opacity:0;pointer-events:none}
-.rw-box{position:absolute;left:50%;top:150px;margin-left:-66px;width:132px;height:132px;transform-style:preserve-3d;transform:rotateX(-18deg) rotateY(24deg) scale(.2);opacity:0}
-.rw-ov.rw-on .rw-box{opacity:1;transform:rotateX(-18deg) rotateY(24deg) scale(1);animation:rwPop .6s cubic-bezier(.2,1.5,.4,1) forwards}
-.rw-ov.rw-shake .rw-box{animation:rwShake .5s ease-in-out infinite}
-.rw-ov.rw-shake .rw-glow{opacity:.55;animation:rwPulse .5s ease-in-out infinite}
-.rw-ov.rw-open .rw-box{animation:rwHop .5s ease-out forwards}
-.rw-face{position:absolute;width:132px;height:100px;left:0;bottom:0;border-radius:14px;background:linear-gradient(160deg,#f472b6,#db2777 55%,#9d174d);border:3px solid #fff;box-shadow:inset 0 -10px 0 rgba(0,0,0,.18),0 12px 22px rgba(0,0,0,.45)}
-.rw-face::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:22px;margin-left:-11px;background:linear-gradient(90deg,#fde047,#facc15,#eab308);border-left:2px solid #fff;border-right:2px solid #fff}
-.rw-lid{position:absolute;left:-7px;top:-2px;width:146px;height:44px;border-radius:14px;background:linear-gradient(160deg,#fb7185,#e11d48 60%,#9f1239);border:3px solid #fff;box-shadow:0 8px 14px rgba(0,0,0,.4);transform-origin:left bottom;transition:transform .55s cubic-bezier(.3,1.4,.5,1),opacity .6s .35s}
-.rw-lid::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:26px;margin-left:-13px;background:linear-gradient(90deg,#fde047,#facc15,#eab308);border-left:2px solid #fff;border-right:2px solid #fff}
-.rw-lid::after{content:"🎀";position:absolute;left:50%;top:-26px;margin-left:-17px;font-size:34px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.4))}
-.rw-ov.rw-open .rw-lid{transform:translate(-26px,-92px) rotate(-62deg);opacity:0}
-.rw-ray{position:absolute;left:50%;top:44%;width:420px;height:420px;margin:-210px 0 0 -210px;background:repeating-conic-gradient(from 0deg,rgba(253,224,71,.55) 0 7deg,transparent 7deg 22deg);-webkit-mask:radial-gradient(circle,#000 8%,transparent 66%);mask:radial-gradient(circle,#000 8%,transparent 66%);opacity:0;pointer-events:none}
-.rw-ov.rw-open .rw-ray{animation:rwRay 4s linear infinite;opacity:.9}
-.rw-item{position:absolute;left:50%;top:70px;width:128px;height:128px;margin-left:-64px;display:flex;align-items:center;justify-content:center;font-size:92px;line-height:1;opacity:0;transform:translateY(40px) scale(.2) rotateY(0);filter:drop-shadow(0 10px 10px rgba(0,0,0,.45));z-index:3}
-.rw-item svg{width:112px;height:112px;overflow:visible}
-.rw-ov.rw-open .rw-item{animation:rwItem 1s .15s cubic-bezier(.2,1.6,.4,1) forwards,rwSpin 3.2s 1.2s ease-in-out infinite}
-.rw-spark{position:absolute;left:50%;top:216px;width:10px;height:10px;margin:-5px;border-radius:50%;pointer-events:none;opacity:0;z-index:2}
-.rw-txt{position:absolute;left:0;right:0;top:304px;text-align:center;color:#fff;opacity:0;transform:translateY(14px);transition:opacity .5s,transform .5s}
-.rw-ov.rw-done .rw-txt{opacity:1;transform:none}
-.rw-name{font-size:26px;font-weight:900;color:#fde047;text-shadow:0 3px 0 rgba(0,0,0,.35),0 0 18px rgba(250,204,21,.6)}
-.rw-msg{margin-top:6px;font-size:15px;font-weight:700;line-height:1.4}
-.rw-note{margin-top:6px;font-size:12px;color:#fecaca;font-weight:700}
-.rw-have{display:inline-flex;gap:10px;margin-top:12px;padding:7px 14px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);font-size:13px;font-weight:800}
-.rw-btn{margin-top:14px;padding:9px 26px;border:0;border-radius:999px;background:linear-gradient(180deg,#fde047,#f59e0b);color:#451a03;font-weight:900;font-size:14px;cursor:pointer;box-shadow:0 5px 0 #b45309,0 10px 16px rgba(0,0,0,.35)}
-.rw-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #b45309}
-@keyframes rwPop{0%{transform:rotateX(-18deg) rotateY(24deg) scale(.2);opacity:0}100%{transform:rotateX(-18deg) rotateY(24deg) scale(1);opacity:1}}
-@keyframes rwShake{0%,100%{transform:rotateX(-18deg) rotateY(24deg) translateX(0) rotateZ(0)}20%{transform:rotateX(-18deg) rotateY(24deg) translateX(-7px) rotateZ(-7deg)}40%{transform:rotateX(-18deg) rotateY(24deg) translateX(7px) rotateZ(7deg)}60%{transform:rotateX(-18deg) rotateY(24deg) translateX(-5px) rotateZ(-5deg)}80%{transform:rotateX(-18deg) rotateY(24deg) translateX(5px) rotateZ(5deg)}}
-@keyframes rwHop{0%{transform:rotateX(-18deg) rotateY(24deg) scale(1)}35%{transform:rotateX(-18deg) rotateY(24deg) scale(1.18) translateY(-12px)}100%{transform:rotateX(-18deg) rotateY(24deg) scale(1)}}
-@keyframes rwPulse{0%,100%{transform:scale(.9)}50%{transform:scale(1.15)}}
-@keyframes rwRay{to{transform:rotate(360deg)}}
-@keyframes rwItem{0%{opacity:0;transform:translateY(40px) scale(.2)}70%{opacity:1;transform:translateY(-62px) scale(1.2)}100%{opacity:1;transform:translateY(-52px) scale(1.12)}}
-@keyframes rwSpin{0%,100%{transform:translateY(-52px) scale(1.12) rotateY(-16deg)}50%{transform:translateY(-60px) scale(1.18) rotateY(16deg)}}
-@keyframes rwSpark{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.2)}}
-.rw-toast-ico{display:inline-block;margin-right:4px}
-@media (prefers-reduced-motion:reduce){.rw-ov .rw-box,.rw-ov .rw-item,.rw-ov .rw-ray,.rw-ov .rw-glow{animation-duration:.01s!important;animation-iteration-count:1!important}}
-</style>
 <style id="hammer-css">
 /* ===== [HAMMER] ระบบค้อนแกล้งเพื่อน — เพิ่มใหม่ทั้งหมด (ใช้คลาส hm-* เท่านั้น) • ย้อนกลับ: ลบบล็อก <style id="hammer-css"> และโค้ดที่มีเครื่องหมาย [HAMMER] ===== */
 .hm-chip{position:absolute;top:10px;right:14px;z-index:21;display:flex;align-items:center;gap:6px;padding:5px 8px 5px 10px;border-radius:999px;font-size:13px;font-weight:800}
@@ -2818,7 +2748,7 @@
             <span>🧾 ประวัติการจับเอโซร่า (Admin) • ⚠ = จับได้เร็วผิดปกติ (ต่ำกว่า 0.6 วินาที) ควรตรวจสอบ</span>
             <button type="button" id="lhLogToggle" onclick="lhToggleLog()" aria-expanded="false" class="hidden bg-slate-900 hover:bg-slate-700 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg shadow-sm whitespace-nowrap"></button>
           </div>
-          <div class="overflow-x-auto"><table class="w-full text-xs min-w-[760px]"><thead class="bg-slate-900 text-white"><tr><th class="p-2 text-left">วัน-เวลา</th><th class="p-2 text-left">ผู้จับ</th><th class="p-2 text-left">สาขา/ทีม</th><th class="p-2">คะแนน</th><th class="p-2">รางวัล</th><th class="p-2">เวลาตอบสนอง</th><th class="p-2">ที่มา</th><th class="p-2">จัดการ</th></tr></thead><tbody id="lhLog" class="divide-y"></tbody></table></div>
+          <div class="overflow-x-auto"><table class="w-full text-xs min-w-[760px]"><thead class="bg-slate-900 text-white"><tr><th class="p-2 text-left">วัน-เวลา</th><th class="p-2 text-left">ผู้จับ</th><th class="p-2 text-left">สาขา/ทีม</th><th class="p-2">คะแนน</th><th class="p-2">เวลาตอบสนอง</th><th class="p-2">ที่มา</th><th class="p-2">จัดการ</th></tr></thead><tbody id="lhLog" class="divide-y"></tbody></table></div>
         </div>
       </div>
       <div class="role-admin bg-white rounded-2xl border shadow-sm p-4 space-y-3">
@@ -11508,7 +11438,7 @@ function lhConfig() { return Object.assign(lhDefaultConfig(), lhCache.config || 
 function lhIsCloud() { return lhMode === "cloud"; }
 
 // ---------- ชั้นเก็บข้อมูล: Firestore (Transaction) / localStorage ----------
-function lhRef(name) { return doc(db, "artifacts", appId, "public", "data", "wfm_shared", name); }
+function lhRef(name) { if (typeof name === "string" && name.startsWith("hh:")) return doc(db, "artifacts", appId, "public", "data", "wfm_hammer_hist", name.slice(3)); /* [HAMMER-HISTVIEW] เอกสารประวัติแยก */ return doc(db, "artifacts", appId, "public", "data", "wfm_shared", name); }
 function lhLocalKey(n) { return `BQC_LH_${appId}_${n}`; }
 function lhLocalGet(n) { try { return JSON.parse(localStorage.getItem(lhLocalKey(n)) || "null"); } catch (e) { return null; } }
 function lhLocalPut(n, v) {
@@ -11581,7 +11511,6 @@ function lhFxObserve(r) {   // [AESORA-SYNC] ตกสเก็ต/เศร้�
   lhFxObs = r.id;
   const finish = () => {
     try { if (mine) lhCelebrateCatch(c.points, fx); else lhDigUpCelebrate({ seed: fx.seed, name: c.nickname || c.name, empId: c.empId }); } catch (e) { }
-    try { lhRewardAnnounce(r, !!mine); } catch (e) { console.warn("Reward announce:", e); }   // [AESORA-REWARD]
     if (lhFxObs === r.id) lhFxObs = "";
   };
   if (!s || s.roundId !== r.id || !s.el || !s.el.isConnected || s.el.style.display === "none") { setTimeout(finish, (fx.wait || 0) + (fx.walk || 0)); return; }
@@ -11754,114 +11683,6 @@ async function lhSpawn(manual) {
 }
 
 // ---------- จับตัวละคร: ผู้ที่ Transaction สำเร็จก่อน = ผู้ชนะคนเดียว ----------
-// ==================== [AESORA-REWARD] สุ่มรางวัลเมื่อจับเอโซร่าสำเร็จ ====================
-// รางวัล 6 แบบ โอกาสเท่ากัน (1/6) • ได้ 1 รายการต่อ 1 Event (รหัสรอบเอโซร่า) • สุ่มและบวกไอเทมใน Firestore Transaction เดียวกับการบันทึกผู้ชนะ
-// เก็บผลไว้ที่ round.reward (ทุกเครื่องเห็นพร้อมกัน) และ luckyhunt_week_*.catches[รหัสรอบ].reward (ประวัติให้ Admin ตรวจย้อนหลัง)
-const LH_REWARDS = [
-  { id: "shield1", kind: "shield", qty: 1 }, { id: "shield2", kind: "shield", qty: 2 }, { id: "shield3", kind: "shield", qty: 3 },
-  { id: "hammer1", kind: "hammer", qty: 1 }, { id: "hammer2", kind: "hammer", qty: 2 }, { id: "hammer3", kind: "hammer", qty: 3 }
-];
-function lhRewardRoll() {   // สุ่มสม่ำเสมอ 1/6 ด้วย crypto + rejection sampling (ไม่มี modulo bias) • ไม่ผูกกับรางวัลครั้งก่อน
-  const n = LH_REWARDS.length;
-  try {
-    const lim = Math.floor(4294967296 / n) * n, buf = new Uint32Array(1);
-    let v; do { crypto.getRandomValues(buf); v = buf[0]; } while (v >= lim);
-    return LH_REWARDS[v % n];
-  } catch (e) { return LH_REWARDS[Math.floor(Math.random() * n)]; }
-}
-function lhRewardLabel(rw) { return rw && rw.kind === "shield" ? `การ์ดป้องกัน ${rw.qty} ใบ` : `ค้อน ${rw && rw.qty} อัน`; }
-function lhRewardIcon(rw) { return rw && rw.kind === "shield" ? "🛡️" : "🔨"; }
-// บวกการ์ดตามจำนวนที่สุ่มได้ — ใช้กติกาเดิม: สูงสุด HM_SMAX ใบ/คน (ถ้าเกินจะเติมได้เท่าที่เหลือ ไม่ติดลบ/ไม่เกินเพดาน) • กันรับซ้ำด้วย S.got[รหัสรอบ] • บันทึก log เดิมของระบบการ์ด
-function hmShieldGrantN(S0, key, uid, name, t, qty) {
-  const S = hmShNorm(S0), before = hmShClamp(S.u[uid] && S.u[uid].n), q = Math.max(0, Math.trunc(Number(qty)) || 0);
-  if (S.got[key] != null) return { S, ok: false, reason: "dup", got: 0, before, after: before };
-  S.got[key] = t; const ks = Object.keys(S.got); if (ks.length > 150) ks.sort((a, b) => S.got[a] - S.got[b]).slice(0, ks.length - 150).forEach(k => delete S.got[k]);
-  const after = hmShClamp(before + q), got = after - before;
-  if (got <= 0) return { S, ok: false, reason: "full", got: 0, before, after: before };
-  S.u[uid] = { ...S.u[uid], n: after, name: name || "", last: t };
-  S.log = [{ id: "G" + key, type: "gain", at: t, to: uid, toName: name || "", before, after, qty: q }, ...S.log].slice(0, HM_SLOG);
-  return { S, ok: true, got, before, after };
-}
-// สุ่ม + บวกไอเทม (เรียกใน Transaction ของผู้ชนะเท่านั้น) → { reward, HI?, SH? }  (HI/SH = เอกสารที่ต้องเขียน)
-function lhRewardApply(HI0, SH0, eventId, me, t) {
-  const rw = lhRewardRoll();
-  const reward = { eventId, id: rw.id, kind: rw.kind, qty: rw.qty, got: 0, total: 0, at: t };
-  if (rw.kind === "hammer") {
-    const HI = HI0 || { u: {} }; HI.u = HI.u || {}; const hc = HI.u[me.id] || {}, cur = Number(hc.n) || 0;
-    if (hc.last === eventId) { reward.total = cur; reward.dup = true; return { reward }; }   // Event นี้เคยบวกแล้ว → ไม่บวกซ้ำ
-    HI.u[me.id] = { ...hc, n: cur + rw.qty, name: me.nickname, last: eventId };
-    reward.got = rw.qty; reward.total = cur + rw.qty;
-    return { reward, HI };
-  }
-  const g = hmShieldGrantN(SH0, eventId, me.id, me.nickname, t, rw.qty);
-  reward.got = g.got; reward.total = g.after; if (g.reason) reward.reason = g.reason;
-  return { reward, SH: g.S };
-}
-function lhRewardCell(c) {   // คอลัมน์ในตารางประวัติ (Admin)
-  const r = c && c.reward; if (!r) return `<span class="text-slate-300">—</span>`;
-  const extra = r.reason === "full" ? ` <span class="text-amber-600" title="การ์ดเต็มสูงสุด ${HM_SMAX} ใบ">(เต็ม)</span>` : (r.got < r.qty ? ` <span class="text-amber-600" title="เพิ่มได้ ${r.got} (ติดเพดาน ${HM_SMAX} ใบ)">(+${r.got})</span>` : "");
-  return `${lhRewardIcon(r)} ${lhEsc(lhRewardLabel(r))}${extra}`;
-}
-// ผู้จับเห็นหน้าต่างกล่องสุ่มแบบ 3D • ผู้ใช้คนอื่นได้รับประกาศแบบ Real-time (Toast) จาก snapshot เดียวกัน
-const lhRewardShown = new Set();
-function lhRewardRecentMine() {   // กันแจ้งเตือนซ้ำของระบบเดิม (Toast ค้อน/การ์ด) ระหว่างที่หน้าต่างรางวัลกำลังจะแสดง
-  const r = lhCache.live && lhCache.live.round, me = lhPlayer();
-  return !!(r && r.reward && r.caughtBy && me && r.caughtBy.empId === me.id && Math.abs(hrNow() - (Number(r.caughtBy.at) || 0)) < 30000);
-}
-function lhRewardAnnounce(r, mine) {
-  const rw = r && r.reward; if (!rw || lhRewardShown.has(r.id)) return;
-  try { if (sessionStorage.getItem("BQC_RW_" + r.id)) return; sessionStorage.setItem("BQC_RW_" + r.id, "1"); } catch (e) { }
-  lhRewardShown.add(r.id);
-  if (mine) { setTimeout(() => lhRewardShowBox(rw), 2700); return; }   // รอให้ Animation ฉลองเดิมเล่นก่อน
-  const who = (r.caughtBy && (r.caughtBy.nickname || r.caughtBy.name)) || "ผู้เล่น";
-  setTimeout(() => showToast(`🎁 ${who} ได้รับ${lhRewardLabel(rw)} จากการจับเอโซร่า!`, "info"), 2700);
-}
-function lhRewardShieldSvg() {
-  return '<svg viewBox="0 0 100 112" aria-hidden="true"><defs><linearGradient id="rwSg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset=".55" stop-color="#2563eb"/><stop offset="1" stop-color="#1e3a8a"/></linearGradient></defs><path d="M50 4 L92 18 V56 C92 82 72 100 50 108 C28 100 8 82 8 56 V18 Z" fill="url(#rwSg)" stroke="#fde047" stroke-width="6" stroke-linejoin="round"/><path d="M50 16 L80 26 V56 C80 76 66 90 50 97 Z" fill="#fff" fill-opacity=".18"/><path d="M34 54 L46 66 L68 40" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-}
-function lhRewardShowBox(rw) {
-  if (document.getElementById("rwOv")) return;
-  const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const ov = document.createElement("div");
-  ov.id = "rwOv"; ov.className = "rw-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "รางวัลจากการจับเอโซร่า");
-  const itemHtml = rw.kind === "shield" ? lhRewardShieldSvg() : "🔨";
-  const noteTxt = rw.reason === "full" ? `การ์ดของคุณเต็มสูงสุด ${HM_SMAX} ใบแล้ว จึงไม่เพิ่ม` : (rw.kind === "shield" && rw.got < rw.qty ? `การ์ดสูงสุด ${HM_SMAX} ใบ จึงเพิ่มให้ ${rw.got} ใบ` : "");
-  ov.innerHTML = `<div class="rw-ray"></div><div class="rw-stage"><div class="rw-glow"></div>
-    <div class="rw-box"><div class="rw-face"></div><div class="rw-lid"></div></div>
-    <div class="rw-item">${itemHtml}</div>
-    <div class="rw-txt"><div class="rw-name">${lhEsc(lhRewardIcon(rw))} ${lhEsc(lhRewardLabel(rw))}</div>
-    <div class="rw-msg">ยินดีด้วย! คุณได้รับ${lhEsc(lhRewardLabel(rw))}</div>
-    ${noteTxt ? `<div class="rw-note">${lhEsc(noteTxt)}</div>` : ""}
-    <div class="rw-have" id="rwHave"></div><div><button type="button" class="rw-btn" id="rwOk">เยี่ยมเลย!</button></div></div></div>`;
-  document.body.appendChild(ov);
-  const stage = ov.querySelector(".rw-stage");
-  const close = () => { if (!ov.isConnected) return; ov.classList.remove("rw-on"); setTimeout(() => ov.remove(), 380); };
-  ov.querySelector("#rwOk").onclick = close;
-  ov.addEventListener("click", e => { if (e.target === ov) close(); });
-  const refreshHave = () => {   // จำนวนคงเหลือแบบ Real-time (ตาม snapshot ของระบบค้อน/การ์ดเดิม)
-    const me = lhPlayer(), el = document.getElementById("rwHave"); if (!el) return;
-    const h = me ? hmCount(me.id) : rw.total, s = me ? hmShN(me.id) : rw.total;
-    el.textContent = `🔨 ค้อน ${h} อัน  •  🛡️ การ์ด ${s}/${HM_SMAX} ใบ`;
-  };
-  refreshHave(); const iv = setInterval(() => { if (!ov.isConnected) clearInterval(iv); else refreshHave(); }, 500);
-  const sparks = () => {
-    if (reduce) return;
-    const cols = ["#fde047", "#fb923c", "#f472b6", "#67e8f9", "#fff"];
-    for (let i = 0; i < 26; i++) {
-      const s = document.createElement("i"); s.className = "rw-spark";
-      const a = Math.random() * Math.PI * 2, d = 90 + Math.random() * 130;
-      s.style.cssText = `background:${cols[i % cols.length]};--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d - 30}px;animation:rwSpark ${0.7 + Math.random() * 0.6}s ease-out ${Math.random() * 0.15}s forwards;box-shadow:0 0 8px ${cols[i % cols.length]}`;
-      stage.appendChild(s); setTimeout(() => s.remove(), 1700);
-    }
-  };
-  requestAnimationFrame(() => ov.classList.add("rw-on"));              // 1) กล่องปรากฏกลางจอ
-  setTimeout(() => ov.classList.add("rw-shake"), reduce ? 50 : 700);  // 2) สั่น + เรืองแสง
-  setTimeout(() => { ov.classList.remove("rw-shake"); ov.classList.add("rw-open"); sparks(); try { ascPlay("lh.catch"); } catch (e) { } }, reduce ? 150 : 2000);   // 3) เปิดออก + ประกายไฟ 4) ไอเทมลอดเด่น
-  setTimeout(() => { ov.classList.add("rw-done"); sparks(); }, reduce ? 250 : 2900);   // 5-6) ชื่อรางวัล + ข้อความยินดี
-  setTimeout(close, 12000);
-}
-// ==================== [/AESORA-REWARD] ====================
-
 async function lhTryCatch() {
   const me = lhPlayer();
   const r = lhCache.live && lhCache.live.round;
@@ -11914,16 +11735,19 @@ async function lhTryCatch() {
       const s = W.scores[me.id] || { empId: me.id, points: 0, count: 0, lastAt: 0 };
       Object.assign(s, { name: me.name, nickname: me.nickname, branch: me.branch, points: (s.points || 0) + pts, count: (s.count || 0) + 1, lastAt: t });
       W.scores[me.id] = s;
-      // [AESORA-REWARD] จับสำเร็จ = สุ่มรางวัล 1 รายการจาก 6 (การ์ดป้องกัน 1/2/3 ใบ • ค้อน 1/2/3 อัน) — สุ่ม+บวกไอเทมใน Transaction เดียวกับการบันทึกผู้ชนะ (Event ID = รหัสรอบ R.id) จึงรับซ้ำไม่ได้
-      const rw = lhRewardApply(d[HM_INV], d[HM_SHD], R.id, me, hmSrv());
-      W.catches[R.id] = { roundId: R.id, empId: me.id, name: me.name, nickname: me.nickname, branch: me.branch, points: pts, at: t, spawnAt: R.spawnAt, reactMs: t - R.spawnAt, manual: !!R.manual, serverAt: lhServerTime(), reward: rw.reward };
-      const wr = {
-        [LH_DOC.live]: { ...L, round: { ...R, hits: [...hs, nh], caughtBy: { empId: me.id, name: me.name, nickname: me.nickname, branch: me.branch, at: t, points: pts }, endedAt: t, result: "caught", fx, reward: rw.reward }, lastEndAt: t },
-        [wdoc]: W
+      const HI = d[HM_INV] || { u: {} }; HI.u = HI.u || {}; const hc = HI.u[me.id] || {};   // [HAMMER] จับสำเร็จ = ได้ค้อน +3 (สะสมได้) ทำเฉพาะใน Transaction ผู้ชนะ จึงไม่ซ้ำ
+      HI.u[me.id] = { ...hc, n: (Number(hc.n) || 0) + HM_REWARD, name: me.nickname, last: R.id };
+      const SHg = hmShieldGrant(d[HM_SHD], R.id, me.id, me.nickname, hmSrv());   // [HAMMER-SHIELD] จับสำเร็จ = การ์ด +1 (สูงสุด 3 • กันรับซ้ำด้วยรหัสรอบ)
+      W.catches[R.id] = { roundId: R.id, empId: me.id, name: me.name, nickname: me.nickname, branch: me.branch, points: pts, at: t, spawnAt: R.spawnAt, reactMs: t - R.spawnAt, manual: !!R.manual, serverAt: lhServerTime() };
+      return {
+        writes: {
+          [LH_DOC.live]: { ...L, round: { ...R, hits: [...hs, nh], caughtBy: { empId: me.id, name: me.name, nickname: me.nickname, branch: me.branch, at: t, points: pts }, endedAt: t, result: "caught", fx }, lastEndAt: t },
+          [wdoc]: W,
+          [HM_INV]: HI,   // [HAMMER]
+          [HM_SHD]: Object.assign(SHg.SH, lhIsCloud() ? { srvAt: serverTimestamp() } : {})   // [HAMMER-SHIELD]
+        },
+        result: { ok: true, points: pts }
       };
-      if (rw.HI) wr[HM_INV] = rw.HI;   // [HAMMER] เขียนเฉพาะเอกสารที่เปลี่ยนจริง
-      if (rw.SH) wr[HM_SHD] = Object.assign(rw.SH, lhIsCloud() ? { srvAt: serverTimestamp() } : {});   // [HAMMER-SHIELD]
-      return { writes: wr, result: { ok: true, points: pts } };
     });
     if (!(res && res.reason === "period" && res.key)) break;
     wk = res.key; wdoc = lhWeekDocName(wk);
@@ -13306,11 +13130,10 @@ async function lhSelectWeek(wk) {
         <td class="p-2">${lhEsc(c.name)} <span class="text-slate-400">(${lhEsc(c.nickname || "")})</span></td>
         <td class="p-2">${lhEsc(c.branch)}</td>
         <td class="p-2 text-center">+${c.points}</td>
-        <td class="p-2 text-center whitespace-nowrap">${lhRewardCell(c)}</td>   <!-- [AESORA-REWARD] -->
         <td class="p-2 text-center ${c.reactMs < LH_SUSPICIOUS_MS ? "text-rose-600 font-bold" : ""}">${(c.reactMs / 1000).toFixed(1)} วิ${c.reactMs < LH_SUSPICIOUS_MS ? " ⚠" : ""}</td>
         <td class="p-2 text-center">${c.manual ? "ปล่อยโดย Admin" : "สุ่ม"}</td>
         <td class="p-2 text-center">${c.void ? "ยกเลิกแล้ว" : `<button onclick="lhVoidCatch('${lhViewWeek}','${c.roundId}')" class="text-[11px] font-bold px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700">ยกเลิกคะแนน</button>`}</td>
-      </tr>`).join("") : `<tr><td colspan="8" class="p-5 text-center text-slate-400">ยังไม่มีประวัติการจับเอโซร่าในสัปดาห์นี้</td></tr>`;
+      </tr>`).join("") : `<tr><td colspan="7" class="p-5 text-center text-slate-400">ยังไม่มีประวัติการจับเอโซร่าในสัปดาห์นี้</td></tr>`;
     const tg = document.getElementById("lhLogToggle");
     if (tg) {
       tg.classList.toggle("hidden", rows.length <= LH_LOG_PREVIEW);
@@ -16018,6 +15841,74 @@ window.addEventListener("online", () => { if (secOfflineLock) location.reload();
 // • หักค้อน/เพิ่มค้อน ทำใน Firestore Transaction เดียวกับการบันทึกอีเวนต์ (กันกดซ้ำ/พร้อมกัน) • สิทธิ์จริงตรวจที่ Security Rules (ดูไฟล์ firestore-hammer-rules.txt)
 const HM_INV = "hammer_inv", HM_EVT = "hammer_events", HM_REWARD = 3, HM_COOLDOWN = 3000, HM_KEEP = 300, HM_MUTE = "BQC_HM_MUTE", HM_OFF = "BQC_HM_OFF";
 const HM_STAT = "hammer_stats";   // [HAMMER-STREAK] { p: รอบ(เลขวัน กทม.), u:{id:{n,name,last}}, pair:{"from>to":ms}, hist:{รอบ:{id:n}} } — รอบใหม่ = ยอดเริ่ม 0 อัตโนมัติ (ไม่ต้องมีใครเปิดเว็บ) ประวัติรอบเก่าเก็บใน hist 30 รอบ
+// ==================== [HAMMER-HISTVIEW] จำกัดจำนวนครั้งเข้าดูประวัติการใช้ค้อน (User ทั่วไป 5 ครั้ง/บัญชี • Admin ไม่จำกัด) ====================
+// • ประวัติทุกเหตุการณ์ถูกเก็บเป็นเอกสารแยก wfm_hammer_hist/{eventId} (เขียนครั้งเดียวใน Transaction เดียวกับอีเวนต์เดิม) • hammer_events เหลือเฉพาะอีเวนต์ล่าสุด HM_LIVE รายการ (ไว้เล่นแอนิเมชัน/คำนวณสถานะ)
+// • ตัวนับ wfm_hammer_view/{รหัสพนักงาน} = { n, at(เวลา Server) } — Security Rules บังคับ: เพิ่มได้ทีละ 1 สูงสุด 5, ลด/ลบ/แก้เองไม่ได้, อ่านประวัติได้เฉพาะภายใน 2 นาทีหลังนับครั้งล่าสุด (ดูไฟล์ firestore-hammer-history-rules.txt)
+// • นับ 1 ครั้งเมื่อเปิดหน้าประวัติแล้วระบบอนุมัติสิทธิ์ (Transaction) • โหลดไม่สำเร็จ → ลองใหม่ได้ภายใน 90 วินาทีโดยไม่เสียสิทธิ์เพิ่ม
+const HM_HIST_MAX = 5, HM_LIVE = 40, HM_FS_URL = "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+const HM_BLOCK_MSG = "คุณใช้สิทธิ์เข้าดูประวัติการใช้ค้อนครบ 5 ครั้งแล้ว ไม่สามารถเข้าดูเพิ่มเติมได้";
+let hmHV = { st: "idle", n: 0, list: [], at: 0 }, hmMig = false;
+const hmKeep = () => lhIsCloud() ? HM_LIVE : HM_KEEP;
+const hmHistPut = (w, evs) => { if (lhIsCloud()) evs.forEach(ev => { if (ev && ev.id) w["hh:" + ev.id] = ev; }); };
+const hmQuotaRef = id => doc(db, "artifacts", appId, "public", "data", "wfm_hammer_view", String(id));
+async function hmHistFetch(my) {
+  const fs = await import(HM_FS_URL);
+  const col = fs.collection(db, "artifacts", appId, "public", "data", "wfm_hammer_hist");
+  let snap = null, err = null;
+  for (let k = 0; k < 3 && !snap; k++) {
+    try { snap = await fs.getDocs(fs.query(col, fs.orderBy("at", "desc"), fs.limit(60))); }
+    catch (e) { err = e; if (secIsDenied(e)) break; await new Promise(r => setTimeout(r, 500)); }
+  }
+  if (hmHV !== my) return;
+  if (!snap) throw err;
+  my.list = snap.docs.map(d => secClean(d.data())); my.st = "ok"; hmRenderHist();
+}
+async function hmHistLoad() {
+  const my = hmHV = { st: "load", n: 0, list: [], at: 0 }, adm = isAdmin(), me = hmMe();
+  hmRenderHist(); if (!me) return;
+  try {
+    if (!adm) {   // ขอสิทธิ์: Transaction เดียว (กันเปิดหลายแท็บพร้อมกัน) + Rules ตรวจซ้ำที่ Server
+      const qr = hmQuotaRef(me.id);
+      const g = await runTransaction(db, async tx => {
+        const s = await tx.get(qr), n = s.exists() ? Number(s.data().n) || 0 : 0;
+        if (n >= HM_HIST_MAX) return { ok: false, n };
+        tx.set(qr, { n: n + 1, at: serverTimestamp() });
+        return { ok: true, n: n + 1 };
+      });
+      if (hmHV !== my) return;
+      my.n = g.n;
+      if (!g.ok) { my.st = "blocked"; return hmRenderHist(); }
+      my.at = Date.now();
+    }
+    await hmHistFetch(my);
+  } catch (e) {
+    if (hmHV !== my) return;
+    console.warn("Hammer history:", e && e.message);
+    if (!adm && !my.n && secIsDenied(e)) {   // ถูก Rules ปฏิเสธ → ตรวจว่าใช้สิทธิ์ครบแล้วหรือไม่
+      try { const s = await getDoc(hmQuotaRef(me.id)); if (hmHV === my && s.exists() && Number(s.data().n) >= HM_HIST_MAX) { my.n = HM_HIST_MAX; my.st = "blocked"; return hmRenderHist(); } } catch (x) { }
+    }
+    my.st = "err"; hmRenderHist();
+  }
+}
+function hmHistRetry() {
+  const my = hmHV;
+  if (my.st === "err" && my.n > 0 && Date.now() - my.at < 90000) { my.st = "load"; hmRenderHist(); hmHistFetch(my).catch(() => { if (hmHV === my) { my.st = "err"; hmRenderHist(); } }); }
+  else hmHistLoad();
+}
+// Admin เปิดครั้งแรกหลังอัปเกรด: ย้ายประวัติเดิมใน hammer_events (สูงสุด 300) ไปเอกสารแยก แล้วตัดของเดิมให้เหลือเฉพาะอีเวนต์ล่าสุด (ตรวจว่าคัดลอกครบก่อนตัดเสมอ)
+async function hmHistMigrate() {
+  if (hmMig || !lhIsCloud() || !isAdmin()) return; hmMig = true;
+  try {
+    const list = ((hm.evt && hm.evt.list) || []).filter(e => e && e.id); if (list.length <= HM_LIVE) return;
+    await Promise.allSettled(list.map(ev => setDoc(lhRef("hh:" + ev.id), ev)));   // รายการที่มีอยู่แล้ว Rules ไม่ให้เขียนทับ → ข้ามได้
+    const fs = await import(HM_FS_URL);
+    const snap = await fs.getDocs(fs.query(fs.collection(db, "artifacts", appId, "public", "data", "wfm_hammer_hist"), fs.orderBy("at", "desc"), fs.limit(300)));
+    const have = new Set(snap.docs.map(d => d.id));
+    if (!list.every(e => have.has(String(e.id)))) { console.warn("Hammer history migrate: คัดลอกไม่ครบ — ยังไม่ตัดข้อมูลเดิม (ตรวจ Rules)"); hmMig = false; return; }
+    await lhTransact([HM_EVT], d => { const E = d[HM_EVT] || { list: [] }; E.list = (E.list || []).slice(0, HM_LIVE); return { writes: { [HM_EVT]: E } }; });
+  } catch (e) { console.warn("Hammer history migrate:", e && e.message); hmMig = false; }
+}
+// ==================== [HAMMER-HISTVIEW] จบส่วนช่วย ====================
 const hm = { inv: null, evt: null, uid: "", unsubs: [], busy: false, seen: new Set(), first: { inv: true, evt: true, stat: true, shd: true }, queue: [], playing: null, prevN: null, armed: false, shd: null, prevS: null, stat: null, lvQueue: [], lvPlaying: null, off: 0 };
 const hmGet = k => { try { return localStorage.getItem(k) === "1"; } catch (e) { return false; } };
 const hmSet = (k, v) => { try { localStorage.setItem(k, v ? "1" : "0"); } catch (e) { } };
@@ -16041,13 +15932,13 @@ function hmOnDoc(key, data) {
   const me = hmMe(); if (!me) return;
   if (key === "shd") {   // [HAMMER-SHIELD]
     const sn = hmShN(me.id);
-    if (hm.prevS !== null && sn > hm.prevS && !hm.first.shd && !lhRewardRecentMine()) showToast(`🛡️ ได้รับการ์ดป้องกันค้อน! (มี ${sn}/${HM_SMAX} ใบ)`, "success");
+    if (hm.prevS !== null && sn > hm.prevS && !hm.first.shd) showToast(`🛡️ ได้รับการ์ดป้องกันค้อน! (มี ${sn}/${HM_SMAX} ใบ)`, "success");
     hm.prevS = sn; hm.first.shd = false; hmRenderChip(true); hmBadges(); hmRenderHist(); return;
   }
-  if (key === "stat") { hm.first.stat = false; hmRenderChip(false); hmBadges(); hmStTick(); hmRenderHist(); return; }   // [HAMMER-PUNISH]   // [HAMMER-STREAK]
+  if (key === "stat") { hm.first.stat = false; hmRenderChip(false); hmBadges(); hmRenderHist(); return; }   // [HAMMER-STREAK]
   if (key === "inv") {
     const n = hmCount(me.id);
-    if (hm.prevN !== null && n - hm.prevN >= HM_REWARD && !hm.first.inv && !lhRewardRecentMine()) showToast(`🔨 ได้รับค้อน ${n - hm.prevN} อัน! (มี ${n} อัน)`, "success");
+    if (hm.prevN !== null && n - hm.prevN >= HM_REWARD && !hm.first.inv) showToast(`🔨 ได้รับค้อน ${n - hm.prevN} อัน! (มี ${n} อัน)`, "success");
     hm.prevN = n; hm.first.inv = false; hmRenderChip(true); hmRenderHist();
     return;
   }
@@ -16112,8 +16003,8 @@ async function hmUse(tid) {
       const tn = emp.nickname || emp.name || "";
       const su = hmShieldUse(d[HM_SHD], tid, tn, me.id, me.nickname, t, id);   // [HAMMER-SHIELD] ผู้ถูกทุบมีการ์ด → ใช้ 1 ใบอัตโนมัติ: ไม่นับยอด/ไม่ลงโทษ/ไม่หักค้อนผู้ถูกทุบ • ผู้ทุบเสียค้อนตามปกติ (หักไปแล้วด้านบน)
       if (su.used) {
-        writes[HM_SHD] = Object.assign(su.S, lhIsCloud() ? { srvAt: serverTimestamp() } : {});
-        E.list = [{ id, type: "hit", at: t, from: me.id, fromName: me.nickname, to: tid, toName: tn, admin: adm, blocked: true, sLeft: su.left }, ...E.list].slice(0, HM_KEEP);
+        writes[HM_SHD] = Object.assign(su.SH, lhIsCloud() ? { srvAt: serverTimestamp() } : {});
+        const bev = { id, type: "hit", at: t, from: me.id, fromName: me.nickname, to: tid, toName: tn, admin: adm, blocked: true, sLeft: su.left }; E.list = [bev, ...E.list].slice(0, hmKeep()); hmHistPut(writes, [bev]);
         writes[HM_EVT] = E;
         return { writes, result: { ok: true, left, blocked: true, sLeft: su.left } };
       }
@@ -16125,7 +16016,7 @@ async function hmUse(tid) {
       }
       writes[HM_STAT] = Object.assign(cr.S, lhIsCloud() ? { srvAt: serverTimestamp() } : {});
       const lvEv = cr.lvs.map(lv => ({ id: `${id}L${lv}`, type: "level", at: t, to: tid, toName: tn, lv, cnt: cr.n })).reverse();
-      E.list = [...lvEv, { id, type: "hit", at: t, from: me.id, fromName: me.nickname, to: tid, toName: tn, admin: adm, cnt: cr.n, counted: cr.counted, toLeft }, ...E.list].slice(0, HM_KEEP);
+      const hev = { id, type: "hit", at: t, from: me.id, fromName: me.nickname, to: tid, toName: tn, admin: adm, cnt: cr.n, counted: cr.counted, toLeft }; E.list = [...lvEv, hev, ...E.list].slice(0, hmKeep()); hmHistPut(writes, [...lvEv, hev]);
       writes[HM_EVT] = E;
       return { writes, result: { ok: true, left, counted: cr.counted, n: cr.n } };
     });
@@ -16163,8 +16054,8 @@ async function hmAdjust(empId, mode, val) {
       const I = d[HM_INV] || { u: {} }; I.u = I.u || {}; const E = d[HM_EVT] || { list: [] }; E.list = E.list || [];
       const before = Number(I.u[empId] && I.u[empId].n) || 0, after = Math.min(999, Math.max(-999, mode === "set" ? val : before + val));
       I.u[empId] = { ...I.u[empId], n: after, name: emp.nickname };
-      E.list = [{ id, type: "adjust", at: hrNow(), by: me.id, byName: me.nickname, to: empId, toName: emp.nickname, before, after }, ...E.list].slice(0, HM_KEEP);
-      return { writes: { [HM_INV]: I, [HM_EVT]: E }, result: { before, after } };
+      const aev = { id, type: "adjust", at: hrNow(), by: me.id, byName: me.nickname, to: empId, toName: emp.nickname, before, after }; E.list = [aev, ...E.list].slice(0, hmKeep());
+      const aw = { [HM_INV]: I, [HM_EVT]: E }; hmHistPut(aw, [aev]); return { writes: aw, result: { before, after } };
     });
     showToast(`ปรับค้อนของ ${emp.nickname}: ${r.before} → ${r.after}`, "success"); addLog(`Admin ปรับค้อนของ ${emp.nickname}: ${r.before} → ${r.after}`);
   } catch (e) { showToast(secIsDenied(e) ? "ฐานข้อมูลไม่อนุญาต (ตรวจสิทธิ์ Admin ที่ Security Rules)" : "ปรับค้อนไม่สำเร็จ", "error"); }
@@ -16175,11 +16066,13 @@ function hmOpenModal(admin) {
   m.innerHTML = `<div class="hm-box"><div style="display:flex;justify-content:space-between"><h3>🔨 ${admin ? "จัดการค้อน & ประวัติ" : "ประวัติการใช้ค้อน"}</h3><button data-x="1">✕</button></div><div id="hmBoard"></div><div id="hmShBox"></div><div id="hmAdm"></div><div id="hmHist"></div></div>`;
   m.addEventListener("click", ev => {
     const t = ev.target; if (t === m || t.dataset.x) return m.remove();
+    if (t.dataset && t.dataset.hr) return hmHistRetry();   // [HAMMER-HISTVIEW]
     const b = t.closest("button[data-e]"); if (!b) return;
     const row = b.closest("tr"), inp = row.querySelector("input");
     if (b.dataset.a === "set") hmAdjust(b.dataset.e, "set", inp.value); else hmAdjust(b.dataset.e, "delta", Number(b.dataset.a));
   });
-  document.body.appendChild(m); hmRenderHist();
+  document.body.appendChild(m);
+  if (lhIsCloud()) { hmHistLoad(); hmHistMigrate(); } else hmRenderHist();   // [HAMMER-HISTVIEW] ขอสิทธิ์ดูประวัติ (User นับ 1 ครั้ง • Admin ไม่นับ)
 }
 function hmRenderHist() {
   const m = document.getElementById("hmModal"); if (!m) return;
@@ -16189,14 +16082,32 @@ function hmRenderHist() {
   }
   const bd = m.querySelector("#hmBoard"); if (bd) bd.innerHTML = hmBoardHtml();
   hmRenderSh();   // [HAMMER-SHIELD]   // [HAMMER-STREAK]
-  const li = ((hm.evt && hm.evt.list) || []).slice(0, 60).map(e => e.blocked
+  const hv = hmHistView();   // [HAMMER-HISTVIEW]
+  const li = hv.rows.slice(0, 60).map(e => e.blocked
     ? `<tr><td>${lhFmtTime(e.at)}</td><td>🛡️ <b>${crewEsc(e.fromName)}</b> ใช้ค้อนทุบ <b>${crewEsc(e.toName)}</b> • <b>${crewEsc(e.toName)}</b> ป้องกันสำเร็จ (เหลือ ${Number(e.sLeft) || 0} ใบ)</td></tr>`
     : e.type === "level"
     ? `<tr><td>${lhFmtTime(e.at)}</td><td>⭐ <b>${crewEsc(e.toName)}</b> ถึงระดับ ${Number(e.lv) || 0} (${crewEsc((HM_LV[(e.lv | 0) - 1] || [])[2] || "")}) ยอดสะสม ${Number(e.cnt) || 0}</td></tr>`
     : e.type === "adjust"
     ? `<tr><td>${lhFmtTime(e.at)}</td><td>⚙️ Admin <b>${crewEsc(e.byName)}</b> ปรับค้อนของ <b>${crewEsc(e.toName)}</b> ${Number(e.before) || 0} → ${Number(e.after) || 0}</td></tr>`
     : `<tr><td>${lhFmtTime(e.at)}</td><td>🔨 <b>${crewEsc(e.fromName)}</b>${e.admin ? " (Admin)" : ""} ทุบ <b>${crewEsc(e.toName)}</b>${e.cnt != null ? ` • ยอดสะสม ${Number(e.cnt) || 0}${e.counted ? "" : " (ไม่นับ)"}` : ""}</td></tr>`).join("");
-  m.querySelector("#hmHist").innerHTML = `<table>${li || "<tr><td>ยังไม่มีประวัติ</td></tr>"}</table>`;
+  m.querySelector("#hmHist").innerHTML = hv.banner + (hv.show ? `<table>${li || "<tr><td>ยังไม่มีประวัติ</td></tr>"}</table>` : "");
+  const shh = m.querySelector("#hmShH"); if (shh) shh.style.display = hv.show ? "" : "none";   // [HAMMER-HISTVIEW] ประวัติการ์ดป้องกันอยู่ในหน้าประวัติเดียวกัน → ซ่อนเมื่อยังไม่มีสิทธิ์ดู (แสดงผลเท่านั้น)
+}
+function hmHistView() {   // [HAMMER-HISTVIEW] ตัดสินใจว่าจะแสดงประวัติอะไร + แถบจำนวนสิทธิ์
+  const live = (hm.evt && hm.evt.list) || [];
+  if (!lhIsCloud()) return { show: true, rows: live, banner: "" };   // โหมดในเครื่อง (ไม่มีคลาวด์) → ทำงานเหมือนเดิม
+  const st = "font-weight:700;margin:6px 0";
+  if (isAdmin()) {
+    const seen = new Set(), rows = [...live, ...(hmHV.list || [])].filter(e => e && e.id && !seen.has(e.id) && seen.add(e.id)).sort((a, b) => (Number(b.at) || 0) - (Number(a.at) || 0));
+    return { show: true, rows, banner: "" };
+  }
+  if (hmHV.st === "ok") {
+    const seen = new Set(), rows = [...(hmHV.list || []), ...live].filter(e => e && e.id && !seen.has(e.id) && seen.add(e.id)).sort((a, b) => (Number(b.at) || 0) - (Number(a.at) || 0));
+    return { show: true, rows, banner: `<div style="${st}">ใช้ไปแล้ว ${hmHV.n}/${HM_HIST_MAX} ครั้ง • เหลือสิทธิ์อีก ${Math.max(0, HM_HIST_MAX - hmHV.n)} ครั้ง</div>` };
+  }
+  if (hmHV.st === "blocked") return { show: false, rows: [], banner: `<div style="${st};color:#dc2626">${HM_BLOCK_MSG}</div>` };
+  if (hmHV.st === "err") return { show: false, rows: [], banner: `<div style="${st}">โหลดประวัติไม่สำเร็จ${hmHV.n > 0 ? " (ลองใหม่ได้โดยไม่เสียสิทธิ์เพิ่ม)" : ""} <button data-hr="1">ลองใหม่</button></div>` };
+  return { show: false, rows: [], banner: `<div style="${st}">กำลังโหลดประวัติ…</div>` };
 }
 // ---------- ถูกทุบ: โปรไฟล์เป็นสีแดงอ่อน + 😡 ลอยขึ้น (ทุกคนเห็น) • ผู้ถูกทุบพิมพ์ข้อความลอยบนโปรไฟล์ไม่ได้ 20 วินาที ----------
 const HM_HURT_MS = 20000;
@@ -16302,8 +16213,7 @@ function hmShake(ms, k = 1) {   // จอสั่นแรงตอนกระ
 
 // ==================== [HAMMER-STREAK] กฎโดนค้อนสะสม 24 ชม. (ต่อยอดระบบค้อนเดิม • ไม่แตะข้อมูล/ระบบอื่น) ====================
 /*HM_PURE_START*/
-const HM_LV = [[5, 1, "มึนหัว", 3000, "😵‍💫"], [10, 2, "ติดคุก", 4500, "⛓️"]];   // [HAMMER-PUNISH] เหลือ 2 ระดับ: [ยอดที่ถึง, ระดับ, ชื่อ, ความยาวประกาศ(ms), ไอคอน]
-const HM_DZ_MS = 180000, HM_JL_MS = 300000;   // [HAMMER-PUNISH] มึนหัว 3 นาที • ติดคุก 5 นาที (นับจากเวลา Server ตอนยอดถึงระดับ)
+const HM_LV = [[3, 1, "มึนหัว", 5000, "😵‍💫"], [5, 2, "เข้าคุก", 10000, "⛓️"], [10, 3, "ชุดไก่", 30000, "🐔"], [15, 4, "แชมป์โดนค้อน", 10000, "🏆"], [20, 5, "ราชาค้อน", 10000, "👑"]];
 const HM_TITLE = "ราชาแห่งการโดนทุบ", HM_DAY = 864e5, HM_PAIR_MS = 60000;
 const hmSrv = () => Date.now() + (hm.off || 0);
 const hmPeriod = t => Math.floor((t + HR_TZ_OFFSET_MS) / HM_DAY);            // รอบสะสม = 1 วัน (ตัดรอบ 00:00 เวลาไทย) • ทุกคนเปลี่ยนรอบพร้อมกันจากเวลา Server
@@ -16322,13 +16232,7 @@ function hmCountHit(S0, from, to, toName, t) {   // ฟังก์ชันบ�
   const key = from + ">" + to, old = Number(S.u[to] && S.u[to].n) || 0;
   if (S.pair[key] != null) return { S, counted: false, n: old, lvs: [] };
   const n = old + 1; S.u[to] = { ...S.u[to], n, name: toName, last: t }; S.pair[key] = t;
-  // [HAMMER-PUNISH] สถานะบทลงโทษเก็บเป็น st[id]={k:"dz"|"jl",s:เริ่ม,e:สิ้นสุด} (เวลา Server) — ไม่ถูกล้างเมื่อรีเซ็ตยอดรายวัน หมดเวลาแล้วหายเองจากการคำนวณเวลา
-  const crossed = HM_LV.filter(l => old < l[0] && n >= l[0]).map(l => l[1]), lvs = [];
-  const st = S.st = S.st || {}; Object.keys(st).forEach(k => { if (!(Number(st[k] && st[k].e) > t - HM_DAY)) delete st[k]; });
-  const cur = st[to], act = cur && Number(cur.e) > t ? cur.k : "";
-  if (crossed.includes(2)) { if (act !== "jl") { st[to] = { k: "jl", s: t, e: t + HM_JL_MS, n }; lvs.push(2); } }   // ครบ 10: ติดคุก 5 นาที แทนมึนหัว (ไม่ต่อเวลามึนหัว)
-  else if (crossed.includes(1)) { if (!act) { st[to] = { k: "dz", s: t, e: t + HM_DZ_MS, n }; lvs.push(1); } }   // ครบ 5: มึนหัว 3 นาที • มีสถานะอยู่แล้ว (โดยเฉพาะติดคุก) ไม่เริ่มใหม่/ไม่ลดระดับ
-  return { S, counted: true, n, lvs };
+  return { S, counted: true, n, lvs: HM_LV.filter(l => old < l[0] && n >= l[0]).map(l => l[1]) };
 }
 /*HM_PURE_END*/
 const hmN = id => { const S = hm.stat; return S && S.p === hmPeriod(hmSrv()) ? Math.max(0, Number(S.u && S.u[id] && S.u[id].n) || 0) : 0; };
@@ -16341,38 +16245,19 @@ function hmBadges() {   // ยอด/ระดับ/ฉายา บนโป�
     const id = t.dataset.crewId, n = hmN(id), lv = hmLvOf(n), b = t.querySelector(".hm-cnt"), ph = t.querySelector(".dash-crew-photo"), c = ph && ph.querySelector(".hm-crown");
     { const sN = hmShN(id); let se = t.querySelector(".hm-shd");   // [HAMMER-SHIELD] จำนวนการ์ดใต้โปรไฟล์ทุกคน
       if (!sN) { if (se) se.remove(); } else { if (!se) { se = document.createElement("div"); se.className = "hm-shd"; t.appendChild(se); } const tx = `🛡️${sN}`; if (se.textContent !== tx) { se.textContent = tx; se.title = `การ์ดป้องกันค้อน ${sN}/${HM_SMAX} ใบ`; } } }
-    if (c) c.remove();   // [HAMMER-PUNISH] ยกเลิกมงกุฎราชาค้อนเดิม
-    if (!n && !hmStOf(id)) { if (b) b.remove(); return; }
-    const stt = hmStOf(id), L = stt ? HM_LV[stt.k === "jl" ? 1 : 0] : null, lf = stt ? Math.ceil(stt.left / 1000) : 0, mmss = `${lf / 60 | 0}:${String(lf % 60).padStart(2, "0")}`, sig = n + "|" + (stt ? stt.k + lf : "");   // [HAMMER-PUNISH]
+    if (!n) { if (b) b.remove(); if (c) c.remove(); return; }
+    const L = lv ? HM_LV[lv - 1] : null, sig = n + "|" + lv;
     let el = b; if (!el) { el = document.createElement("div"); el.className = "hm-cnt"; t.appendChild(el); }
-    if (el._s !== sig) { el._s = sig; el.innerHTML = `🔨${n}${L ? `<small>${L[4]} ${L[2]} ${mmss}</small>` : ""}`; el.title = `โดนค้อนสะสม ${n} ครั้ง` + (L ? ` • ${L[2]} อีก ${mmss} นาที` : ""); }
+    if (el._s !== sig) { el._s = sig; el.innerHTML = `🔨${n}${L ? `<small>${L[4]} ${lv === 5 ? HM_TITLE : L[2]}</small>` : ""}`; el.title = `โดนค้อนสะสม ${n} ครั้ง` + (lv === 5 ? ` • ${HM_TITLE}` : ""); }
+    if (lv === 5 && ph && !c) { const k = document.createElement("i"); k.className = "hm-crown"; ph.appendChild(k); } else if (lv < 5 && c) c.remove();
   });
 }
 setInterval(hmBadges, 1000);
-// ==================== [HAMMER-PUNISH] สถานะมึนหัว/ติดคุก บนโปรไฟล์ ====================
-function hmStOf(id) {   // สถานะที่ยังไม่หมดเวลา (คำนวณจากเวลา Server ทุกครั้ง → รีเฟรช/ออก-เข้าระบบ/ไม่มีใครเปิดเว็บ ก็หมดเวลาตรงกัน)
-  const S = hm.stat, s = S && S.st && S.st[id]; if (!s || (s.k !== "dz" && s.k !== "jl")) return null;
-  const left = Number(s.e) - hmSrv(); return left > 0 ? { k: s.k, left, start: Number(s.s) || 0 } : null;
-}
-const HM_DZ_HTML = '<div class="hm-dz-w"><b>⭐</b><b>⭐</b><b>⭐</b></div>';
-const HM_JL_HTML = '<div class="hm-jl">' + [0, 1, 2, 3, 4].map(i => `<i style="left:${10 + i * 20}%"></i>`).join("") + '<u class="t"></u><u class="b"></u><span class="l">✊</span><span class="r">✊</span><em>💦</em></div>';
-function hmStTick() {
-  if (!hm.uid) return; const now = hmSrv();
-  document.querySelectorAll(".dash-crew-tile[data-crew-id]").forEach(t => {
-    const ph = t.querySelector(".dash-crew-photo"); if (!ph) return;
-    const st = hmStOf(t.dataset.crewId); let el = ph.querySelector(":scope > .hm-st");
-    if (!st) { if (el) el.remove(); return; }
-    if (el && el.dataset.k !== st.k) { el.remove(); el = null; }   // ติดคุกทับมึนหัวทันที
-    if (!el) { el = document.createElement("div"); el.dataset.k = st.k; el.className = "hm-st hm-st-" + st.k + (now - st.start < 4000 ? " hm-st-new" : ""); el.innerHTML = st.k === "jl" ? HM_JL_HTML : HM_DZ_HTML; ph.appendChild(el); }
-    el.classList.toggle("hm-st-out", st.left <= 1600);   // ใกล้หมดเวลา: ค่อย ๆ จางหาย
-  });
-}
-setInterval(hmStTick, 500);
 function hmBoardHtml() {
   const S = hm.stat, now = hmSrv(), p = hmPeriod(now), emp = id => (state.employees || []).find(e => e.id === id) || {};
   const rows = Object.entries(S && S.p === p ? S.u || {} : {}).map(([id, v]) => [id, Number(v && v.n) || 0, v && v.name]).filter(r => r[1] > 0).sort((a, b) => b[1] - a[1]);
   let h = `<h3>🏆 ยอดโดนค้อนรอบนี้</h3><div style="font-size:11px;opacity:.7;margin-bottom:4px">เริ่มรอบใหม่ใน ${hmFmtLeft(hmPeriodEnd(p) - now)}</div><table>` +
-    (rows.map(([id, n, nm]) => { const sx = hmStOf(id), lv = sx ? (sx.k === "jl" ? 2 : 1) : 0; return `<tr><td>${crewEsc(emp(id).nickname || nm || id)}</td><td><b>${n}</b></td><td>${lv ? HM_LV[lv - 1][4] + " " + HM_LV[lv - 1][2] : "-"}</td></tr>`; }).join("") || "<tr><td>ยังไม่มีใครโดนค้อนรอบนี้</td></tr>") + "</table>";
+    (rows.map(([id, n, nm]) => { const lv = hmLvOf(n); return `<tr><td>${crewEsc(emp(id).nickname || nm || id)}</td><td><b>${n}</b></td><td>${lv ? HM_LV[lv - 1][4] + " " + (lv === 5 ? HM_TITLE : HM_LV[lv - 1][2]) : "-"}</td></tr>`; }).join("") || "<tr><td>ยังไม่มีใครโดนค้อนรอบนี้</td></tr>") + "</table>";
   if (isAdmin() && S && S.hist) h += `<h3 style="margin-top:12px">🗂️ ยอดรอบก่อนหน้า (Admin)</h3><table>` + Object.keys(S.hist).sort((a, b) => b - a).slice(0, 7).map(k => `<tr><td>${lhFmtTime(Number(k) * HM_DAY - HR_TZ_OFFSET_MS).replace(/ \d\d:\d\d:\d\d$/, "")}</td><td>${Object.entries(S.hist[k]).sort((a, b) => b[1] - a[1]).map(([id, n]) => crewEsc(emp(id).nickname || id) + " " + n).join(", ")}</td></tr>`).join("") + "</table>";
   return h + (isAdmin() ? "" : `<h3 style="margin-top:12px">📜 ประวัติ</h3>`);
 }
@@ -16404,10 +16289,28 @@ function hmLevel(ev) {
   const bub = (txt, dy) => `<em class="hm-bub" style="left:0;top:${dy}px">${txt}</em>`;
   const done = () => { clean.forEach(f => { try { f(); } catch (e) { } }); fx.remove(); if (hm.lvPlaying === fx) hm.lvPlaying = null; setTimeout(hmNext, 300); };
   try {
-    if (ev.lv === 1) {   // [HAMMER-PUNISH] มึนหัว: ประกาศสั้น ๆ (สถานะค้าง 3 นาทีแสดงบนโปรไฟล์โดย hmStTick)
-      fx.innerHTML = `<div class="hm-at">${bub("😵‍💫 " + nm + " มึนหัว!", -(hh / 2 + 6))}</div>`;
-    } else {   // ติดคุก: ไซเรน + แบนเนอร์ (ลูกกรงค้าง 5 นาทีแสดงบนโปรไฟล์โดย hmStTick)
-      fx.innerHTML = `<i class="hm-sir" style="left:calc(50% - 250px)"></i><i class="hm-sir" style="right:calc(50% - 250px);animation-direction:reverse"></i><div class="hm-banner" style="background:linear-gradient(#dc2626,#7f1d1d)">🚨 โดนจับแล้ว! 🚨<small>${nm}</small></div>`;
+    if (ev.lv === 1) {   // มึนหัว: เซไปมา + ดาวหมุนรอบหัว (วงโคจร 3D)
+      fx.innerHTML = `<div class="hm-at"><div class="hm-orbw" style="top:${-(hh / 2 + 2)}px"><div class="hm-orb" style="animation:none">${[0, 1, 2].map(() => `<b>⭐</b>`).join("")}</div></div>${bub("😵‍💫 มึนหัว!", -(hh / 2 + 34))}</div>`;
+      sway([{ transform: "rotate(-14deg) translateX(-6px)" }, { transform: "rotate(14deg) translateX(6px)" }], 520);
+      fx.querySelectorAll(".hm-orb b").forEach((el, i) => { const a = el.animate(Array.from({ length: 25 }, (_, k) => { const g = k / 24 * 6.2832 + i * 2.0944; return { transform: `translate(${Math.cos(g) * 34}px,${Math.sin(g) * 11}px) scale(${.85 + .3 * Math.sin(g)})` }; }), { duration: 1100, iterations: reduce ? 2 : Infinity }); clean.push(() => a.cancel()); });   // ดาวโคจรวงรีรอบหัว
+    } else if (ev.lv === 2) {   // เข้าคุก: กรงตกลงมาครอบ + ตกใจ + ข้อความ
+      fx.innerHTML = `<div class="hm-at"><div class="hm-cage">${[0, 1, 2, 3, 4, 5, 6].map(i => `<i style="left:${4 + i * 15}px"></i>`).join("")}<u style="top:-4px"></u><u style="bottom:-4px"></u></div><span class="hm-face">😱</span></div>
+        <i class="hm-sir" style="left:calc(50% - 250px)"></i><i class="hm-sir" style="right:calc(50% - 250px);animation-direction:reverse"></i><div class="hm-banner" style="background:linear-gradient(#dc2626,#7f1d1d)">🚨 โดนจับแล้ว! 🚨<small>${nm}</small></div>`;
+      sway([{ transform: "translateX(-4px) rotate(-3deg)" }, { transform: "translateX(4px) rotate(3deg)" }], 90);
+    } else if (ev.lv === 3) {   // ชุดไก่: ไก่การ์ตูน 3D เดินส่ายไปมาตามขอบล่างจอ 30 วินาที
+      fx.innerHTML = `<div class="hm-chkw"><div class="hm-chkf"><div class="hm-chk"><div class="hm-ckb"><i class="w l"></i><i class="w r"></i><i class="t"></i></div><div class="hm-ckh"><b class="c"></b><div class="hm-av">${av}</div><b class="k"></b><b class="a"></b></div><i class="hm-ckl a"></i><i class="hm-ckl b"></i></div></div><em class="hm-bub">ก๊ก ก๊ก! 🐔</em><div class="hm-nm">🐔 ${nm}</div></div>`;
+      const w = fx.querySelector(".hm-chkw"), f = fx.querySelector(".hm-chkf"), run = Math.max(300, vw - 170);
+      if (!reduce) {
+        const a1 = w.animate([{ transform: "translateX(-170px)" }, { transform: `translateX(${run}px)`, offset: .47 }, { transform: `translateX(${run}px)`, offset: .53 }, { transform: "translateX(-170px)" }], { duration: T, easing: "linear" });
+        const a2 = f.animate([{ transform: "scaleX(1)" }, { transform: "scaleX(1)", offset: .49 }, { transform: "scaleX(-1)", offset: .51 }, { transform: "scaleX(-1)" }], { duration: T });
+        clean.push(() => { a1.cancel(); a2.cancel(); });
+      } else w.style.transform = `translateX(${vw / 2 - 75}px)`;
+    } else if (ev.lv === 4) {   // เต้นประจาน: ไฟดิสโก้ + กระดาษโปรย + ตัวการ์ตูนเต้นกลางจอ
+      fx.innerHTML = `<div class="hm-dsc"><canvas></canvas><div class="hm-dn"><div class="arm l"></div><div class="arm r"></div><div class="leg l"></div><div class="leg r"></div><div class="tor"></div><div class="hm-av">${av}</div></div></div><div class="hm-banner" style="background:linear-gradient(90deg,#db2777,#7c3aed,#2563eb)">🏆 แชมป์โดนค้อน 🏆<small>${nm}</small></div>`;
+      document.body.appendChild(fx); hmParty(fx, T, ["#f43f5e", "#facc15", "#22d3ee", "#a3e635", "#c084fc", "#fb923c"], reduce ? 40 : 160);
+    } else {   // ราชาค้อน: มงกุฎทองคำตกสวม + ประกายแสง + ฉายา
+      fx.innerHTML = `<div class="hm-kg"><canvas></canvas><div class="hm-kgr"></div><div class="hm-av">${av}</div><i class="hm-kc"></i></div><div class="hm-banner" style="background:linear-gradient(90deg,#b45309,#f59e0b,#b45309)">👑 ${HM_TITLE} 👑<small>${nm}</small></div>`;
+      document.body.appendChild(fx); hmParty(fx, T, ["#fde047", "#facc15", "#fbbf24", "#fff7ae", "#f59e0b"], reduce ? 40 : 130);
     }
     if (!fx.isConnected) document.body.appendChild(fx);
     setTimeout(() => { if (fx.isConnected) { fx.style.transition = "opacity .5s"; fx.style.opacity = "0"; } }, Math.max(0, T - 500));
