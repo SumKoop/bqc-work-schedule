@@ -15867,8 +15867,8 @@ async function hmCall(name, data) {
 }
 const hmFnErr = e => (e && /^functions\/(permission-denied|unauthenticated|invalid-argument|not-found|failed-precondition)$/.test(e.code || "") && e.message) || "";
 let hmHV = { st: "idle", n: 0, list: [], at: 0 }, hmMig = false;
-const hmKeep = () => lhIsCloud() ? HM_LIVE : HM_KEEP;
-const hmHistPut = (w, evs) => { if (lhIsCloud()) evs.forEach(ev => { if (ev && ev.id) w["hh:" + ev.id] = ev; }); };
+const hmKeep = () => lhIsCloud() && !hm.noHist ? HM_LIVE : HM_KEEP;   // noHist = Rules ของ wfm_hammer_hist ยังไม่เปิด → เก็บประวัติในเอกสารอีเวนต์แทน (ใช้ค้อนต่อได้)
+const hmHistPut = (w, evs) => { if (lhIsCloud() && !hm.noHist) evs.forEach(ev => { if (ev && ev.id) w["hh:" + ev.id] = ev; }); };
 const hmQuotaRef = id => doc(db, "artifacts", appId, "public", "data", "wfm_hammer_view", String(id));
 async function hmHistFetch(my) {
   const fs = await import(HM_FS_URL);
@@ -16069,6 +16069,7 @@ async function hmUse(tid) {
     else showToast({ cool: "ใจเย็น ๆ รอสักครู่แล้วค่อยทุบอีกครั้ง", empty: "ค้อนหมดแล้ว", dup: "รายการซ้ำ" }[r && r.reason] || "ใช้ค้อนไม่สำเร็จ", "info");
   } catch (e) {
     console.warn("Hammer use:", e);
+    if (!hmPriv() && !hm.noHist && lhIsCloud() && secIsDenied(e)) { hm.noHist = true; hm.busy = false; setTimeout(() => hmUse(tid), 60); return; }   // ถูก Rules ปฏิเสธ (มักเป็นเอกสารประวัติ wfm_hammer_hist) → ลองใหม่โดยไม่เขียนเอกสารประวัติแยก
     showToast(hmFnErr(e) || (secIsDenied(e) ? "ฐานข้อมูลไม่อนุญาตให้ใช้ค้อน (ตรวจสิทธิ์ที่ Security Rules)" : "เชื่อมต่อไม่สำเร็จ ลองใหม่อีกครั้ง"), "error");
   } finally { setTimeout(() => { hm.busy = false; }, 600); }
 }
