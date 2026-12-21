@@ -30,9 +30,13 @@
   </script>
   <meta name="theme-color" content="#0f172a">
   <script id="theme-mode-early">
-/* [THEME-MODE] อ่านธีมที่บันทึกไว้ก่อนวาดหน้า เพื่อไม่ให้หน้าจอกะพริบ (light = ธีมเดิม Aurora Orange, dark = ธีมมืด) */
-(function(){try{var m=localStorage.getItem("BQC_THEME_MODE");if(m!=="dark"&&m!=="light")m="light";document.documentElement.setAttribute("data-theme",m);if(m==="dark"){var t=document.querySelector('meta[name="theme-color"]');if(t)t.setAttribute("content","#0b1220");}}catch(e){document.documentElement.setAttribute("data-theme","light");}})();
+/* [THEME-MODE] อ่านธีมที่บันทึกไว้ก่อนวาดหน้า เพื่อไม่ให้หน้าจอกะพริบ (light = ธีมเดิม Aurora Orange, dark = ธีมมืด)
+   ธีมมืด: ใส่ class tm-boot (ซ่อน body ชั่วคราวบนพื้นหลังสีมืด) จนกว่า CSS ธีมจะถูกอ่านครบ → ไม่มีสีขาว/สว่างวาบก่อนเปลี่ยนเป็นมืด (มี Failsafe 2.5 วินาที) */
+(function(){try{var m=localStorage.getItem("BQC_THEME_MODE");if(m!=="dark"&&m!=="light")m="light";var r=document.documentElement;r.setAttribute("data-theme",m);if(m==="dark"){r.classList.add("tm-boot");setTimeout(function(){r.classList.remove("tm-boot");},2500);var t=document.querySelector('meta[name="theme-color"]');if(t)t.setAttribute("content","#121820");}}catch(e){document.documentElement.setAttribute("data-theme","light");}})();
 </script>
+<style id="theme-mode-boot">
+@media screen { html[data-theme="dark"] { color-scheme: dark; background-color: #121820; } html.tm-boot body { visibility: hidden; } }
+</style>
   <meta name="application-name" content="BQC AURORA">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -16536,26 +16540,41 @@ window.addEventListener("online", () => { if (secOfflineLock) location.reload();
    [THEME-MODE] ระบบ Theme Mode 2 รูปแบบ — ☀️ สว่าง (Aurora Orange เดิม) / 🌙 มืด (Dark)
    • สลับด้วยปุ่มที่หัวเว็บ • จำค่าที่เลือกไว้ในเครื่อง (localStorage: BQC_THEME_MODE) และซิงก์ข้ามแท็บ
    • ธีมสว่างไม่เปลี่ยนจากเดิม 100% — ธีมมืดทำงานเมื่อ <html data-theme="dark"> เท่านั้น • เฉพาะหน้าจอ แบบฟอร์มพิมพ์/PDF คงเดิม
-   • ย้อนกลับ: ลบบล็อก <style id="theme-mode-css">, <script id="theme-mode-js">, สคริปต์ theme-mode-early และ div#themeModeSwitch
+   • ย้อนกลับ: ลบบล็อก style#theme-mode-boot, <style id="theme-mode-css">, <script id="theme-mode-js">, สคริปต์ theme-mode-early และ div#themeModeSwitch
    ===================================================================================== */
 @media screen {
-  /* ---------- สวิตช์สลับธีม (หัวเว็บเป็น Navy ทั้งสองโหมด) ---------- */
-  .tm-switch { display: inline-flex; padding: 3px; gap: 2px; border-radius: 12px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); }
-  .tm-switch button { display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px; border-radius: 9px; font-size: 12px; font-weight: 600; color: #CBD5E1; background: transparent; border: 0; cursor: pointer; transition: background-color .2s ease, color .2s ease, box-shadow .2s ease; }
+  /* ---------- สวิตช์สลับธีม (หัวเว็บเป็น Navy ทั้งสองโหมด) — แถบส้มเลื่อนไปมา + ไอคอนหมุนเปลี่ยนรูป ---------- */
+  .tm-switch { position: relative; display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 3px; gap: 2px; border-radius: 12px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); isolation: isolate; }
+  .tm-switch::before { content: ""; position: absolute; z-index: 0; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 4px); border-radius: 9px;
+    background: linear-gradient(135deg, #F7941D 0%, #E2700E 100%); box-shadow: 0 4px 12px -4px rgba(232,117,22,.8), inset 0 1px 0 rgba(255,255,255,.3);
+    transform: translateX(0); transition: transform .42s cubic-bezier(.4, 0, .2, 1); will-change: transform; }
+  html[data-theme="dark"] .tm-switch::before { transform: translateX(calc(100% + 2px)); }
+  .tm-switch button { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding: 5px 10px; border-radius: 9px; font-size: 12px; font-weight: 600; color: #CBD5E1; background: transparent; border: 0; cursor: pointer; transition: color .3s ease, background-color .2s ease; }
   .tm-switch button b { font-weight: inherit; }
   .tm-switch button:hover { background: rgba(255,255,255,.12); color: #fff; }
-  .tm-switch button[aria-pressed="true"] { color: #fff; background: linear-gradient(135deg, #F7941D 0%, #E2700E 100%); box-shadow: 0 4px 12px -4px rgba(232,117,22,.8), inset 0 1px 0 rgba(255,255,255,.3); }
+  .tm-switch button[aria-pressed="true"], .tm-switch button[aria-pressed="true"]:hover { color: #fff; background: transparent; }
   .tm-switch button:focus-visible { outline: 2px solid #FDBA5B; outline-offset: 2px; }
+  .tm-switch button > span { display: inline-block; transform-origin: 50% 50%; transition: opacity .3s ease; }
+  .tm-switch button[aria-pressed="false"] > span { opacity: .72; }
+  .tm-switch button.tm-pop[data-theme-btn="light"] > span { animation: tm-sun-in .55s cubic-bezier(.2, .9, .3, 1.15) both; }
+  .tm-switch button.tm-pop[data-theme-btn="dark"] > span { animation: tm-moon-in .55s cubic-bezier(.2, .9, .3, 1.15) both; }
+  @keyframes tm-sun-in { 0% { transform: rotate(-200deg) scale(.35); opacity: 0; } 55% { opacity: 1; } 100% { transform: rotate(0) scale(1); opacity: 1; } }
+  @keyframes tm-moon-in { 0% { transform: rotate(70deg) scale(.35) translateY(5px); opacity: 0; } 55% { opacity: 1; } 100% { transform: rotate(0) scale(1) translateY(0); opacity: 1; } }
   @media (max-width: 480px) { .tm-switch button b { display: none; } .tm-switch button { padding: 6px 9px; } }
 
   /* ---------- 🌙 ธีมมืด ---------- */
   html[data-theme="dark"] { color-scheme: dark; }
   html[data-theme="dark"] {
-    --ao-bg: #121820; --ao-surface: #202833; --ao-surface-2: #283442;
-    --ao-text: #F1F5F9; --ao-text-2: #AAB4C0; --ao-text-3: #8F9BAA;
-    --ao-border: #354252; --ao-border-2: #435267;
-    --ao-primary-ink: #FFB360; --ao-primary-50: #33261A; --ao-primary-100: #42301C; --ao-primary-200: #6B4A22;
-    --ao-navy: #0E131B; --ao-navy-2: #18202B;
+    /* มาตรฐานสี Dark Mode (ชุดเดียวทั้งระบบ) */
+    --tm-bg: #121820; --tm-sidebar: #18212B; --tm-card: #202B38; --tm-input: #283442; --tm-hover: #344354;
+    --tm-text: #F8FAFC; --tm-text-2: #CBD5E1; --tm-text-3: #AAB7C5; --tm-placeholder: #94A3B8; --tm-border: #3B4959;
+    --tm-ok: #4ADE80; --tm-bad: #F87171; --tm-warn: #FBBF24; --tm-accent: #FDBA74; --tm-link: #7DD3FC;
+    /* ส่งต่อให้ Token กลางเดิมของระบบ (Aurora Orange) */
+    --ao-bg: var(--tm-bg); --ao-surface: var(--tm-card); --ao-surface-2: var(--tm-input);
+    --ao-text: var(--tm-text); --ao-text-2: var(--tm-text-2); --ao-text-3: var(--tm-text-3);
+    --ao-border: var(--tm-border); --ao-border-2: #4B5B6E;
+    --ao-primary-ink: var(--tm-accent); --ao-primary-50: #33261A; --ao-primary-100: #42301C; --ao-primary-200: #6B4A22;
+    --ao-navy: #0E131B; --ao-navy-2: var(--tm-sidebar);
     --ao-shadow-sm: 0 1px 2px rgba(0,0,0,.4);
     --ao-shadow: 0 1px 2px rgba(0,0,0,.35), 0 10px 24px -14px rgba(0,0,0,.7);
     --ao-shadow-hover: 0 2px 4px rgba(0,0,0,.4), 0 16px 30px -16px rgba(0,0,0,.8);
@@ -16565,39 +16584,30 @@ window.addEventListener("online", () => { if (secOfflineLock) location.reload();
   html[data-theme="dark"] body { background-color: var(--ao-bg); color: var(--ao-text);
     background-image: radial-gradient(1000px 360px at 100% -6%, rgba(247,148,29,.10), transparent 62%); }
   html[data-theme="dark"] ::selection { background: rgba(247,148,29,.35); }
-  html[data-theme="dark"] ::placeholder { color: #7F8BA0; }
-  html[data-theme="dark"] * { scrollbar-color: #435267 transparent; }
+  html[data-theme="dark"] ::placeholder { color: var(--tm-placeholder); opacity: 1; }
+  html[data-theme="dark"] * { scrollbar-color: #4B5B6E transparent; }
 
   /* พื้นผิว / การ์ด / หน้าต่าง */
   html[data-theme="dark"] .bg-white, html[data-theme="dark"] .hover\:bg-white:hover { background-color: var(--ao-surface); }
   html[data-theme="dark"] .bg-white\/80 { background-color: rgba(32,40,51,.88); }
   html[data-theme="dark"] .bg-slate-50, html[data-theme="dark"] .bg-slate-50\/80, html[data-theme="dark"] .hover\:bg-slate-50:hover { background-color: var(--ao-surface-2); }
   html[data-theme="dark"] .bg-slate-100, html[data-theme="dark"] .hover\:bg-slate-100:hover { background-color: var(--ao-surface-2); }
-  html[data-theme="dark"] .bg-slate-200, html[data-theme="dark"] .hover\:bg-slate-200:hover { background-color: #354252; }
-  html[data-theme="dark"] .bg-slate-300 { background-color: #435267; }
+  html[data-theme="dark"] .bg-slate-200, html[data-theme="dark"] .hover\:bg-slate-200:hover { background-color: #3B4959; }
+  html[data-theme="dark"] .bg-slate-300 { background-color: #4B5B6E; }
   html[data-theme="dark"] .dash-row:hover { background-color: var(--ao-surface-2); }
   html[data-theme="dark"] .dash-row-off { background: linear-gradient(90deg, rgba(244,63,94,.16), transparent 70%); }
   html[data-theme="dark"] .dash-row-pending { background: linear-gradient(90deg, rgba(245,158,11,.18), transparent 75%); }
   html[data-theme="dark"] .shadow, html[data-theme="dark"] .shadow-sm, html[data-theme="dark"] .shadow-md, html[data-theme="dark"] .shadow-lg, html[data-theme="dark"] .shadow-2xl { --tw-shadow-color: rgba(0,0,0,.55); }
 
   /* ข้อความ */
-  html[data-theme="dark"] main .text-slate-950, html[data-theme="dark"] main .text-slate-900, html[data-theme="dark"] main .text-slate-800,
-  html[data-theme="dark"] main .text-slate-700, html[data-theme="dark"] main .text-slate-600,
-  html[data-theme="dark"] body > .fixed .text-slate-900, html[data-theme="dark"] body > .fixed .text-slate-800, html[data-theme="dark"] body > .fixed .text-slate-700, html[data-theme="dark"] body > .fixed .text-slate-600,
-  html[data-theme="dark"] [id$="Modal"] .text-slate-900, html[data-theme="dark"] [id$="Modal"] .text-slate-800, html[data-theme="dark"] [id$="Modal"] .text-slate-700, html[data-theme="dark"] [id$="Modal"] .text-slate-600,
-  html[data-theme="dark"] .bg-white .text-slate-950, html[data-theme="dark"] .bg-white .text-slate-900, html[data-theme="dark"] .bg-white .text-slate-800,
-  html[data-theme="dark"] .bg-white .text-slate-700, html[data-theme="dark"] .bg-white .text-slate-600 { color: var(--ao-text); }
-  html[data-theme="dark"] main .text-slate-500, html[data-theme="dark"] .bg-white .text-slate-500, html[data-theme="dark"] body > .fixed .text-slate-500, html[data-theme="dark"] [id$="Modal"] .text-slate-500 { color: var(--ao-text-2); }
-  html[data-theme="dark"] main .text-slate-400, html[data-theme="dark"] .bg-white .text-slate-400, html[data-theme="dark"] body > .fixed .text-slate-400, html[data-theme="dark"] [id$="Modal"] .text-slate-400 { color: var(--ao-text-3); }
-  html[data-theme="dark"] .hover\:text-slate-700:hover { color: #fff; }
-  html[data-theme="dark"] .text-blue-600, html[data-theme="dark"] .text-blue-700, html[data-theme="dark"] .text-blue-800, html[data-theme="dark"] .text-blue-900, html[data-theme="dark"] .text-blue-950 { color: #FFB360; }
+  html[data-theme="dark"] .text-blue-600, html[data-theme="dark"] .text-blue-700, html[data-theme="dark"] .text-blue-800, html[data-theme="dark"] .text-blue-900, html[data-theme="dark"] .text-blue-950 { color: var(--tm-accent); }
   html[data-theme="dark"] .text-indigo-600, html[data-theme="dark"] .text-indigo-700, html[data-theme="dark"] .text-indigo-800, html[data-theme="dark"] .text-indigo-900 { color: #B7BDFF; }
-  html[data-theme="dark"] .text-emerald-600, html[data-theme="dark"] .text-emerald-700, html[data-theme="dark"] .text-emerald-800, html[data-theme="dark"] .text-emerald-900, html[data-theme="dark"] .text-green-600 { color: #5EE0A8; }
+  html[data-theme="dark"] .text-emerald-600, html[data-theme="dark"] .text-emerald-700, html[data-theme="dark"] .text-emerald-800, html[data-theme="dark"] .text-emerald-900, html[data-theme="dark"] .text-green-600 { color: var(--tm-ok); }
   html[data-theme="dark"] .text-rose-500, html[data-theme="dark"] .text-rose-600, html[data-theme="dark"] .text-rose-700, html[data-theme="dark"] .text-rose-800, html[data-theme="dark"] .text-rose-900,
-  html[data-theme="dark"] .text-red-600, html[data-theme="dark"] .text-red-700, html[data-theme="dark"] .text-red-800, html[data-theme="dark"] .text-red-900 { color: #FF8A9B; }
-  html[data-theme="dark"] .text-amber-600, html[data-theme="dark"] .text-amber-700, html[data-theme="dark"] .text-amber-800, html[data-theme="dark"] .text-amber-900, html[data-theme="dark"] .text-amber-950,
-  html[data-theme="dark"] .text-orange-600, html[data-theme="dark"] .text-orange-700, html[data-theme="dark"] .text-orange-800, html[data-theme="dark"] .text-orange-900, html[data-theme="dark"] .text-orange-950 { color: #FFC56E; }
-  html[data-theme="dark"] .text-sky-700, html[data-theme="dark"] .text-sky-800, html[data-theme="dark"] .text-sky-900 { color: #7DD3FC; }
+  html[data-theme="dark"] .text-red-600, html[data-theme="dark"] .text-red-700, html[data-theme="dark"] .text-red-800, html[data-theme="dark"] .text-red-900 { color: var(--tm-bad); }
+  html[data-theme="dark"] .text-amber-600, html[data-theme="dark"] .text-amber-700, html[data-theme="dark"] .text-amber-800, html[data-theme="dark"] .text-amber-900, html[data-theme="dark"] .text-amber-950 { color: var(--tm-warn); }
+  html[data-theme="dark"] .text-orange-600, html[data-theme="dark"] .text-orange-700, html[data-theme="dark"] .text-orange-800, html[data-theme="dark"] .text-orange-900, html[data-theme="dark"] .text-orange-950 { color: var(--tm-accent); }
+  html[data-theme="dark"] .text-sky-700, html[data-theme="dark"] .text-sky-800, html[data-theme="dark"] .text-sky-900 { color: var(--tm-link); }
   html[data-theme="dark"] .text-teal-700, html[data-theme="dark"] .text-teal-800, html[data-theme="dark"] .text-teal-900 { color: #5EEAD4; }
   html[data-theme="dark"] .text-purple-700, html[data-theme="dark"] .text-purple-800, html[data-theme="dark"] .text-purple-900, html[data-theme="dark"] .text-violet-800 { color: #D8B4FE; }
   html[data-theme="dark"] .text-pink-800, html[data-theme="dark"] .text-pink-900 { color: #F9A8D4; }
@@ -16635,23 +16645,23 @@ window.addEventListener("online", () => { if (secOfflineLock) location.reload();
   /* ช่องกรอก / เลือก / ตาราง */
   html[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
   html[data-theme="dark"] select, html[data-theme="dark"] textarea { background-color: var(--ao-surface-2); color: var(--ao-text); border-color: var(--ao-border-2); }
-  html[data-theme="dark"] select option { background-color: #202833; color: #F1F5F9; }
-  html[data-theme="dark"] input:disabled, html[data-theme="dark"] select:disabled, html[data-theme="dark"] textarea:disabled { background-color: #1A212B; color: var(--ao-text-3); }
+  html[data-theme="dark"] select option { background-color: var(--tm-card); color: var(--tm-text); }
+  html[data-theme="dark"] input:disabled, html[data-theme="dark"] select:disabled, html[data-theme="dark"] textarea:disabled { background-color: #18212B; color: var(--ao-text-3); }
   html[data-theme="dark"] .focus\:ring-blue-300:focus, html[data-theme="dark"] .focus\:ring-blue-600:focus, html[data-theme="dark"] .focus\:ring-indigo-600:focus { --tw-ring-color: rgba(247,148,29,.55); }
   html[data-theme="dark"] table thead th, html[data-theme="dark"] thead.bg-slate-50 th, html[data-theme="dark"] thead.bg-slate-100 th { background-color: #283442; color: var(--ao-text); border-color: var(--ao-border); }
   html[data-theme="dark"] table td, html[data-theme="dark"] table th { border-color: var(--ao-border); }
   html[data-theme="dark"] .file\:bg-blue-50::file-selector-button, html[data-theme="dark"] .file\:bg-blue-100::file-selector-button { background-color: rgba(247,148,29,.2); }
-  html[data-theme="dark"] .file\:text-blue-700::file-selector-button { color: #FFB360; }
+  html[data-theme="dark"] .file\:text-blue-700::file-selector-button { color: #FDBA74; }
 
   /* แถบเมนูหลัก */
-  html[data-theme="dark"] body > header nav.bg-slate-800 { background: #1A212B; border-bottom-color: var(--ao-border); box-shadow: 0 4px 14px -12px rgba(0,0,0,.8); }
+  html[data-theme="dark"] body > header nav.bg-slate-800 { background: var(--tm-sidebar); border-bottom-color: var(--ao-border); box-shadow: 0 4px 14px -12px rgba(0,0,0,.8); }
   html[data-theme="dark"] body > header nav .nav-btn:not(.bg-blue-600) { color: var(--ao-text); background: #283442; }
-  html[data-theme="dark"] body > header nav .nav-btn:not(.bg-blue-600):hover { color: #FFC56E; background: #3A2D1C; }
+  html[data-theme="dark"] body > header nav .nav-btn:not(.bg-blue-600):hover { color: #FBBF24; background: #3A2D1C; }
   html[data-theme="dark"] body > header nav .nav-btn::before { background: linear-gradient(90deg, transparent, rgba(255,255,255,.12), transparent); }
   @media (min-width: 768px) { html[data-theme="dark"] body > header nav .nav-btn:not(.bg-blue-600) { color: var(--ao-text); } }
 
   /* รูปโปรไฟล์ในแผงผู้มาปฏิบัติงาน (เมื่อไม่ได้อยู่ในกล่องพีช) */
-  html[data-theme="dark"] .dash-crew-photo img, html[data-theme="dark"] .dash-crew-initial { border-color: #202833; }
+  html[data-theme="dark"] .dash-crew-photo img, html[data-theme="dark"] .dash-crew-initial { border-color: #202B38; }
   html[data-theme="dark"] .dash-crew-nick { color: var(--ao-text); }
   html[data-theme="dark"] .dash-crew-first { color: var(--ao-text-2); }
 
@@ -16666,7 +16676,7 @@ window.addEventListener("online", () => { if (secOfflineLock) location.reload();
   html[data-theme="dark"] .dash-hero .dash-glass:has(.dash-crew-row) .text-slate-100 { color: #FFE9D2; text-shadow: none; }
   html[data-theme="dark"] .dash-hero .dash-glass:has(.dash-crew-row) .text-slate-300 { color: #D6B697; }
   html[data-theme="dark"] .dash-hero .dash-glass:has(.dash-crew-row) .text-slate-200 { color: #E9D3BF; }
-  html[data-theme="dark"] .dash-hero .dash-glass:has(.dash-crew-row) .text-slate-200 > span:last-child { color: #5EE0A8; text-shadow: none; }
+  html[data-theme="dark"] .dash-hero .dash-glass:has(.dash-crew-row) .text-slate-200 > span:last-child { color: #4ADE80; text-shadow: none; }
   html[data-theme="dark"] .dash-hero .dash-glass:has(.dash-crew-row) .bg-white\/10 { background: rgba(255,255,255,.1); box-shadow: inset 0 1px 2px rgba(0,0,0,.5); }
   html[data-theme="dark"] .dash-hero .dash-glass:has(.dash-crew-row) .dash-crew-photo { box-shadow: inset 0 1px 1px rgba(255,255,255,.2), 0 8px 14px -6px rgba(0,0,0,.7), 0 0 0 5px rgba(255,255,255,.06); }
   html[data-theme="dark"] .dash-hero .dash-glass:has(.dash-crew-row) .dash-crew-photo img,
@@ -16682,7 +16692,7 @@ window.addEventListener("online", () => { if (secOfflineLock) location.reload();
   html[data-theme="dark"] .matrix-table th, html[data-theme="dark"] .matrix-table td { border-right-color: var(--ao-border); border-bottom-color: var(--ao-border); }
   html[data-theme="dark"] .matrix-table thead th, html[data-theme="dark"] thead .sticky-col-1, html[data-theme="dark"] thead .sticky-col-2, html[data-theme="dark"] thead .sticky-col-3,
   html[data-theme="dark"] thead .sticky-col-4, html[data-theme="dark"] thead .sticky-col-5, html[data-theme="dark"] thead .sticky-col-6 { background-color: #283442 !important; color: var(--ao-text); }
-  html[data-theme="dark"] .matrix-table thead tr:nth-child(2) th, html[data-theme="dark"] thead tr:nth-child(2) [class*="sticky-col-"] { background-color: #2F3C4D !important; }
+  html[data-theme="dark"] .matrix-table thead tr:nth-child(2) th, html[data-theme="dark"] thead tr:nth-child(2) [class*="sticky-col-"] { background-color: #344354 !important; }
   html[data-theme="dark"] .matrix-table thead tr th.col-weekend { background-color: #4A2530 !important; color: #FF9AA8; }
   html[data-theme="dark"] .sticky-col-1, html[data-theme="dark"] .sticky-col-2, html[data-theme="dark"] .sticky-col-3, html[data-theme="dark"] .sticky-col-4, html[data-theme="dark"] .sticky-col-5, html[data-theme="dark"] .sticky-col-6 { background: var(--ao-surface); color: var(--ao-text); }
   html[data-theme="dark"] .sticky-col-5 { color: var(--ao-text-2); }
@@ -16695,26 +16705,279 @@ window.addEventListener("online", () => { if (secOfflineLock) location.reload();
   html[data-theme="dark"] .st-vacation { background-color: rgba(20,184,166,.24); color: #9AF0E2; }
   html[data-theme="dark"] .st-sick { background-color: rgba(56,189,248,.22); color: #B6E6FD; }
   html[data-theme="dark"] .st-birthday { background-color: rgba(217,70,239,.24); color: #F5C6FF; }
-  html[data-theme="dark"] .st-no-ot { background-color: #354252; color: var(--ao-text-2); }
+  html[data-theme="dark"] .st-no-ot { background-color: #3B4959; color: var(--ao-text-2); }
   html[data-theme="dark"] .st-other { background-color: rgba(96,165,250,.22); color: #C3DAFE; }
   html[data-theme="dark"] .st-pending-leave { background-color: rgba(245,158,11,.3) !important; color: #FFE08A !important; }
   html[data-theme="dark"] .dash-glass { background: var(--ao-surface-2); border-color: var(--ao-border); }
   html[data-theme="dark"] .dash-hero .dash-btn.dash-glass { color: var(--ao-text); background: var(--ao-surface-2); }
   html[data-theme="dark"] .dash-tl-day { color: var(--ao-text-2); }
   html[data-theme="dark"] .dash-tl-day.is-weekend, html[data-theme="dark"] .dash-tl-dow.is-weekend { color: #FF8FB1; }
-  html[data-theme="dark"] .dash-tl-col.is-today .dash-tl-day { color: #FFC56E; }
+  html[data-theme="dark"] .dash-tl-col.is-today .dash-tl-day { color: #FBBF24; }
   html[data-theme="dark"] .dash-tl-col.is-active .dash-tl-bar { box-shadow: 0 0 0 2px var(--ao-surface), 0 0 0 4px var(--ao-primary); }
-  html[data-theme="dark"] #dashTimeline .text-blue-600 { color: #FFC56E; }
+  html[data-theme="dark"] #dashTimeline .text-blue-600 { color: #FBBF24; }
   html[data-theme="dark"] .dash-ring-track { stroke: rgba(255,255,255,.14); }
   /* มิติ 3D บางๆ ของการ์ดในโหมดมืด: ขอบบนสว่าง + เงาลึก */
   html[data-theme="dark"] #kpiCards > *, html[data-theme="dark"] #teamSplitSideBySide > *, html[data-theme="dark"] #dashBottomGrid > *, html[data-theme="dark"] #dashTimeline {
     box-shadow: inset 0 1px 0 rgba(255,255,255,.06), var(--ao-shadow); }
   html[data-theme="dark"] #loginScreen > div { box-shadow: inset 0 1px 0 rgba(255,255,255,.07), var(--ao-shadow-pop); }
 
-  /* ภาพรวม: เปลี่ยนสีทันทีแบบนุ่ม ๆ เฉพาะตอนผู้ใช้กดสลับ (ไม่ทำให้หน้าโหลดช้า) */
-  html.tm-anim, html.tm-anim *, html.tm-anim *::before, html.tm-anim *::after { transition: background-color .25s ease, color .25s ease, border-color .25s ease, fill .25s ease, stroke .25s ease !important; }
+
+  /* =====================================================================================
+     🌙 DARK v2 — มาตรฐานสีเดียวทั้งระบบ (ตัวอักษรชัด / Contrast ≥ 4.5:1)
+     พื้นหลัง #121820 • Sidebar #18212B • Card #202B38 • Input #283442 • Hover #344354
+     ตัวอักษรหลัก #F8FAFC • รอง #CBD5E1 • คำอธิบาย #AAB7C5 • Placeholder #94A3B8 • Border #3B4959
+     ===================================================================================== */
+
+  /* ---------- ข้อความ: ลำดับชั้นสี (แทนชุดเดิมที่ปรับทุกระดับเป็นสีเดียว) ---------- */
+  html[data-theme="dark"] :is(main, body > .fixed, [id$="Modal"], .bg-white, .bg-slate-50, .bg-slate-100) :is(.text-slate-950, .text-slate-900, .text-slate-800) { color: var(--tm-text); }
+  html[data-theme="dark"] :is(main, body > .fixed, [id$="Modal"], .bg-white, .bg-slate-50, .bg-slate-100) :is(.text-slate-700, .text-slate-600) { color: var(--tm-text-2); }
+  html[data-theme="dark"] :is(main, body > .fixed, [id$="Modal"], .bg-white, .bg-slate-50, .bg-slate-100) :is(.text-slate-500, .text-slate-400) { color: var(--tm-text-3); }
+  html[data-theme="dark"] :is(.bg-white, .bg-slate-50, .bg-slate-100):is(.text-slate-950, .text-slate-900, .text-slate-800) { color: var(--tm-text); }
+  html[data-theme="dark"] :is(.bg-white, .bg-slate-50, .bg-slate-100):is(.text-slate-700, .text-slate-600) { color: var(--tm-text-2); }
+  html[data-theme="dark"] :is(.bg-white, .bg-slate-50, .bg-slate-100):is(.text-slate-500, .text-slate-400) { color: var(--tm-text-3); }
+  html[data-theme="dark"] .hover\:text-slate-700:hover { color: #fff; }
+  html[data-theme="dark"] a.text-blue-600, html[data-theme="dark"] a.text-blue-700, html[data-theme="dark"] a.text-blue-800,
+  html[data-theme="dark"] button.text-blue-600, html[data-theme="dark"] button.text-blue-700, html[data-theme="dark"] a.text-sky-700, html[data-theme="dark"] a.text-sky-800 { color: var(--tm-link); }
+  html[data-theme="dark"] a.text-blue-600:hover, html[data-theme="dark"] a.text-blue-700:hover, html[data-theme="dark"] a.text-blue-800:hover,
+  html[data-theme="dark"] button.text-blue-600:hover, html[data-theme="dark"] button.hover\:text-blue-800:hover { color: #BAE6FD; }
+  html[data-theme="dark"] input[readonly]:not([type="checkbox"]):not([type="radio"]), html[data-theme="dark"] textarea[readonly] { color: var(--tm-text-2); }
+
+  /* ข้อความบนพื้นสีทึบสว่าง (เหลือง/ส้ม/เขียวอ่อน) ต้องเป็นหมึกเข้ม ไม่ใช่สีอ่อนตามธีม */
+  html[data-theme="dark"] body :is(.bg-amber-300, .bg-amber-400, .bg-amber-500, .bg-amber-600, .bg-emerald-400, .bg-sky-400, .bg-pink-400, .bg-rose-400, .bg-green-500):is(.text-slate-950, .text-slate-900, .text-slate-800, .text-amber-950, .text-amber-900, .text-orange-950, .text-emerald-950) { color: #2B2100; }
+  html[data-theme="dark"] body button:is(.bg-amber-500, .bg-amber-600) { color: #2B2100; }
+
+  /* ---------- Hover / พื้นผิว ---------- */
+  html[data-theme="dark"] .hover\:bg-white:hover, html[data-theme="dark"] .hover\:bg-slate-50:hover, html[data-theme="dark"] .hover\:bg-slate-100:hover, html[data-theme="dark"] .dash-row:hover { background-color: var(--tm-hover); }
+  html[data-theme="dark"] .fixed.inset-0.bg-black\/50, html[data-theme="dark"] .fixed.inset-0.bg-slate-900\/60 { background-color: rgba(4, 7, 11, .66); }
+  html[data-theme="dark"] .ann-modal { background: rgba(4, 7, 11, .66); }
+
+  /* ---------- ปุ่ม: ตัวอักษรขาวต้องมี Contrast ≥ 4.5 (ปรับเฉพาะธีมมืด ธีมสว่างคงเดิม) ---------- */
+  html[data-theme="dark"] { --brand: #CC4519; --brand-dark: #B23A12; }
+  html[data-theme="dark"] button.bg-emerald-600, html[data-theme="dark"] .bg-emerald-600.text-white { background-color: #047857; }
+  html[data-theme="dark"] button.bg-emerald-600:hover, html[data-theme="dark"] button.hover\:bg-emerald-700:hover { background-color: #065F46; }
+  html[data-theme="dark"] button.bg-orange-500, html[data-theme="dark"] button.bg-orange-600 { background-color: #C2410C; }
+  html[data-theme="dark"] button.bg-sky-600 { background-color: #0369A1; }
+  html[data-theme="dark"] button.bg-blue-600:disabled, html[data-theme="dark"] button.bg-emerald-600:disabled, html[data-theme="dark"] button.bg-rose-600:disabled,
+  html[data-theme="dark"] button.bg-slate-800:disabled, html[data-theme="dark"] button.bg-indigo-600:disabled, html[data-theme="dark"] .asc-btn-primary:disabled, html[data-theme="dark"] .camn-btn:disabled {
+    background-image: none; background-color: #2C3846; color: var(--tm-text-3); box-shadow: inset 0 0 0 1px var(--tm-border); }
+  /* ปุ่มรอง (ใน Light เป็นปุ่มขาวขอบเทา) → ปุ่ม Input ขอบเข้ม */
+  html[data-theme="dark"] button.bg-slate-800:not(body > header *), html[data-theme="dark"] button.bg-slate-700:not(body > header *) {
+    background-color: var(--tm-input); color: var(--tm-text); box-shadow: inset 0 0 0 1px var(--ao-border-2), var(--ao-shadow-sm); }
+  html[data-theme="dark"] button.bg-slate-800:not(body > header *):hover, html[data-theme="dark"] button.bg-slate-700:not(body > header *):hover {
+    background-color: var(--tm-hover); color: #fff; box-shadow: inset 0 0 0 1px #5C6E84, var(--ao-shadow-sm); }
+  html[data-theme="dark"] button.bg-slate-900:not(body > header *) { background-color: #2B3848; color: #fff; box-shadow: inset 0 0 0 1px var(--ao-border-2); }
+  html[data-theme="dark"] button.bg-slate-900:not(body > header *):hover { background-color: var(--tm-hover); }
+  html[data-theme="dark"] button[data-montab].bg-slate-900 { background: var(--ao-btn); color: #fff; box-shadow: 0 8px 16px -10px rgba(232, 117, 22, .85); }
+
+  /* ---------- หัวตาราง (Light ใช้ Gradient อ่อน → ต้องเปลี่ยนทั้ง image และ color) ---------- */
+  html[data-theme="dark"] table thead.bg-slate-900, html[data-theme="dark"] table thead.bg-slate-800, html[data-theme="dark"] table tr.bg-slate-800, html[data-theme="dark"] table tr.bg-slate-900,
+  html[data-theme="dark"] table th.bg-slate-900, html[data-theme="dark"] table th.bg-slate-800, html[data-theme="dark"] table td.bg-slate-800, html[data-theme="dark"] table td.bg-slate-900 {
+    background-image: none; background-color: #2B3848; color: var(--tm-text); }
+  html[data-theme="dark"] table thead th.bg-sky-900 { background: linear-gradient(180deg, #1F3A4D 0%, #183041 100%); color: #7DD3FC; --lv-edge: #2F6F94; }
+  html[data-theme="dark"] table thead th.bg-orange-900 { background: linear-gradient(180deg, #4A3220 0%, #3A281B 100%); color: #FDBA74; --lv-edge: #8A5A2B; }
+  html[data-theme="dark"] table thead th.bg-teal-900 { background: linear-gradient(180deg, #1B3F3D 0%, #153332 100%); color: #5EEAD4; --lv-edge: #2F7F78; }
+  html[data-theme="dark"] table thead.bg-slate-900, html[data-theme="dark"] table thead.bg-slate-800, html[data-theme="dark"] table thead tr.bg-slate-800 { border-bottom-color: var(--tm-border); }
+
+  /* ---------- ส่วนเสริมของระบบเดิมที่เป็นสีสว่างตายตัว ---------- */
+  html[data-theme="dark"] .dash-chip-day:hover { background-color: rgba(248, 113, 113, .28); }
+  html[data-theme="dark"] .month-nav-btn { background: var(--tm-input); border-color: var(--ao-border-2); color: var(--tm-text); }
+  html[data-theme="dark"] .month-nav-btn:hover { background: var(--tm-hover); border-color: var(--tm-accent); color: var(--tm-accent); }
+  html[data-theme="dark"] .ui-switch { background: #4B5B6E; }
+  html[data-theme="dark"] .ui-stepper { background: var(--tm-input); border-color: var(--ao-border-2); }
+  html[data-theme="dark"] .ui-stepper button { background: var(--tm-hover); color: var(--tm-text); }
+  html[data-theme="dark"] .ui-stepper button:hover:not(:disabled) { background: #435268; color: #fff; }
+  html[data-theme="dark"] .ui-stepper:has(input:disabled) { background: #1A222C; }
+  html[data-theme="dark"] .ux-meter span { background: var(--tm-border); }
+  html[data-theme="dark"] .ux-toast-info { background: #2B3948; color: var(--tm-text); box-shadow: 0 12px 30px -8px rgba(0,0,0,.6), inset 0 0 0 1px var(--tm-border); }
+  html[data-theme="dark"] .ux-copy-btn { color: var(--tm-text-2); background: var(--tm-input); border-color: var(--tm-border); }
+  html[data-theme="dark"] .ux-copy-btn:hover { background: var(--tm-hover); color: var(--tm-link); }
+  html[data-theme="dark"] .ux-copy-btn.copied { background: rgba(74,222,128,.16); color: var(--tm-ok); border-color: rgba(74,222,128,.4); }
+  html[data-theme="dark"] #uxPtr { background: var(--tm-card); color: var(--tm-accent); box-shadow: 0 6px 18px rgba(0,0,0,.5), inset 0 0 0 1px var(--tm-border); }
+  html[data-theme="dark"] #uxPtr.ready { color: var(--tm-ok); }
+  html[data-theme="dark"] .uxp-top { background: var(--tm-card); color: var(--tm-text); box-shadow: inset 0 0 0 1px var(--tm-border), 0 10px 24px -12px rgba(0,0,0,.7); }
+  html[data-theme="dark"] .uxp-top .uxp-ring-track { stroke: var(--tm-border); }
+  html[data-theme="dark"] .uxp-top .uxp-ring-bar { stroke: var(--tm-accent); }
+  html[data-theme="dark"] .br-tip { background: var(--tm-card); color: #FFE9D2; border-color: rgba(253,186,116,.45); box-shadow: 0 14px 30px -12px rgba(0,0,0,.7); }
+  html[data-theme="dark"] .br-tip.br-tip-err { color: #FCA5A5; border-color: rgba(248,113,113,.5); }
+  html[data-theme="dark"] .br-tip button { background: var(--tm-input); color: var(--tm-text); }
+  html[data-theme="dark"] .pres-chip { color: var(--tm-text-2); background: var(--tm-input); border-color: var(--tm-border); }
+  html[data-theme="dark"] .pres-chip.on { color: var(--tm-ok); background: rgba(74,222,128,.14); border-color: rgba(74,222,128,.4); }
+  html[data-theme="dark"] .pres-person { background: var(--tm-input); border-color: var(--tm-border); }
+  html[data-theme="dark"] .pres-dot, html[data-theme="dark"] .pres-ddot { border-color: var(--tm-card); }
+  html[data-theme="dark"] .pres-legend { color: var(--tm-text-3); }
+  html[data-theme="dark"] .pres-legend i { box-shadow: 0 0 0 1.5px var(--tm-card); }
+  html[data-theme="dark"] .dt-card { background: linear-gradient(180deg, #202B38 0%, #1B2430 100%); border-color: var(--tm-border); box-shadow: inset 0 1px 0 rgba(255,255,255,.05), var(--ao-shadow); }
+  html[data-theme="dark"] .dt-head { background: linear-gradient(180deg, #3A2A1B, #2E2319); border-color: rgba(253,186,116,.4); box-shadow: 0 6px 16px -10px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.06); }
+  html[data-theme="dark"] .dt-head-ico { background: var(--tm-input); }
+  html[data-theme="dark"] .dt-title { color: var(--tm-text); }
+
+  /* ---------- ประกาศ (ann-*) ---------- */
+  html[data-theme="dark"] #view-announce { color: var(--tm-text); }
+  html[data-theme="dark"] .ann-card, html[data-theme="dark"] .ann-row { background: var(--tm-card); border-color: var(--tm-border); }
+  html[data-theme="dark"] .ann-card { box-shadow: inset 0 1px 0 rgba(255,255,255,.05), var(--ao-shadow-sm); }
+  html[data-theme="dark"] .ann-hero { background: linear-gradient(90deg, #3A2D1C, #2F2519); border-color: rgba(251,191,36,.35); }
+  html[data-theme="dark"] .ann-row:hover { background: var(--tm-hover); border-color: #5C6E84; box-shadow: none; }
+  html[data-theme="dark"] .ann-row.ann-dim { background: #1B2430; }
+  html[data-theme="dark"] .ann-h2, html[data-theme="dark"] .ann-h3, html[data-theme="dark"] .ann-sec, html[data-theme="dark"] .ann-rt, html[data-theme="dark"] .ann-empty b { color: var(--tm-text); }
+  html[data-theme="dark"] .ann-rtext, html[data-theme="dark"] .ann-field > label, html[data-theme="dark"] .ann-lbl, html[data-theme="dark"] .ann-switch, html[data-theme="dark"] .ann-pvlabel { color: var(--tm-text-2); }
+  html[data-theme="dark"] .ann-sub, html[data-theme="dark"] .ann-hint, html[data-theme="dark"] .ann-meta, html[data-theme="dark"] .ann-empty, html[data-theme="dark"] .ann-count,
+  html[data-theme="dark"] .ann-row.ann-dim .ann-rt, html[data-theme="dark"] .ann-bar-empty { color: var(--tm-text-3); }
+  html[data-theme="dark"] .ann-sec { border-top-color: var(--tm-border); }
+  html[data-theme="dark"] .ann-bar-empty, html[data-theme="dark"] .ann-empty { background: #1B2430; border-color: var(--ao-border-2); }
+  html[data-theme="dark"] .ann-btn { background: var(--tm-input); border-color: var(--ao-border-2); color: var(--tm-text); }
+  html[data-theme="dark"] .ann-btn:hover { background: var(--tm-hover); }
+  html[data-theme="dark"] .ann-btn-primary { background: #C2410C; border-color: #C2410C; color: #fff; }
+  html[data-theme="dark"] .ann-btn-primary:hover { background: #9A3412; border-color: #9A3412; }
+  html[data-theme="dark"] .ann-btn-danger { color: #FCA5A5; border-color: rgba(248,113,113,.45); }
+  html[data-theme="dark"] .ann-btn-danger:hover { background: rgba(248,113,113,.14); }
+  html[data-theme="dark"] .ann-in { background: var(--tm-input); color: var(--tm-text); border-color: var(--ao-border-2); }
+  html[data-theme="dark"] .ann-val { color: var(--tm-accent); }
+  html[data-theme="dark"] .ann-err { background: rgba(248,113,113,.12); border-color: rgba(248,113,113,.4); color: #FCA5A5; }
+  html[data-theme="dark"] .ann-switch span { background: #4B5B6E; }
+  html[data-theme="dark"] .ann-b-live { background: rgba(74,222,128,.16); color: var(--tm-ok); }
+  html[data-theme="dark"] .ann-b-off { background: var(--tm-hover); color: var(--tm-text-2); }
+  html[data-theme="dark"] .ann-b-expired, html[data-theme="dark"] .ann-b-urgent { background: rgba(248,113,113,.16); color: #FCA5A5; }
+  html[data-theme="dark"] .ann-b-upcoming, html[data-theme="dark"] .ann-b-important { background: rgba(125,211,252,.16); color: var(--tm-link); }
+  html[data-theme="dark"] .ann-b-outside { background: rgba(251,191,36,.16); color: var(--tm-warn); }
+  html[data-theme="dark"] .ann-bulk { background: rgba(125,211,252,.1); border-color: rgba(125,211,252,.35); color: #BAE6FD; }
+  html[data-theme="dark"] .ann-dialog { background: var(--tm-card); box-shadow: 0 24px 60px rgba(0,0,0,.6), 0 0 0 1px var(--tm-border); }
+  html[data-theme="dark"] .ann-dhead { border-bottom-color: var(--tm-border); }
+  html[data-theme="dark"] .ann-dfoot { border-top-color: var(--tm-border); background: var(--tm-sidebar); }
+  html[data-theme="dark"] .ann-x { color: var(--tm-text-2); }
+  html[data-theme="dark"] .ann-x:hover { background: var(--tm-hover); color: #fff; }
+  html[data-theme="dark"] .ann-icons button { background: var(--tm-input); border-color: var(--tm-border); color: var(--tm-text); }
+  html[data-theme="dark"] .ann-icons button:hover { background: var(--tm-hover); border-color: var(--tm-accent); }
+  html[data-theme="dark"] .ann-custombox { background: var(--tm-sidebar); border-color: var(--tm-border); }
+
+  /* ---------- Aurora Sound Center (asc-*) ---------- */
+  html[data-theme="dark"] #ascCenter { color: var(--tm-text); }
+  html[data-theme="dark"] .asc-hero { background: linear-gradient(135deg, #202B38 0%, #202B38 55%, #33261A 100%); border-color: var(--tm-border); box-shadow: inset 0 1px 0 rgba(255,255,255,.05), var(--ao-shadow); }
+  html[data-theme="dark"] .asc-hero h2, html[data-theme="dark"] .asc-pop-head h3, html[data-theme="dark"] .asc-pop-sub, html[data-theme="dark"] .asc-group-h, html[data-theme="dark"] .asc-slider-row, html[data-theme="dark"] .asc-pill b { color: var(--tm-text); }
+  html[data-theme="dark"] .asc-hero p, html[data-theme="dark"] .asc-pop-head p, html[data-theme="dark"] .asc-mute small, html[data-theme="dark"] .asc-pill, html[data-theme="dark"] .asc-group-h small,
+  html[data-theme="dark"] .asc-row-file, html[data-theme="dark"] .asc-file-main small, html[data-theme="dark"] .asc-empty, html[data-theme="dark"] .asc-note, html[data-theme="dark"] .asc-up-info.load { color: var(--tm-text-3); }
+  html[data-theme="dark"] .asc-pill { background: var(--tm-input); border-color: var(--tm-border); }
+  html[data-theme="dark"] .asc-toolbar, html[data-theme="dark"] .asc-group, html[data-theme="dark"] .asc-card, html[data-theme="dark"] .asc-row, html[data-theme="dark"] .asc-file { background: var(--tm-card); border-color: var(--tm-border); }
+  html[data-theme="dark"] .asc-row:hover { background: var(--tm-hover); border-color: #5C6E84; }
+  html[data-theme="dark"] .asc-row.playing, html[data-theme="dark"] .asc-file.playing { background: #33261A; border-color: #F7941D; }
+  html[data-theme="dark"] .asc-row.off, html[data-theme="dark"] .asc-empty { background: #1B2430; }
+  html[data-theme="dark"] .asc-empty { border-color: var(--ao-border-2); }
+  html[data-theme="dark"] .asc-search, html[data-theme="dark"] .asc-sel, html[data-theme="dark"] .asc-up-grid input, html[data-theme="dark"] .asc-up-grid select { background: var(--tm-input); border-color: var(--ao-border-2); color: var(--tm-text); }
+  html[data-theme="dark"] .asc-cat-chip { background: var(--tm-input); border-color: var(--tm-border); color: var(--tm-text-2); }
+  html[data-theme="dark"] .asc-cat-chip:hover { background: var(--tm-hover); color: var(--tm-accent); }
+  html[data-theme="dark"] .asc-cat-chip.on { background: linear-gradient(135deg, #C2410C, #9A3412); color: #fff; }
+  html[data-theme="dark"] .asc-tag { background: rgba(253,186,116,.16); color: var(--tm-accent); }
+  html[data-theme="dark"] .asc-dup { background: rgba(248,113,113,.16); color: #FCA5A5; }
+  html[data-theme="dark"] .asc-load, html[data-theme="dark"] .asc-up-info.ok { color: var(--tm-ok); }
+  html[data-theme="dark"] .asc-up-info.bad { color: #FCA5A5; }
+  html[data-theme="dark"] .asc-vol output, html[data-theme="dark"] .asc-slider-row output, html[data-theme="dark"] .asc-file-main a { color: var(--tm-accent); }
+  html[data-theme="dark"] .asc-mini, html[data-theme="dark"] .asc-btn-ghost { background: var(--tm-input); color: var(--tm-text); box-shadow: inset 0 0 0 1px var(--ao-border-2); }
+  html[data-theme="dark"] .asc-mini:hover:not(:disabled), html[data-theme="dark"] .asc-btn-ghost:hover { background: var(--tm-hover); color: var(--tm-accent); box-shadow: inset 0 0 0 1px #5C6E84; }
+  html[data-theme="dark"] .asc-mini-danger:hover:not(:disabled) { background: rgba(248,113,113,.16); color: #FCA5A5; border-color: rgba(248,113,113,.45); }
+  html[data-theme="dark"] .asc-savebar .asc-btn-ghost { background: rgba(255,255,255,.08); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); }
+  html[data-theme="dark"] .asc-onoff, html[data-theme="dark"] .asc-up-grid label, html[data-theme="dark"] .asc-check { color: var(--tm-text-2); }
+  html[data-theme="dark"] .asc-drop { background: #2A2219; border-color: rgba(253,186,116,.45); color: var(--tm-accent); }
+  html[data-theme="dark"] .asc-drop.over { background: #3A2B1B; border-color: #F7941D; }
+  html[data-theme="dark"] .asc-pop { background: var(--tm-card); color: var(--tm-text); box-shadow: 0 28px 70px -24px rgba(0,0,0,.85), 0 0 0 1px var(--tm-border); }
+  html[data-theme="dark"] .asc-pop-wrap { background: rgba(4,7,11,.62); }
+  html[data-theme="dark"] .asc-pop-ico { background: rgba(253,186,116,.16); }
+  html[data-theme="dark"] .asc-x { background: var(--tm-input); color: var(--tm-text-2); }
+  html[data-theme="dark"] .asc-x:hover { background: var(--tm-hover); color: var(--tm-accent); }
+  html[data-theme="dark"] .asc-mute { background: #2A2219; border-color: rgba(253,186,116,.35); }
+  html[data-theme="dark"] .asc-pop-test { background: var(--tm-input); border-color: rgba(253,186,116,.4); color: var(--tm-accent); }
+  html[data-theme="dark"] .asc-pop-test:hover { background: var(--tm-hover); }
+  html[data-theme="dark"] .asc-pop-foot { border-top-color: var(--tm-border); }
+  html[data-theme="dark"] .asc-unlock { background: var(--tm-card); color: var(--tm-accent); border-color: rgba(253,186,116,.45); }
+  html[data-theme="dark"] .asc-btn-primary { background: linear-gradient(135deg, #C2410C, #9A3412); }
+
+  /* ---------- หน้าต่างแจ้งเตือน / รีเฟรช / Lucky Hunt ---------- */
+  html[data-theme="dark"] .camn-card { background: var(--tm-card); border-color: rgba(248,113,113,.45); }
+  html[data-theme="dark"] .camn-info { background: var(--tm-input); border-color: var(--tm-border); }
+  html[data-theme="dark"] .camn-row + .camn-row { border-top-color: var(--tm-border); }
+  html[data-theme="dark"] .camn-k { color: var(--tm-text-3); }
+  html[data-theme="dark"] .camn-v { color: var(--tm-text); }
+  html[data-theme="dark"] .camn-req { background: rgba(248,113,113,.1); border-color: rgba(248,113,113,.4); }
+  html[data-theme="dark"] .camn-req .camn-k { color: #FCA5A5; }
+  html[data-theme="dark"] .camn-owner { background: linear-gradient(180deg, #3A2D1C, #2F2519); border-color: #F59E0B; }
+  html[data-theme="dark"] .camn-owner-lab, html[data-theme="dark"] .camn-none, html[data-theme="dark"] .camn-wait { color: var(--tm-warn); }
+  html[data-theme="dark"] .camn-av { background: #4A3A1E; color: var(--tm-warn); }
+  html[data-theme="dark"] .camn-name { color: #FFE9D2; }
+  html[data-theme="dark"] .camn-zone { background: var(--tm-input); border-color: rgba(251,191,36,.45); color: var(--tm-warn); }
+  html[data-theme="dark"] .camn-btn:not(:disabled) { background: linear-gradient(135deg, #15803D, #166534); }
+  html[data-theme="dark"] .gr-dlg-card { background: var(--tm-card); color: var(--tm-text); border-color: var(--tm-border); }
+  html[data-theme="dark"] .gr-dlg-stat, html[data-theme="dark"] .gr-hist-row { background: var(--tm-input); border-color: var(--tm-border); color: var(--tm-text); }
+  html[data-theme="dark"] .gr-dlg-stat b, html[data-theme="dark"] .gr-hist-h { color: var(--tm-text); }
+  html[data-theme="dark"] .gr-dlg-stat small, html[data-theme="dark"] .gr-hist-main span, html[data-theme="dark"] .gr-hist-num, html[data-theme="dark"] .gr-hist-empty { color: var(--tm-text-3); }
+  html[data-theme="dark"] .gr-dlg-list { color: var(--tm-text-2); }
+  html[data-theme="dark"] .gr-hist-empty { background: #1B2430; }
+  html[data-theme="dark"] .gr-chip-ok { background: rgba(74,222,128,.16); color: var(--tm-ok); }
+  html[data-theme="dark"] .gr-chip-part { background: rgba(251,191,36,.16); color: var(--tm-warn); }
+  html[data-theme="dark"] .gr-chip-none { background: var(--tm-hover); color: var(--tm-text-2); }
+  html[data-theme="dark"] .gr-chip-sent { background: rgba(125,211,252,.16); color: var(--tm-link); }
+  html[data-theme="dark"] .gr-dbtn-link { color: var(--tm-link); }
+  html[data-theme="dark"] .gr-dbtn-cancel { background: var(--tm-input); color: var(--tm-text); }
+  html[data-theme="dark"] .gr-dbtn-cancel:hover { background: var(--tm-hover); }
+  html[data-theme="dark"] .lhr-panel { background: var(--tm-card); border-color: rgba(253,186,116,.35); box-shadow: inset 0 1px 0 rgba(255,255,255,.05), var(--ao-shadow); }
+  html[data-theme="dark"] .lhr-cell { border-right-color: var(--tm-border); border-bottom-color: var(--tm-border); }
+  html[data-theme="dark"] .lhr-k, html[data-theme="dark"] .lhr-cd .lhr-v, html[data-theme="dark"] .lhr-admin-hd span { color: var(--tm-accent); }
+  html[data-theme="dark"] .lhr-v, html[data-theme="dark"] .lhr-admin-hd { color: var(--tm-text); }
+  html[data-theme="dark"] .lhr-s, html[data-theme="dark"] .lhr-st-off, html[data-theme="dark"] .lhr-id, html[data-theme="dark"] .lhr-empty { color: var(--tm-text-3); }
+  html[data-theme="dark"] .lhr-cd { background: linear-gradient(135deg, #3A2A1B, #2E2319); }
+  html[data-theme="dark"] .lhr-admin { background: #1B2430; border-top-color: var(--tm-border); }
+  html[data-theme="dark"] .lhr-log-hd, html[data-theme="dark"] .lhr-log td { color: var(--tm-text-2); }
+  html[data-theme="dark"] .lhr-log td { border-bottom-color: var(--tm-border); }
+  html[data-theme="dark"] .lhr-tag-m { background: rgba(248,113,113,.16); color: #FCA5A5; }
+  html[data-theme="dark"] .lhr-tag-a { background: rgba(74,222,128,.16); color: var(--tm-ok); }
+  html[data-theme="dark"] .lh-strip { background: linear-gradient(120deg, #3A2A1B 0%, #2E2319 45%, #33291A 100%); border-color: rgba(253,186,116,.35); box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 10px 24px -18px rgba(0,0,0,.8); }
+  html[data-theme="dark"] .lh-strip-kicker { color: var(--tm-accent); }
+  html[data-theme="dark"] .lh-strip-h { color: #FFE9D2; }
+  html[data-theme="dark"] .lh-strip-sub { color: #E9D3BF; }
+  html[data-theme="dark"] .lh-strip-me > div { background: var(--tm-input); border-color: rgba(251,191,36,.35); }
+  html[data-theme="dark"] .lh-strip-me b { color: var(--tm-accent); }
+
+  /* ---------- รอบแก้ไขเพิ่มเติมจากการสแกน Contrast ---------- */
+  /* ปุ่มหลักสีส้ม (Gradient ของระบบ) → เข้มขึ้นเฉพาะธีมมืด ให้ตัวอักษรขาวอ่านชัด ≥ 4.5:1 */
+  html[data-theme="dark"] { --ao-btn: linear-gradient(135deg, #C2410C 0%, #A8380A 100%); --ao-btn-hover: linear-gradient(135deg, #B13A0A 0%, #8F3009 100%); }
+  html[data-theme="dark"] body > header nav .nav-btn.bg-blue-600 { background: linear-gradient(180deg, #C94B0C 0%, #C2410C 50%, #A8380A 100%); color: #fff; }
+  html[data-theme="dark"] button.bg-indigo-600:hover, html[data-theme="dark"] button.bg-blue-600:hover { background-image: var(--ao-btn-hover); }
+  html[data-theme="dark"] .hover\:bg-emerald-700:hover { background-color: #065F46; }
+  html[data-theme="dark"] .hover\:bg-emerald-500:hover { background-color: #059669; }
+  html[data-theme="dark"] .bg-emerald-600, html[data-theme="dark"] .bg-green-600 { background-color: #047857; }
+  /* ข้อความสีแบรนด์ (.text-blue-*) ในระบบเดิมใช้ !important → ต้องใช้ !important ให้ชนะ */
+  html[data-theme="dark"] .text-blue-600, html[data-theme="dark"] .text-blue-700, html[data-theme="dark"] .text-blue-800, html[data-theme="dark"] .text-blue-900 { color: var(--tm-accent) !important; }
+  html[data-theme="dark"] a.text-blue-600, html[data-theme="dark"] button.text-blue-600, html[data-theme="dark"] a.text-blue-700, html[data-theme="dark"] a.text-blue-800 { color: var(--tm-link) !important; }
+  html[data-theme="dark"] a.text-blue-600:hover, html[data-theme="dark"] button.text-blue-600:hover, html[data-theme="dark"] button.hover\:text-blue-800:hover, html[data-theme="dark"] a.hover\:text-blue-800:hover { color: #BAE6FD !important; }
+  /* สีตัวอักษรแบบ inline ที่เข้มเกินไปบนพื้นมืด (เช่น เครื่องหมาย * ช่องจำเป็น) */
+  html[data-theme="dark"] [style*="color:#dc2626"], html[data-theme="dark"] [style*="color: #dc2626"] { color: var(--tm-bad) !important; }
+  html[data-theme="dark"] [style*="color:#94a3b8"]:not(.pres-legend), html[data-theme="dark"] [style*="color: #94a3b8"] { color: var(--tm-text-3) !important; }
+  html[data-theme="dark"] body > header .bg-amber-500.font-extrabold { color: #fff; text-shadow: 0 1px 1px rgba(0,0,0,.35); }
+
+  /* ---------- รอบที่ 3: ป้าย/ชิปที่ไม่ใช่ปุ่ม + ตัวอักษรโปร่งแสงบางระดับ ---------- */
+  html[data-theme="dark"] .bg-indigo-600, html[data-theme="dark"] .bg-orange-500, html[data-theme="dark"] .bg-orange-600 { background-color: #C2410C; }
+  html[data-theme="dark"] .bg-sky-600 { background-color: #0369A1; }
+  html[data-theme="dark"] .bg-amber-500.text-white, html[data-theme="dark"] .bg-amber-600.text-white, html[data-theme="dark"] .bg-amber-600 { background-color: #B45309; color: #fff; }
+  html[data-theme="dark"] body :is(.bg-rose-50, .bg-rose-100, .bg-rose-200, .bg-red-50, .bg-red-100):is(.text-rose-600, .text-rose-700, .text-rose-800, .text-rose-900, .text-red-600, .text-red-700, .text-red-800, .text-red-900) { color: #FCA5A5; }
+  html[data-theme="dark"] body :is(.bg-amber-100, .bg-amber-200, .bg-orange-100):is(.text-amber-700, .text-amber-800, .text-amber-900, .text-amber-950) { color: #FDE68A; }
+  html[data-theme="dark"] .text-blue-900\/80 { color: var(--tm-accent) !important; }
+  html[data-theme="dark"] .text-orange-900\/70, html[data-theme="dark"] .text-orange-900\/80 { color: var(--tm-accent); }
+
+  /* ===== การเปลี่ยนธีมแบบนุ่มนวล =====
+     1) เบราว์เซอร์ที่รองรับ View Transitions: ถ่ายภาพหน้าเดิม-ใหม่แล้ว Cross-fade ทั้งหน้าพร้อมกัน (Gradient / เงา / ทุกองค์ประกอบเปลี่ยนพร้อมกัน ไม่กระตุก ไม่กระทบ Layout)
+     2) เบราว์เซอร์อื่น: Transition เฉพาะสี/เส้นขอบ/เงา ช่วงสั้น ๆ ตอนกดสลับเท่านั้น (class tm-anim ถูกถอดออกอัตโนมัติ) */
+  ::view-transition-group(root) { animation-duration: .42s; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .42s; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+  html.tm-vt .tm-switch { view-transition-name: tm-switch; }
+  ::view-transition-group(tm-switch) { animation: none; }
+  ::view-transition-old(tm-switch) { display: none; }
+  ::view-transition-new(tm-switch) { animation: none; }
+  html.tm-anim, html.tm-anim *, html.tm-anim *::before, html.tm-anim *::after {
+    transition: background-color .4s cubic-bezier(.4, 0, .2, 1), color .4s cubic-bezier(.4, 0, .2, 1), border-color .4s cubic-bezier(.4, 0, .2, 1),
+                fill .4s cubic-bezier(.4, 0, .2, 1), stroke .4s cubic-bezier(.4, 0, .2, 1), box-shadow .4s cubic-bezier(.4, 0, .2, 1), outline-color .4s cubic-bezier(.4, 0, .2, 1) !important; }
 }
-@media (prefers-reduced-motion: reduce) { html.tm-anim, html.tm-anim *, html.tm-anim *::before, html.tm-anim *::after { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) {
+  html.tm-anim, html.tm-anim *, html.tm-anim *::before, html.tm-anim *::after { transition: none !important; }
+  .tm-switch::before, .tm-switch button, .tm-switch button > span { transition: none !important; animation: none !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
 @media print { .tm-switch { display: none !important; } }
 </style>
 
@@ -16746,32 +17009,61 @@ window.addEventListener("online", () => { if (secOfflineLock) location.reload();
 
 <script id="theme-mode-js">
 /* [THEME-MODE] ตัวสลับธีม สว่าง/มืด — ส่วนเสริมแยกจากระบบหลัก (ไม่แตะ Login / สิทธิ์ / Firebase / Firestore / Logic ของ Dashboard)
-   • เก็บค่าใน localStorage คีย์ BQC_THEME_MODE ("light" | "dark") • ซิงก์ข้ามแท็บผ่าน storage event • เรียกใช้จาก Console: ThemeMode.set("dark") */
+   • เก็บค่าใน localStorage คีย์ BQC_THEME_MODE ("light" | "dark") • ซิงก์ข้ามแท็บผ่าน storage event • เรียกใช้จาก Console: ThemeMode.set("dark")
+   • การเปลี่ยนธีม: View Transitions API (Cross-fade ทั้งหน้า) ถ้าไม่รองรับใช้ Transition ของสีแทน • ผู้ใช้ที่ตั้งค่า prefers-reduced-motion จะเปลี่ยนทันทีไม่มี Animation
+   • ไม่โหลดข้อมูลใหม่ / ไม่ Render Component ซ้ำ — เปลี่ยนเฉพาะ attribute data-theme บน <html> */
 (function () {
-  var KEY = "BQC_THEME_MODE", root = document.documentElement, animTimer = null;
+  var KEY = "BQC_THEME_MODE", root = document.documentElement, animTimer = null, popTimer = null, running = null, target = null, DUR = 440;
   function valid(m) { return m === "dark" || m === "light"; }
   function read() { try { var m = localStorage.getItem(KEY); return valid(m) ? m : "light"; } catch (e) { return "light"; } }
+  function reduced() { try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } }
   function paint(m) {
     root.setAttribute("data-theme", m);
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", m === "dark" ? "#0b1220" : "#0f172a");
+    if (meta) meta.setAttribute("content", m === "dark" ? "#121820" : "#0f172a");
     document.querySelectorAll("[data-theme-btn]").forEach(function (b) {
       b.setAttribute("aria-pressed", b.getAttribute("data-theme-btn") === m ? "true" : "false");
     });
   }
+  function pop(m) {
+    var btn = document.querySelector('[data-theme-btn="' + m + '"]'); if (!btn) return;
+    clearTimeout(popTimer); document.querySelectorAll(".tm-pop").forEach(function (b) { b.classList.remove("tm-pop"); });
+    void btn.offsetWidth; btn.classList.add("tm-pop");
+    popTimer = setTimeout(function () { btn.classList.remove("tm-pop"); }, 700);
+  }
+  function fade(m) {
+    root.classList.add("tm-anim"); clearTimeout(animTimer); void root.offsetWidth;
+    paint(m);
+    animTimer = setTimeout(function () { root.classList.remove("tm-anim"); }, DUR + 80);
+  }
+  function apply(m) {
+    target = m;
+    if (reduced()) { paint(m); return; }
+    if (typeof document.startViewTransition === "function") {
+      try {
+        root.classList.add("tm-vt");
+        var t = document.startViewTransition(function () { paint(target); });
+        running = t;
+        var done = function () { if (running === t) { running = null; root.classList.remove("tm-vt"); } };
+        t.finished.then(done, done);
+        return;
+      } catch (e) { root.classList.remove("tm-vt"); running = null; }
+    }
+    fade(m);
+  }
   function set(m, silent) {
     if (!valid(m)) m = "light";
-    if (!silent) {
-      root.classList.add("tm-anim"); clearTimeout(animTimer);
-      animTimer = setTimeout(function () { root.classList.remove("tm-anim"); }, 400);
-    }
-    paint(m);
+    var cur = target || root.getAttribute("data-theme") || "light";
+    if (silent || m === cur) { target = m; paint(m); }
+    else { apply(m); pop(m); }
     try { localStorage.setItem(KEY, m); } catch (e) {}
     try { window.dispatchEvent(new CustomEvent("themechange", { detail: { mode: m } })); } catch (e) {}
   }
-  window.ThemeMode = { get: function () { return root.getAttribute("data-theme") || "light"; }, set: set, toggle: function () { set(window.ThemeMode.get() === "dark" ? "light" : "dark"); } };
-  window.addEventListener("storage", function (e) { if (e.key === KEY && valid(e.newValue)) paint(e.newValue); });
-  paint(read());
+  window.ThemeMode = { get: function () { return target || root.getAttribute("data-theme") || "light"; }, set: set, toggle: function () { set(window.ThemeMode.get() === "dark" ? "light" : "dark"); } };
+  window.addEventListener("storage", function (e) { if (e.key === KEY && valid(e.newValue)) { target = e.newValue; paint(e.newValue); } });
+  target = read(); paint(target);
+  /* ปลดการซ่อนหน้าช่วงบูต (กันภาพกะพริบสีขาวก่อนธีมมืดพร้อม) หลัง CSS ธีมถูกอ่านครบแล้ว */
+  requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.remove("tm-boot"); }); });
 })();
 </script>
 
