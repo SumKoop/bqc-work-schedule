@@ -429,6 +429,11 @@
     .lh-dg-face.p3d { border: 0; background: none; box-shadow: none; overflow: visible; border-radius: 0; }
     .lh-dg-face.p3d svg { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 calc(var(--u) * 4) calc(var(--u) * 5) rgba(0,0,0,.28)); }
     .lh-dg-root .lh-dg-arm b { background: radial-gradient(circle at 35% 30%, var(--lh-skin-l, #fde6cf), var(--lh-skin, #fcd9b6) 60%, var(--lh-skin-d, #e8b98f)); }
+    /* [AESORA-PHOTO] รูปโปรไฟล์จริงเป็นส่วนหัว: ครอปที่ใบหน้า • เฉดแสง/เงาให้เป็นทรงกลม • มีคอต่อกับลำตัว */
+    .lh-dg-face.ph { border: calc(var(--u) * 3) solid var(--lh-skin-d, #fff); background: var(--lh-skin, #fde68a); }
+    .lh-dg-face.ph img { position: absolute; max-width: none; object-position: 50% 15%; }
+    .lh-dg-face.ph::after { content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; background: radial-gradient(circle at 34% 26%, rgba(255,255,255,.3), transparent 46%), radial-gradient(circle at 50% 52%, transparent 56%, rgba(60,30,10,.32)); }
+    .lh-dg-head::before { content: ""; position: absolute; left: 35%; width: 30%; bottom: -13%; height: 26%; z-index: -1; border-radius: 0 0 45% 45%; background: linear-gradient(var(--lh-skin-d, #e8b98f), var(--lh-skin, #fcd9b6)); }
     .lh-3d-eye { transform-box: fill-box; transform-origin: center; animation: lh3dBlink 3.4s infinite; }
     .lh-3d-brow { animation: lh3dBrow 1.1s ease-in-out infinite alternate; }
     .lh-3d-mouth { transform-box: fill-box; transform-origin: 50% 0; animation: lh3dMouth .55s ease-in-out infinite alternate; }
@@ -12538,7 +12543,7 @@ function lhAnalyzeFace(w, h, px) {
   const mouthB = reg(rx(0.3), rx(0.7), ry(0.76), ry(0.88)), teeth = frac(mouthB, p => L(p) > 185 && Math.max(...p) - Math.min(...p) < 40);
   const eyeBand = reg(rx(0.08), rx(0.92), ry(0.36), ry(0.52)), glasses = frac(eyeBand, p => L(p) < 80);
   const sane = FW / w < 0.6 && FW / w > 0.12 && (best.y1 - yTop) > FW * 1.1;   // กรอบผิดปกติ (พื้นหลังโทนผิว/ภาพเอียง) → ไม่ใช้สัดส่วน/หนวด
-  return { skin, hair, ratio: sane ? FH / FW : 1.3, vol: sane ? vol : 0.5, bangs: sane && fringe > 0.5, must: sane && must > 0.2 };
+  return { fb: sane ? { w, cx: fcx, cy: fy0 + FH * 0.38, FW } : null, skin, hair, ratio: sane ? FH / FW : 1.3, vol: sane ? vol : 0.5, bangs: sane && fringe > 0.5, must: sane && must > 0.2 };
 }
 function lhDigFaceSvg(tr) {
   tr = tr || { ratio: 1.3, vol: 0.5, bangs: false, must: false };
@@ -12629,14 +12634,23 @@ function lhDigUpCelebrate(opt) {
     const stage = q(".lh-dg-stage"), fx = q(".lh-dg-fx"), rain = q(".lh-dg-rain"), shade = q(".lh-dg-shade"), rays = q(".lh-dg-rays");
     const hole = q(".lh-dg-hole"), lip = q(".lh-dg-lip"), cracks = q(".lh-dg-cracks"), rise = q(".lh-dg-rise"), all = q(".lh-dg-all"), face = q(".lh-dg-face");
 
-    // [AESORA-3D] ใบหน้า: หัวการ์ตูน 3D วาดใหม่ตามลักษณะผู้จับ (ไม่ใช้รูปถ่ายแปะ) — ค่าเริ่มต้นแสดงทันที แล้วปรับสีตามผู้จับเมื่ออ่านลักษณะเสร็จ
-    face.classList.add("p3d"); face.innerHTML = lhDigFaceSvg();
-    if (photo) lhDigTraits(photo, t => {
-      const css = c => `rgb(${c.map(v => Math.round(Math.max(0, Math.min(255, v)))).join(",")})`, mix = (c, k, w) => c.map(v => v * (1 - w) + k * w);
-      root.style.setProperty("--lh-skin", css(t.skin)); root.style.setProperty("--lh-skin-l", css(mix(t.skin, 255, 0.35))); root.style.setProperty("--lh-skin-d", css(mix(t.skin, 0, 0.22)));
-      root.style.setProperty("--lh-hair", css(t.hair)); root.style.setProperty("--lh-hair-l", css(mix(t.hair, 255, 0.22)));
-      face.innerHTML = lhDigFaceSvg(t);
-    });
+    // [AESORA-PHOTO] หัว = รูปโปรไฟล์จริงของผู้จับ (ครอปที่ใบหน้า) • ไม่มีรูป/โหลดไม่ได้ → ตัวอักษรแรกของชื่อตามระบบเดิม
+    const showInitial = () => { face.classList.remove("ph"); face.innerHTML = ""; face.classList.add("ini"); face.textContent = initial; };
+    if (photo) {
+      face.classList.add("ph");
+      const img = document.createElement("img");
+      img.alt = ""; img.draggable = false;
+      img.addEventListener("error", showInitial);
+      img.src = photo;
+      face.appendChild(img);
+      lhDigTraits(photo, t => {   // อ่านตำแหน่งใบหน้า/สีผิวจากรูปเพื่อครอปให้พอดีหัวและให้คอ-มือโทนเดียวกัน
+        const css = c => `rgb(${c.map(v => Math.round(Math.max(0, Math.min(255, v)))).join(",")})`, mix = (c, k, w) => c.map(v => v * (1 - w) + k * w);
+        root.style.setProperty("--lh-skin", css(t.skin)); root.style.setProperty("--lh-skin-l", css(mix(t.skin, 255, 0.35))); root.style.setProperty("--lh-skin-d", css(mix(t.skin, 0, 0.22)));
+        if (t.fb && img.isConnected) { const f = t.fb, z = 1.75 * f.FW, ar = img.naturalHeight / img.naturalWidth || 1;
+          img.style.cssText = `width:${(f.w / z * 100).toFixed(1)}%;height:auto;left:${((0.5 - f.cx / z) * 100).toFixed(1)}%;top:${((0.5 - f.cy / z * 1) * 100 * 1).toFixed(1)}%;`;
+          img.style.top = `${((0.5 - f.cy / z) * 100).toFixed(1)}%`; }
+      });
+    } else showInitial();
 
     // รอยแตกของพื้นดิน
     [-24, -8, 10, 26, 154, 170, 188, 204].forEach(a => {
