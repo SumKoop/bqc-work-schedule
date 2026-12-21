@@ -16620,6 +16620,10 @@ window.addEventListener("online", () => { if (secOfflineLock) location.reload();
 @media screen {
   .dash-crew-row { grid-template-columns: repeat(var(--crew-cols, 5), minmax(0, 1fr)); }
 }
+/* ขยับกล่องมาทางซ้ายอีก ~32px (เพิ่มระยะกันขอบขวาที่เว้นให้รูปทีม 230→262px) */
+@media screen and (min-width: 1024px) {
+  #dashHeroBody > .grid { padding-right: 262px; }
+}
 
 /* 1024–1279px: กล่องอยู่แถวล่างเต็มแถว → กว้างขึ้น แถวละ 6 คน */
 @media screen and (min-width: 1024px) and (max-width: 1279px) {
