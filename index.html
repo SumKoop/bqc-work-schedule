@@ -15817,6 +15817,7 @@ async function hmUse(tid) {
       writes[HM_EVT] = E;
       return { writes, result: { ok: true, left } };
     });
+    if (r && r.ok) hm.seen.add(id), hmPlay({ id, to: tid, fromName: me.nickname });   // ผู้ทุบเห็นค้อนทุบที่รูปโปรไฟล์เป้าหมายบนจอตัวเองด้วย
     if (r && r.ok) showToast(adm ? `🔨 ทุบ ${emp.nickname} แล้ว (Admin ไม่จำกัด)` : `🔨 ทุบ ${emp.nickname} แล้ว — เหลือค้อน ${r.left} อัน`, "success");
     else showToast({ cool: "ใจเย็น ๆ รอสักครู่แล้วค่อยทุบอีกครั้ง", empty: "ค้อนหมดแล้ว", dup: "รายการซ้ำ" }[r && r.reason] || "ใช้ค้อนไม่สำเร็จ", "info");
   } catch (e) {
