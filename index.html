@@ -5998,9 +5998,9 @@ function renderDashHero(ctx) {
         </span>`).join("") + (offList.length > shown.length ? `<span class="dash-glass inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold">+${offList.length - shown.length} คน</span>` : "");
 
   const stat = (icon, label, valHtml) => `
-    <div class="dash-glass rounded-xl px-3 py-2 min-w-[96px]">
-      <div class="text-[10px] text-slate-300 font-semibold">${icon} ${label}</div>
-      <div class="text-lg font-extrabold leading-tight mt-0.5">${valHtml}</div>
+    <div class="dash-glass dash-stat rounded-xl">
+      <div class="dash-stat-label text-[10px] text-slate-300 font-semibold">${icon} ${label}</div>
+      <div class="dash-stat-val font-extrabold leading-tight">${valHtml}</div>
     </div>`;
 
   const nextBadHtml = nextBad
@@ -6036,7 +6036,7 @@ function renderDashHero(ctx) {
         </div>
         <div class="text-sm text-slate-300 mt-0.5">${sub}</div>
         ${nextBadHtml}
-        <div class="flex flex-wrap gap-2 mt-3">
+        <div class="dash-stat-row">
           ${stat("🏖️", "ไม่อยู่วันนี้", `<span data-count="${offList.length}" data-key="heroOff">${offList.length}</span> คน`)}
           ${stat("⏱️", "ทำ OT วันนี้", `<span data-count="${otToday}" data-key="heroOt">${otToday}</span> คน`)}
           ${stat("⏳", "รออนุมัติลา", `<span data-count="${pendingLeaves}" data-key="heroPend">${pendingLeaves}</span> รายการ`)}
@@ -16535,6 +16535,68 @@ window.addEventListener("online", () => { if (secOfflineLock) location.reload();
   .dash-crew-nick, .dash-crew-first { width: max-content; max-width: none; overflow: visible; text-overflow: clip; white-space: nowrap; }
   .dash-crew-nick { margin-top: 10px; font-size: 18px; line-height: 1.2; }
   .dash-crew-first { margin-top: 1px; font-size: 15.5px; line-height: 1.25; }
+}
+</style>
+<style id="dash-balance-css">
+/* =====================================================================================
+   [DASH-BALANCE] จัดสมดุล Dashboard hero (เปลี่ยนเฉพาะ Layout/Styling — ไม่แตะ Logic/ข้อมูล/ระบบลงนาม/OT/ลา)
+   1) กล่องผู้มาปฏิบัติงาน: ขยับชิดขวา + ลดขนาด 20% (กว้าง 440→352px, รูป/ชื่อ/ป้าย OT/จุดสถานะ ×0.8)
+   2) กล่องสรุป 4 รายการ (ไม่อยู่วันนี้ • OT • รออนุมัติลา • ลงนามรับทราบ) อยู่แถวเดียวกัน สูงเท่ากัน
+   3) คอลัมน์ซ้ายยืดได้ (1fr) กล่องขวามีขนาดสูงสุด ไม่ใช้ค่าตายตัวที่ทำให้จออื่นพัง
+   • ย้อนกลับ: ลบบล็อก <style id="dash-balance-css"> นี้ และคืน class ใน renderDashHero (dash-stat-row / dash-stat)
+   ===================================================================================== */
+@media screen {
+  /* ---------- กล่องสรุปสถานะ 4 กล่อง ---------- */
+  .dash-stat-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: .75rem; max-width: 540px; }
+  .dash-stat { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; padding: 7px 9px; }
+  .dash-stat-label { line-height: 1.25; overflow-wrap: break-word; }
+  .dash-stat-val { font-size: 17px; margin-top: 2px; white-space: nowrap; }
+  .dash-stat-val > span { font-variant-numeric: tabular-nums; }
+
+  /* ---------- กล่องผู้มาปฏิบัติงาน ลดขนาด 20% ---------- */
+  .dash-hero .dash-glass:has(.dash-crew-row) { padding: 11px; border-radius: 16px; gap: 10px; }
+  .dash-hero .dash-glass:has(.dash-crew-row) .text-slate-100 { font-size: 11.4px; }
+  .dash-hero .dash-glass:has(.dash-crew-row) .text-slate-300 { font-size: 10.4px; }
+  .dash-hero .dash-glass:has(.dash-crew-row) .text-slate-200 { font-size: 10px; }
+  .dash-crew-row { gap: 16px 3px; }
+  .dash-crew-tile { max-width: 80px; }
+  .dash-crew-photo { width: min(57.6px, 100%); }
+  .dash-crew-photo img, .dash-crew-initial { inset: 2.8px; width: calc(100% - 5.6px); height: calc(100% - 5.6px); border-width: 2.8px; }
+  .dash-crew-initial { font-size: 20px; }
+  .dash-crew-photo .pres-ddot { width: 15.2px; height: 15.2px; border-width: 2.2px; left: 1.6px; bottom: 1.6px; }
+  .crew-chat-btn { width: 18.4px; height: 18.4px; left: 19px; bottom: -4px; }
+  .crew-chat-btn svg { width: 11px; height: 11px; }
+  .dash-crew-ot { font-size: 9.4px; padding: 2.2px 5.6px; right: -5.6px; bottom: -4px; }
+  .dash-crew-nick { margin-top: 8px; font-size: 14.4px; }
+  .dash-crew-first { font-size: 12.4px; }
+}
+/* Mobile: กล่องสรุป 2 คอลัมน์ */
+@media screen and (max-width: 479px) {
+  .dash-stat-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* Desktop (≥1024px): ซ้าย = สถานะกำลังพล+กล่องสรุป • ขวา = กล่องผู้มาปฏิบัติงาน (ชิดขวา) */
+@media screen and (min-width: 1024px) {
+  #dashHeroBody > .grid { column-gap: clamp(.75rem, 1.4vw, 1.25rem); justify-content: normal; }
+  #dashHeroBody > .grid > .dash-glass:has(.dash-crew-row) { justify-self: end; width: 100%; max-width: 352px; }
+}
+@media screen and (min-width: 1280px) {
+  #dashHeroBody > .grid { grid-template-columns: auto minmax(0, 1.4fr) minmax(280px, 1fr) auto; }
+}
+/* Tablet แนวนอน/Notebook (1024–1439px): กล่องสรุปกะทัดรัดให้พอดี 4 กล่องในแถวเดียว โดยตัวเลขไม่ล้นกรอบ */
+@media screen and (min-width: 1024px) and (max-width: 1439px) {
+  .dash-stat-row { gap: 6px; }
+  .dash-stat { padding: 6px 6px; }
+  .dash-stat-label { font-size: 9.5px; }
+  .dash-stat-val { font-size: 14px; }
+  .dash-crew-ot { right: -2px; }
+}
+/* Notebook (1280–1439px): สัดส่วนคอลัมน์ */
+@media screen and (min-width: 1280px) and (max-width: 1439px) {
+  #dashHeroBody > .grid { grid-template-columns: auto minmax(0, 1.4fr) minmax(268px, 1fr) auto; column-gap: .75rem; }
+}
+/* 1024–1279px: กล่องผู้มาปฏิบัติงานอยู่แถวล่าง กว้าง 80% (ลด 20%) ชิดขวา */
+@media screen and (min-width: 1024px) and (max-width: 1279px) {
+  #dashHeroBody > .grid > .dash-glass:has(.dash-crew-row) { width: 80%; max-width: none; }
 }
 </style>
 
