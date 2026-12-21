@@ -1591,7 +1591,7 @@
 .hm-flash{position:absolute;inset:0;background:radial-gradient(circle at var(--x) var(--y),rgba(255,248,225,.95),rgba(255,220,160,.35) 40%,transparent 70%);opacity:0}
 .hm-ring{position:absolute;left:var(--x);top:var(--y);width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:4px solid rgba(255,235,200,.9);opacity:0}
 .hm-stage{position:absolute;left:var(--x);top:var(--y);width:0;height:0;perspective:900px;transform:scale(.5);transform-origin:0 0}
-.hm-hammer{position:absolute;left:-287px;top:-75px;width:0;height:0;transform-origin:287px 75px;transform-style:preserve-3d;opacity:0}
+.hm-hammer{position:absolute;left:-287px;top:-70px;width:0;height:0;transform-origin:287px 70px;transform-style:preserve-3d;opacity:0}
 .hm-swing{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0;transform-style:preserve-3d}
 .hm-ghost{opacity:0}
 .hm-body{position:absolute;left:0;top:0;width:0;height:0;transform:rotate(-90deg);transform-origin:0 0;transform-style:preserve-3d}
@@ -1605,7 +1605,7 @@
 .hm-head .l{transform:rotateY(-90deg) translateZ(75px)}.hm-head .r{transform:rotateY(90deg) translateZ(75px)}
 .hm-head .t,.hm-head .u{width:150px;height:80px;top:3px;background:linear-gradient(#e2e8f0,#94a3b8)}
 .hm-head .t{transform:rotateX(90deg) translateZ(43px)}.hm-head .u{background:linear-gradient(#475569,#1e293b);transform:rotateX(-90deg) translateZ(43px)}
-.hm-tag{position:absolute;left:287px;top:-130px;transform:translateX(-50%);white-space:nowrap;padding:5px 22px;border-radius:999px;font:800 28px/1.3 system-ui,sans-serif;color:#fff;background:linear-gradient(#ea580c,#c2410c);border:3px solid #fed7aa;box-shadow:0 4px 12px rgba(0,0,0,.45)}
+.hm-tag{position:absolute;left:287px;top:-138px;transform:translateX(-50%);white-space:nowrap;padding:5px 22px;border-radius:999px;font:800 28px/1.3 system-ui,sans-serif;color:#fff;background:linear-gradient(#ea580c,#c2410c);border:3px solid #fed7aa;box-shadow:0 4px 12px rgba(0,0,0,.45)}
 .hm-shadow{position:absolute;left:-110px;top:-24px;width:220px;height:48px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.5),transparent);opacity:0}
 .hm-crack{position:absolute;left:-90px;top:-90px;width:180px;height:180px;opacity:0}
 .hm-modal{position:fixed;inset:0;z-index:96;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px}
@@ -15770,7 +15770,7 @@ function hmOnDoc(key, data) {
   if (hm.first.evt) { list.forEach(e => hm.seen.add(e.id)); hm.first.evt = false; return; }   // เปิดหน้าเว็บ: ไม่เล่นเหตุการณ์เก่าซ้ำ
   list.slice(0, 12).reverse().forEach(e => {
     if (hm.seen.has(e.id)) return; hm.seen.add(e.id);
-    if (e.type === "hit" && e.to === me.id && Math.abs(Date.now() - Number(e.at || 0)) < 20000) { hm.queue.push(e); if (hm.queue.length > 2) hm.queue.shift(); hmNext(); }
+    if (e.type === "hit" && Math.abs(Date.now() - Number(e.at || 0)) < 20000) { hm.queue.push(e); if (hm.queue.length > 3) hm.queue.shift(); hmNext(); }
   });
   hmRenderHist();
 }
@@ -15927,11 +15927,12 @@ function hmSound(kind) {
 // ---------- Animation ค้อน 3D (เล่นเฉพาะบนจอของผู้ถูกทุบ) ----------
 function hmNext() { if (hm.playing || !hm.queue.length) return; hmPlay(hm.queue.shift()); }
 function hmPlay(ev) {
+  const me = hmMe(), mine = !!(me && ev.to === me.id);   // ทุกคนเห็นเหมือนกัน • จอสั่นแรงเต็มที่เฉพาะผู้ถูกทุบ คนอื่นสั่นเบา
   const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches, vw = innerWidth, vh = innerHeight, T = 2500, IMPACT = 1050;
   const tile = document.querySelector(`[data-crew-id="${CSS.escape(ev.to)}"] .dash-crew-photo`), r = tile && tile.getBoundingClientRect();
   const x = r && r.width && r.bottom > 0 && r.top < vh ? r.left + r.width / 2 : vw / 2, y = r && r.width && r.bottom > 0 && r.top < vh ? r.top + r.height * 0.55 : vh * 0.55;
   const fx = document.createElement("div"); fx.className = "hm-fx"; fx.style.setProperty("--x", x + "px"); fx.style.setProperty("--y", y + "px");
-  const swing = `<div class="hm-swing"><div class="hm-body"><div class="hm-handle"></div><div class="hm-head"><i class="f"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="t"></i><i class="u"></i></div></div></div>`;
+  const swing = `<div class="hm-swing"><svg width="400" height="160" viewBox="-30 -80 400 160" style="position:absolute;left:-30px;top:-80px;overflow:visible;filter:drop-shadow(0 7px 7px rgba(0,0,0,.4))"><defs><linearGradient id="hmW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1d3a0"/><stop offset=".45" stop-color="#dcab6c"/><stop offset="1" stop-color="#a86f36"/></linearGradient><linearGradient id="hmR" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#050506"/><stop offset=".22" stop-color="#34343a"/><stop offset=".4" stop-color="#15151a"/><stop offset=".8" stop-color="#08080a"/><stop offset="1" stop-color="#000"/></linearGradient><radialGradient id="hmC" cx=".35" cy=".4" r=".8"><stop offset="0" stop-color="#4a4a52"/><stop offset="1" stop-color="#0c0c0f"/></radialGradient></defs><path d="M8-11 L252-14 L252 14 L8 11 Q-8 11-8 0 Q-8-11 8-11Z" fill="url(#hmW)"/><path d="M14-6 L240-8M10 2 L240 5M20 8 L236 9" stroke="#8a5a2a" stroke-opacity=".35" stroke-width="1.2" fill="none"/><path d="M235-70 L235 70 A52 13 0 0 0 339 70 L339-70Z" fill="url(#hmR)"/><path d="M235-52 A52 13 0 0 0 339-52M235 52 A52 13 0 0 0 339 52" stroke="#fff" stroke-opacity=".09" stroke-width="2" fill="none"/><ellipse cx="287" cy="-70" rx="52" ry="13" fill="url(#hmC)"/><ellipse cx="287" cy="-70" rx="40" ry="8" fill="none" stroke="#fff" stroke-opacity=".07" stroke-width="2"/><rect x="249" y="-62" width="8" height="118" rx="4" fill="#fff" fill-opacity=".2"/><rect x="236" y="-13" width="14" height="26" fill="#6d4420" fill-opacity=".55"/></svg></div>`;
   fx.innerHTML = `<canvas></canvas><div class="hm-flash"></div><div class="hm-ring"></div><div class="hm-stage"><div class="hm-shadow"></div>
     <svg class="hm-crack" viewBox="0 0 180 180" fill="none" stroke="#1c1917" stroke-width="3" stroke-linecap="round"><path d="M90 90 L20 40 M90 90 L160 30 M90 90 L170 120 M90 90 L110 172 M90 90 L30 150 M60 66 L38 78 M128 60 L140 84"/></svg>
     <div class="hm-hammer hm-g0">${swing}<div class="hm-tag"></div></div></div>`;
@@ -15958,9 +15959,9 @@ function hmPlay(ev) {
     fx.querySelector(".hm-ring").animate([{ opacity: .95, transform: "scale(.4)" }, { opacity: 0, transform: "scale(14)" }], { duration: 650, easing: "ease-out" });
     fx.querySelector(".hm-crack").animate([{ opacity: 0, transform: "scale(.5)" }, { opacity: .85, transform: "scale(1)", offset: .12 }, { opacity: .85, offset: .6 }, { opacity: 0 }], { duration: 1300 });
     if (tile) tile.animate([{ transform: "scale(1.15,.45) translateY(8px)" }, { transform: "scale(.9,1.12)", offset: .3 }, { transform: "scale(1.04,.96)", offset: .55 }, { transform: "none" }], { duration: 800, easing: "ease-out" });
-    for (let i = 0; i < 26 * n; i++) addRock(x + rnd(-30, 30), y, rnd(-420, 420), rnd(-720, -180), 0);                     // เศษกระเด็นจากจุดกระแทก
-    for (let i = 0; i < 70 * n; i++) addRock(Math.random() < .6 ? x + rnd(-320, 320) : rnd(0, vw), -20, rnd(-60, 60), rnd(80, 320), rnd(0, 1.5));   // เศษหิน/ดินร่วงจากด้านบนจอ
-    for (let i = 0; i < 14 * n; i++) P.push({ k: "u", x: x + rnd(-70, 70), y: y + rnd(-20, 20), vx: rnd(-90, 90), vy: rnd(-50, -5), s: rnd(26, 70), t: rnd(0, .25), life: rnd(1.2, 2.1), age: 0 });   // ฝุ่น
+    for (let i = 0; i < 39 * n; i++) addRock(x + rnd(-30, 30), y, rnd(-420, 420), rnd(-720, -180), 0);                     // เศษกระเด็นจากจุดกระแทก
+    for (let i = 0; i < 105 * n; i++) addRock(Math.random() < .6 ? x + rnd(-320, 320) : rnd(0, vw), -20, rnd(-60, 60), rnd(80, 320), rnd(0, 2.25));   // เศษหิน/ดินร่วงจากด้านบนจอ
+    for (let i = 0; i < 21 * n; i++) P.push({ k: "u", x: x + rnd(-70, 70), y: y + rnd(-20, 20), vx: rnd(-90, 90), vy: rnd(-50, -5), s: rnd(26, 70), t: rnd(0, .25), life: rnd(1.2, 2.1), age: 0 });   // ฝุ่น
     let last = t1; const loop = now => {
       if (!fx.isConnected) return; const dt = Math.min(.04, (now - last) / 1000); last = now; cx.clearRect(0, 0, vw, vh);
       for (const p of P) {
@@ -15973,16 +15974,16 @@ function hmPlay(ev) {
       }
       requestAnimationFrame(loop);
     }; requestAnimationFrame(loop);
-    if (!reduce) hmShake(650);
+    if (!reduce) hmShake(650, mine ? 1 : .35);
   };
   timers.push(setTimeout(impact, IMPACT));
   const end = () => { timers.forEach(clearTimeout); anims.forEach(a => { try { a.cancel(); } catch (e) { } }); fx.remove(); hm.playing = null; setTimeout(hmNext, 250); };
-  timers.push(setTimeout(end, T + 1700), setTimeout(() => { if (fx.isConnected) fx.style.transition = "opacity .5s", fx.style.opacity = "0"; }, T + 1200));   // จบ Animation → คืนทุกอย่างสู่ปกติ
+  timers.push(setTimeout(end, T + 2500), setTimeout(() => { if (fx.isConnected) fx.style.transition = "opacity .5s", fx.style.opacity = "0"; }, T + 2000));   // จบ Animation → คืนทุกอย่างสู่ปกติ
 }
-function hmShake(ms) {   // จอสั่นแรงตอนกระแทก แล้วลดลง • ใช้ left/top (ไม่ใช้ transform จึงไม่กระทบองค์ประกอบ fixed) • คืนค่าเดิมทั้งหมดเมื่อจบ
+function hmShake(ms, k = 1) {   // จอสั่นแรงตอนกระแทก แล้วลดลง • ใช้ left/top (ไม่ใช้ transform จึงไม่กระทบองค์ประกอบ fixed) • คืนค่าเดิมทั้งหมดเมื่อจบ
   const b = document.body, h = document.documentElement, old = [b.style.position, b.style.left, b.style.top, h.style.overflowX], t0 = performance.now();
   if (getComputedStyle(b).position === "static") b.style.position = "relative"; h.style.overflowX = "hidden";
-  const f = now => { const q = (now - t0) / ms; if (q >= 1) { [b.style.position, b.style.left, b.style.top, h.style.overflowX] = old; return; } const a = 18 * Math.pow(1 - q, 2); b.style.left = Math.sin(now / 14) * a + "px"; b.style.top = Math.cos(now / 11) * a * .8 + "px"; requestAnimationFrame(f); };
+  const f = now => { const q = (now - t0) / ms; if (q >= 1) { [b.style.position, b.style.left, b.style.top, h.style.overflowX] = old; return; } const a = 18 * k * Math.pow(1 - q, 2); b.style.left = Math.sin(now / 14) * a + "px"; b.style.top = Math.cos(now / 11) * a * .8 + "px"; requestAnimationFrame(f); };
   requestAnimationFrame(f);
 }
 // ==================== [HAMMER] จบ ====================
