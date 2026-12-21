@@ -1590,10 +1590,11 @@
 .hm-fx canvas{position:absolute;inset:0;width:100%;height:100%}
 .hm-flash{position:absolute;inset:0;background:radial-gradient(circle at var(--x) var(--y),rgba(255,248,225,.95),rgba(255,220,160,.35) 40%,transparent 70%);opacity:0}
 .hm-ring{position:absolute;left:var(--x);top:var(--y);width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:4px solid rgba(255,235,200,.9);opacity:0}
-.hm-stage{position:absolute;left:var(--x);top:var(--y);width:0;height:0;perspective:900px}
-.hm-hammer{position:absolute;left:0;top:-330px;width:0;height:0;transform-origin:0 330px;transform-style:preserve-3d;opacity:0}
+.hm-stage{position:absolute;left:var(--x);top:var(--y);width:0;height:0;perspective:900px;transform:scale(.5);transform-origin:0 0}
+.hm-hammer{position:absolute;left:-287px;top:-75px;width:0;height:0;transform-origin:287px 75px;transform-style:preserve-3d;opacity:0}
 .hm-swing{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0;transform-style:preserve-3d}
 .hm-ghost{opacity:0}
+.hm-body{position:absolute;left:0;top:0;width:0;height:0;transform:rotate(-90deg);transform-origin:0 0;transform-style:preserve-3d}
 .hm-handle{position:absolute;left:-13px;top:0;width:26px;height:290px;border-radius:12px;background:linear-gradient(90deg,#5a3315,#b9803f 35%,#e0a860 50%,#9a6228 70%,#4a2810);box-shadow:inset 0 0 10px rgba(0,0,0,.5)}
 .hm-handle::before{content:"";position:absolute;left:-4px;right:-4px;top:0;height:70px;border-radius:12px;background:repeating-linear-gradient(0deg,#222 0 6px,#3b3b3b 6px 12px)}
 .hm-head{position:absolute;left:-75px;top:244px;width:150px;height:86px;transform-style:preserve-3d}
@@ -1604,7 +1605,7 @@
 .hm-head .l{transform:rotateY(-90deg) translateZ(75px)}.hm-head .r{transform:rotateY(90deg) translateZ(75px)}
 .hm-head .t,.hm-head .u{width:150px;height:80px;top:3px;background:linear-gradient(#e2e8f0,#94a3b8)}
 .hm-head .t{transform:rotateX(90deg) translateZ(43px)}.hm-head .u{background:linear-gradient(#475569,#1e293b);transform:rotateX(-90deg) translateZ(43px)}
-.hm-tag{position:absolute;left:0;top:-34px;transform:translateX(-50%);white-space:nowrap;padding:3px 12px;border-radius:999px;font:800 15px/1.3 system-ui,sans-serif;color:#fff;background:linear-gradient(#ea580c,#c2410c);border:2px solid #fed7aa;box-shadow:0 4px 12px rgba(0,0,0,.45)}
+.hm-tag{position:absolute;left:287px;top:-130px;transform:translateX(-50%);white-space:nowrap;padding:5px 22px;border-radius:999px;font:800 28px/1.3 system-ui,sans-serif;color:#fff;background:linear-gradient(#ea580c,#c2410c);border:3px solid #fed7aa;box-shadow:0 4px 12px rgba(0,0,0,.45)}
 .hm-shadow{position:absolute;left:-110px;top:-24px;width:220px;height:48px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.5),transparent);opacity:0}
 .hm-crack{position:absolute;left:-90px;top:-90px;width:180px;height:180px;opacity:0}
 .hm-modal{position:fixed;inset:0;z-index:96;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px}
@@ -1612,6 +1613,10 @@
 .hm-box h3{font-weight:800;font-size:16px;margin:0 0 8px}.hm-box table{width:100%;border-collapse:collapse}.hm-box td,.hm-box th{padding:5px 6px;border-bottom:1px solid #e2e8f0;text-align:left}
 .hm-box button{border:1px solid #cbd5e1;border-radius:8px;padding:2px 9px;font-weight:700;background:#f8fafc}.hm-box button:hover{background:#ffedd5}
 .hm-box input{width:56px;border:1px solid #cbd5e1;border-radius:8px;padding:2px 6px}
+.dash-crew-tile.hm-hurt .dash-crew-photo{--ring:#fca5a5;box-shadow:0 0 0 3px rgba(248,113,113,.7),0 0 16px rgba(239,68,68,.55)}
+.dash-crew-tile.hm-hurt .dash-crew-photo img{filter:saturate(1.6) sepia(.35) hue-rotate(-35deg)}
+.dash-crew-tile.hm-hurt .dash-crew-photo::after{content:"";position:absolute;inset:3px;border-radius:50%;background:rgba(248,113,113,.4);pointer-events:none;z-index:1}
+.hm-emo{position:fixed;z-index:97;pointer-events:none;font-size:26px;line-height:1;margin:-13px 0 0 -13px;text-shadow:0 2px 6px rgba(0,0,0,.3)}
 @media (prefers-reduced-motion:reduce){.hm-chip .hm-n.pop{animation:none}}
 </style>
 </head>
@@ -9565,6 +9570,7 @@ function crewNotesWatch() {   // ฟังข้อความเฉพาะ�
 async function crewNoteSend(text) {
   const u = state.currentUser;
   if (!u || !presDashOn(u.id)) return false;
+  if (hmChatLock() > 0) { showToast(`😡 โดนค้อนทุบ! พิมพ์ข้อความไม่ได้อีก ${Math.ceil(hmChatLock() / 1000)} วินาที`, "info"); return false; }   // [HAMMER]
   const t = crewCleanNote(text);
   if (!t) return false;
   crewNotes[u.id] = { t, at: crewNow() };   // แสดงทันที (รีเซ็ตเวลานับ 30 วินาทีใหม่)
@@ -9604,6 +9610,7 @@ function crewNoteOpen(ev) {
   if (ev) { ev.stopPropagation(); ev.preventDefault(); }
   const u = state.currentUser;
   if (!u || !presDashOn(u.id)) { showToast("ต้องออนไลน์ (จุดสีเขียว) ก่อนจึงจะพิมพ์ข้อความได้", "info"); return; }
+  if (hmChatLock() > 0) { showToast(`😡 โดนค้อนทุบ! พิมพ์ข้อความไม่ได้อีก ${Math.ceil(hmChatLock() / 1000)} วินาที`, "info"); return; }   // [HAMMER]
   const wasOpen = !!document.getElementById("crewNotePop");
   crewNoteClose();
   if (wasOpen) return;
@@ -15878,6 +15885,27 @@ function hmRenderHist() {
     : `<tr><td>${lhFmtTime(e.at)}</td><td>🔨 <b>${crewEsc(e.fromName)}</b>${e.admin ? " (Admin)" : ""} ทุบ <b>${crewEsc(e.toName)}</b></td></tr>`).join("");
   m.querySelector("#hmHist").innerHTML = `<table>${li || "<tr><td>ยังไม่มีประวัติ</td></tr>"}</table>`;
 }
+// ---------- ถูกทุบ: โปรไฟล์เป็นสีแดงอ่อน + 😡 ลอยขึ้น (ทุกคนเห็น) • ผู้ถูกทุบพิมพ์ข้อความลอยบนโปรไฟล์ไม่ได้ 20 วินาที ----------
+const HM_HURT_MS = 20000;
+function hmHurtLeft(id) {
+  const l = (hm.evt && hm.evt.list) || []; let at = 0;
+  for (const e of l) { if (e.type === "hit" && e.to === id) { at = Number(e.at) || 0; break; } }
+  return Math.max(0, at + HM_HURT_MS - Date.now()) && Math.min(HM_HURT_MS, at + HM_HURT_MS - Date.now());
+}
+function hmChatLock() { const me = state.currentUser; return me ? hmHurtLeft(me.id) : 0; }
+function hmHurtTick() {
+  if (!hm.uid) return;
+  document.querySelectorAll(".dash-crew-tile[data-crew-id]").forEach(t => {
+    const left = hmHurtLeft(t.dataset.crewId) > 0; t.classList.toggle("hm-hurt", left);
+    if (!left) return;
+    const now = performance.now(); if (t._hmE && now - t._hmE < 1100) return; t._hmE = now;
+    const ph = t.querySelector(".dash-crew-photo"), r = ph && ph.getBoundingClientRect(); if (!r || !r.width || r.bottom < 0 || r.top > innerHeight) return;
+    const e = document.createElement("span"); e.className = "hm-emo"; e.textContent = "😡"; e.style.left = r.left + r.width * (.3 + Math.random() * .4) + "px"; e.style.top = r.top + r.height * .3 + "px"; document.body.appendChild(e);
+    const a = e.animate([{ opacity: 0, transform: "translateY(0) scale(.5)" }, { opacity: 1, transform: "translateY(-18px) scale(1.15)", offset: .2 }, { opacity: 0, transform: "translateY(-70px) scale(1)" }], { duration: 1600, easing: "ease-out" }); a.onfinish = () => e.remove();
+  });
+  if (hmChatLock() > 0) { const pop = document.getElementById("crewNotePop"); if (pop && typeof crewNoteClose === "function") crewNoteClose(); }
+}
+setInterval(hmHurtTick, 500);
 // ---------- เสียง (สังเคราะห์ด้วย WebAudio • ปิดเสียงได้ที่ปุ่ม 🔊) ----------
 let hmAc = null;
 function hmSound(kind) {
@@ -15903,7 +15931,7 @@ function hmPlay(ev) {
   const tile = document.querySelector(`[data-crew-id="${CSS.escape(ev.to)}"] .dash-crew-photo`), r = tile && tile.getBoundingClientRect();
   const x = r && r.width && r.bottom > 0 && r.top < vh ? r.left + r.width / 2 : vw / 2, y = r && r.width && r.bottom > 0 && r.top < vh ? r.top + r.height * 0.55 : vh * 0.55;
   const fx = document.createElement("div"); fx.className = "hm-fx"; fx.style.setProperty("--x", x + "px"); fx.style.setProperty("--y", y + "px");
-  const swing = `<div class="hm-swing"><div class="hm-handle"></div><div class="hm-head"><i class="f"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="t"></i><i class="u"></i></div></div>`;
+  const swing = `<div class="hm-swing"><div class="hm-body"><div class="hm-handle"></div><div class="hm-head"><i class="f"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="t"></i><i class="u"></i></div></div></div>`;
   fx.innerHTML = `<canvas></canvas><div class="hm-flash"></div><div class="hm-ring"></div><div class="hm-stage"><div class="hm-shadow"></div>
     <svg class="hm-crack" viewBox="0 0 180 180" fill="none" stroke="#1c1917" stroke-width="3" stroke-linecap="round"><path d="M90 90 L20 40 M90 90 L160 30 M90 90 L170 120 M90 90 L110 172 M90 90 L30 150 M60 66 L38 78 M128 60 L140 84"/></svg>
     <div class="hm-hammer hm-g0">${swing}<div class="hm-tag"></div></div></div>`;
