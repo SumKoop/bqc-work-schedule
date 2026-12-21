@@ -5517,7 +5517,7 @@ function printOtSummaryFormOnly() {
 }
 
 // ตกแต่งตารางงาน (UI เท่านั้น): ไฮไลต์คอลัมน์ "วันนี้" และแรเงาเสาร์–อาทิตย์
-function decorateScheduleMatrix(mKey, daysCount) {
+function decorateScheduleMatrix(mKey, daysCount, holidayCounts) {
   const table = document.querySelector("#view-schedule .matrix-table");
   if (!table) return;
   const now = new Date();
@@ -5531,11 +5531,19 @@ function decorateScheduleMatrix(mKey, daysCount) {
     const cls = [];
     if (d === todayDay) cls.push("col-today");
     if (dow === 0 || dow === 6) cls.push("col-wknd");
+    // วันหยุดนักขัตฤกษ์: อ้างอิงจากสถานะ "หยุดนักขัตฤกษ์" ที่มีอยู่ในข้อมูลตารางเดิมเท่านั้น (ไม่กำหนดวันหยุดเอง)
+    const holN = holidayCounts ? (holidayCounts[d] || 0) : 0;
+    if (holN > 0) cls.push("col-holiday");
     if (!cls.length) continue;
-    [dayTh[d - 1], dowTh[d - 1]].forEach(th => th && th.classList.add(...cls));
+    [dayTh[d - 1], dowTh[d - 1]].forEach(th => {
+      if (!th) return;
+      th.classList.add(...cls);
+      if (holN > 0) th.title = `วันที่ ${d} — วันหยุดนักขัตฤกษ์ (${holN} คน)`;
+    });
     table.querySelectorAll("tbody tr").forEach(tr => {
       const cells = tr.querySelectorAll("td.day-cell");
       if (cells[d - 1]) cells[d - 1].classList.add(...cls);
+      else if (holN > 0 && !cells.length && tr.children[d]) tr.children[d].classList.add("col-holiday");   // แถวสรุปท้ายตาราง (เพิ่มเฉพาะเส้นเน้น ไม่เปลี่ยนสีข้อมูล)
     });
   }
 }
@@ -6917,11 +6925,13 @@ function renderScheduleMatrix() {
 
   const dailyWorkingCounts = new Array(daysCount + 1).fill(0);
   const dailyOtCounts = new Array(daysCount + 1).fill(0);
+  const dailyHolidayCounts = new Array(daysCount + 1).fill(0);
   allActiveEmps.forEach(emp => {
     for (let d = 1; d <= daysCount; d++) {
       const c = getCellData(mKey, emp.id, d);
       if (isWorkingStatus(c.s)) dailyWorkingCounts[d]++;
       if (c.ot || c.s === "OT") dailyOtCounts[d]++;
+      if (c.s === "หยุดนักขัตฤกษ์") dailyHolidayCounts[d]++;
     }
   });
 
@@ -6955,6 +6965,9 @@ function renderScheduleMatrix() {
       if (isPending && isLeaveType) {
         label = `รออนุมัตการลา (${c.s})`;
       }
+      const isPublicHol = c.s === "หยุดนักขัตฤกษ์";
+      if (isPublicHol) label = `<span class="hol-ico" aria-hidden="true">🎉</span>${label}`;
+      const holTip = isPublicHol ? "🎉 วันหยุดนักขัตฤกษ์ (วันหยุดราชการ) • " : (c.s === "ทำงานวันนักขัตฤกษ์" ? "🎉 ทำงานวันนักขัตฤกษ์ • " : "");
       const pendingBadge = (isPending && !isLeaveType) ? `<span class="block text-[9px] text-amber-900 font-bold">⏳ ${c.approval}</span>` : "";
       const noteIndicator = c.note ? `<span class="block text-[9px] truncate max-w-[82px] opacity-80" title="${c.note}">📝 ${c.note}</span>` : "";
       const editable = canEditEmployee(emp.id);
@@ -6964,7 +6977,7 @@ function renderScheduleMatrix() {
           ? `🔒 ลงชื่อรับทราบแล้ว (คลิกเพื่อแจ้งลาป่วยได้เท่านั้น)`
           : `คลิกเพื่อแก้ไข (${emp.nickname} วันที่ ${d})`;
 
-      html += `<td onclick="openCellEditor('${emp.id}', ${d})" class="day-cell ${cls} ${isPending ? 'outline outline-1 outline-dashed outline-amber-600' : ''} ${!editable ? 'cursor-default opacity-90' : ''}" title="${cellTitle}">
+      html += `<td onclick="openCellEditor('${emp.id}', ${d})" class="day-cell ${cls} ${isPending ? 'outline outline-1 outline-dashed outline-amber-600' : ''} ${!editable ? 'cursor-default opacity-90' : ''}" title="${holTip}${cellTitle}">
         <div>${isPending && isLeaveType ? `⏳ ${label}` : label}</div>${pendingBadge}${noteIndicator}
       </td>`;
     }
@@ -7009,7 +7022,7 @@ function renderScheduleMatrix() {
 
   const matrixTableEl = document.getElementById("scheduleMatrixTable");
   if (matrixTableEl) matrixTableEl.innerHTML = html;
-  decorateScheduleMatrix(mKey, daysCount);
+  decorateScheduleMatrix(mKey, daysCount, dailyHolidayCounts);
 }
 
 function confirmAcknowledgeFromMatrix(empId, nickname) {
@@ -17056,6 +17069,44 @@ window.addEventListener("online", () => { if (secOfflineLock) location.reload();
   .dt-hrow > :nth-child(1), .dt-hrow > :nth-child(2) { min-width: 0; max-width: 100%; }
 }
 </style>
+
+<style id="holiday-highlight-css">
+/* =====================================================================================
+   [HOLIDAY-HIGHLIGHT] เน้นวันหยุดนักขัตฤกษ์ในตารางการทำงาน — Light / Dark ควบคุมด้วย CSS Variables
+   • ใช้สถานะ "หยุดนักขัตฤกษ์" จากข้อมูลเดิมเท่านั้น • ไม่แตะข้อมูลงาน/OT/สูตรคำนวณ/Database
+   • สลับธีมได้ทันทีโดยไม่ต้อง Refresh • ย้อนกลับ: ลบบล็อก <style id="holiday-highlight-css"> และโค้ด hol-ico / col-holiday ใน renderScheduleMatrix, decorateScheduleMatrix
+   ===================================================================================== */
+:root { --hol-bg: #FFE6B3; --hol-border: #E9A23B; --hol-text: #854D0E; --hol-bg-hover: #FFDC94; }
+html[data-theme="dark"] { --hol-bg: #49351D; --hol-border: #B7791F; --hol-text: #FFD58A; --hol-bg-hover: #5A4224; }
+
+.st-holiday { background-color: var(--hol-bg); color: var(--hol-text); font-weight: 600; }
+html[data-theme="dark"] .st-holiday { background-color: var(--hol-bg); color: var(--hol-text); }
+
+.matrix-table td.day-cell.st-holiday {
+  background-color: var(--hol-bg); color: var(--hol-text); font-weight: 600; font-size: 11.5px;
+  padding-left: 4px; padding-right: 4px;
+  box-shadow: inset 0 0 0 1px var(--hol-border);
+  transition: background-color .18s ease, filter .18s ease;
+}
+.matrix-table td.day-cell.st-holiday:hover { background-color: var(--hol-bg-hover); filter: saturate(1.08); }
+.matrix-table .hol-ico { display: inline-block; margin-right: 3px; font-size: 11px; line-height: 1; vertical-align: -1px; }
+
+/* หัวคอลัมน์ของวันที่มีวันหยุดนักขัตฤกษ์ */
+.matrix-table thead tr th.col-holiday:not(.col-today) {
+  background-color: var(--hol-bg) !important; color: var(--hol-text) !important; font-weight: 700;
+  box-shadow: inset 0 -3px 0 var(--hol-border);
+}
+html[data-theme="dark"] .matrix-table thead tr th.col-holiday:not(.col-today) { background-color: var(--hol-bg) !important; color: var(--hol-text) !important; }
+.matrix-table thead tr:first-child th.col-holiday::before { content: "🎉 "; font-size: 11px; }
+/* ช่องอื่นในคอลัมน์เดียวกัน: คงสีสถานะเดิม เพิ่มเพียงเส้นขอบทองบางๆ ให้เห็นเป็นคอลัมน์เดียวกัน */
+.matrix-table td.day-cell.col-holiday:not(.st-holiday):not(.col-today) {
+  box-shadow: inset 1px 0 0 var(--hol-border), inset -1px 0 0 var(--hol-border);
+}
+/* แถวสรุปท้ายตาราง: ไม่เปลี่ยนสีข้อมูล เพิ่มเฉพาะเส้นทองด้านบน */
+.matrix-table tbody td.col-holiday:not(.day-cell) { box-shadow: inset 0 3px 0 var(--hol-border); }
+@media print { .matrix-table .hol-ico { display: none; } }
+</style>
+
 
 <script id="theme-mode-js">
 /* [THEME-MODE] ตัวสลับธีม สว่าง/มืด — ส่วนเสริมแยกจากระบบหลัก (ไม่แตะ Login / สิทธิ์ / Firebase / Firestore / Logic ของ Dashboard)
