@@ -6966,8 +6966,7 @@ function renderScheduleMatrix() {
         label = `รออนุมัตการลา (${c.s})`;
       }
       const isPublicHol = c.s === "หยุดนักขัตฤกษ์";
-      if (isPublicHol) label = `<span class="hol-ico" aria-hidden="true">🎉</span>${label}`;
-      const holTip = isPublicHol ? "🎉 วันหยุดนักขัตฤกษ์ (วันหยุดราชการ) • " : (c.s === "ทำงานวันนักขัตฤกษ์" ? "🎉 ทำงานวันนักขัตฤกษ์ • " : "");
+            const holTip = isPublicHol ? "วันหยุดนักขัตฤกษ์ (วันหยุดราชการ) • " : (c.s === "ทำงานวันนักขัตฤกษ์" ? "ทำงานวันนักขัตฤกษ์ • " : "");
       const pendingBadge = (isPending && !isLeaveType) ? `<span class="block text-[9px] text-amber-900 font-bold">⏳ ${c.approval}</span>` : "";
       const noteIndicator = c.note ? `<span class="block text-[9px] truncate max-w-[82px] opacity-80" title="${c.note}">📝 ${c.note}</span>` : "";
       const editable = canEditEmployee(emp.id);
@@ -17080,39 +17079,29 @@ window.addEventListener("online", () => { if (secOfflineLock) location.reload();
 
 <style id="holiday-highlight-css">
 /* =====================================================================================
-   [HOLIDAY-HIGHLIGHT] เน้นวันหยุดนักขัตฤกษ์ในตารางการทำงาน — Light / Dark ควบคุมด้วย CSS Variables
+   [HOLIDAY-HIGHLIGHT] ช่องวันหยุดนักขัตฤกษ์ในตารางการทำงาน — เขียวเข้มเรียบ ตัวอักษรขาว ไม่มีกรอบ/ไอคอน
+   • Light #166534 / Dark #14532D ควบคุมด้วย CSS Variables • สลับธีมอัตโนมัติ
    • ใช้สถานะ "หยุดนักขัตฤกษ์" จากข้อมูลเดิมเท่านั้น • ไม่แตะข้อมูลงาน/OT/สูตรคำนวณ/Database
-   • สลับธีมได้ทันทีโดยไม่ต้อง Refresh • ย้อนกลับ: ลบบล็อก <style id="holiday-highlight-css"> และโค้ด hol-ico / col-holiday ใน renderScheduleMatrix, decorateScheduleMatrix
+   • ย้อนกลับ: ลบบล็อก <style id="holiday-highlight-css"> และโค้ด col-holiday ใน decorateScheduleMatrix
    ===================================================================================== */
-:root { --hol-bg: #FFE6B3; --hol-border: #E9A23B; --hol-text: #854D0E; --hol-bg-hover: #FFDC94; }
-html[data-theme="dark"] { --hol-bg: #49351D; --hol-border: #B7791F; --hol-text: #FFD58A; --hol-bg-hover: #5A4224; }
+:root { --hol-bg: #166534; --hol-text: #FFFFFF; --hol-bg-hover: #1B7A40; }
+html[data-theme="dark"] { --hol-bg: #14532D; --hol-text: #FFFFFF; --hol-bg-hover: #1A663A; }
 
 .st-holiday { background-color: var(--hol-bg); color: var(--hol-text); font-weight: 600; }
 html[data-theme="dark"] .st-holiday { background-color: var(--hol-bg); color: var(--hol-text); }
 
 .matrix-table td.day-cell.st-holiday {
-  background-color: var(--hol-bg); color: var(--hol-text); font-weight: 600; font-size: 11.5px;
-  padding-left: 4px; padding-right: 4px;
-  box-shadow: inset 0 0 0 1px var(--hol-border);
-  transition: background-color .18s ease, filter .18s ease;
+  background-color: var(--hol-bg); color: var(--hol-text); font-weight: 600; text-align: center;
+  box-shadow: none; outline: none;
+  transition: background-color .18s ease;
 }
-.matrix-table td.day-cell.st-holiday:hover { background-color: var(--hol-bg-hover); filter: saturate(1.08); }
-.matrix-table .hol-ico { display: inline-block; margin-right: 3px; font-size: 11px; line-height: 1; vertical-align: -1px; }
+.matrix-table td.day-cell.st-holiday:hover { background-color: var(--hol-bg-hover); outline: none; }
 
-/* หัวคอลัมน์ของวันที่มีวันหยุดนักขัตฤกษ์ */
+/* หัวคอลัมน์ของวันที่มีวันหยุดนักขัตฤกษ์: สีเขียวเดียวกัน ไม่มีไอคอน/เส้นขอบ */
 .matrix-table thead tr th.col-holiday:not(.col-today) {
-  background-color: var(--hol-bg) !important; color: var(--hol-text) !important; font-weight: 700;
-  box-shadow: inset 0 -3px 0 var(--hol-border);
+  background-color: var(--hol-bg) !important; color: var(--hol-text) !important; font-weight: 700; box-shadow: none;
 }
 html[data-theme="dark"] .matrix-table thead tr th.col-holiday:not(.col-today) { background-color: var(--hol-bg) !important; color: var(--hol-text) !important; }
-.matrix-table thead tr:first-child th.col-holiday::before { content: "🎉 "; font-size: 11px; }
-/* ช่องอื่นในคอลัมน์เดียวกัน: คงสีสถานะเดิม เพิ่มเพียงเส้นขอบทองบางๆ ให้เห็นเป็นคอลัมน์เดียวกัน */
-.matrix-table td.day-cell.col-holiday:not(.st-holiday):not(.col-today) {
-  box-shadow: inset 1px 0 0 var(--hol-border), inset -1px 0 0 var(--hol-border);
-}
-/* แถวสรุปท้ายตาราง: ไม่เปลี่ยนสีข้อมูล เพิ่มเฉพาะเส้นทองด้านบน */
-.matrix-table tbody td.col-holiday:not(.day-cell) { box-shadow: inset 0 3px 0 var(--hol-border); }
-@media print { .matrix-table .hol-ico { display: none; } }
 </style>
 
 
