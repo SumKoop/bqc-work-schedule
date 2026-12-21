@@ -389,6 +389,87 @@
     .lh-congrats-sub { font-size: 14px; color: #7c2d12; }
     @keyframes lhPop { to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
     @keyframes lhSpinY { 0%, 100% { transform: rotateY(0); } 50% { transform: rotateY(180deg); } }
+    /* ===== [AESORA-DIG] ตัวละครการ์ตูนใบหน้าผู้จับ มุดโผล่จากพื้นดิน → เต้นฉลอง 10 วินาที → มุดกลับลงดิน (เพิ่มใหม่ทั้งหมด • ใช้คลาส lh-dg-* เท่านั้น ไม่กระทบสไตล์เดิม) ===== */
+    .lh-dg-root { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+    .lh-dg-shade { position: absolute; inset: 0; opacity: 0; transition: opacity .6s ease; background: radial-gradient(ellipse at 50% 58%, rgba(40,20,6,0) 0%, rgba(40,20,6,.34) 100%); }
+    .lh-dg-shade.on { opacity: 1; }
+    .lh-dg-rain { position: absolute; inset: 0; z-index: 4; }
+    .lh-dg-rain i { position: absolute; display: block; will-change: transform, opacity; }
+    .lh-dg-stage { position: absolute; width: 0; height: 0; z-index: 2; }
+    .lh-dg-rays { position: absolute; left: calc(var(--u) * -260); top: calc(var(--u) * -420); width: calc(var(--u) * 520); height: calc(var(--u) * 520); border-radius: 50%; opacity: 0; transition: opacity .7s ease;
+      background: repeating-conic-gradient(from 0deg, rgba(253,224,71,.5) 0 8deg, rgba(253,224,71,0) 8deg 20deg);
+      -webkit-mask: radial-gradient(circle, #000 0, #000 32%, transparent 70%); mask: radial-gradient(circle, #000 0, #000 32%, transparent 70%); animation: lhDgRays 9s linear infinite; }
+    .lh-dg-rays.on { opacity: 1; }
+    .lh-dg-hole { position: absolute; left: calc(var(--u) * -110); top: calc(var(--u) * -22); width: calc(var(--u) * 220); height: calc(var(--u) * 44); border-radius: 50%; opacity: 0; transform: scale(0);
+      background: radial-gradient(ellipse at 50% 45%, #1c0f06 0%, #3b2210 55%, #6b4423 82%, rgba(107,68,35,0) 100%); box-shadow: 0 0 0 calc(var(--u) * 5) rgba(120,72,30,.55); }
+    .lh-dg-cracks { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+    .lh-dg-crack { position: absolute; left: 0; top: 0; height: calc(var(--u) * 9); background: #3b2210; transform-origin: 0 50%; transform: scaleX(0);
+      clip-path: polygon(0 40%, 20% 0, 38% 60%, 58% 10%, 78% 70%, 100% 35%, 100% 60%, 78% 100%, 58% 45%, 38% 100%, 20% 45%, 0 70%); }
+    .lh-dg-clip { position: absolute; left: calc(var(--u) * -150); top: calc(var(--u) * -400); width: calc(var(--u) * 300); height: calc(var(--u) * 410); clip-path: inset(-500px -400px 0 -400px); }
+    .lh-dg-rise { position: absolute; left: 0; width: 100%; bottom: calc(var(--u) * 10); height: calc(var(--u) * 280); transform: translateY(105%); transform-origin: 50% 100%; }
+    .lh-dg-all, .lh-dg-up, .lh-dg-legs { position: absolute; inset: 0; }
+    .lh-dg-all { transform-origin: 50% 100%; }
+    .lh-dg-up { transform-origin: 50% calc(var(--u) * 200); }
+    .lh-dg-legs { transform-origin: 50% calc(var(--u) * 206); }
+    .lh-dg-leg { position: absolute; bottom: 0; width: calc(var(--u) * 26); height: calc(var(--u) * 74); background: linear-gradient(90deg, #3b4a8f, #2c3a78); border-radius: calc(var(--u) * 12) calc(var(--u) * 12) 0 0; transform-origin: 50% 0; }
+    .lh-dg-leg.l { left: calc(var(--u) * 113); } .lh-dg-leg.r { left: calc(var(--u) * 161); }
+    .lh-dg-leg b { position: absolute; bottom: calc(var(--u) * -2); left: calc(var(--u) * -4); width: calc(var(--u) * 34); height: calc(var(--u) * 17); border-radius: calc(var(--u) * 10) calc(var(--u) * 10) calc(var(--u) * 6) calc(var(--u) * 6); background: #7c2d12; box-shadow: inset 0 calc(var(--u) * -4) 0 rgba(255,255,255,.85); }
+    .lh-dg-arm { position: absolute; top: calc(var(--u) * 136); width: calc(var(--u) * 20); height: calc(var(--u) * 78); border-radius: calc(var(--u) * 10); background: linear-gradient(90deg, #fb923c, #ea580c); transform-origin: 50% 12%; transform: rotate(calc(var(--s) * 18deg)); }
+    .lh-dg-arm.l { left: calc(var(--u) * 90); } .lh-dg-arm.r { left: calc(var(--u) * 190); }
+    .lh-dg-arm b { position: absolute; bottom: calc(var(--u) * -9); left: calc(var(--u) * -1); width: calc(var(--u) * 22); height: calc(var(--u) * 22); border-radius: 50%; background: #fcd9b6; box-shadow: inset calc(var(--u) * -3) calc(var(--u) * -3) 0 rgba(0,0,0,.08); }
+    .lh-dg-body { position: absolute; left: calc(var(--u) * 104); bottom: calc(var(--u) * 62); width: calc(var(--u) * 92); height: calc(var(--u) * 96); border-radius: calc(var(--u) * 30) calc(var(--u) * 30) calc(var(--u) * 22) calc(var(--u) * 22);
+      background: linear-gradient(160deg, #fb923c, #ea580c); box-shadow: inset calc(var(--u) * -6) calc(var(--u) * -8) 0 rgba(0,0,0,.12), 0 calc(var(--u) * 3) 0 rgba(0,0,0,.12); text-align: center; overflow: hidden; }
+    .lh-dg-star { position: absolute; left: 0; right: 0; top: calc(var(--u) * 22); font-size: max(12px, calc(var(--u) * 24)); line-height: 1; color: #fde047; text-shadow: 0 0 6px rgba(253,224,71,.8); }
+    .lh-dg-nm { position: absolute; left: calc(var(--u) * 6); right: calc(var(--u) * 6); bottom: calc(var(--u) * 8); font-size: max(9px, calc(var(--u) * 13)); font-weight: 800; color: #fff; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .lh-dg-head { position: absolute; left: calc(var(--u) * 98); top: calc(var(--u) * 34); width: calc(var(--u) * 104); height: calc(var(--u) * 104); transform-origin: 50% 92%; animation: lhDgBob .5s ease-in-out infinite alternate; }
+    .lh-dg-face { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; border: calc(var(--u) * 5) solid #fff; box-shadow: 0 calc(var(--u) * 5) 0 rgba(0,0,0,.14), 0 0 calc(var(--u) * 16) rgba(251,191,36,.7); background: #fde68a; box-sizing: border-box; }
+    .lh-dg-face img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .lh-dg-face.ini { display: flex; align-items: center; justify-content: center; background: linear-gradient(145deg, #fcd34d, #f97316); color: #fff; font-weight: 900; font-size: calc(var(--u) * 52); }
+    .lh-dg-hat { position: absolute; left: calc(50% - var(--u) * 5); top: calc(var(--u) * -42); width: 0; height: 0; border-left: calc(var(--u) * 22) solid transparent; border-right: calc(var(--u) * 22) solid transparent; border-bottom: calc(var(--u) * 46) solid #ec4899; transform: rotate(14deg); transform-origin: 50% 100%; filter: drop-shadow(0 calc(var(--u) * 2) 0 rgba(0,0,0,.15)); }
+    .lh-dg-hat::after { content: ""; position: absolute; left: calc(var(--u) * -7); top: calc(var(--u) * -54); width: calc(var(--u) * 14); height: calc(var(--u) * 14); border-radius: 50%; background: #fde047; box-shadow: 0 0 calc(var(--u) * 8) #fde047; }
+    .lh-dg-lip { position: absolute; left: calc(var(--u) * -112); top: calc(var(--u) * -2); width: calc(var(--u) * 224); height: calc(var(--u) * 26); border-radius: 0 0 50% 50% / 0 0 100% 100%; background: linear-gradient(#8a5a2b, #5e3a1a); opacity: 0; transform: scale(0); }
+    .lh-dg-lip::before, .lh-dg-lip::after { content: ""; position: absolute; top: calc(var(--u) * -9); width: calc(var(--u) * 34); height: calc(var(--u) * 20); border-radius: 50% 50% 0 0; background: #8a5a2b; }
+    .lh-dg-lip::before { left: calc(var(--u) * -4); } .lh-dg-lip::after { right: calc(var(--u) * -4); width: calc(var(--u) * 26); }
+    .lh-dg-fx { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 3; }
+    .lh-dg-fx > * { position: absolute; display: block; pointer-events: none; will-change: transform, opacity; }
+    .lh-dg-dirt { border-radius: 30% 55% 35% 50%; }
+    .lh-dg-dust { border-radius: 50%; background: radial-gradient(circle, rgba(205,174,130,.75) 0%, rgba(205,174,130,.35) 55%, rgba(205,174,130,0) 100%); }
+    .lh-dg-spk { line-height: 1; text-shadow: 0 0 8px rgba(253,224,71,.9); }
+    /* ท่าเต้น 5 ท่า (เปลี่ยนทุก 2 วินาที = 10 วินาที) */
+    .lh-dg-d0 .lh-dg-arm { transform: rotate(calc(var(--s) * 18deg)); }
+    .lh-dg-d1 { animation: lhDgHop .5s ease-in-out infinite; }
+    .lh-dg-d1 .lh-dg-arm { animation: lhDgArmWave .5s ease-in-out infinite; } .lh-dg-d1 .lh-dg-arm.r { animation-delay: -.25s; }
+    .lh-dg-d1 .lh-dg-leg { animation: lhDgLeg .5s ease-in-out infinite; } .lh-dg-d1 .lh-dg-leg.r { animation-delay: -.25s; }
+    .lh-dg-d2 { animation: lhDgSide 1s ease-in-out infinite; }
+    .lh-dg-d2 .lh-dg-up { animation: lhDgSway 1s ease-in-out infinite; }
+    .lh-dg-d2 .lh-dg-arm { animation: lhDgArmSwing 1s ease-in-out infinite; } .lh-dg-d2 .lh-dg-arm.r { animation-delay: -.5s; }
+    .lh-dg-d2 .lh-dg-leg { animation: lhDgLeg .5s ease-in-out infinite; } .lh-dg-d2 .lh-dg-leg.r { animation-delay: -.25s; }
+    .lh-dg-d3 { animation: lhDgSquat .5s ease-in-out infinite; }
+    .lh-dg-d3 .lh-dg-arm { animation: lhDgPump .25s ease-in-out infinite; }
+    .lh-dg-d3 .lh-dg-leg { animation: lhDgLeg .5s ease-in-out infinite; } .lh-dg-d3 .lh-dg-leg.r { animation-delay: -.25s; }
+    .lh-dg-d4 { animation: lhDgSquat .5s ease-in-out infinite; }
+    .lh-dg-d4 .lh-dg-up { animation: lhDgTwistUp .5s ease-in-out infinite; }
+    .lh-dg-d4 .lh-dg-legs { animation: lhDgTwistLegs .5s ease-in-out infinite; }
+    .lh-dg-d4 .lh-dg-arm { animation: lhDgArmWave .5s ease-in-out infinite; } .lh-dg-d4 .lh-dg-arm.r { animation-delay: -.25s; }
+    .lh-dg-d5 { animation: lhDgSide 2s ease-in-out infinite, lhDgSquat .5s ease-in-out infinite; }
+    .lh-dg-d5 .lh-dg-up { animation: lhDgSway2 .5s ease-in-out infinite; }
+    .lh-dg-d5 .lh-dg-arm.l { animation: lhDgPump .5s ease-in-out infinite; }
+    .lh-dg-d5 .lh-dg-arm.r { transform: rotate(calc(var(--s) * 40deg)); }
+    .lh-dg-d5 .lh-dg-leg { animation: lhDgLeg .5s ease-in-out infinite; } .lh-dg-d5 .lh-dg-leg.r { animation-delay: -.25s; }
+    @keyframes lhDgRays { to { transform: rotate(360deg); } }
+    @keyframes lhDgBob { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+    @keyframes lhDgHop { 0%, 100% { transform: translateY(0) scale(1.03, .96); } 50% { transform: translateY(calc(var(--u) * -28)) scale(.98, 1.03); } }
+    @keyframes lhDgSquat { 0%, 100% { transform: translateY(0) scale(1, 1); } 50% { transform: translateY(calc(var(--u) * 9)) scale(1.03, .94); } }
+    @keyframes lhDgSide { 0%, 100% { translate: calc(var(--u) * -16) 0; } 50% { translate: calc(var(--u) * 16) 0; } }
+    @keyframes lhDgSway { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } }
+    @keyframes lhDgSway2 { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+    @keyframes lhDgTwistUp { 0%, 100% { transform: rotate(-14deg); } 50% { transform: rotate(14deg); } }
+    @keyframes lhDgTwistLegs { 0%, 100% { transform: rotate(8deg); } 50% { transform: rotate(-8deg); } }
+    @keyframes lhDgArmWave { 0%, 100% { transform: rotate(calc(var(--s) * 25deg)); } 50% { transform: rotate(calc(var(--s) * 155deg)); } }
+    @keyframes lhDgArmSwing { 0%, 100% { transform: rotate(calc(var(--s) * 70deg)); } 50% { transform: rotate(calc(var(--s) * 110deg)); } }
+    @keyframes lhDgPump { 0%, 100% { transform: rotate(calc(var(--s) * 135deg)); } 50% { transform: rotate(calc(var(--s) * 172deg)); } }
+    @keyframes lhDgLeg { 0%, 100% { transform: rotate(-13deg); } 50% { transform: rotate(13deg); } }
+    @media (prefers-reduced-motion: reduce) { .lh-dg-rays, .lh-dg-all, .lh-dg-all *, .lh-dg-head { animation: none !important; } }
     /* แถบเกมบน Dashboard */
     .lh-strip { display: grid; grid-template-columns: auto minmax(0, 1.3fr) auto minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 18px;
       background: linear-gradient(120deg, #fff7ed 0%, #ffedd5 45%, #fef3c7 100%); border: 1px solid #fed7aa; box-shadow: 0 10px 24px -18px rgba(194,65,12,.6); }
@@ -12344,7 +12425,220 @@ function lhBurst(x, y, gold) {
     setTimeout(() => p.remove(), 1100);
   }
 }
+// ---------- [AESORA-DIG] หลังจับสำเร็จ: ตัวละครการ์ตูนใบหน้าผู้จับมุดโผล่จากพื้นดินกลางจอ → เต้นฉลอง 10 วินาที → มุดกลับลงดิน → จอกลับสู่สภาพปกติ (เพิ่มใหม่ • ไม่ยุ่งกับระบบจับ/คะแนน/ฐานข้อมูลเดิม • เรียกจาก lhCelebrateCatch เท่านั้น) ----------
+let lhDigBusy = false;
+function lhDigUpCelebrate() {
+  const layer = document.getElementById("lhLayer");
+  if (!layer || lhDigBusy) return;
+  lhDigBusy = true;
+  const timers = [], intervals = [];
+  let root = null;
+  const later = (fn, ms) => { const id = setTimeout(() => { try { fn(); } catch (e) { console.warn("Aesora dig:", e); } }, ms); timers.push(id); return id; };
+  const every = (fn, ms) => { const id = setInterval(() => { try { fn(); } catch (e) {} }, ms); intervals.push(id); return id; };
+  const cleanup = () => { timers.forEach(clearTimeout); intervals.forEach(clearInterval); if (root && root.parentNode) root.remove(); root = null; lhDigBusy = false; };
+  try {
+    const T = { open: 250, rise: 1600, dance: 10000, move: 2000, sink: 1500 };   // ขึ้นจากดิน 1.6 วิ • เต้น+ฉลอง 10 วิ • มุดลง 1.5 วิ
+    const reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const u = Math.max(0.55, Math.min(1.1, Math.min(vw / 420, vh / 760)));
+    const groundY = Math.max(300 * u + 20, Math.min(vh / 2 + 200 * u, vh - 30));
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    const pick = a => a[Math.floor(Math.random() * a.length)];
+    const uid = state.currentUser && state.currentUser.id;
+    const photo = uid ? lhEmpPhoto(uid) : "";
+    const name = lhCatcherName();
+    const initial = (name || "?").charAt(0);
+
+    root = document.createElement("div");
+    root.className = "lh-dg-root";
+    root.setAttribute("aria-hidden", "true");
+    root.style.setProperty("--u", u + "px");
+    root.innerHTML =
+      `<div class="lh-dg-shade"></div><div class="lh-dg-rain"></div>` +
+      `<div class="lh-dg-stage" style="left:50%;top:${groundY}px">` +
+        `<div class="lh-dg-rays"></div><div class="lh-dg-hole"></div><div class="lh-dg-cracks"></div>` +
+        `<div class="lh-dg-clip"><div class="lh-dg-rise"><div class="lh-dg-all lh-dg-d0">` +
+          `<div class="lh-dg-legs"><i class="lh-dg-leg l" style="--s:1"><b></b></i><i class="lh-dg-leg r" style="--s:-1"><b></b></i></div>` +
+          `<div class="lh-dg-up">` +
+            `<i class="lh-dg-arm l" style="--s:1"><b></b></i><i class="lh-dg-arm r" style="--s:-1"><b></b></i>` +
+            `<div class="lh-dg-body"><span class="lh-dg-star">★</span><span class="lh-dg-nm">${lhEsc(name)}</span></div>` +
+            `<div class="lh-dg-head"><div class="lh-dg-face"></div><span class="lh-dg-hat"></span></div>` +
+          `</div>` +
+        `</div></div></div>` +
+        `<div class="lh-dg-lip"></div><div class="lh-dg-fx"></div>` +
+      `</div>`;
+    const q = s => root.querySelector(s);
+    const stage = q(".lh-dg-stage"), fx = q(".lh-dg-fx"), rain = q(".lh-dg-rain"), shade = q(".lh-dg-shade"), rays = q(".lh-dg-rays");
+    const hole = q(".lh-dg-hole"), lip = q(".lh-dg-lip"), cracks = q(".lh-dg-cracks"), rise = q(".lh-dg-rise"), all = q(".lh-dg-all"), face = q(".lh-dg-face");
+
+    // ใบหน้า: รูปพนักงานที่จับได้ (ถ้าไม่มี/โหลดไม่ได้ → ตัวอักษรแรกของชื่อ)
+    const showInitial = () => { face.classList.add("ini"); face.textContent = initial; };
+    if (photo) {
+      const img = document.createElement("img");
+      img.alt = ""; img.draggable = false;
+      img.addEventListener("error", showInitial);
+      img.src = photo;
+      face.appendChild(img);
+    } else showInitial();
+
+    // รอยแตกของพื้นดิน
+    [-24, -8, 10, 26, 154, 170, 188, 204].forEach(a => {
+      const c = document.createElement("i");
+      c.className = "lh-dg-crack";
+      c.style.width = `${rnd(55, 120) * u}px`;
+      c.style.transform = `rotate(${a}deg) scaleX(0)`;
+      c.dataset.a = a;
+      cracks.appendChild(c);
+    });
+
+    const an = (el, frames, opt) => { try { return el.animate(frames, Object.assign({ fill: "forwards" }, opt)); } catch (e) { return null; } };
+    const fly = (el, frames, dur) => { fx.appendChild(el); const a = an(el, frames, { duration: dur, easing: "linear" }); if (a) a.onfinish = () => el.remove(); else setTimeout(() => el.remove(), dur); };
+    const DIRT = ["#8b5a2b", "#6b4423", "#a0713a", "#4a2f17", "#b98a52"];
+    const SPK = ["#fde047", "#ffffff", "#fb923c", "#f472b6", "#67e8f9"];
+    const CONF = ["#f43f5e", "#f59e0b", "#22c55e", "#3b82f6", "#a855f7", "#eab308", "#ec4899", "#14b8a6"];
+    const dirt = (n, power) => {   // ก้อนดินกระเด็น (พุ่งขึ้นแล้วตก)
+      for (let i = 0; i < n; i++) {
+        const el = document.createElement("i"), s = rnd(5, 13) * u;
+        el.className = "lh-dg-dirt";
+        el.style.cssText = `width:${s}px;height:${s * rnd(.6, 1)}px;background:${pick(DIRT)};left:${rnd(-80, 80) * u}px;top:${rnd(-8, 8) * u}px`;
+        const dx = rnd(-150, 150) * u * power, up = rnd(60, 170) * u * power, fall = rnd(-6, 22) * u, rot = rnd(-540, 540);
+        fly(el, [
+          { transform: "translate(0,0) rotate(0deg)", opacity: 1, easing: "cubic-bezier(.2,.7,.4,1)" },
+          { transform: `translate(${dx * .55}px,${-up}px) rotate(${rot * .5}deg)`, opacity: 1, offset: .42, easing: "cubic-bezier(.5,0,.9,.6)" },
+          { transform: `translate(${dx}px,${fall}px) rotate(${rot}deg)`, opacity: 1, offset: .88 },
+          { transform: `translate(${dx}px,${fall}px) rotate(${rot}deg)`, opacity: 0 }
+        ], rnd(750, 1150));
+      }
+    };
+    const dust = n => {   // ฝุ่นฟุ้ง
+      for (let i = 0; i < n; i++) {
+        const el = document.createElement("i"), s = rnd(30, 62) * u, dx = rnd(-120, 120) * u;
+        el.className = "lh-dg-dust";
+        el.style.cssText = `width:${s}px;height:${s}px;left:${rnd(-70, 70) * u - s / 2}px;top:${rnd(-14, 6) * u - s / 2}px`;
+        fly(el, [
+          { transform: "translate(0,0) scale(.3)", opacity: .85 },
+          { transform: `translate(${dx}px,${-rnd(20, 80) * u}px) scale(1.9)`, opacity: 0 }
+        ], rnd(900, 1400));
+      }
+    };
+    const sparkle = (n, wide) => {   // ประกายแสง
+      for (let i = 0; i < n; i++) {
+        const el = document.createElement("span"), x = rnd(-110, 110) * u * (wide ? 1.4 : 1), y = rnd(-270, wide ? 0 : -30) * u, dx = rnd(-30, 30) * u, dy = rnd(-45, -5) * u;
+        el.className = "lh-dg-spk";
+        el.textContent = pick(["✦", "✧", "★", "✨"]);
+        el.style.cssText = `left:${x}px;top:${y}px;color:${pick(SPK)};font-size:${Math.max(10, rnd(12, 26) * u)}px`;
+        fly(el, [
+          { transform: "translate(0,0) scale(0) rotate(0deg)", opacity: 0 },
+          { transform: `translate(${dx * .5}px,${dy * .5}px) scale(1.2) rotate(90deg)`, opacity: 1, offset: .4 },
+          { transform: `translate(${dx}px,${dy}px) scale(0) rotate(200deg)`, opacity: 0 }
+        ], rnd(700, 1200));
+      }
+    };
+    const confettiBurst = n => {   // ปืนกระดาษสีพุ่งจากตัวละคร
+      for (let i = 0; i < n; i++) {
+        const el = document.createElement("i"), dx = rnd(-230, 230) * u, up = rnd(190, 380) * u, fall = rnd(100, 200) * u, rot = rnd(-720, 720);
+        el.style.cssText = `width:${rnd(6, 10) * u + 2}px;height:${rnd(10, 16) * u + 2}px;background:${pick(CONF)};left:${rnd(-20, 20) * u}px;top:${-170 * u}px;border-radius:2px`;
+        fly(el, [
+          { transform: "translate(0,0) rotate(0deg)", opacity: 1, easing: "cubic-bezier(.15,.7,.4,1)" },
+          { transform: `translate(${dx * .7}px,${-up}px) rotate(${rot * .5}deg)`, opacity: 1, offset: .4, easing: "cubic-bezier(.5,0,.9,.7)" },
+          { transform: `translate(${dx}px,${fall}px) rotate(${rot}deg)`, opacity: 1, offset: .9 },
+          { transform: `translate(${dx}px,${fall}px) rotate(${rot}deg)`, opacity: 0 }
+        ], rnd(1500, 2100));
+      }
+    };
+    const rainPiece = () => {   // กระดาษสีโปรยลงทั้งหน้าจอ
+      const el = document.createElement("i"), sx = rnd(-90, 90), rot = rnd(360, 1080), end = vh + 60;
+      el.style.cssText = `left:${rnd(0, vw)}px;top:-24px;width:${rnd(7, 11)}px;height:${rnd(11, 17)}px;background:${pick(CONF)};border-radius:2px`;
+      rain.appendChild(el);
+      const dur = rnd(2200, 2800), tf = (y, x, r) => `translate(${x}px,${y}px) rotate3d(1,.6,.3,${r}deg)`;
+      const a = an(el, [{ transform: tf(0, 0, 0), opacity: 1 }, { transform: tf(end, sx, rot), opacity: 1, offset: .92 }, { transform: tf(end + 20, sx, rot), opacity: 0 }], { duration: dur, easing: "linear" });
+      if (a) a.onfinish = () => el.remove(); else setTimeout(() => el.remove(), dur);
+    };
+    const note = () => {   // โน้ตดนตรีลอยขึ้น
+      const el = document.createElement("span"), side = Math.random() < .5 ? -1 : 1, x = side * rnd(80, 150) * u, y = -rnd(90, 190) * u, sw = rnd(-25, 25) * u;
+      el.className = "lh-dg-spk";
+      el.textContent = pick(["♪", "♫", "♬"]);
+      el.style.cssText = `left:${x}px;top:${y}px;color:${pick(["#f59e0b", "#ec4899", "#8b5cf6", "#0ea5e9"])};font-size:${Math.max(14, rnd(20, 30) * u)}px;text-shadow:0 0 6px rgba(255,255,255,.9)`;
+      fly(el, [
+        { transform: "translate(0,0) scale(.5)", opacity: 0 },
+        { transform: `translate(${sw * .5}px,${-40 * u}px) scale(1)`, opacity: 1, offset: .25 },
+        { transform: `translate(${sw}px,${-110 * u}px) scale(1)`, opacity: 0 }
+      ], 1700);
+    };
+    const shake = () => an(stage, [{ transform: "translateX(0)" }, { transform: "translateX(-3px)" }, { transform: "translateX(3px)" }, { transform: "translateX(-2px)" }, { transform: "translateX(0)" }], { duration: 420, easing: "ease-in-out" });
+    const setMove = k => { all.className = `lh-dg-all lh-dg-d${k}`; };
+
+    layer.appendChild(root);
+    shade.getBoundingClientRect();   // บังคับ reflow ให้ transition ของฉากมืดเริ่มทำงาน
+    shade.classList.add("on");
+
+    // ── 1) ดินแตก • หลุมเปิด • ฝุ่น • ก้อนดิน • ประกายแสง ──
+    an(hole, [{ transform: "scale(0)", opacity: 0 }, { transform: "scale(1.08)", opacity: 1, offset: .7 }, { transform: "scale(1)", opacity: 1 }], { duration: 380, easing: "ease-out" });
+    an(lip, [{ transform: "scale(0)", opacity: 0 }, { transform: "scale(1.08)", opacity: 1, offset: .7 }, { transform: "scale(1)", opacity: 1 }], { duration: 380, easing: "ease-out" });
+    cracks.querySelectorAll(".lh-dg-crack").forEach(c => an(c, [{ transform: `rotate(${c.dataset.a}deg) scaleX(0)` }, { transform: `rotate(${c.dataset.a}deg) scaleX(1)` }], { duration: 320, delay: rnd(0, 140), easing: "ease-out" }));
+    shake(); dirt(20, 1); dust(9); sparkle(7, false);
+
+    // ── 2) ตัวละครมุดโผล่ขึ้นจากพื้นดินจนเต็มตัว ──
+    later(() => {
+      const ra = an(rise, [
+        { transform: "translateY(105%) rotate(-4deg)", offset: 0 },
+        { transform: "translateY(40%) rotate(4deg)", offset: .35 },
+        { transform: "translateY(8%) rotate(-3deg)", offset: .7 },
+        { transform: "translateY(-4%) rotate(2deg)", offset: .88 },
+        { transform: "translateY(0) rotate(0deg)", offset: 1 }
+      ], { duration: T.rise, easing: "cubic-bezier(.3,.7,.4,1)" });
+      if (ra) ra.onfinish = () => { try { ra.cancel(); } catch (e) {} rise.style.transform = "none"; };
+      else rise.style.transform = "none";
+      [300, 700, 1100].forEach(ms => later(() => { dirt(8, .7); dust(3); sparkle(4, false); shake(); }, ms));
+    }, T.open);
+
+    // ── 3) เต็มตัวแล้ว: เต้น + ฉลองต่อเนื่อง 10 วินาที (5 ท่า ท่าละ 2 วินาที) ──
+    const t0 = T.open + T.rise;
+    later(() => {
+      setMove(1); rays.classList.add("on");
+      dust(8); dirt(12, .8); sparkle(10, true); confettiBurst(reduce ? 0 : 26);
+      if (!reduce) {
+        every(rainPiece, 110); every(rainPiece, 110);
+        every(note, 520);
+      }
+      every(() => sparkle(2, true), 240);
+    }, t0);
+    for (let k = 1; k < 5; k++) later(() => { setMove(k + 1); sparkle(8, true); if (!reduce) confettiBurst(12); }, t0 + k * T.move);
+
+    // ── 4) ครบ 10 วินาที: หยุดฉลอง → มุดกลับลงดินพร้อมดิน/ฝุ่น ──
+    const t1 = t0 + T.dance;
+    later(() => { intervals.splice(0).forEach(clearInterval); }, t1 - 1200);   // หยุดโปรยกระดาษก่อนจบเล็กน้อย ให้ชิ้นสุดท้ายตกลงทัน
+    later(() => {
+      intervals.splice(0).forEach(clearInterval);
+      setMove(0); rays.classList.remove("on");
+      shake(); dirt(16, 1); dust(8);
+      [350, 800].forEach(ms => later(() => { dirt(8, .7); dust(3); }, ms));
+      const sa = an(rise, [
+        { transform: "translateY(0) rotate(0deg)", offset: 0 },
+        { transform: "translateY(-5%) rotate(0deg)", offset: .14 },
+        { transform: "translateY(55%) rotate(5deg)", offset: .6 },
+        { transform: "translateY(106%) rotate(-3deg)", offset: 1 }
+      ], { duration: T.sink, easing: "cubic-bezier(.45,0,.7,.7)" });
+      if (!sa) rise.style.transform = "translateY(106%)";
+      later(() => shade.classList.remove("on"), 300);   // ฉากกลับสู่สภาพปกติอย่างนุ่มนวล
+    }, t1);
+
+    // ── 5) มุดลงหมดแล้ว: หลุมปิด รอยแตกจาง ฝุ่นสุดท้าย → ล้างทุกอย่างทิ้ง ──
+    const t2 = t1 + T.sink;
+    later(() => {
+      an(hole, [{ transform: "scale(1)", opacity: 1 }, { transform: "scale(.2)", opacity: 0 }], { duration: 450, easing: "ease-in" });
+      an(lip, [{ transform: "scale(1)", opacity: 1 }, { transform: "scale(.2)", opacity: 0 }], { duration: 450, easing: "ease-in" });
+      an(cracks, [{ opacity: 1 }, { opacity: 0 }], { duration: 450 });
+      dust(5);
+    }, t2);
+    later(cleanup, t2 + 1100);
+  } catch (e) {
+    console.warn("Aesora dig:", e);
+    cleanup();
+  }
+}
 function lhCelebrateCatch(points) {
+  try { lhDigUpCelebrate(); } catch (e) {}   // [AESORA-DIG] เอฟเฟกต์ตัวละครมุดดินเต้นฉลอง (เพิ่มใหม่ แยกจากระบบเดิม)
   const layer = document.getElementById("lhLayer");
   if (layer) {
     const box = document.createElement("div");
