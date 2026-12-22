@@ -15984,12 +15984,14 @@ window.addEventListener("online", () => { if (secOfflineLock) location.reload();
 // • หักค้อน/เพิ่มค้อน ทำใน Firestore Transaction เดียวกับการบันทึกอีเวนต์ (กันกดซ้ำ/พร้อมกัน) • สิทธิ์จริงตรวจที่ Security Rules (ดูไฟล์ firestore-hammer-rules.txt)
 const HM_INV = "hammer_inv", HM_EVT = "hammer_events", HM_REWARD = 3, HM_COOLDOWN = 3000, HM_KEEP = 300, HM_MUTE = "BQC_HM_MUTE", HM_OFF = "BQC_HM_OFF";
 const HM_STAT = "hammer_stats";   // [HAMMER-STREAK] { p: รอบ(เลขวัน กทม.), u:{id:{n,name,last}}, pair:{"from>to":ms}, hist:{รอบ:{id:n}} } — รอบใหม่ = ยอดเริ่ม 0 อัตโนมัติ (ไม่ต้องมีใครเปิดเว็บ) ประวัติรอบเก่าเก็บใน hist 30 รอบ
-// ==================== [HAMMER-HISTVIEW] จำกัดจำนวนครั้งเข้าดูประวัติการใช้ค้อน (User ทั่วไป 5 ครั้ง/บัญชี • Admin ไม่จำกัด) ====================
+// ==================== [HAMMER-HISTVIEW] จำกัดจำนวนครั้งเข้าดูประวัติการใช้ค้อน (User ทั่วไป 5 ครั้ง/บัญชี/วัน รีเซ็ตเที่ยงคืนเวลาไทย • Admin ไม่จำกัด) ====================
 // • ประวัติทุกเหตุการณ์ถูกเก็บเป็นเอกสารแยก wfm_hammer_hist/{eventId} (เขียนครั้งเดียวใน Transaction เดียวกับอีเวนต์เดิม) • hammer_events เหลือเฉพาะอีเวนต์ล่าสุด HM_LIVE รายการ (ไว้เล่นแอนิเมชัน/คำนวณสถานะ)
 // • ตัวนับ wfm_hammer_view/{รหัสพนักงาน} = { n, at(เวลา Server) } — Security Rules บังคับ: เพิ่มได้ทีละ 1 สูงสุด 5, ลด/ลบ/แก้เองไม่ได้, อ่านประวัติได้เฉพาะภายใน 2 นาทีหลังนับครั้งล่าสุด (ดูไฟล์ firestore-hammer-history-rules.txt)
 // • นับ 1 ครั้งเมื่อเปิดหน้าประวัติแล้วระบบอนุมัติสิทธิ์ (Transaction) • โหลดไม่สำเร็จ → ลองใหม่ได้ภายใน 90 วินาทีโดยไม่เสียสิทธิ์เพิ่ม
 const HM_HIST_MAX = 5, HM_LIVE = 40, HM_FS_URL = "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-const HM_BLOCK_MSG = "คุณใช้สิทธิ์เข้าดูประวัติการใช้ค้อนครบ 5 ครั้งแล้ว ไม่สามารถเข้าดูเพิ่มเติมได้";
+const HM_BLOCK_MSG = "วันนี้คุณเข้าดูประวัติการใช้ค้อนครบ 5 ครั้งแล้ว ดูได้อีกครั้งพรุ่งนี้";
+const hmDayNo = ms => Math.floor((ms + 7 * 3600000) / 86400000);   // เลขวันตามเวลาไทย
+const hmUsedToday = d => d && hmDayNo(lhMs(d.at) || 0) === hmDayNo(hmSrv()) ? Number(d.n) || 0 : 0;
 // ==================== [HAMMER-PRIVATE] ยอดค้อน/การ์ดป้องกันเป็นข้อมูลส่วนตัวรายบัญชี ====================
 // • โหมดคลาวด์ + Login แบบปลอดภัย: ยอดเก็บที่ wfm_hammer_priv/{รหัสพนักงาน} — Security Rules ให้อ่านได้เฉพาะเจ้าของ + Admin และห้ามเขียนจาก Client
 // • การทุบ / ใช้การ์ดป้องกัน / รางวัลจับเอโซร่า / Admin ปรับยอด ทำที่ Cloud Functions (functions/) ซึ่งตรวจตัวตนจากเซสชัน (UID) ฝั่ง Server
@@ -16030,7 +16032,7 @@ async function hmHistLoad() {
     if (!adm) {   // ขอสิทธิ์: Transaction เดียว (กันเปิดหลายแท็บพร้อมกัน) + Rules ตรวจซ้ำที่ Server
       const qr = hmQuotaRef(me.id);
       const g = await runTransaction(db, async tx => {
-        const s = await tx.get(qr), n = s.exists() ? Number(s.data().n) || 0 : 0;
+        const s = await tx.get(qr), n = s.exists() ? hmUsedToday(s.data()) : 0;
         if (n >= HM_HIST_MAX) return { ok: false, n };
         tx.set(qr, { n: n + 1, at: serverTimestamp() });
         return { ok: true, n: n + 1 };
@@ -16045,7 +16047,7 @@ async function hmHistLoad() {
     if (hmHV !== my) return;
     console.warn("Hammer history:", e && e.message);
     if (!adm && !my.n && secIsDenied(e)) {   // ถูก Rules ปฏิเสธ → ตรวจว่าใช้สิทธิ์ครบแล้วหรือไม่
-      try { const s = await getDoc(hmQuotaRef(me.id)); if (hmHV === my && s.exists() && Number(s.data().n) >= HM_HIST_MAX) { my.n = HM_HIST_MAX; my.st = "blocked"; return hmRenderHist(); } } catch (x) { }
+      try { const s = await getDoc(hmQuotaRef(me.id)); if (hmHV === my && s.exists() && hmUsedToday(s.data()) >= HM_HIST_MAX) { my.n = HM_HIST_MAX; my.st = "blocked"; return hmRenderHist(); } } catch (x) { }
     }
     my.st = "err"; hmRenderHist();
   }
@@ -16356,7 +16358,7 @@ function hmHistView() {   // [HAMMER-HISTVIEW] ตัดสินใจว่า
   }
   if (hmHV.st === "ok") {
     const seen = new Set(), rows = [...(hmHV.list || []), ...live].filter(e => e && e.id && !seen.has(e.id) && seen.add(e.id)).sort((a, b) => (Number(b.at) || 0) - (Number(a.at) || 0));
-    return { show: true, rows, banner: `<div style="${st}">ใช้ไปแล้ว ${hmHV.n}/${HM_HIST_MAX} ครั้ง • เหลือสิทธิ์อีก ${Math.max(0, HM_HIST_MAX - hmHV.n)} ครั้ง</div>` };
+    return { show: true, rows, banner: `<div style="${st}">วันนี้ใช้ไปแล้ว ${hmHV.n}/${HM_HIST_MAX} ครั้ง • เหลือสิทธิ์อีก ${Math.max(0, HM_HIST_MAX - hmHV.n)} ครั้ง</div>` };
   }
   if (hmHV.st === "blocked") return { show: false, rows: [], banner: `<div style="${st};color:#dc2626">${HM_BLOCK_MSG}</div>` };
   if (hmHV.st === "err") return { show: false, rows: [], banner: `<div style="${st}">โหลดประวัติไม่สำเร็จ${hmHV.n > 0 ? " (ลองใหม่ได้โดยไม่เสียสิทธิ์เพิ่ม)" : ""} <button data-hr="1">ลองใหม่</button></div>` };
@@ -16542,9 +16544,9 @@ function hmBadges() {   // ยอด/ระดับ/ฉายา บนโป�
   document.querySelectorAll(".dash-crew-tile[data-crew-id]").forEach(t => {
     const id = t.dataset.crewId, n = hmN(id), b = t.querySelector(".hm-cnt"), ph = t.querySelector(".dash-crew-photo"), c = ph && ph.querySelector(".hm-crown"), P = hmPunOf(id, now);
     if (ph) hmPunSync(ph, P);   // [HAMMER-PUN] แสดง/ถอด Animation มึนหัว-ติดคุก ทับบนรูปโปรไฟล์ตามเวลาเริ่ม-สิ้นสุดจาก Server
-    { const sN = (isAdmin() || id === hm.uid) ? hmShN(id) : 0; let se = t.querySelector(".hm-shd");   // [HAMMER-SHIELD] จำนวนการ์ดใต้โปรไฟล์ทุกคน
+    { const sN = !isAdmin() && id === hm.uid ? hmShN(id) : 0; let se = t.querySelector(".hm-shd");   // [HAMMER-SHIELD] จำนวนการ์ด เห็นเฉพาะของตัวเอง • Admin ไม่แสดง (ใช้ได้ไม่จำกัด)
       if (!sN) { if (se) se.remove(); } else { if (!se) { se = document.createElement("div"); se.className = "hm-shd"; t.appendChild(se); } const tx = `🛡️${sN}`; if (se.textContent !== tx) { se.textContent = tx; se.title = `การ์ดป้องกันค้อน ${sN}/${HM_SMAX} ใบ`; } } }
-    if (!n) { if (b) b.remove(); if (c) c.remove(); return; }
+    if (!n || isAdmin() || id !== hm.uid) { if (b) b.remove(); if (c) c.remove(); return; }   // จำนวนค้อน เห็นเฉพาะของตัวเอง • Admin ไม่แสดง • ดาว/ลูกกรงยังแสดงตามปกติ
     const lv = P ? P.lv : 0, L = lv ? HM_LV[lv - 1] : null, sig = n + "|" + lv;
     let el = b; if (!el) { el = document.createElement("div"); el.className = "hm-cnt"; t.appendChild(el); }
     if (el._s !== sig) { el._s = sig; el.innerHTML = `🔨${n}${L ? `<small>${L[4]} ${L[2]}</small>` : ""}`; el.title = `โดนค้อนสะสม ${n} ครั้ง`; }
