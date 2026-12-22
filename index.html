@@ -3824,15 +3824,8 @@
       <div class="space-y-3 text-xs text-slate-600">
         <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 space-y-1">
           <div class="font-bold">✓ การตั้งค่าโปรเจกต์ Firebase (bqc-aurora-wfm-916d3)</div>
-          <div>หากพบข้อผิดพลาด <b>Missing or insufficient permissions</b> ให้เปิดใช้งาน <b>Anonymous Sign-in</b> ใน Firebase Authentication หรือตั้งค่า Firestore Rules เป็น:</div>
-          <pre class="mt-1 p-2 rounded bg-slate-900 text-emerald-300 font-mono text-[10px] overflow-x-auto">rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /{document=**} {
-      allow read, write: if true;
-    }
-  }
-}</pre>
+          <div>หากพบข้อผิดพลาด <b>Missing or insufficient permissions</b> ให้เปิดใช้งาน <b>Anonymous Sign-in</b> ใน Firebase Authentication แล้วตรวจสอบ Firestore Rules</div>
+          <div class="p-2 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 font-semibold">⚠️ ห้ามตั้ง Rules เป็น <code>allow read, write: if true</code> (เปิดฐานข้อมูลให้ทุกคนอ่าน/แก้ไข/ลบได้) — ให้ใช้ไฟล์ <b>firestore.rules</b> ที่ให้มาพร้อมระบบ (Firebase Console → Firestore Database → Rules) แล้วทดสอบด้วย Rules Playground / Emulator ก่อนกด Publish</div>
         </div>
 
         <div class="grid grid-cols-1 gap-2">
@@ -4323,7 +4316,7 @@ function secClean(v) {
   if (Array.isArray(v)) return v.map(secClean);
   if (v && typeof v === "object" && Object.getPrototypeOf(v) === Object.prototype) {
     const o = {};
-    for (const [k, x] of Object.entries(v)) o[secClean(k)] = secClean(x);
+    for (const [k, x] of Object.entries(v)) { if (k === "__proto__" || k === "constructor" || k === "prototype") continue; o[secClean(k)] = secClean(x); }   // กัน Prototype Pollution จากเอกสารที่ถูกแก้
     return o;
   }
   return v;
