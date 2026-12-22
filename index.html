@@ -1606,6 +1606,10 @@
 .hm-chip button:hover{background:rgba(255,255,255,.35)}.hm-chip button.off{opacity:.45}
 @keyframes hmPop{0%{transform:scale(1)}40%{transform:scale(1.7) rotate(-8deg)}100%{transform:scale(1)}}
 .hm-armed .dash-crew-photo{cursor:crosshair;transition:transform .15s}
+#hmChip button[data-hm="mode"]:disabled{opacity:.35;filter:grayscale(1);cursor:not-allowed}
+.hm-slip{position:fixed;inset:0;z-index:99990;pointer-events:none;overflow:hidden}
+.hm-slip span{position:absolute;font-size:56px;transform:translate(-50%,-50%);filter:drop-shadow(0 6px 6px rgba(0,0,0,.4))}
+.hm-slip b{position:absolute;transform:translateX(-50%);white-space:nowrap;padding:6px 12px;border-radius:999px;background:#111827;color:#fde68a;font-size:14px}
 .hm-armed .dash-crew-photo:hover{transform:scale(1.08) rotate(-3deg);filter:drop-shadow(0 0 8px rgba(249,115,22,.8))}
 .hm-fx{position:fixed;inset:0;z-index:95;pointer-events:none;overflow:hidden}
 .hm-fx canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -11775,9 +11779,9 @@ async function lhTryCatch() {
       Object.assign(s, { name: me.name, nickname: me.nickname, branch: me.branch, points: (s.points || 0) + pts, count: (s.count || 0) + 1, lastAt: t });
       W.scores[me.id] = s;
       const HI = d[HM_INV] || { u: {} }; HI.u = HI.u || {}; const hc = HI.u[me.id] || {};   // [HAMMER] จับสำเร็จ = ได้ค้อน +3 (สะสมได้) ทำเฉพาะใน Transaction ผู้ชนะ จึงไม่ซ้ำ
-      HI.u[me.id] = { ...hc, n: Math.min(HM_CAP, (Number(hc.n) || 0) + roll.h), name: me.nickname, last: R.id };   // ค้อนสูงสุด 99
+      HI.u[me.id] = { ...hc, n: Math.min(HM_CAP, Math.max(0, Number(hc.n) || 0) + roll.h), name: me.nickname, last: R.id };   // ค้อนสูงสุด 99
       const SHg = hmShieldGrant(d[HM_SHD], R.id, me.id, me.nickname, hmSrv(), roll.s);   // [HAMMER-SHIELD] จับสำเร็จ = การ์ดตามผลสุ่ม (สูงสุด 99 • กันรับซ้ำด้วยรหัสรอบ)
-      const reward = hmPriv() ? null : { h: HI.u[me.id].n - (Number(hc.n) || 0), s: SHg.ok ? SHg.added : 0 };   // [LH-ROLL] จำนวนที่ได้รับจริง (หลังตัดเพดาน 99)
+      const reward = hmPriv() ? null : { h: HI.u[me.id].n - Math.max(0, Number(hc.n) || 0), s: SHg.ok ? SHg.added : 0 };   // [LH-ROLL] จำนวนที่ได้รับจริง (หลังตัดเพดาน 99)
       W.catches[R.id] = { roundId: R.id, empId: me.id, name: me.name, nickname: me.nickname, branch: me.branch, points: pts, at: t, spawnAt: R.spawnAt, reactMs: t - R.spawnAt, manual: !!R.manual, serverAt: lhServerTime() };
       return {
         writes: {
@@ -16038,7 +16042,7 @@ async function hmHistMigrate() {
 const hm = { inv: null, evt: null, uid: "", unsubs: [], busy: false, seen: new Set(), first: { inv: true, evt: true, stat: true, shd: true }, queue: [], playing: null, prevN: null, armed: false, shd: null, prevS: null, stat: null, lvQueue: [], lvPlaying: null, off: 0 };
 const hmGet = k => { try { return localStorage.getItem(k) === "1"; } catch (e) { return false; } };
 const hmSet = (k, v) => { try { localStorage.setItem(k, v ? "1" : "0"); } catch (e) { } };
-const hmCount = id => Number(hm.inv && hm.inv.u && hm.inv.u[id] && hm.inv.u[id].n) || 0;   // [HAMMER-STREAK] ติดลบได้
+const hmCount = id => Math.max(0, Number(hm.inv && hm.inv.u && hm.inv.u[id] && hm.inv.u[id].n) || 0);   // [HAMMER-RULE2] ต่ำสุด 0
 const hmMe = () => (state.currentUser && db ? lhPlayer() : null);
 function hmStop() { hm.unsubs.forEach(u => { try { u(); } catch (e) { } }); hm.unsubs = []; hm.uid = ""; hm.inv = hm.evt = hm.stat = hm.shd = null; hm.privOn = false; hm.prevS = null; hm.lvQueue = []; hm.prevN = null; hm.first = { inv: true, evt: true, stat: true, shd: true }; hm.armed = false; document.body.classList.remove("hm-armed"); const c = document.getElementById("hmChip"); if (c) c.remove(); document.querySelectorAll(".hm-pun").forEach(x => x.remove()); document.querySelectorAll(".hm-pz1,.hm-pz2").forEach(x => x.classList.remove("hm-pz1", "hm-pz2")); }
 function hmStart(me) {
@@ -16095,7 +16099,7 @@ function hmOnDoc(key, data) {
   if (hm.first.evt) { list.forEach(e => hm.seen.add(e.id)); hm.first.evt = false; hmBadges(); return; }   // เปิดหน้าเว็บ: ไม่เล่นเหตุการณ์เก่าซ้ำ • [HAMMER-PUN] แต่สถานะที่ยังไม่หมดเวลาแสดงทันที
   list.slice(0, 12).reverse().forEach(e => {
     if (hm.seen.has(e.id)) return; hm.seen.add(e.id);
-    if (e.type === "hit" && Math.abs(hmSrv() - Number(e.at || 0)) < 20000) { hm.queue.push(e); if (hm.queue.length > 3) hm.queue.shift(); hmNext(); }
+    if ((e.type === "hit" || e.type === "slip") && Math.abs(hmSrv() - Number(e.at || 0)) < 20000) { hm.queue.push(e); if (hm.queue.length > 3) hm.queue.shift(); hmNext(); }
     if (e.type === "hit" && e.counted && (e.toLeft != null || hmPriv()) && hmMe() && e.to === hmMe().id && Math.abs(hmSrv() - Number(e.at || 0)) < 20000) setTimeout(() => showToast(`😡 ${e.fromName || "?"} ทุบคุณ! ค้อนของคุณลด 1 อัน (เหลือ ${hmPriv() ? hmCount(hmMe().id) : e.toLeft})`, "info"), 1800);   // [HAMMER-STREAK]
     if (e.type === "hit" && e.blocked && hmMe() && e.to === hmMe().id && Math.abs(hmSrv() - Number(e.at || 0)) < 20000) setTimeout(() => showToast(`🛡️ การ์ดป้องกันของคุณกันการโจมตีจาก ${e.fromName || "?"} ได้! (เหลือ ${hmPriv() ? hmShN(hmMe().id) : (Number(e.sLeft) || 0)} ใบ)`, "success"), 1800);   // [HAMMER-SHIELD]
     // [HAMMER-PUN] อีเวนต์ level (ของ Backend เดิม) ไม่ใช้เล่น Animation อีกต่อไป — สถานะคำนวณจากอีเวนต์ hit (cnt 5/10) + เวลา Server ใน hmPunOf
@@ -16118,7 +16122,9 @@ function hmRenderChip(pop) {
   c.querySelector('[data-hm="admin"]').style.display = adm ? "" : "none";
   c.querySelector('[data-hm="mute"]').textContent = hmGet(HM_MUTE) ? "🔇" : "🔊";
   c.querySelector('[data-hm="mode"]').classList.toggle("off", hmGet(HM_OFF));
-  hm.armed = !hmGet(HM_OFF) && (adm || n > 0);
+  const jail = hmJailed(me.id), mb = c.querySelector('[data-hm="mode"]');
+  mb.disabled = jail; mb.title = jail ? "ติดคุกอยู่ ใช้ค้อนไม่ได้" : "เปิด/ปิดโหมดทุบ"; hm.jail = jail;
+  hm.armed = !jail && !hmGet(HM_OFF) && (adm || n > 0);
   document.body.classList.toggle("hm-armed", hm.armed);
 }
 setInterval(() => {   // ผูก/ถอดระบบตามสถานะ Login (ไม่แตะระบบ Auth เดิม)
@@ -16127,53 +16133,91 @@ setInterval(() => {   // ผูก/ถอดระบบตามสถานะ
   if (hm.uid !== me.id) { hmStop(); hmStart(me); }
   if (!document.getElementById("hmChip") || !document.getElementById("hmChip").isConnected) hmRenderChip(false);
 }, 1500);
+/*HM_CORE_START*/
+// [HAMMER-RULE2] กติกาการทุบ 1 ครั้ง (ฟังก์ชันบริสุทธิ์ • ใช้ชุดเดียวกับ Cloud Function hammerStrike)
+// c = { id, t, me:{id,nickname}, tid, tn, admin, slip (ผลสุ่ม 50/50 สุ่มครั้งเดียวต่อคำขอ), keep, cooldown }
+function hmStrikeCore(d, c) {
+  const I = d.inv || { u: {} }; I.u = I.u || {};
+  const E = d.evt || { list: [] }; E.list = E.list || [];
+  const fail = reason => ({ events: [], result: { ok: false, reason } });
+  if (E.list.some(x => x.id === c.id)) return fail("dup");
+  const last = E.list.find(x => (x.type === "hit" || x.type === "slip") && x.from === c.me.id);
+  if (last && c.t - last.at < c.cooldown) return fail("cool");
+  const pun = hmPunCalc(E.list, d.stat, c.me.id, c.t);
+  if (pun && pun.lv === 2) return fail("jail");   // ติดคุก: ปฏิเสธก่อนหักค้อน
+  const out = { events: [] };
+  let left = null;
+  if (!c.admin) {
+    const have = Math.max(0, Number(I.u[c.me.id] && I.u[c.me.id].n) || 0);
+    if (have < 1) return fail("empty");
+    left = have - 1; I.u[c.me.id] = { ...I.u[c.me.id], n: left, name: c.me.nickname }; out.inv = I;
+  }
+  const base = { id: c.id, at: c.t, from: c.me.id, fromName: c.me.nickname, to: c.tid, toName: c.tn, admin: c.admin };
+  const push = evs => { E.list = [...evs, ...E.list].slice(0, c.keep); out.evt = E; out.events = evs; };
+  if (pun && pun.lv === 1 && c.slip) {   // มึนหัว + ค้อนหลุดมือ: เสียค้อน แต่เป้าหมายไม่โดนอะไร
+    push([{ ...base, type: "slip" }]);
+    out.result = { ok: true, left, slip: true }; return out;
+  }
+  const su = hmShieldUse(d.shd, c.tid, c.tn, c.me.id, c.me.nickname, c.t, c.id);
+  if (su.used) {
+    out.shd = su.S;
+    push([{ ...base, type: "hit", blocked: true, sLeft: su.left }]);
+    out.result = { ok: true, left, blocked: true, sLeft: su.left }; return out;
+  }
+  const cr = hmCountHit(d.stat, c.me.id, c.tid, c.tn, c.t);
+  let toLeft = null;
+  if (cr.counted) {
+    const vc = Math.max(0, Number(I.u[c.tid] && I.u[c.tid].n) || 0);   // ค้อนต่ำสุด 0 ไม่ติดลบ
+    if (vc > 0) toLeft = vc - 1;
+    I.u[c.tid] = { ...I.u[c.tid], n: Math.max(0, vc - 1), name: c.tn }; out.inv = I;
+  }
+  out.stat = cr.S;
+  const lv = cr.lvs.map(l => ({ id: `${c.id}L${l}`, type: "level", at: c.t, to: c.tid, toName: c.tn, lv: l, cnt: cr.n })).reverse();
+  push([...lv, { ...base, type: "hit", cnt: cr.n, counted: cr.counted, toLeft }]);
+  out.result = { ok: true, left, counted: cr.counted, n: cr.n }; return out;
+}
+/*HM_CORE_END*/
+let hmNoStrikeFn = false;
+// โหมด secure: ให้ Backend (hammerStrike) สุ่มและตรวจสิทธิ์ • ยังไม่ติดตั้ง → ใช้กติกาเดียวกันในเบราว์เซอร์ไปก่อน
+async function hmStrike(tid, id, emp, me, adm) {
+  if (lhIsCloud() && secMode === "secure" && !hmNoStrikeFn) {
+    try { return await hmCall("hammerStrike", { targetId: tid, eventId: id }); }
+    catch (e) {
+      if (!/^functions\/(not-found|internal|unavailable)$/.test(e.code || "")) throw e;
+      hmNoStrikeFn = true; console.warn("hammerStrike ยังไม่พร้อมใช้งาน:", e.code);
+    }
+  }
+  if (hmPriv()) return hmCall("hammerUse", { targetId: tid, eventId: id });   // โหมดข้อมูลส่วนตัว: เบราว์เซอร์เขียนยอดเองไม่ได้ → ใช้ Function เดิม
+  const slip = crypto.getRandomValues(new Uint32Array(1))[0] < 0x80000000;   // สุ่มครั้งเดียว (Transaction ลองใหม่ก็ได้ผลเดิม)
+  return lhTransact([HM_INV, HM_EVT, HM_STAT, HM_SHD], d => {
+    const o = hmStrikeCore({ inv: d[HM_INV], evt: d[HM_EVT], stat: d[HM_STAT], shd: d[HM_SHD] },
+      { id, t: hmSrv(), me, tid, tn: emp.nickname || emp.name || "", admin: adm, slip, keep: hmKeep(), cooldown: HM_COOLDOWN });
+    const writes = {}, stamp = x => Object.assign(x, lhIsCloud() ? { srvAt: serverTimestamp() } : {});
+    if (o.inv) writes[HM_INV] = o.inv;
+    if (o.evt) writes[HM_EVT] = o.evt;
+    if (o.stat) writes[HM_STAT] = stamp(o.stat);
+    if (o.shd) writes[HM_SHD] = stamp(o.shd);
+    hmHistPut(writes, o.events);
+    return { writes, result: o.result };
+  });
+}
 // ---------- ใช้ค้อน: Transaction เดียว = ตรวจยอด + หักค้อน + บันทึกอีเวนต์ (ทำซ้ำ/พร้อมกันไม่ทำให้หักเกิน) ----------
 async function hmUse(tid) {
   const me = hmMe(); if (!me || hm.busy) return;
   if (tid === me.id) { showToast("ทุบตัวเองไม่ได้นะ 😅", "info"); return; }
   const adm = isAdmin();
+  if (hmJailed(me.id)) { showToast("⛓️ คุณติดคุกอยู่ ใช้ค้อนไม่ได้", "info"); return; }
   if (!adm && hmCount(me.id) < 1) { showToast("คุณไม่มีค้อนเหลือแล้ว — จับเอโซร่าเพื่อรับค้อนเพิ่ม", "info"); return; }
   const emp = (state.employees || []).find(e => e.id === tid); if (!emp) return;
   hm.busy = true; const id = `H${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
   try {
-    const r = hmPriv() ? await hmCall("hammerUse", { targetId: tid, eventId: id }) : await lhTransact([HM_INV, HM_EVT, HM_STAT, HM_SHD], d => {   // [HAMMER-PRIVATE] คลาวด์แบบ secure → Cloud Function (กติกาเดียวกับด้านล่างทุกประการ)
-      const I = d[HM_INV] || { u: {} }; I.u = I.u || {};
-      const E = d[HM_EVT] || { list: [] }; E.list = E.list || [];
-      const t = hmSrv();   // [HAMMER-STREAK] เวลา Server (ปรับด้วย offset)
-      if (E.list.some(x => x.id === id)) return { result: { ok: false, reason: "dup" } };
-      const last = E.list.find(x => x.type === "hit" && x.from === me.id);
-      if (last && t - last.at < HM_COOLDOWN) return { result: { ok: false, reason: "cool" } };
-      let left = null; const writes = {};
-      if (!adm) {
-        const c = Number(I.u[me.id] && I.u[me.id].n) || 0;
-        if (c < 1) return { result: { ok: false, reason: "empty" } };
-        I.u[me.id] = { ...I.u[me.id], n: c - 1, name: me.nickname }; left = c - 1; writes[HM_INV] = I;
-      }
-      const tn = emp.nickname || emp.name || "";
-      const su = hmShieldUse(d[HM_SHD], tid, tn, me.id, me.nickname, t, id);   // [HAMMER-SHIELD] ผู้ถูกทุบมีการ์ด → ใช้ 1 ใบอัตโนมัติ: ไม่นับยอด/ไม่ลงโทษ/ไม่หักค้อนผู้ถูกทุบ • ผู้ทุบเสียค้อนตามปกติ (หักไปแล้วด้านบน)
-      if (su.used) {
-        writes[HM_SHD] = Object.assign(su.S, lhIsCloud() ? { srvAt: serverTimestamp() } : {});
-        const bev = { id, type: "hit", at: t, from: me.id, fromName: me.nickname, to: tid, toName: tn, admin: adm, blocked: true, sLeft: su.left }; E.list = [bev, ...E.list].slice(0, hmKeep()); hmHistPut(writes, [bev]);
-        writes[HM_EVT] = E;
-        return { writes, result: { ok: true, left, blocked: true, sLeft: su.left } };
-      }
-      const cr = hmCountHit(d[HM_STAT], me.id, tid, tn, t);   // [HAMMER-STREAK] นับยอด + ตรวจข้ามระดับ ใน Transaction เดียวกัน (พร้อมกันหลายคนไม่พลาด)
-      let toLeft = null;
-      if (cr.counted) {   // [HAMMER-STREAK] ผู้ถูกทุบเสียค้อน 1 อัน (นับเฉพาะครั้งที่นับยอด) ลดต่อเนื่องได้ ติดลบได้ (ต่ำสุด -999)
-        const vc = Number(I.u[tid] && I.u[tid].n) || 0; toLeft = Math.max(-999, vc - 1);
-        I.u[tid] = { ...I.u[tid], n: toLeft, name: tn }; writes[HM_INV] = I;
-      }
-      writes[HM_STAT] = Object.assign(cr.S, lhIsCloud() ? { srvAt: serverTimestamp() } : {});
-      const lvEv = cr.lvs.map(lv => ({ id: `${id}L${lv}`, type: "level", at: t, to: tid, toName: tn, lv, cnt: cr.n })).reverse();
-      const hev = { id, type: "hit", at: t, from: me.id, fromName: me.nickname, to: tid, toName: tn, admin: adm, cnt: cr.n, counted: cr.counted, toLeft }; E.list = [...lvEv, hev, ...E.list].slice(0, hmKeep()); hmHistPut(writes, [...lvEv, hev]);
-      writes[HM_EVT] = E;
-      return { writes, result: { ok: true, left, counted: cr.counted, n: cr.n } };
-    });
-    if (r && r.ok) hm.seen.add(id), (r.blocked ? hmShield : hmPlay)({ id, to: tid, toName: emp.nickname || emp.name, from: me.id, fromName: me.nickname, blocked: !!r.blocked });
+    const r = await hmStrike(tid, id, emp, me, adm);
+    if (r && r.ok) hm.seen.add(id), (r.slip ? hmSlip : r.blocked ? hmShield : hmPlay)({ id, to: tid, toName: emp.nickname || emp.name, from: me.id, fromName: me.nickname, blocked: !!r.blocked });
     if (r && r.ok && r.counted === false) setTimeout(() => showToast("ทุบคนเดิมซ้ำภายใน 1 นาที — ไม่นับเป็นยอดโดนค้อน", "info"), 900);   // [HAMMER-STREAK]   // ผู้ทุบเห็นค้อนทุบที่รูปโปรไฟล์เป้าหมายบนจอตัวเองด้วย
-    if (r && r.ok && r.blocked) showToast(`🛡️ ${emp.nickname} ใช้การ์ดป้องกัน — การโจมตีถูกป้องกัน!${adm ? "" : ` (คุณเสียค้อน 1 อัน เหลือ ${r.left})`}`, "info");   // [HAMMER-SHIELD]
+    if (r && r.ok && r.slip) showToast(`💫 มึนหัว ค้อนหลุดมือ! ทุบ ${emp.nickname} ไม่สำเร็จ${adm ? "" : ` (เสียค้อน 1 อัน เหลือ ${r.left})`}`, "info");
+    else if (r && r.ok && r.blocked) showToast(`🛡️ ${emp.nickname} ใช้การ์ดป้องกัน — การโจมตีถูกป้องกัน!${adm ? "" : ` (คุณเสียค้อน 1 อัน เหลือ ${r.left})`}`, "info");   // [HAMMER-SHIELD]
     else if (r && r.ok) showToast(adm ? `🔨 ทุบ ${emp.nickname} แล้ว (Admin ไม่จำกัด)` : `🔨 ทุบ ${emp.nickname} แล้ว — เหลือค้อน ${r.left} อัน`, "success");
-    else showToast({ cool: "ใจเย็น ๆ รอสักครู่แล้วค่อยทุบอีกครั้ง", empty: "ค้อนหมดแล้ว", dup: "รายการซ้ำ" }[r && r.reason] || "ใช้ค้อนไม่สำเร็จ", "info");
+    else showToast({ cool: "ใจเย็น ๆ รอสักครู่แล้วค่อยทุบอีกครั้ง", empty: "ค้อนหมดแล้ว", dup: "รายการซ้ำ", jail: "⛓️ คุณติดคุกอยู่ ใช้ค้อนไม่ได้" }[r && r.reason] || "ใช้ค้อนไม่สำเร็จ", "info");
   } catch (e) {
     console.warn("Hammer use:", e);
     if (!hmPriv() && !hm.noHist && lhIsCloud() && secIsDenied(e)) { hm.noHist = true; hm.busy = false; setTimeout(() => hmUse(tid), 60); return; }   // ถูก Rules ปฏิเสธ (มักเป็นเอกสารประวัติ wfm_hammer_hist) → ลองใหม่โดยไม่เขียนเอกสารประวัติแยก
@@ -16202,7 +16246,7 @@ async function hmAdjust(empId, mode, val) {
   try {
     const run = () => lhTransact([HM_INV, HM_EVT], d => {   // [HAMMER-PRIVATE]
       const I = d[HM_INV] || { u: {} }; I.u = I.u || {}; const E = d[HM_EVT] || { list: [] }; E.list = E.list || [];
-      const before = Number(I.u[empId] && I.u[empId].n) || 0, after = Math.min(HM_CAP, Math.max(-999, mode === "set" ? val : before + val));   // ค้อนสูงสุด 99
+      const before = Math.max(0, Number(I.u[empId] && I.u[empId].n) || 0), after = Math.min(HM_CAP, Math.max(0, mode === "set" ? val : before + val));   // ค้อนสูงสุด 99
       I.u[empId] = { ...I.u[empId], n: after, name: emp.nickname };
       const aev = { id, type: "adjust", at: hrNow(), by: me.id, byName: me.nickname, to: empId, toName: emp.nickname, before, after }; E.list = [aev, ...E.list].slice(0, hmKeep());
       const aw = { [HM_INV]: I, [HM_EVT]: E }; hmHistPut(aw, [aev]); return { writes: aw, result: { before, after } };
@@ -16260,10 +16304,12 @@ function hmRenderHist() {
   const bd = m.querySelector("#hmBoard"); if (bd) bd.innerHTML = hmBoardHtml();
   hmRenderSh();   // [HAMMER-SHIELD]   // [HAMMER-STREAK]
   const hv = hmHistView();   // [HAMMER-HISTVIEW]
-  const li = hv.rows.slice(0, 60).map(e => e.blocked
+  const li = hv.rows.slice(0, 60).map(e => e.type === "slip"
+    ? `<tr><td>${lhFmtTime(e.at)}</td><td>💫 <b>${crewEsc(e.fromName)}</b>${e.admin ? " (Admin)" : ""} มึนหัว ค้อนหลุดมือ • ไม่โดน <b>${crewEsc(e.toName)}</b></td></tr>`
+    : e.blocked
     ? `<tr><td>${lhFmtTime(e.at)}</td><td>🛡️ <b>${crewEsc(e.fromName)}</b> ใช้ค้อนทุบ <b>${crewEsc(e.toName)}</b> • <b>${crewEsc(e.toName)}</b> ป้องกันสำเร็จ${e.sLeft != null && isAdmin() ? ` (เหลือ ${Number(e.sLeft) || 0} ใบ)` : ""}</td></tr>`
     : e.type === "level"
-    ? (Number(e.cnt) === 5 || Number(e.cnt) === 10 ? `<tr><td>${lhFmtTime(e.at)}</td><td>⭐ <b>${crewEsc(e.toName)}</b> ถึงระดับ ${Number(e.cnt) === 10 ? 2 : 1} (${Number(e.cnt) === 10 ? "ติดคุก" : "มึนหัว"}) ยอดสะสม ${Number(e.cnt)}</td></tr>` : "")
+    ? (hmLvOf(Number(e.cnt)) ? `<tr><td>${lhFmtTime(e.at)}</td><td>⭐ <b>${crewEsc(e.toName)}</b> ถึงระดับ ${hmLvOf(Number(e.cnt))} (${hmLvOf(Number(e.cnt)) === 2 ? "ติดคุก" : "มึนหัว"}) ยอดสะสม ${Number(e.cnt)}</td></tr>` : "")
     : e.type === "adjust"
     ? `<tr><td>${lhFmtTime(e.at)}</td><td>⚙️ Admin <b>${crewEsc(e.byName)}</b> ปรับค้อนของ <b>${crewEsc(e.toName)}</b>${e.before != null && e.after != null && isAdmin() ? ` ${Number(e.before) || 0} → ${Number(e.after) || 0}` : ""}</td></tr>`
     : `<tr><td>${lhFmtTime(e.at)}</td><td>🔨 <b>${crewEsc(e.fromName)}</b>${e.admin ? " (Admin)" : ""} ทุบ <b>${crewEsc(e.toName)}</b>${e.cnt != null ? ` • ยอดสะสม ${Number(e.cnt) || 0}${e.counted ? "" : " (ไม่นับ)"}` : ""}</td></tr>`).join("");
@@ -16326,7 +16372,19 @@ function hmSound(kind) {
   } catch (e) { }
 }
 // ---------- Animation ค้อน 3D (เล่นเฉพาะบนจอของผู้ถูกทุบ) ----------
-function hmNext() { if (hm.playing) return; if (hm.queue.length) { const q = hm.queue.shift(); return q.blocked ? hmShield(q) : hmPlay(q); } /* [HAMMER-SHIELD] */ }   // [HAMMER-STREAK] ค้อนก่อน แล้วค่อยเล่นระดับตามลำดับ
+function hmNext() { if (hm.playing) return; if (hm.queue.length) { const q = hm.queue.shift(); return q.type === "slip" ? hmSlip(q) : q.blocked ? hmShield(q) : hmPlay(q); } /* [HAMMER-SHIELD] */ }   // [HAMMER-STREAK] ค้อนก่อน แล้วค่อยเล่นระดับตามลำดับ
+function hmSlip(ev) {   // [HAMMER-RULE2] ค้อนหลุดมือ: ค้อนหมุนกระเด็นออกจากรูปผู้ทุบแล้วร่วงลง
+  const tile = document.querySelector(`[data-crew-id="${CSS.escape(ev.from)}"] .dash-crew-photo`), r = tile && tile.getBoundingClientRect();
+  const on = r && r.width && r.bottom > 0 && r.top < innerHeight, x = on ? r.left + r.width / 2 : innerWidth / 2, y = on ? r.top + r.height / 2 : innerHeight * .45;
+  const fx = document.createElement("div"); fx.className = "hm-slip"; fx.innerHTML = `<span>🔨</span><b></b>`;
+  const h = fx.firstChild, t = fx.lastChild; h.style.left = x + "px"; h.style.top = y + "px";
+  t.textContent = `💫 ${ev.fromName || "?"} ค้อนหลุดมือ!`; t.style.left = Math.min(innerWidth - 120, Math.max(120, x)) + "px"; t.style.top = Math.max(50, y - 70) + "px";
+  document.body.appendChild(fx); hm.playing = fx; hmSound("swoosh");
+  const dir = x > innerWidth / 2 ? -1 : 1, calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (h.animate && !calm) h.animate([{ transform: "translate(-50%,-50%) rotate(0)" }, { transform: `translate(calc(-50% + ${dir * 110}px),calc(-50% - 120px)) rotate(${dir * 540}deg)`, offset: .45 },
+    { transform: `translate(calc(-50% + ${dir * 220}px),calc(-50% + ${innerHeight - y}px)) rotate(${dir * 1200}deg)` }], { duration: 1600, easing: "cubic-bezier(.35,.1,.7,1)", fill: "forwards" });
+  setTimeout(() => { fx.remove(); if (hm.playing === fx) hm.playing = null; setTimeout(hmNext, 250); }, 2200);
+}
 function hmPlay(ev) {
   const me = hmMe(), mine = !!(me && ev.to === me.id);   // ทุกคนเห็นเหมือนกัน • จอสั่นแรงเต็มที่เฉพาะผู้ถูกทุบ คนอื่นสั่นเบา
   const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches, vw = innerWidth, vh = innerHeight, T = 2500, IMPACT = 1050;
@@ -16413,7 +16471,7 @@ const HM_DAY = 864e5, HM_PAIR_MS = 60000, HM_DIZ_MS = HM_LV[0][3], HM_JAIL_MS = 
 const hmSrv = () => Date.now() + (hm.off || 0);
 const hmPeriod = t => Math.floor((t + HR_TZ_OFFSET_MS) / HM_DAY);            // รอบสะสม = 1 วัน (ตัดรอบ 00:00 เวลาไทย) • ทุกคนเปลี่ยนรอบพร้อมกันจากเวลา Server
 const hmPeriodEnd = p => (p + 1) * HM_DAY - HR_TZ_OFFSET_MS;
-const hmLvOf = n => HM_LV.reduce((a, l) => n >= l[0] ? l[1] : a, 0);
+const hmLvOf = n => n >= 5 && n % 5 === 0 ? (n % 10 ? 1 : 2) : 0;   // [HAMMER-REPEAT] 5,15,25… = มึนหัว • 10,20,30… = ติดคุก
 function hmCountHit(S0, from, to, toName, t) {   // ฟังก์ชันบริสุทธิ์: นับยอด/จำกัดคู่เดิม 1 ครั้ง/นาที/ข้ามรอบ/หาระดับที่ข้าม
   const S = S0 && typeof S0 === "object" ? S0 : {};
   S.u = S.u || {}; S.pair = S.pair || {}; S.hist = S.hist || {};
@@ -16427,7 +16485,21 @@ function hmCountHit(S0, from, to, toName, t) {   // ฟังก์ชันบ�
   const key = from + ">" + to, old = Number(S.u[to] && S.u[to].n) || 0;
   if (S.pair[key] != null) return { S, counted: false, n: old, lvs: [] };
   const n = old + 1; S.u[to] = { ...S.u[to], n, name: toName, last: t }; S.pair[key] = t;
-  return { S, counted: true, n, lvs: HM_LV.filter(l => old < l[0] && n >= l[0]).map(l => l[1]) };
+  S.pun = S.pun || {};   // [HAMMER-RULE2] เก็บสถานะบทลงโทษแยก (ไม่หายเมื่อรอบใหม่/ประวัติถูกตัด)
+  const lv = hmLvOf(n); if (lv) S.pun[to] = { lv, at: t };   // ระดับใหม่แทนที่ระดับเดิมทันที
+  return { S, counted: true, n, lvs: lv ? [lv] : [] };
+}
+function hmPunCalc(events, stat, id, now) {   // สถานะบทลงโทษ ณ เวลา now (ใช้ทั้งหน้าเว็บและ Backend)
+  const c = [], add = (lv, at) => { if (at > 0 && !c.some(x => x.lv === lv && x.at === at)) c.push({ lv, at }); };
+  (events || []).forEach(e => { if (e && e.type === "hit" && e.to === id && e.counted && !e.blocked) { const lv = hmLvOf(Number(e.cnt)); if (lv) add(lv, Number(e.at) || 0); } });
+  const u = stat && stat.u && stat.u[id], n = Number(u && u.n) || 0;
+  if (hmLvOf(n)) add(hmLvOf(n), Number(u.last) || 0);   // สำรอง: ยอดเพิ่งถึงหลัก 5 พอดี (last = เวลาที่ทุบครั้งนั้น)
+  const p = stat && stat.pun && stat.pun[id];
+  if (p) add(Number(p.lv), Number(p.at) || 0);
+  const x = c.sort((a, b) => b.at - a.at)[0];   // [HAMMER-REPEAT] ใช้บทลงโทษล่าสุดเท่านั้น (ของเดิมถูกยกเลิก)
+  if (!x) return null;
+  const end = x.at + (x.lv === 2 ? HM_JAIL_MS : HM_DIZ_MS);
+  return now < end ? { lv: x.lv, at: x.at, end } : null;
 }
 /*HM_PURE_END*/
 const hmN = id => { const S = hm.stat; return S && S.p === hmPeriod(hmSrv()) ? Math.max(0, Number(S.u && S.u[id] && S.u[id].n) || 0) : 0; };
@@ -16436,6 +16508,7 @@ function hmBadges() {   // ยอด/ระดับ/ฉายา บนโป�
   if (!hm.uid) return;
   const now = hmSrv(), cd = document.querySelector("#hmChip .hm-cd");
   if (cd) cd.textContent = "⏳" + hmFmtLeft(hmPeriodEnd(hmPeriod(now)) - now);
+  if (hm.jail !== hmJailed(hm.uid)) hmRenderChip(false);   // เข้า/พ้นคุก → ปิด/เปิดปุ่มค้อน
   document.querySelectorAll(".dash-crew-tile[data-crew-id]").forEach(t => {
     const id = t.dataset.crewId, n = hmN(id), b = t.querySelector(".hm-cnt"), ph = t.querySelector(".dash-crew-photo"), c = ph && ph.querySelector(".hm-crown"), P = hmPunOf(id, now);
     if (ph) hmPunSync(ph, P);   // [HAMMER-PUN] แสดง/ถอด Animation มึนหัว-ติดคุก ทับบนรูปโปรไฟล์ตามเวลาเริ่ม-สิ้นสุดจาก Server
@@ -16453,7 +16526,7 @@ function hmBoardHtml() {
   const S = hm.stat, now = hmSrv(), p = hmPeriod(now), emp = id => (state.employees || []).find(e => e.id === id) || {};
   const rows = Object.entries(S && S.p === p ? S.u || {} : {}).map(([id, v]) => [id, Number(v && v.n) || 0, v && v.name]).filter(r => r[1] > 0).sort((a, b) => b[1] - a[1]);
   let h = `<h3>🏆 ยอดโดนค้อนรอบนี้</h3><div style="font-size:11px;opacity:.7;margin-bottom:4px">เริ่มรอบใหม่ใน ${hmFmtLeft(hmPeriodEnd(p) - now)}</div><table>` +
-    (rows.map(([id, n, nm]) => { const lv = hmLvOf(n); return `<tr><td>${crewEsc(emp(id).nickname || nm || id)}</td><td><b>${n}</b></td><td>${lv ? HM_LV[lv - 1][4] + " " + HM_LV[lv - 1][2] : "-"}</td></tr>`; }).join("") || "<tr><td>ยังไม่มีใครโดนค้อนรอบนี้</td></tr>") + "</table>";
+    (rows.map(([id, n, nm]) => { const lv = n >= 5 ? (Math.floor(n / 5) % 2 ? 1 : 2) : 0; return `<tr><td>${crewEsc(emp(id).nickname || nm || id)}</td><td><b>${n}</b></td><td>${lv ? HM_LV[lv - 1][4] + " " + HM_LV[lv - 1][2] : "-"}</td></tr>`; }).join("") || "<tr><td>ยังไม่มีใครโดนค้อนรอบนี้</td></tr>") + "</table>";
   if (isAdmin() && S && S.hist) h += `<h3 style="margin-top:12px">🗂️ ยอดรอบก่อนหน้า (Admin)</h3><table>` + Object.keys(S.hist).sort((a, b) => b - a).slice(0, 7).map(k => `<tr><td>${lhFmtTime(Number(k) * HM_DAY - HR_TZ_OFFSET_MS).replace(/ \d\d:\d\d:\d\d$/, "")}</td><td>${Object.entries(S.hist[k]).sort((a, b) => b[1] - a[1]).map(([id, n]) => crewEsc(emp(id).nickname || id) + " " + n).join(", ")}</td></tr>`).join("") + "</table>";
   return h + (isAdmin() ? "" : `<h3 style="margin-top:12px">📜 ประวัติ</h3>`);
 }
@@ -16465,16 +16538,8 @@ function hmAv(tile) {
 // ---------- [HAMMER-PUN] สถานะบทลงโทษ 2 ระดับ (มึนหัว 3 นาที / ติดคุก 5 นาที) ----------
 // • ไม่ใช้ตัวจับเวลาในเครื่อง: คำนวณสถานะจากเวลาเริ่ม (at ของอีเวนต์ hit ที่ยอดสะสมเท่ากับ 5 หรือ 10 — เวลา Server) + ระยะเวลาคงที่ → ทุกหน้าจอ/รีเฟรช/ออก-เข้าใหม่ เห็นตรงกัน และหายเองเมื่อครบเวลา (ไม่ต้องมีใครเปิดเว็บ)
 // • รีเซ็ตยอด 24 ชม. ไม่กระทบ: สถานะผูกกับเวลาสิ้นสุดของตัวเองเท่านั้น • ครบ 10 ครั้ง = ติดคุกเต็ม 5 นาทีทันที (ยกเลิกมึนหัว ไม่ต่อเวลา) • ระดับเดิมเกิดซ้ำในรอบเดียวกันไม่ได้ (ยอดสะสมไม่ลด) จึงไม่เริ่มจับเวลาใหม่
-function hmPunOf(id, now) {
-  const c = [], add = (lv, at) => { if (at > 0 && !c.some(x => x.lv === lv && x.at === at)) c.push({ lv, at }); };
-  ((hm.evt && hm.evt.list) || []).forEach(e => { if (e && e.type === "hit" && e.to === id && e.counted && !e.blocked) { const k = Number(e.cnt); if (k === 5 || k === 10) add(k === 10 ? 2 : 1, Number(e.at) || 0); } });
-  const u = hm.stat && hm.stat.u && hm.stat.u[id], n = Number(u && u.n) || 0;
-  if (n === 5 || n === 10) add(n === 10 ? 2 : 1, Number(u.last) || 0);   // สำรอง: ยอดเพิ่งถึง 5/10 พอดี (last = เวลาที่ทุบครั้งนั้น)
-  const jail = c.filter(x => x.lv === 2 && now < x.at + HM_JAIL_MS).sort((a, b) => b.at - a.at)[0];
-  if (jail) return { lv: 2, at: jail.at, end: jail.at + HM_JAIL_MS };
-  const diz = c.filter(x => x.lv === 1 && now < x.at + HM_DIZ_MS && !c.some(y => y.lv === 2 && hmPeriod(y.at) === hmPeriod(x.at))).sort((a, b) => b.at - a.at)[0];
-  return diz ? { lv: 1, at: diz.at, end: diz.at + HM_DIZ_MS } : null;
-}
+const hmPunOf = (id, now) => hmPunCalc(hm.evt && hm.evt.list, hm.stat, id, now);
+const hmJailed = id => { const p = hmPunOf(id, hmSrv()); return !!p && p.lv === 2; };
 function hmPunHtml(lv, hh, still) {   // ใช้รูปแบบเดิม: ดาวโคจรวงรีรอบหัว / ลูกกรงตกลงมาครอบ + หน้าตกใจ (วางทับบนรูปโปรไฟล์โดยตรง จุดศูนย์กลางเดียวกับรูป)
   if (lv === 1) return `<div class="hm-pun" data-lv="1"><div class="hm-orbw" style="top:${-(hh / 2 + 2)}px"><div class="hm-orb" style="animation:none">${[0, 1, 2].map(i => `<b style="animation-delay:${(-i * 1.1 / 3).toFixed(3)}s">⭐</b>`).join("")}</div></div></div>`;
   return `<div class="hm-pun${still ? " still" : ""}" data-lv="2"><div class="hm-cage">${[0, 1, 2, 3, 4, 5, 6].map(i => `<i style="left:${3.4 + i * 12.75}px"></i>`).join("")}<u style="top:-3.4px"></u><u style="bottom:-3.4px"></u></div><span class="hm-face">😱</span></div>`;
