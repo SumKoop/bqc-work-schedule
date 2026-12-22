@@ -946,6 +946,7 @@
     @media print { #uxPtr, #toastContainer { display: none !important; } }
   </style>
   <style id="hub-css">
+@media (min-width:1024px){ body .dash-hero .dash-crew-tile{max-width:96px !important} body .dash-hero .dash-crew-photo{width:min(69px,100%) !important;height:auto !important} }
 @media (min-width:1024px){ body .dash-hero{min-height:0 !important;padding-top:12px !important;padding-bottom:12px !important} body .dash-hero .dash-glass:has(.dash-crew-row){zoom:.8} body .hm-chip{zoom:.85;top:8px !important;right:10px !important} }
 .hdr-stack{display:flex;flex-direction:column;gap:4px}.hdr-stack>button{padding-top:4px!important;padding-bottom:4px!important}
 @media (min-width:768px){ body>header>div.relative{padding-right:144px !important;min-height:128px} body>header .hdr-logo{width:112px !important;height:112px !important;border-radius:30px !important;top:8px !important} body>header .hdr-logo img{height:76px !important} }
@@ -16856,6 +16857,75 @@ function hubDelete(id){
 }
 Object.assign(window,{hubSet,hubBack,hubOpen,hubFile,hubLink,hubEdit,hubSave,hubDelete});
 setInterval(()=>hubSync().catch(e=>{console.warn(e);hub.key="";}),1500);
+
+// ===== [ASK] ขอค้อนจากเพื่อน =====
+const ASK_DOC = "hammer_asks", ASK_TTL = 864e5, ASK_MAX = 3;
+const ask = { key:"", list:[], off:null, busy:false };
+const askLive = a => a.status==="wait" && hmSrv()-a.at < ASK_TTL;
+const askDay = t => new Date(t+7*36e5).toISOString().slice(0,10);
+const askBtn = document.createElement("button");
+askBtn.type="button"; askBtn.style.cssText="position:fixed;left:12px;bottom:12px;z-index:45;display:none;background:#e4572e;color:#fff;font-weight:700;border-radius:99px;padding:10px 16px;box-shadow:0 6px 16px rgba(0,0,0,.25)";
+const askDlg = document.createElement("dialog");
+askDlg.style.cssText="border:0;border-radius:16px;padding:16px;width:min(420px,92vw);max-height:80vh;color:#1e293b;background:#fff";
+document.body.append(askBtn, askDlg);
+function askSync(){
+  const me=hmMe(), key=(me && me.id!=="admin" && secMode==="secure") ? me.id : "";
+  askBtn.style.display = key ? "" : "none";
+  if(key===ask.key) return;
+  if(ask.off) ask.off(); Object.assign(ask,{key,off:null,list:[]}); if(askDlg.open) askDlg.close();
+  if(key) ask.off=onSnapshot(lhRef(ASK_DOC), s=>{ ask.list=(s.exists()&&s.data().list)||[]; askDraw(); }, e=>console.warn("Ask listen:",e));
+}
+function askDraw(){
+  const id=ask.key, inbox=ask.list.filter(a=>a.to===id&&askLive(a));
+  askBtn.textContent="🙏 ขอค้อน"+(inbox.length?` (${inbox.length})`:"");
+  if(!askDlg.open) return;
+  const friends=(state.employees||[]).filter(e=>e.id!==id&&e.id!=="admin"&&e.active==="ปฏิบัติงาน");
+  const mine=ask.list.filter(a=>a.from===id&&hmSrv()-a.at<ASK_TTL);
+  const b=(t,f)=>`<button type="button" onclick="${f}" style="border:1px solid #cbd5e1;border-radius:8px;padding:4px 12px;margin-left:6px;font-weight:600">${t}</button>`;
+  askDlg.innerHTML=`<b>🙏 ขอค้อน</b> (คุณมี ${hmCount(id)} อัน)${b("ปิด","this.closest('dialog').close()")}
+  ${inbox.map(a=>`<p style="margin-top:10px">${escH(a.fromName)} ขอค้อน 1 อัน ${b("ให้",`askAnswer('${escH(a.id)}',true)`)}${b("ไม่ให้",`askAnswer('${escH(a.id)}',false)`)}</p>`).join("")}
+  <p style="margin-top:12px"><select id="askTo" style="border:1px solid #cbd5e1;border-radius:8px;padding:6px">${friends.map(e=>`<option value="${escH(e.id)}">${escH(e.nickname||e.name)}</option>`).join("")}</select>${b("ส่งคำขอ","askSend()")}</p>
+  ${mine.map(a=>`<small style="display:block">ขอ ${escH(a.toName)}: ${a.status==="wait"?"รอคำตอบ":a.status==="yes"?"ให้แล้ว ✅":"ไม่ให้"}</small>`).join("")}
+  <small style="display:block;color:#64748b;margin-top:8px">ขอได้วันละ ${ASK_MAX} ครั้ง คำขอหมดอายุใน 24 ชั่วโมง</small>`;
+}
+askBtn.onclick=()=>{ askDlg.showModal(); askDraw(); };
+async function askRun(names, fn, ok){
+  if(ask.busy) return; ask.busy=true;
+  try{ const r=await lhTransact(names, fn); showToast(r||ok, r?"info":"success"); }
+  catch(e){ console.warn("Ask:",e); showToast("ทำรายการไม่สำเร็จ ลองใหม่อีกครั้ง","error"); }
+  finally{ ask.busy=false; }
+}
+function askSend(){
+  const me=hmMe(), to=document.getElementById("askTo").value, t=(state.employees||[]).find(e=>e.id===to); if(!me||!t) return;
+  askRun([ASK_DOC], d=>{
+    const list=((d[ASK_DOC]&&d[ASK_DOC].list)||[]).filter(a=>hmSrv()-a.at<2*ASK_TTL);
+    const mine=list.filter(a=>a.from===me.id);
+    if(mine.filter(a=>askDay(a.at)===askDay(hmSrv())).length>=ASK_MAX) return { result:"วันนี้ขอครบจำนวนแล้ว" };
+    if(mine.some(a=>a.to===to&&askLive(a))) return { result:"ขอคนนี้ไปแล้ว รอคำตอบก่อนนะ" };
+    list.unshift({ id:"A"+Date.now().toString(36)+Math.random().toString(36).slice(2,6), from:me.id, fromName:me.nickname, to, toName:t.nickname||t.name, at:hmSrv(), status:"wait" });
+    return { writes:{ [ASK_DOC]:{ list:list.slice(0,100) } } };
+  }, "ส่งคำขอแล้ว");
+}
+function askAnswer(id, yes){
+  const me=hmMe(); if(!me) return;
+  askRun([ASK_DOC, HM_INV], d=>{
+    const list=(d[ASK_DOC]&&d[ASK_DOC].list)||[], a=list.find(x=>x.id===id&&x.to===me.id);
+    if(!a||!askLive(a)) return { result:"คำขอนี้หมดอายุหรือตอบไปแล้ว" };
+    a.status=yes?"yes":"no";
+    const writes={ [ASK_DOC]:{ list } };
+    if(yes){
+      const I=d[HM_INV]||{u:{}}; I.u=I.u||{};
+      const have=Math.max(0,Number(I.u[me.id]&&I.u[me.id].n)||0), got=Math.max(0,Number(I.u[a.from]&&I.u[a.from].n)||0);
+      if(have<1) return { result:"คุณไม่มีค้อนเหลือให้" };
+      if(got>=HM_CAP) return { result:"ค้อนของเพื่อนเต็มแล้ว" };
+      I.u[me.id]={...I.u[me.id],n:have-1,name:me.nickname}; I.u[a.from]={...I.u[a.from],n:got+1,name:a.fromName};
+      writes[HM_INV]=I;
+    }
+    return { writes };
+  }, yes?"ให้ค้อนแล้ว 1 อัน":"ปฏิเสธคำขอแล้ว");
+}
+Object.assign(window,{askSend,askAnswer});
+setInterval(askSync,1500);
 </script>
 <script id="auroraStickyVars">
 /* AURORA UI v3 — คำนวณความสูงแถบหัวเว็บให้ CSS (Sticky) เท่านั้น ไม่เกี่ยวข้องกับข้อมูล/สิทธิ์/สูตรใด ๆ */
