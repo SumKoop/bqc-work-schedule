@@ -1149,6 +1149,27 @@
     .camn-zone { align-self: flex-start; font-family: ui-monospace, monospace; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 7px; background: #fff; border: 1px solid #fcd34d; color: #92400e; }
     .camn-none { font-size: 12px; font-weight: 700; color: #b45309; padding: 4px 0; }
     .camn-foot { flex: none; padding: 6px 15px 13px; display: grid; gap: 6px; }
+    /* [LH-WHEEL] วงล้อแสดงผลรางวัล */
+    .lhw { position: fixed; inset: 0; z-index: 100000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(8,15,30,.66); overflow: hidden; }
+    .lhw-box { position: relative; width: 360px; max-width: 100%; max-height: 100%; overflow: auto; padding: 18px 16px; border-radius: 22px; text-align: center; color: #fff; background: linear-gradient(160deg, #1e2a4a, #0f172a); border: 2px solid #f59e0b; box-shadow: 0 24px 60px -12px rgba(0,0,0,.7); }
+    .lhw-x { position: absolute; top: 8px; right: 10px; width: 32px; height: 32px; border: 0; border-radius: 50%; background: rgba(255,255,255,.12); color: #fff; cursor: pointer; }
+    .lhw-title { font-size: 17px; font-weight: 800; color: #fcd34d; margin: 2px 36px 12px; }
+    .lhw-stage { position: relative; width: min(250px, 66vw, 42vh); aspect-ratio: 1; margin: 0 auto; }
+    .lhw-wheel { position: absolute; inset: 0; border-radius: 50%; border: 8px solid #fbbf24; box-shadow: 0 14px 24px rgba(0,0,0,.55), inset 0 0 18px rgba(0,0,0,.45);
+      background: radial-gradient(circle at 35% 28%, rgba(255,255,255,.35), transparent 55%), conic-gradient(#f59e0b 0 60deg, #b45309 60deg 120deg, #2563eb 120deg 180deg, #f59e0b 180deg 240deg, #b45309 240deg 300deg, #2563eb 300deg 360deg); }
+    .lhw-wheel span { position: absolute; inset: 0; display: flex; justify-content: center; align-items: flex-start; padding-top: 9%; }
+    .lhw-wheel i { font-style: normal; font-size: 30px; }
+    .lhw-pin { position: absolute; z-index: 2; top: -8px; left: 50%; margin-left: -13px; border: 13px solid transparent; border-top: 24px solid #fff; border-bottom: 0; filter: drop-shadow(0 3px 3px rgba(0,0,0,.5)); }
+    .lhw-hub { position: absolute; z-index: 1; inset: 36%; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 900; color: #78350f; background: radial-gradient(circle at 35% 30%, #fef9c3, #f59e0b); box-shadow: 0 4px 10px rgba(0,0,0,.45); }
+    .lhw-done .lhw-wheel { filter: brightness(1.15) drop-shadow(0 0 14px #fbbf24); }
+    .lhw-result { min-height: 128px; margin-top: 14px; }
+    .lhw-wait, .lhw-head { font-weight: 800; }
+    .lhw-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .lhw-card { padding: 8px 4px; border-radius: 12px; background: #fff; color: #0f172a; display: grid; gap: 1px; align-content: start; animation: lhwPop .4s both; }
+    .lhw-card div { font-size: 26px; } .lhw-card b { font-size: 20px; color: #b45309; } .lhw-card span { font-size: 12px; font-weight: 700; } .lhw-card small { font-size: 10px; color: #64748b; }
+    .lhw-conf { position: absolute; top: -12px; width: 8px; height: 13px; pointer-events: none; animation: lhwFall 2.2s ease-in forwards; opacity: 0; }
+    @keyframes lhwPop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+    @keyframes lhwFall { 0% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(100vh) rotate(540deg); } }
     .camn-btn { width: 100%; padding: 10px 12px; border: 0; border-radius: 11px; font-size: 14px; font-weight: 800; cursor: pointer; color: #fff;
       background: linear-gradient(135deg, #16a34a, #15803d); box-shadow: 0 8px 16px -8px rgba(22,163,74,.9); transition: transform .12s, filter .12s; }
     .camn-btn:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
@@ -11522,6 +11543,7 @@ function lhFxObserve(r) {   // [AESORA-SYNC] ตกสเก็ต/เศร้�
   lhFxObs = r.id;
   const finish = () => {
     try { if (mine) lhCelebrateCatch(c.points, fx); else lhDigUpCelebrate({ seed: fx.seed, name: c.nickname || c.name, empId: c.empId }); } catch (e) { }
+    try { lhWheel(r.id, c); } catch (e) { console.warn("Wheel:", e); }
     if (lhFxObs === r.id) lhFxObs = "";
   };
   if (!s || s.roundId !== r.id || !s.el || !s.el.isConnected || s.el.style.display === "none") { setTimeout(finish, (fx.wait || 0) + (fx.walk || 0)); return; }
@@ -11759,12 +11781,13 @@ async function lhTryCatch() {
           [HM_SHD]: Object.assign(SHg.S, lhIsCloud() ? { srvAt: serverTimestamp() } : {})   // [HAMMER-SHIELD]
           })
         },
-        result: { ok: true, points: pts }
+        result: { ok: true, points: pts, gain: hmPriv() ? null : { hammer: HI.u[me.id].n - (Number(hc.n) || 0), shield: SHg.ok ? 1 : 0 } }
       };
     });
     if (!(res && res.reason === "period" && res.key)) break;
     wk = res.key; wdoc = lhWeekDocName(wk);
     }
+    if (res && res.ok && res.gain) lhWheelGain[r.id] = res.gain;
     if (res && (res.ok || res.reason === "locked")) {
       /* ทุกเครื่อง (รวมผู้จับ) เล่นจาก snapshot กลางเหมือนกัน */
     } else if (res && res.reason === "taken") {
@@ -12975,6 +12998,59 @@ function lhCelebrateCatch(points, fx) {
     setTimeout(() => box.remove(), 2800);
   }
   showToast(`เยี่ยมมาก! คุณจับเอโซร่า (Aesora) ได้แล้ว +${points} คะแนน`, "success");
+}
+
+// ==================== [LH-WHEEL] วงล้อแสดงผลรางวัล (แสดงผลอย่างเดียว • ไม่สุ่ม ไม่มอบรางวัล ไม่เขียนข้อมูล) ====================
+// เรียกจากลำดับ Animation เดิมหลังจับสำเร็จ (เล่นครั้งเดียวต่อรอบ) • เห็นเฉพาะผู้จับและ Admin
+const lhWheelGain = {}, lhWheelShown = new Set();   // lhWheelGain = จำนวนที่ได้จริงจาก Transaction ของผู้จับ
+function lhWheel(rid, c) {
+  const me = lhPlayer();
+  if (!me || !c || (c.empId !== me.id && !isAdmin()) || lhWheelShown.has(rid)) return;
+  lhWheelShown.add(rid);
+  setTimeout(() => { const u = lhPlayer(); if (u && u.id === me.id) lhWheelOpen(rid, c, c.empId === me.id); }, 3000);   // รอเอฟเฟกต์ฉลองเดิมจบก่อน
+}
+function lhWheelRewards(rid, c) {
+  const g = lhWheelGain[rid] || {}, log = ((hm.shd && hm.shd.log) || []).some(x => x.id === "G" + rid);
+  const item = (icon, name, got, std, max, have) => {
+    const n = got != null ? got : std, full = have >= max;
+    return { icon, name, amount: n > 0 ? `+${n}` : "+0", note: full ? `สะสมครบสูงสุด ${max} แล้ว` : "" };
+  };
+  return [
+    { icon: "🏅", name: "คะแนน", amount: `+${Number(c.points) || 1}`, note: "" },
+    item("🔨", "ค้อน", g.hammer, HM_REWARD, HM_CAP, hmCount(c.empId)),
+    item("🛡️", "การ์ดป้องกัน", log ? 1 : g.shield, 1, HM_SMAX, hmShN(c.empId)),
+  ];
+}
+function lhWheelOpen(rid, c, mine) {
+  const old = document.getElementById("lhWheel"); if (old) old.remove();
+  const reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches), ms = reduce ? 400 : 5200;
+  const icons = ["🏅", "🔨", "🛡️", "🏅", "🔨", "🛡️"];
+  const m = document.createElement("div");
+  m.id = "lhWheel"; m.className = "lhw no-print";
+  m.innerHTML = `<div class="lhw-box" role="dialog" aria-modal="true" aria-label="ผลรางวัลจับเอโซร่า">
+    <button type="button" class="lhw-x" aria-label="ปิด">✕</button>
+    <div class="lhw-title">${mine ? "รางวัลของคุณ" : `รางวัลของ ${escH(c.nickname || c.name || "")}`}</div>
+    <div class="lhw-stage"><div class="lhw-pin"></div><div class="lhw-wheel">${icons.map((x, i) => `<span style="transform:rotate(${i * 60 + 30}deg)"><i>${x}</i></span>`).join("")}</div><div class="lhw-hub">AURORA</div></div>
+    <div class="lhw-result" aria-live="polite"><div class="lhw-wait">กำลังเปิดรางวัล…</div></div></div>`;
+  document.body.appendChild(m);
+  const close = () => m.remove();
+  m.querySelector(".lhw-x").addEventListener("click", close);
+  const wheel = m.querySelector(".lhw-wheel");
+  wheel.style.transition = `transform ${ms}ms cubic-bezier(.12,.72,.08,1)`;
+  wheel.getBoundingClientRect();
+  wheel.style.transform = `rotate(${reduce ? 330 : 360 * 6 + 330}deg)`;
+  setTimeout(() => {
+    if (!m.isConnected) return;
+    m.classList.add("lhw-done");
+    m.querySelector(".lhw-result").innerHTML = `<div class="lhw-head">🎉 ได้รับครบ 3 รางวัล</div><div class="lhw-cards">${lhWheelRewards(rid, c).map((r, i) =>
+      `<div class="lhw-card" style="animation-delay:${i * 140}ms"><div>${r.icon}</div><b>${r.amount}</b><span>${r.name}</span>${r.note ? `<small>${r.note}</small>` : ""}</div>`).join("")}</div>`;
+    if (!reduce) for (let i = 0; i < 28; i++) {   // ตำแหน่งพลุกระดาษเพื่อความสวยงามเท่านั้น
+      const p = document.createElement("em"); p.className = "lhw-conf";
+      p.style.cssText = `left:${(i * 37) % 100}%;background:${["#fbbf24", "#f97316", "#38bdf8", "#34d399"][i % 4]};animation-delay:${(i % 7) * 70}ms`;
+      m.appendChild(p);
+    }
+    setTimeout(close, 12000);
+  }, ms + 100);
 }
 
 // ---------- แสดงผลบน Dashboard ----------
