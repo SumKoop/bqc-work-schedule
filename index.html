@@ -1151,7 +1151,7 @@
     .camn-foot { flex: none; padding: 6px 15px 13px; display: grid; gap: 6px; }
     /* [LH-WHEEL] วงล้อแสดงผลรางวัล */
     .lhw { position: fixed; inset: 0; z-index: 100000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(8,15,30,.66); overflow: hidden; }
-    .lhw-box { position: relative; width: 360px; max-width: 100%; max-height: 100%; overflow: auto; padding: 18px 16px; border-radius: 22px; text-align: center; color: #fff; background: linear-gradient(160deg, #1e2a4a, #0f172a); border: 2px solid #f59e0b; box-shadow: 0 24px 60px -12px rgba(0,0,0,.7); }
+    .lhw-box { overflow-x: hidden !important; position: relative; width: 360px; max-width: 100%; max-height: 100%; overflow: auto; padding: 18px 16px; border-radius: 22px; text-align: center; color: #fff; background: linear-gradient(160deg, #1e2a4a, #0f172a); border: 2px solid #f59e0b; box-shadow: 0 24px 60px -12px rgba(0,0,0,.7); }
     .lhw-x { position: absolute; top: 8px; right: 10px; width: 32px; height: 32px; border: 0; border-radius: 50%; background: rgba(255,255,255,.12); color: #fff; cursor: pointer; }
     .lhw-title { font-size: 17px; font-weight: 800; color: #fcd34d; margin: 2px 36px 12px; }
     .lhw-stage { position: relative; width: min(250px, 66vw, 42vh); aspect-ratio: 1; margin: 0 auto; }
@@ -11716,6 +11716,11 @@ async function lhSpawn(manual) {
 }
 
 // ---------- จับตัวละคร: ผู้ที่ Transaction สำเร็จก่อน = ผู้ชนะคนเดียว ----------
+// [LH-ROLL] สุ่มจำนวนรางวัลต่อช่อง: 1 = 80% • 2 = 15% • 3 = 5% (คะแนน / ค้อน / การ์ด สุ่มแยกกัน)
+function lhRollReward() {
+  const x = crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
+  return x < 0.80 ? 1 : x < 0.95 ? 2 : 3;
+}
 async function lhTryCatch() {
   const me = lhPlayer();
   const r = lhCache.live && lhCache.live.round;
@@ -11736,6 +11741,7 @@ async function lhTryCatch() {
     return { at: hrNow(), seed: (Math.random() * 4294967295) >>> 0 || 1, nx: cs ? cs.x / vw : 0.5, ny: cs ? cs.y / vh : 0.5, dir: cs ? cs.dir : 1,
       wait: 2180, walk: Math.round(Math.max(1300, Math.min(3400, dist / 0.3))) };
   })();
+  const roll = { p: lhRollReward(), h: lhRollReward(), s: lhRollReward() };   // [LH-ROLL] สุ่มครั้งเดียว (Transaction ลองใหม่ก็ได้ค่าเดิม)
   let wk = lhCurPeriodKey(hrNow());
   let wdoc = lhWeekDocName(wk);
   try {
@@ -11764,30 +11770,30 @@ async function lhTryCatch() {
       if (lastH && t < lastH.at + (lastH.lock || 0)) return { result: { ok: false, reason: "locked" } };   // กำลังเล่นท่าทางของครั้งก่อน
       const nh = { n: hs.length + 1, empId: me.id, name: me.name, nickname: me.nickname, at: t, lock: LH_HIT_LOCK[hs.length + 1] };
       if (nh.n < 3) return { writes: { [LH_DOC.live]: { ...L, round: { ...R, hits: [...hs, nh] } } }, result: { ok: true, hit: nh.n } };
-      const pts = Math.max(1, Number(R.points) || 1);
+      const pts = roll.p;   // [LH-ROLL]
       const s = W.scores[me.id] || { empId: me.id, points: 0, count: 0, lastAt: 0 };
       Object.assign(s, { name: me.name, nickname: me.nickname, branch: me.branch, points: (s.points || 0) + pts, count: (s.count || 0) + 1, lastAt: t });
       W.scores[me.id] = s;
       const HI = d[HM_INV] || { u: {} }; HI.u = HI.u || {}; const hc = HI.u[me.id] || {};   // [HAMMER] จับสำเร็จ = ได้ค้อน +3 (สะสมได้) ทำเฉพาะใน Transaction ผู้ชนะ จึงไม่ซ้ำ
-      HI.u[me.id] = { ...hc, n: Math.min(HM_CAP, (Number(hc.n) || 0) + HM_REWARD), name: me.nickname, last: R.id };   // ค้อนสูงสุด 99
-      const SHg = hmShieldGrant(d[HM_SHD], R.id, me.id, me.nickname, hmSrv());   // [HAMMER-SHIELD] จับสำเร็จ = การ์ด +1 (สูงสุด 99 • กันรับซ้ำด้วยรหัสรอบ)
+      HI.u[me.id] = { ...hc, n: Math.min(HM_CAP, (Number(hc.n) || 0) + roll.h), name: me.nickname, last: R.id };   // ค้อนสูงสุด 99
+      const SHg = hmShieldGrant(d[HM_SHD], R.id, me.id, me.nickname, hmSrv(), roll.s);   // [HAMMER-SHIELD] จับสำเร็จ = การ์ดตามผลสุ่ม (สูงสุด 99 • กันรับซ้ำด้วยรหัสรอบ)
+      const reward = hmPriv() ? null : { h: HI.u[me.id].n - (Number(hc.n) || 0), s: SHg.ok ? SHg.added : 0 };   // [LH-ROLL] จำนวนที่ได้รับจริง (หลังตัดเพดาน 99)
       W.catches[R.id] = { roundId: R.id, empId: me.id, name: me.name, nickname: me.nickname, branch: me.branch, points: pts, at: t, spawnAt: R.spawnAt, reactMs: t - R.spawnAt, manual: !!R.manual, serverAt: lhServerTime() };
       return {
         writes: {
-          [LH_DOC.live]: { ...L, round: { ...R, hits: [...hs, nh], caughtBy: { empId: me.id, name: me.name, nickname: me.nickname, branch: me.branch, at: t, points: pts }, endedAt: t, result: "caught", fx }, lastEndAt: t },
+          [LH_DOC.live]: { ...L, round: { ...R, hits: [...hs, nh], caughtBy: { empId: me.id, name: me.name, nickname: me.nickname, branch: me.branch, at: t, points: pts, ...(reward ? { reward } : {}) }, endedAt: t, result: "caught", fx }, lastEndAt: t },
           [wdoc]: W,
           ...(hmPriv() ? {} : {
           [HM_INV]: HI,   // [HAMMER]
           [HM_SHD]: Object.assign(SHg.S, lhIsCloud() ? { srvAt: serverTimestamp() } : {})   // [HAMMER-SHIELD]
           })
         },
-        result: { ok: true, points: pts, gain: hmPriv() ? null : { hammer: HI.u[me.id].n - (Number(hc.n) || 0), shield: SHg.ok ? 1 : 0 } }
+        result: { ok: true, points: pts }
       };
     });
     if (!(res && res.reason === "period" && res.key)) break;
     wk = res.key; wdoc = lhWeekDocName(wk);
     }
-    if (res && res.ok && res.gain) lhWheelGain[r.id] = res.gain;
     if (res && (res.ok || res.reason === "locked")) {
       /* ทุกเครื่อง (รวมผู้จับ) เล่นจาก snapshot กลางเหมือนกัน */
     } else if (res && res.reason === "taken") {
@@ -13002,7 +13008,7 @@ function lhCelebrateCatch(points, fx) {
 
 // ==================== [LH-WHEEL] วงล้อแสดงผลรางวัล (แสดงผลอย่างเดียว • ไม่สุ่ม ไม่มอบรางวัล ไม่เขียนข้อมูล) ====================
 // เรียกจากลำดับ Animation เดิมหลังจับสำเร็จ (เล่นครั้งเดียวต่อรอบ) • เห็นเฉพาะผู้จับและ Admin
-const lhWheelGain = {}, lhWheelShown = new Set();   // lhWheelGain = จำนวนที่ได้จริงจาก Transaction ของผู้จับ
+const lhWheelShown = new Set();
 function lhWheel(rid, c) {
   const me = lhPlayer();
   if (!me || !c || (c.empId !== me.id && !isAdmin()) || lhWheelShown.has(rid)) return;
@@ -13010,15 +13016,15 @@ function lhWheel(rid, c) {
   setTimeout(() => { const u = lhPlayer(); if (u && u.id === me.id) lhWheelOpen(rid, c, c.empId === me.id); }, 3000);   // รอเอฟเฟกต์ฉลองเดิมจบก่อน
 }
 function lhWheelRewards(rid, c) {
-  const g = lhWheelGain[rid] || {}, log = ((hm.shd && hm.shd.log) || []).some(x => x.id === "G" + rid);
+  const g = c.reward || {};   // ไม่มี reward = โหมด secure (Cloud Function ให้ค้อน +3 / การ์ด +1)
   const item = (icon, name, got, std, max, have) => {
     const n = got != null ? got : std, full = have >= max;
     return { icon, name, amount: n > 0 ? `+${n}` : "+0", note: full ? `สะสมครบสูงสุด ${max} แล้ว` : "" };
   };
   return [
     { icon: "🏅", name: "คะแนน", amount: `+${Number(c.points) || 1}`, note: "" },
-    item("🔨", "ค้อน", g.hammer, HM_REWARD, HM_CAP, hmCount(c.empId)),
-    item("🛡️", "การ์ดป้องกัน", log ? 1 : g.shield, 1, HM_SMAX, hmShN(c.empId)),
+    item("🔨", "ค้อน", g.h, HM_REWARD, HM_CAP, hmCount(c.empId)),
+    item("🛡️", "การ์ดป้องกัน", g.s, 1, HM_SMAX, hmShN(c.empId)),
   ];
 }
 function lhWheelOpen(rid, c, mine) {
@@ -16081,7 +16087,7 @@ function hmOnDoc(key, data) {
   if (key === "stat") { hm.first.stat = false; hmRenderChip(false); hmBadges(); hmRenderHist(); return; }   // [HAMMER-STREAK]
   if (key === "inv") {
     const n = hmCount(me.id);
-    if (hm.prevN !== null && n - hm.prevN >= HM_REWARD && !hm.first.inv) showToast(`🔨 ได้รับค้อน ${n - hm.prevN} อัน! (มี ${n} อัน)`, "success");
+    if (hm.prevN !== null && n - hm.prevN >= 1 && !hm.first.inv) showToast(`🔨 ได้รับค้อน ${n - hm.prevN} อัน! (มี ${n} อัน)`, "success");
     hm.prevN = n; hm.first.inv = false; hmRenderChip(true); hmRenderHist();
     return;
   }
@@ -16489,14 +16495,15 @@ function hmPunSync(ph, P) {
 const HM_SHD = "hammer_shield", HM_SMAX = 99, HM_SLOG = 150;   // การ์ดป้องกันสูงสุด 99 ใบ/คน
 const hmShClamp = v => Math.min(HM_SMAX, Math.max(0, Math.trunc(Number(v)) || 0));
 function hmShNorm(S0) { const S = S0 && typeof S0 === "object" ? S0 : {}; S.u = S.u || {}; S.got = S.got || {}; S.log = Array.isArray(S.log) ? S.log : []; return S; }
-function hmShieldGrant(S0, key, uid, name, t) {   // จับเอโซร่าสำเร็จ: +1 ใบ สูงสุด 3 • รหัสรอบเดิมรับซ้ำไม่ได้
+function hmShieldGrant(S0, key, uid, name, t, n = 1) {   // จับเอโซร่าสำเร็จ: +n ใบ สูงสุด 99 • รหัสรอบเดิมรับซ้ำไม่ได้
   const S = hmShNorm(S0), before = hmShClamp(S.u[uid] && S.u[uid].n);
   if (S.got[key] != null) return { S, ok: false, reason: "dup", n: before };
   S.got[key] = t; const ks = Object.keys(S.got); if (ks.length > 150) ks.sort((a, b) => S.got[a] - S.got[b]).slice(0, ks.length - 150).forEach(k => delete S.got[k]);
   if (before >= HM_SMAX) return { S, ok: false, reason: "full", n: before };
-  S.u[uid] = { ...S.u[uid], n: before + 1, name: name || "", last: t };
-  S.log = [{ id: "G" + key, type: "gain", at: t, to: uid, toName: name || "", before, after: before + 1 }, ...S.log].slice(0, HM_SLOG);
-  return { S, ok: true, n: before + 1 };
+  const after = Math.min(HM_SMAX, before + n);
+  S.u[uid] = { ...S.u[uid], n: after, name: name || "", last: t };
+  S.log = [{ id: "G" + key, type: "gain", at: t, to: uid, toName: name || "", before, after }, ...S.log].slice(0, HM_SLOG);
+  return { S, ok: true, n: after, added: after - before };
 }
 function hmShieldUse(S0, uid, name, from, fromName, t, id) {   // ผู้ถูกทุบมีการ์ด → หัก 1 ใบ
   const S = hmShNorm(S0), c = hmShClamp(S.u[uid] && S.u[uid].n);
