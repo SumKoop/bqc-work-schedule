@@ -8897,6 +8897,8 @@ const ascN = n => { const m = /^([A-G])(#?)(\d)$/.exec(n); const i = { C: -9, D:
 const ascSeq = (notes, step, d, w, g, extra) => notes.map((n, i) => Object.assign({ t: i * step, d, f: typeof n === "number" ? n : ascN(n), w, g }, extra || {}));
 const ASC_BELL = [[2.01, .35], [3.02, .18], [4.1, .08]];
 const ASC_EVENTS = [
+  { id: "msg.send", cat: "D", name: "ส่งข้อความ", type: "Swoosh", p: 1, v: [{ t: 0, d: .16, f: [500, 1300], w: "sine", g: .24 }] },
+  { id: "msg.in", cat: "D", name: "ข้อความเข้า", type: "Message Ding", p: 2, v: [{ t: 0, d: .16, f: 988, w: "sine", g: .3 }, { t: .13, d: .32, f: 1319, w: "sine", g: .3 }] },
   // A — การใช้งานทั่วไป
   { id: "ui.click", cat: "A", name: "คลิกปุ่ม", type: "คลิกสั้น", p: 0, gap: 40, v: [{ t: 0, d: .012, w: "noise", g: .5, hp: 2500 }, { t: 0, d: .03, f: 2100, w: "sine", g: .18 }] },
   { id: "ui.menu", cat: "A", name: "เปิดเมนู / หน้าต่าง", type: "Pop เบา ๆ", p: 0, gap: 80, v: [{ t: 0, d: .07, f: [380, 980], w: "sine", g: .32 }] },
@@ -9843,9 +9845,19 @@ function crewNotesFromData(n) {
   });
   return out;
 }
+// [เพิ่มใหม่] เสียงข้อความเข้า (ไม่ดังตอนโหลดครั้งแรก และไม่ดังกับข้อความของตัวเอง)
+let crewSoundFor = null;
+function crewMsgSound(prev, next) {
+  const me = state.currentUser && state.currentUser.id;
+  if (!me) return;
+  if (crewSoundFor !== me) { crewSoundFor = me; return; }
+  if (Object.keys(next).some(id => id !== me && (!prev[id] || prev[id].t !== next[id].t || next[id].at - prev[id].at > 2000))) ascPlay("msg.in");
+}
 function crewNotesOnSnap(snap) {
   const d = snap.exists() ? (snap.data({ serverTimestamps: "estimate" }) || {}) : {};
+  const prevNotes = crewNotes;
   crewNotes = crewNotesFromData(secClean(d.n || {}));
+  crewMsgSound(prevNotes, crewNotes);
   crewBubblesApply();
 }
 function crewNotesLocalGet() { try { return crewNotesFromData(secClean(JSON.parse(localStorage.getItem(crewNotesLocalKey()) || "{}").n || {})); } catch (e) { return {}; } }
@@ -9878,6 +9890,7 @@ async function crewNoteSend(text) {
   if (hmChatLock() > 0) { showToast(`😡 โดนค้อนทุบ! พิมพ์ข้อความไม่ได้อีก ${Math.ceil(hmChatLock() / 1000)} วินาที`, "info"); return false; }   // [HAMMER]
   const t = crewCleanNote(text);
   if (!t) return false;
+  ascPlay("msg.send");
   crewNotes[u.id] = { t, at: crewNow() };   // แสดงทันที (รีเซ็ตเวลานับ 30 วินาทีใหม่)
   crewBubblesApply();
   try {
