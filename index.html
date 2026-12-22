@@ -5787,10 +5787,8 @@ function printDashboardPdf() {
   setOtPrintPage(false);
   switchTab("dashboard");
   renderDashboard();
-  showToast("กำลังจัดหน้า Dashboard ลงในแผ่นเดียว (A4 แนวนอน) เพื่อพิมพ์ / บันทึก PDF...", "info");
-  setTimeout(() => {
-    window.print();
-  }, 350);
+  showToast("กำลังเตรียมหน้าภาพรวม (แผ่นเดียว แนวตั้ง) เพื่อพิมพ์ / บันทึก PDF...", "info");
+  setTimeout(() => window.dashPrintAsScreen(), 700);
 }
 
 function setOtPrintPage(on) {
@@ -16581,6 +16579,10 @@ function hmPunSync(ph, P) {
   if (!(cur && Number(cur.dataset.lv) === lv)) {
     if (cur) { if (lv) cur.remove(); else { cur.classList.add("out"); setTimeout(() => cur.remove(), 700); } }   // เปลี่ยนระดับ = สลับทันที • หมดเวลา = ค่อย ๆ จางหาย
     if (lv) ph.insertAdjacentHTML("beforeend", hmPunHtml(lv, ph.offsetHeight || 60, hmSrv() - P.at > 2500));   // เพิ่งเริ่ม <2.5 วิ = เล่นท่ากรงตกลงมา • เปิดหน้าเว็บ/รีเฟรชทีหลัง = ค้างอยู่กับที่ ไม่เล่นซ้ำ
+    if (lv === 2) {   // อิโมจิตกใจแสดงแค่ 3 วินาทีแรกที่ติดคุก (นับตามเวลา Server) • ลูกกรงยังอยู่จนครบเวลา
+      const face = ph.querySelector(":scope > .hm-pun:not(.out) .hm-face"), left = 3000 - Math.max(0, hmSrv() - P.at);
+      if (face) { if (left > 0) setTimeout(() => face.remove(), left); else face.remove(); }
+    }
   }
   ph.classList.toggle("hm-pz1", lv === 1); ph.classList.toggle("hm-pz2", lv === 2);
 }
@@ -18928,5 +18930,64 @@ body > header #refreshDataBtn > span { position: relative; }
 })();
 </script>
 
+<script id="dashPrintAsScreen">
+// พิมพ์ภาพรวมให้หน้าตาเหมือนบนจอ: แผ่นเดียว แนวตั้ง สัดส่วน A4 (ใช้เฉพาะปุ่มพิมพ์ภาพรวม ไม่กระทบใบฟอร์ม OT / วันเสาร์)
+window.dashPrintAsScreen = function () {
+  var W = 1440, root = document.documentElement, off = [];
+  if (window.dashPrintRestore) window.dashPrintRestore();
+  // 1) ล็อกกติกา @media ให้เป็นแบบจอกว้าง W และปิด @media print เดิมชั่วคราว (ของเดิมซ่อนการ์ดด้านบน กราฟ และบีบเป็นแนวนอน)
+  function fits(q) {   // คืน true/false ถ้าเป็นเงื่อนไขความกว้าง/print • null = เงื่อนไขอื่น ไม่แตะ
+    if (/\bprint\b/.test(q)) return false;
+    var re = /\((min|max)-width:\s*([\d.]+)(px|r?em)\)/g, m, found = false, ok = true;
+    while ((m = re.exec(q))) {
+      var v = m[2] * (m[3] === "px" ? 1 : 16); found = true;
+      if (m[1] === "min" ? W < v : W > v) ok = false;
+    }
+    var rest = q.replace(re, "").replace(/\b(screen|all|only|and)\b/g, "").trim();
+    return found && (!ok || !rest) ? ok : null;
+  }
+  function walk(rules) {
+    Array.prototype.forEach.call(rules, function (r) {
+      if (r.media && r.cssRules) {
+        var old = r.media.mediaText, res = old.split(",").map(fits), to = null;
+        if (res.indexOf(true) > -1) to = "all";
+        else if (res.every(function (x) { return x === false; })) to = "not all";
+        if (to) { off.push([r.media, old]); r.media.mediaText = to; }
+      }
+      if (r.cssRules) walk(r.cssRules);
+    });
+  }
+  Array.prototype.forEach.call(document.styleSheets, function (sh) { try { walk(sh.cssRules); } catch (e) {} });
+  var theme = root.getAttribute("data-theme");
+  if (theme === "dark") root.setAttribute("data-theme", "light");
+  // 2) จัดหน้าตามความกว้างจอคอม
+  var P = "html.dash-wys ";
+  var st = document.createElement("style");
+  st.textContent = [
+    "html.dash-wys, " + P + "body { width:" + W + "px !important; min-width:" + W + "px !important; min-height:0 !important; margin:0 !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }",
+    P + "*, " + P + "*::before, " + P + "*::after { animation:none !important; transition:none !important; -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }",
+    P + ".dash-in, " + P + ".dash-grow, " + P + ".dash-bar-grow, " + P + ".uxp-pre { opacity:1 !important; transform:none !important; translate:none !important; }",
+    P + "body > *:not(main) { display:none !important; }",
+    P + "main { width:" + W + "px !important; max-width:none !important; margin:0 !important; padding:16px !important; }",
+    // ส่วนที่ไม่อยู่ในภาพตัวอย่าง: แถบกำหนดส่งตาราง หัวข้อ/ตัวกรอง แจ้งคำขออนุมัติ และใบฟอร์ม
+    P + "#view-dashboard > :first-child, " + P + "#view-dashboard > .dt-hrow, " + P + "#adminPendingApprovalBanner, " + P + "#dashOtFormSection, " + P + "#dashSatFormSection { display:none !important; }"
+  ].join("\n");
+  document.head.appendChild(st);
+  root.classList.add("dash-wys");
+  // 3) ขนาดกระดาษ = สัดส่วน A4 แนวตั้ง (ถ้าเนื้อหายาวกว่า จะยืดความสูงให้จบในแผ่นเดียว)
+  var h = Math.ceil(document.querySelector("main").getBoundingClientRect().height) + 24;
+  var H = Math.max(h, Math.round(W * 297 / 210));
+  st.textContent += "\n@page { size:" + W + "px " + H + "px; margin:0; }";
+  window.dashPrintRestore = function () {
+    window.removeEventListener("afterprint", window.dashPrintRestore);
+    st.remove(); root.classList.remove("dash-wys");
+    off.forEach(function (o) { o[0].mediaText = o[1]; });
+    if (theme === "dark") root.setAttribute("data-theme", theme);
+    window.dashPrintRestore = null;
+  };
+  window.addEventListener("afterprint", window.dashPrintRestore);
+  window.print();
+};
+</script>
 </body>
 </html>
