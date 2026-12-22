@@ -946,6 +946,7 @@
     @media print { #uxPtr, #toastContainer { display: none !important; } }
   </style>
   <style id="hub-css">
+.hdr-stack{display:flex;flex-direction:column;gap:4px}.hdr-stack>button{padding-top:4px!important;padding-bottom:4px!important}
 @media (min-width:768px){ body>header>div.relative{padding-right:112px !important} }
 #view-hub{--c:#fff;--t:#1e293b;--m:#64748b;--l:#e2e8f0;color:var(--t)}
 html[data-theme="dark"] #view-hub{--c:#1c2530;--t:#e8eef5;--m:#9fb0c3;--l:#33404f}
@@ -1965,13 +1966,14 @@ html[data-theme="dark"] #view-hub{--c:#1c2530;--t:#e8eef5;--m:#9fb0c3;--l:#33404
 
         <button id="tab-hub" onclick="switchTab('hub')" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs md:text-sm font-semibold px-3.5 py-2 rounded-xl shadow transition">📣 ศูนย์รวมประกาศ<span id="hubBadge"></span></button>
 
-        <button id="refreshDataBtn" onclick="refreshDataNow()" title="ดึงข้อมูลล่าสุดจากคลาวด์ (เห็นการแก้ไขของผู้ใช้คนอื่นทันที)" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold px-3 py-2 rounded-xl shadow transition">
-          🔄 รีเฟรช
-        </button>
-
-        <button onclick="handleLogout()" class="bg-rose-600/90 hover:bg-rose-600 text-white text-xs font-semibold px-3 py-2 rounded-xl transition">
+        <div class="hdr-stack">
+          <button onclick="handleLogout()" class="bg-rose-600/90 hover:bg-rose-600 text-white text-xs font-semibold px-3 py-2 rounded-xl transition">
           ออกจากระบบ
         </button>
+          <button id="refreshDataBtn" onclick="refreshDataNow()" title="ดึงข้อมูลล่าสุดจากคลาวด์ (เห็นการแก้ไขของผู้ใช้คนอื่นทันที)" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold px-3 py-2 rounded-xl shadow transition">
+          🔄 รีเฟรช
+        </button>
+        </div>
       </div>
     </div>
 
