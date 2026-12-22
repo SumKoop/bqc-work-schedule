@@ -16748,7 +16748,7 @@ function hubList(){
 const hubRead = id => hub.reads.some(r=>r.post===id && r.e===hubMe());
 const hubDate = t => new Date(t).toLocaleDateString("th-TH",{dateStyle:"medium"});
 function hubItems(){
-  return hubList().map(p=>`<div class="hub-box" style="cursor:pointer" onclick="hubOpen('${p.id}')"><b>${p.pinned?"📌 ":""}${p.level==="สำคัญ"?"🔴 สำคัญ: ":""}${escH(p.title)}</b>${hubLive(p)&&!hubRead(p.id)?" 🆕":""}<small>${HUB_CATS[p.cat][1]} | ${hubDate(p.publishAt)} | ไฟล์แนบ ${p.files.length+(p.links||[]).length}${isAdmin()&&!hubLive(p)?" | ไม่แสดงต่อบุคลากร (ร่าง/รอเผยแพร่/หมดอายุ)":""}</small></div>`).join("") || `<div class="hub-box">ยังไม่มีประกาศที่ตรงเงื่อนไข</div>`;
+  return hubList().map(p=>`<div class="hub-box" style="cursor:pointer" onclick="hubOpen('${p.id}')"><b>${p.pinned?"📌 ":""}${p.level==="สำคัญ"?"🔴 สำคัญ: ":""}${escH(p.title)}</b>${hubLive(p)&&!hubRead(p.id)?" 🆕":""}<small>${HUB_CATS[p.cat][1]} | ${hubDate(p.publishAt)} | ไฟล์แนบ ${p.files.length+(p.links||[]).length}${isAdmin()&&!hubLive(p)?" | ⚠️ บุคลากรยังไม่เห็น: "+(p.status!=="published"?"ฉบับร่าง":p.publishAt>Date.now()?"ยังไม่ถึงวันเผยแพร่":"หมดอายุแล้ว"):""}</small></div>`).join("") || `<div class="hub-box">ยังไม่มีประกาศที่ตรงเงื่อนไข</div>`;
 }
 const hubCount = i => hub.posts.filter(p=>p.cat===i && (isAdmin()||hubLive(p))).length + " ประกาศ";
 function hubRender(){
@@ -16774,7 +16774,7 @@ async function hubOpen(id){
 }
 function hubDetail(v,p){
   const stamp=p.id+p.updatedAt, readers=hub.reads.filter(r=>r.post===p.id);
-  const stats=isAdmin()?(()=>{ const all=Object.entries(secAccounts.u||{}).filter(([k,a])=>k!=="admin"&&a.active!==false&&a.sys!==false), has=k=>readers.some(r=>r.e===k); const names=f=>all.filter(([k])=>f(k)).map(([k,a])=>escH(a.nick||k)).join(", ")||"-"; return `อ่านแล้ว ${all.filter(([k])=>has(k)).length}/${all.length} คน: ${names(has)}<br>ยังไม่อ่าน: ${names(k=>!has(k))}`; })():"";
+  const stats=isAdmin()?(()=>{ const all=Object.entries(secAccounts.u||{}).filter(([k,a])=>k!=="admin"&&a.role!=="Monitoring Manager"&&a.active!==false&&a.sys!==false), has=k=>readers.some(r=>r.e===k); const names=f=>all.filter(([k])=>f(k)).map(([k,a])=>escH(a.nick||k)).join(", ")||"-"; return `อ่านแล้ว ${all.filter(([k])=>has(k)).length}/${all.length} คน: ${names(has)}<br>ยังไม่อ่าน: ${names(k=>!has(k))}`; })():"";
   if(v.dataset.post===stamp){ if(hubQs("hubStats")) hubQs("hubStats").innerHTML=stats; return; }
   v.dataset.post=stamp;
   v.innerHTML=`<button class="hub-b" onclick="hubBack()">← กลับ</button>${isAdmin()?`<button class="hub-b" onclick="hubEdit('${p.id}')">แก้ไข / ยกเลิกเผยแพร่</button><button class="hub-b" onclick="hubDelete('${p.id}')">ลบ</button>`:""}
@@ -16802,7 +16802,7 @@ async function hubFile(i,save){
 const hubLocal = t => t?new Date(t-new Date(t).getTimezoneOffset()*60000).toISOString().slice(0,16):"";
 function hubEdit(id,upload){
   if(!isAdmin()) return;
-  const p=hub.posts.find(x=>x.id===id)||{id:doc(hubCol("hub_posts")).id,title:"",body:"",cat:upload?5:0,level:"ปกติ",status:"draft",publishAt:Date.now(),expireAt:0,pinned:false,files:[]};
+  const p=hub.posts.find(x=>x.id===id)||{id:doc(hubCol("hub_posts")).id,title:"",body:"",cat:upload?5:0,level:"ปกติ",status:"published",publishAt:Date.now(),expireAt:0,pinned:false,files:[]};
   hub.edit=p; const v=hubQs("view-hub"), opt=(a,s)=>a.map(([k,n])=>`<option value="${k}" ${k==s?"selected":""}>${n}</option>`).join("");
   v.innerHTML=`<div class="hub-box"><input id="hT" class="w" placeholder="หัวข้อประกาศ" value="${escH(p.title)}"><textarea id="hB" class="w" rows="8" placeholder="รายละเอียด">${escH(p.body)}</textarea>
   <select id="hC">${opt(HUB_CATS.map((c,i)=>[i,c[1]]),p.cat)}</select> <select id="hL">${opt([["ปกติ","ปกติ"],["สำคัญ","สำคัญ"]],p.level)}</select> <select id="hS">${opt([["draft","ฉบับร่าง"],["published","เผยแพร่"]],p.status)}</select> <label><input type="checkbox" id="hP" ${p.pinned?"checked":""}> ปักหมุด</label>
