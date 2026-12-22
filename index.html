@@ -4191,6 +4191,7 @@ function applyRemoteData(remote) {
   state.auditLogs = remote.auditLogs || [];
   state.customLabels = remote.customLabels || {};
   state.specialCases = remote.specialCases || [];
+      state.schedReview = remote.schedReview || {};
   state.monitor = remote.monitor || buildDefaultMonitorData();
   state.hrReminders = remote.hrReminders || buildDefaultHrReminderSettings();
   state.hrReminderAcks = remote.hrReminderAcks || {};
@@ -4304,6 +4305,7 @@ async function saveState() {
     auditLogs: state.auditLogs,
     customLabels: state.customLabels || {},
     specialCases: state.specialCases || [],
+      schedReview: state.schedReview || {},
     monitor: getMonitorData(),
     hrReminders: getHrReminderSettings(),
     hrReminderAcks: getHrReminderAcks(),
@@ -5759,6 +5761,128 @@ function calcHoursDiff(startStr, endStr) {
 }
 
 // ==================== 4. NAVIGATION & GLOBAL CONTROLS ====================
+// ==================== [เพิ่มใหม่] ตรวจสอบตารางงาน + รายงาน Monitoring Manager ====================
+// ใช้ state.acknowledgements เดิมเป็นสถานะ "ตรวจสอบแล้ว" • เก็บเพิ่มเฉพาะ state.schedReview
+function srStore() { return state.schedReview || (state.schedReview = {}); }
+function srGet(m) { return srStore()[m] || {}; }
+function srRoster() { return sortEmployeesByTeam(state.employees.filter(e => e.active === "ปฏิบัติงาน" && e.sysRole !== "Monitoring Manager" && e.id !== "admin")); }
+function srEsc(v) { return String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function srMonth(m) { return srEsc(THAI_MONTHS[m] || m); }
+function srNow() { return new Date().toLocaleString("th-TH"); }
+function srCell(m, id, d) { return ((state.schedules[m] || {})[id] || {})[d] || getDefaultCell(m, d); }
+function srHash(m) {
+  let h = 0;
+  const t = JSON.stringify(srRoster().map(e => [e.id, Array.from({ length: getDaysInMonth(m) }, (_, i) => { const c = srCell(m, e.id, i + 1); return [c.s, c.otStart, c.otEnd]; })]));
+  for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0;
+  return h;
+}
+function srSave(m, patch, action) {
+  const who = `${state.currentUser.nickname} (${getUserRole()})`;
+  const cur = srGet(m);
+  srStore()[m] = { ...cur, ...patch, history: [`[${srNow()}] ${who} — ${action}`, ...(cur.history || [])].slice(0, 50) };
+  addLog(`${action} (${m})`);
+  saveState(); renderAll();
+}
+function srStamp() { return { at: srNow(), by: state.currentUser.nickname, byId: state.currentUser.id }; }
+function srSendNotice() {
+  if (!isAdmin()) return;
+  const m = state.currentMonth, old = srGet(m).notice;
+  if (old && !confirm(`เคยส่งแจ้งเตือนแล้วเมื่อ ${old.at} โดย ${old.by}\nต้องการส่งซ้ำหรือไม่?`)) return;
+  srSave(m, { notice: srStamp() }, old ? "ส่งแจ้งเตือนตรวจสอบตารางซ้ำ" : "ส่งแจ้งเตือนตรวจสอบตาราง");
+  showToast("ส่งแจ้งเตือนแล้ว", "success");
+}
+function srSendReport() {
+  if (!isAdmin()) return;
+  const m = state.currentMonth, old = srGet(m).report;
+  if (!state.employees.some(e => e.sysRole === "Monitoring Manager" && e.active === "ปฏิบัติงาน")) return showToast("ยังไม่มีผู้ใช้สิทธิ์ Monitoring Manager", "warning");
+  if (old && !confirm(`เคยส่งรายงานแล้วเมื่อ ${old.at}\nส่งใหม่จะต้องให้ Monitoring Manager ยืนยันอีกครั้ง ต้องการส่งหรือไม่?`)) return;
+  srSave(m, { report: { ...srStamp(), hash: srHash(m) }, mm: null }, "ส่งรายงานยืนยันตารางให้ Monitoring Manager");
+  showToast("ส่งรายงานแล้ว", "success");
+}
+function srAck(m) {
+  if (!state.currentUser || isMonitoringManager()) return;
+  const id = state.currentUser.id;   // ยืนยันได้เฉพาะของตนเอง
+  if (!srRoster().some(e => e.id === id) || isEmployeeAcknowledged(m, id)) return;
+  (state.acknowledgements[m] || (state.acknowledgements[m] = {}))[id] = new Date().toLocaleDateString("th-TH");
+  srSave(m, {}, "ยืนยันตรวจสอบตารางงานของตนเอง");
+  showToast("บันทึกการตรวจสอบแล้ว", "success");
+}
+function srMmConfirm(m) {
+  const r = srGet(m);
+  if (!isMonitoringManager() || !r.report || r.mm) return;
+  srSave(m, { mm: srStamp() }, "Monitoring Manager ยืนยันตรวจสอบรายงาน");
+  srOpenReport(m);
+}
+function srOpenReport(m) {
+  document.getElementById("srModal")?.remove();
+  if (!(isAdmin() || isMonitoringManager()) || !srGet(m).report) return;
+  const r = srGet(m), list = srRoster(), done = list.filter(e => isEmployeeAcknowledged(m, e.id)), wait = list.filter(e => !isEmployeeAcknowledged(m, e.id));
+  const days = Array.from({ length: getDaysInMonth(m) }, (_, i) => i + 1);
+  const names = a => a.map(e => srEsc(e.nickname)).join(", ") || "-";
+  const td = "border border-slate-200 px-1.5 py-1 whitespace-nowrap";
+  const rows = list.map(e => `<tr><td class="${td} font-semibold">${srEsc(e.nickname)}</td><td class="${td}">${isEmployeeAcknowledged(m, e.id) ? "✅ " + srEsc(state.acknowledgements[m][e.id]) : "⏳ ยังไม่ยืนยัน"}</td>${days.map(d => {
+    const c = srCell(m, e.id, d);
+    return `<td class="${td} text-center">${srEsc(c.s)}${c.otStart ? `<br><small>OT ${srEsc(c.otStart)}-${srEsc(c.otEnd)}</small>` : ""}</td>`;
+  }).join("")}</tr>`).join("");
+  const el = document.createElement("div");
+  el.id = "srModal";
+  el.className = "fixed inset-0 bg-slate-900/60 flex items-center justify-center p-3";
+  el.style.zIndex = 9999;
+  el.innerHTML = `<div class="bg-white text-slate-800 rounded-2xl w-full max-w-6xl flex flex-col p-4 gap-3 text-xs" style="max-height:92vh">
+    <div class="flex justify-between gap-2"><h3 class="font-bold text-base">📋 รายงานยืนยันตาราง ${srMonth(m)}</h3><button class="px-3 py-1 rounded-lg border" onclick="this.closest('#srModal').remove()">ปิด</button></div>
+    <div>ส่งโดย ${srEsc(r.report.by)} เมื่อ ${srEsc(r.report.at)}</div>
+    ${r.report.hash !== srHash(m) ? `<div class="p-2 rounded-lg bg-amber-100 text-amber-900">⚠️ ตารางหรือรายชื่อมีการเปลี่ยนแปลงหลังส่งรายงาน</div>` : ""}
+    <div><b>ยืนยันแล้ว (${done.length}):</b> ${names(done)}</div>
+    <div><b>ยังไม่ได้ยืนยัน (${wait.length}):</b> ${names(wait)}</div>
+    <div class="overflow-auto"><table class="border-collapse"><tr><th class="${td}">ชื่อ</th><th class="${td}">สถานะ</th>${days.map(d => `<th class="${td}">${d}</th>`).join("")}</tr>${rows}</table></div>
+    ${r.mm ? `<div class="p-2 rounded-lg bg-emerald-100 text-emerald-900">✅ ตรวจสอบแล้วโดย ${srEsc(r.mm.by)} เมื่อ ${srEsc(r.mm.at)}</div>`
+      : isMonitoringManager() ? `<button class="py-2 rounded-xl bg-emerald-600 text-white font-bold" onclick="srMmConfirm('${srEsc(m)}')">✅ ยืนยันตรวจสอบรายงานแล้ว</button>` : ""}
+  </div>`;
+  document.body.appendChild(el);
+}
+function srBox(viewId, id) {
+  let el = document.getElementById(id);
+  if (!el) { const v = document.getElementById(viewId); if (!v) return null; el = document.createElement("div"); el.id = id; el.className = "space-y-2 no-print"; v.prepend(el); }
+  return el;
+}
+function srRender() {
+  const dash = srBox("view-dashboard", "srDash"), sched = srBox("view-schedule", "srSched");
+  if (!dash || !sched) return;
+  const u = state.currentUser;
+  if (!u) { dash.innerHTML = sched.innerHTML = ""; document.getElementById("srModal")?.remove(); return; }
+  const card = "p-4 rounded-2xl border text-xs space-y-2 ", btn = "px-3 py-2 rounded-xl font-bold text-white ";
+  const mine = !isMonitoringManager() && srRoster().some(e => e.id === u.id);
+  let d = "";
+  Object.keys(srStore()).sort().forEach(m => {
+    const r = srGet(m);
+    if (mine && r.notice) {
+      const ok = isEmployeeAcknowledged(m, u.id);
+      if (!ok) d += `<div class="${card}bg-amber-50 border-amber-300 text-amber-950"><b class="text-sm">📢 แจ้งเตือน: กรุณาตรวจสอบตารางการทำงานของท่าน (${srMonth(m)})</b>
+        <p>ขอให้พนักงานทุกท่านเข้าตรวจสอบตารางการทำงานของตนเอง เพื่อให้มั่นใจว่าวัน เวลา และรายละเอียดการปฏิบัติงานถูกต้องครบถ้วน</p><p>หากพบข้อมูลไม่ถูกต้อง หรือมีข้อสงสัย กรุณาติดต่อ Admin เพื่อดำเนินการแก้ไข</p>
+        <p>สถานะการตรวจสอบ: <b>ยังไม่ได้ตรวจสอบ</b></p><button class="${btn}bg-amber-600" onclick="goToAcknowledge('${srEsc(m)}')">ดูตารางของฉัน</button></div>`;
+    }
+    if (isMonitoringManager() && r.report && !r.mm) d += `<div class="${card}bg-indigo-50 border-indigo-300 text-indigo-950"><b class="text-sm">🔔 รายงานใหม่: ขอให้ตรวจสอบและยืนยันตารางการปฏิบัติงาน (${srMonth(m)})</b>
+      <p>มีรายงานตารางการปฏิบัติงานของพนักงานส่งเข้ามาเพื่อให้ท่านตรวจสอบ</p><p>กรุณาตรวจสอบรายละเอียดดังต่อไปนี้</p>
+      <ul class="list-disc pl-5"><li>ตารางการปฏิบัติงานของพนักงานทุกคน</li><li>รายชื่อผู้ที่ยืนยันตรวจสอบตารางงานแล้ว</li><li>รายชื่อผู้ที่ยังไม่ได้ยืนยันตรวจสอบ</li><li>รายละเอียดวันและเวลาปฏิบัติงาน</li></ul>
+      <button class="${btn}bg-indigo-600" onclick="srOpenReport('${srEsc(m)}')">เปิดรายงาน</button></div>`;
+  });
+  dash.innerHTML = d;
+  const m = state.currentMonth, r = srGet(m);
+  let s = "";
+  if (mine) s += isEmployeeAcknowledged(m, u.id)
+    ? `<div class="${card}bg-emerald-50 border-emerald-300 text-emerald-900">✅ สถานะการตรวจสอบของคุณ: <b>ตรวจสอบแล้ว</b></div>`
+    : `<div class="${card}bg-amber-50 border-amber-300 text-amber-950"><p>สถานะการตรวจสอบของคุณ: <b>ยังไม่ได้ตรวจสอบ</b></p><button class="${btn}bg-emerald-600" onclick="srAck('${srEsc(m)}')">ยืนยันตรวจสอบตารางงานแล้ว</button></div>`;
+  if (isAdmin()) {
+    const list = srRoster(), n = list.filter(e => isEmployeeAcknowledged(m, e.id)).length;
+    const chip = (c, t) => `<span class="px-2 py-1 rounded-full font-bold ${c === "g" ? "bg-emerald-100 text-emerald-800" : c === "o" ? "bg-orange-100 text-orange-800" : "bg-rose-100 text-rose-800"}">${t}</span>`;
+    s += `<div class="${card}bg-white"><div class="flex flex-wrap gap-2"><button class="${btn}bg-amber-600" onclick="srSendNotice()">ส่งแจ้งเตือนให้ทุกคนตรวจสอบตารางงาน</button><button class="${btn}bg-indigo-600" onclick="srSendReport()">📋 ส่งรายงานยืนยันตารางการปฏิบัติงาน</button>${r.report ? `<button class="px-3 py-2 rounded-xl border font-bold" onclick="srOpenReport('${srEsc(m)}')">ดูรายงาน</button>` : ""}</div>
+      <div class="flex flex-wrap gap-2">${chip(r.notice ? "g" : "r", r.notice ? "ส่งแจ้งเตือนแล้ว " + srEsc(r.notice.at) : "ยังไม่ได้ส่งแจ้งเตือน")}${chip("g", "ตรวจสอบแล้ว " + n + " คน")}${chip(n < list.length ? "o" : "g", "ยังไม่ได้ตรวจสอบ " + (list.length - n) + " คน")}${chip(r.report ? "g" : "r", r.report ? "ส่งรายงานแล้ว " + srEsc(r.report.at) : "ยังไม่ได้ส่งรายงาน")}${chip(r.mm ? "g" : r.report ? "o" : "r", r.mm ? "MM ยืนยันแล้ว: " + srEsc(r.mm.by) + " " + srEsc(r.mm.at) : r.report ? "รอ Monitoring Manager ยืนยัน" : "MM ยังไม่ได้ยืนยัน")}</div>
+      <details><summary class="cursor-pointer">ประวัติการดำเนินการ</summary>${(r.history || []).map(h => `<div>${srEsc(h)}</div>`).join("") || "ยังไม่มีประวัติ"}</details></div>`;
+  } else if (isMonitoringManager() && r.report) s += `<button class="${btn}bg-indigo-600 text-xs" onclick="srOpenReport('${srEsc(m)}')">📋 ดูรายงานยืนยันตาราง</button>`;
+  sched.innerHTML = s;
+}
+Object.assign(window, { srSendNotice, srSendReport, srAck, srMmConfirm, srOpenReport });
+
 function switchTab(tabName) {
   if (state.currentUser && getTabVisibility()[tabName] === false) {
     // หน้าเริ่มต้น (Dashboard) ถูกซ่อน: ไปเมนูแรกที่มองเห็นโดยไม่ต้องแจ้งเตือน
@@ -6132,6 +6256,7 @@ function renderAll() {
   renderMonitorView();
   renderHrReminderSettings();
   refreshHrReminderPopup();
+    srRender();
   lhRenderAll();
   applyCustomLabels();
   applyRolePermissions();
