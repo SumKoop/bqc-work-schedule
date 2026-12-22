@@ -15798,14 +15798,28 @@ function camAck(id) {
   if (demo) { camDemos = camDemos.filter(r => r.id !== id); camEvaluate(); showToast("ปิดกล่องทดสอบแล้ว (ไม่ได้บันทึก/ไม่เปิดลิงก์)", "info"); return; }
   if (camIsAcked(id)) return;                                       // กันกดซ้ำระหว่างกรอบกำลังเลื่อนออก
   window.open(CAM_NOTIFY.ackUrl, "_blank", "noopener,noreferrer");  // เปิดทันทีในจังหวะคลิก (กัน popup blocker)
-  const rec = { by: String(state.currentUser.id), name: state.currentUser.nickname || String(state.currentUser.id), at: new Date().toISOString() };
+  const rec = { by: String(state.currentUser.id), name: state.currentUser.nickname || String(state.currentUser.id), at: new Date().toISOString(), asAdmin: !camResolve(row).people.some(p => p.id === String(state.currentUser.id)) };
   camLocal.acks[row.id] = rec; camLocalSave();
   camEvaluate();
   if (camCloud()) {
-    setDoc(camRef(), { acks: { [row.id]: rec } }, { merge: true }).catch(e => {
+    camSaveAck(row.id, rec).catch(e => {
       console.error("[CAM-NOTIFY] บันทึกสถานะรับเรื่องไม่สำเร็จ:", e);
-      showToast("บันทึกสถานะรับเรื่องขึ้นคลาวด์ไม่สำเร็จ — เครื่องอื่นอาจยังเห็นการแจ้งเตือน", "error");
+      if (secIsDenied(e) || /^functions\/(permission-denied|unauthenticated)$/.test(e.code || "")) {   // Server ปฏิเสธ → คืนกรอบแจ้งเตือน
+        delete camLocal.acks[row.id]; camLocalSave(); camEvaluate();
+        showToast(hmFnErr(e) || "ไม่มีสิทธิ์รับเรื่องนี้", "error");
+      } else showToast("บันทึกสถานะรับเรื่องขึ้นคลาวด์ไม่สำเร็จ — เครื่องอื่นอาจยังเห็นการแจ้งเตือน", "error");
     });
+  }
+}
+
+// โหมด secure: ให้ Cloud Function camAck ตรวจสิทธิ์และบันทึก • ถ้ายังไม่ได้ติดตั้ง Function จะเขียนตรงแบบเดิม (เมื่อเปิด Rules ใหม่แล้ว การเขียนตรงจะถูกปฏิเสธ)
+async function camSaveAck(rowId, rec) {
+  const direct = () => setDoc(camRef(), { acks: { [rowId]: rec } }, { merge: true });
+  if (secMode !== "secure") return direct();
+  try { await hmCall("camAck", { rowId }); }
+  catch (e) {
+    if (!/^functions\/(not-found|internal|unavailable)$/.test(e.code || "")) throw e;
+    await direct();
   }
 }
 
