@@ -946,8 +946,9 @@
     @media print { #uxPtr, #toastContainer { display: none !important; } }
   </style>
   <style id="hub-css">
+@media (min-width:1024px){ body .dash-hero .hm-chip{flex-direction:column;top:8px;right:6px;width:60px;gap:4px;padding:8px 2px;border-radius:22px} body .dash-hero .hm-chip .hm-cd{font-size:9px} body .dash-hero .dash-hero-photo{right:70px;top:0} }
 @media (min-width:1024px){ body .dash-hero .dash-crew-tile{max-width:96px !important} body .dash-hero .dash-crew-photo{width:min(69px,100%) !important;height:auto !important} }
-@media (min-width:1024px){ body .dash-hero{min-height:0 !important;padding-top:12px !important;padding-bottom:12px !important} body .dash-hero .dash-glass:has(.dash-crew-row){zoom:.8} body .hm-chip{zoom:.85;top:8px !important;right:10px !important} }
+@media (min-width:1024px){ body .dash-hero{min-height:0 !important;padding-top:12px !important;padding-bottom:12px !important} body .dash-hero .dash-glass:has(.dash-crew-row){zoom:.8} }
 .hdr-stack{display:flex;flex-direction:column;gap:4px}.hdr-stack>button{padding-top:4px!important;padding-bottom:4px!important}
 @media (min-width:768px){ body>header>div.relative{padding-right:144px !important;min-height:128px} body>header .hdr-logo{width:112px !important;height:112px !important;border-radius:30px !important;top:8px !important} body>header .hdr-logo img{height:76px !important} }
 #view-hub{--c:#fff;--t:#1e293b;--m:#64748b;--l:#e2e8f0;color:var(--t)}
@@ -16864,12 +16865,13 @@ const ask = { key:"", list:[], off:null, busy:false };
 const askLive = a => a.status==="wait" && hmSrv()-a.at < ASK_TTL;
 const askDay = t => new Date(t+7*36e5).toISOString().slice(0,10);
 const askBtn = document.createElement("button");
-askBtn.type="button"; askBtn.style.cssText="position:fixed;left:12px;bottom:12px;z-index:45;display:none;background:#e4572e;color:#fff;font-weight:700;border-radius:99px;padding:10px 16px;box-shadow:0 6px 16px rgba(0,0,0,.25)";
+askBtn.type="button"; askBtn.title="ขอค้อน"; askBtn.style.display="none";
 const askDlg = document.createElement("dialog");
 askDlg.style.cssText="border:0;border-radius:16px;padding:16px;width:min(420px,92vw);max-height:80vh;color:#1e293b;background:#fff";
-document.body.append(askBtn, askDlg);
+document.body.append(askDlg);
 function askSync(){
   const me=hmMe(), key=(me && me.id!=="admin" && secMode==="secure") ? me.id : "";
+  const chip=document.getElementById("hmChip"); if(chip && askBtn.parentElement!==chip) chip.appendChild(askBtn);
   askBtn.style.display = key ? "" : "none";
   if(key===ask.key) return;
   if(ask.off) ask.off(); Object.assign(ask,{key,off:null,list:[]}); if(askDlg.open) askDlg.close();
@@ -16877,7 +16879,7 @@ function askSync(){
 }
 function askDraw(){
   const id=ask.key, inbox=ask.list.filter(a=>a.to===id&&askLive(a));
-  askBtn.textContent="🙏 ขอค้อน"+(inbox.length?` (${inbox.length})`:"");
+  askBtn.textContent="🙏"+(inbox.length||""); askBtn.style.background=inbox.length?"#e4572e":""; askBtn.style.color=inbox.length?"#fff":"";
   if(!askDlg.open) return;
   const friends=(state.employees||[]).filter(e=>e.id!==id&&e.id!=="admin"&&e.active==="ปฏิบัติงาน");
   const mine=ask.list.filter(a=>a.from===id&&hmSrv()-a.at<ASK_TTL);
