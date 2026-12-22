@@ -16104,15 +16104,24 @@ async function hmAdjust(empId, mode, val) {
   const emp = (state.employees || []).find(e => e.id === empId); if (!emp) return;
   const id = `A${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
   try {
-    const r = hmPriv() ? await hmCall("hammerAdjust", { kind: "hammer", targetId: empId, mode, val, eventId: id }) : await lhTransact([HM_INV, HM_EVT], d => {   // [HAMMER-PRIVATE]
+    const run = () => lhTransact([HM_INV, HM_EVT], d => {   // [HAMMER-PRIVATE]
       const I = d[HM_INV] || { u: {} }; I.u = I.u || {}; const E = d[HM_EVT] || { list: [] }; E.list = E.list || [];
       const before = Number(I.u[empId] && I.u[empId].n) || 0, after = Math.min(HM_CAP, Math.max(-999, mode === "set" ? val : before + val));   // ค้อนสูงสุด 99
       I.u[empId] = { ...I.u[empId], n: after, name: emp.nickname };
       const aev = { id, type: "adjust", at: hrNow(), by: me.id, byName: me.nickname, to: empId, toName: emp.nickname, before, after }; E.list = [aev, ...E.list].slice(0, hmKeep());
       const aw = { [HM_INV]: I, [HM_EVT]: E }; hmHistPut(aw, [aev]); return { writes: aw, result: { before, after } };
     });
+    let r;
+    if (hmPriv()) r = await hmCall("hammerAdjust", { kind: "hammer", targetId: empId, mode, val, eventId: id });
+    else try { r = await run(); }
+    catch (e) {   // Rules ปฏิเสธ (มักเป็น wfm_hammer_hist) → ลองใหม่โดยไม่เขียนเอกสารประวัติแยก (แบบเดียวกับ hmUse)
+      if (hm.noHist || !lhIsCloud() || !secIsDenied(e)) throw e;
+      console.warn("Hammer adjust: retry without history doc", e);
+      hm.noHist = true;
+      try { r = await run(); } catch (e2) { hm.noHist = false; throw e2; }
+    }
     showToast(`ปรับค้อนของ ${emp.nickname}: ${r.before} → ${r.after}`, "success"); addLog(`Admin ปรับค้อนของ ${emp.nickname}: ${r.before} → ${r.after}`);
-  } catch (e) { showToast(secIsDenied(e) ? "ฐานข้อมูลไม่อนุญาต (ตรวจสิทธิ์ Admin ที่ Security Rules)" : "ปรับค้อนไม่สำเร็จ", "error"); }
+  } catch (e) { showToast(secIsDenied(e) ? "ปรับค้อนไม่สำเร็จ: ฐานข้อมูลไม่อนุญาต (ตรวจ Security Rules ของ hammer_inv / hammer_events)" : "ปรับค้อนไม่สำเร็จ", "error"); }
 }
 function hmOpenModal(admin) {
   let m = document.getElementById("hmModal"); if (m) m.remove();
@@ -16431,7 +16440,7 @@ async function hmShAdjust(empId, mode, val, type, why) {
     });
     if (!r.changed) { showToast(`ไม่มีการเปลี่ยนแปลง (การ์ดของ ${emp.nickname} มี ${r.before}/${HM_SMAX} ใบ — ช่วง 0–${HM_SMAX})`, "info"); return; }
     showToast(`${type === "award" ? "🎁 มอบการ์ดให้" : "ปรับการ์ดของ"} ${emp.nickname}: ${r.before} → ${r.after}`, "success"); addLog(`Admin ${type === "award" ? "มอบ" : "ปรับ"}การ์ดป้องกันค้อนของ ${emp.nickname}: ${r.before} → ${r.after}${why ? " (" + why + ")" : ""}`);
-  } catch (e) { showToast(secIsDenied(e) ? "ฐานข้อมูลไม่อนุญาต (ตรวจสิทธิ์ Admin ที่ Security Rules)" : "ปรับการ์ดไม่สำเร็จ", "error"); }
+  } catch (e) { showToast(secIsDenied(e) ? "ปรับการ์ดไม่สำเร็จ: ฐานข้อมูลไม่อนุญาต (ตรวจ Security Rules ของ hammer_shield)" : "ปรับการ์ดไม่สำเร็จ", "error"); }
 }
 function hmRenderSh() {
   const m = document.getElementById("hmModal"), box = m && m.querySelector("#hmShBox"); if (!box) return;
