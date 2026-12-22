@@ -5883,6 +5883,28 @@ function srRender() {
 }
 Object.assign(window, { srSendNotice, srSendReport, srAck, srMmConfirm, srOpenReport });
 
+// ==================== [เพิ่มใหม่] เพลงประกอบตอนเอโซร่าปรากฏตัว ====================
+// ทำนองแต่งใหม่ (สังเคราะห์ ไม่ใช้ไฟล์เพลง) • ใช้ปุ่มปิดเสียง/ระดับเสียงเดิม หมวด Lucky Hunt
+const AES_SONG = [
+  ...[659, 784, 988, 784, 880, 988, 1175, 988, 1047, 988, 880, 784, 880, 740, 659, 0]
+    .map((f, i) => ({ t: i * .18, d: .16, f, w: "square", g: .07, lp: 3000 })).filter(n => n.f),
+  ...[165, 247, 165, 247, 131, 196, 147, 247].map((f, i) => ({ t: i * .36, d: .22, f, w: "triangle", g: .18 }))
+];
+let aesTune = null, aesNextAt = 0;
+function aesStopSong() { if (aesTune) aesTune.stop(); aesTune = null; aesNextAt = 0; }
+setInterval(() => {
+  try {
+    const runner = document.querySelector("#lhLayer > button");
+    const pref = ascPref(), m = ascMapOf("lh.start");
+    const gain = (pref.master / 100) * (pref.cat.F / 100) * (m.vol / 100);
+    if (!state.currentUser || document.hidden || !runner || !runner.getClientRects().length
+        || pref.mute || !m.on || gain <= .001 || !asc.ctx || asc.ctx.state !== "running") return aesStopSong();
+    if (Date.now() < aesNextAt) return;
+    aesTune = ascStart({ kind: "synth", v: AES_SONG }, gain);
+    aesNextAt = Date.now() + 2880;   // ความยาว 1 รอบ แล้ววนซ้ำ
+  } catch (e) { aesStopSong(); }
+}, 120);
+
 function switchTab(tabName) {
   if (state.currentUser && getTabVisibility()[tabName] === false) {
     // หน้าเริ่มต้น (Dashboard) ถูกซ่อน: ไปเมนูแรกที่มองเห็นโดยไม่ต้องแจ้งเตือน
