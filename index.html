@@ -945,7 +945,19 @@
     }
     @media print { #uxPtr, #toastContainer { display: none !important; } }
   </style>
-  <style id="annCss">
+  <style id="hub-css">
+#view-hub{--c:#fff;--t:#1e293b;--m:#64748b;--l:#e2e8f0;color:var(--t)}
+html[data-theme="dark"] #view-hub{--c:#1c2530;--t:#e8eef5;--m:#9fb0c3;--l:#33404f}
+.hub-box{background:var(--c);border:1px solid var(--l);border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 6px 18px rgba(30,41,59,.07);overflow-wrap:anywhere}
+.hub-g{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));margin-bottom:12px}
+.hub-g>.hub-box{margin:0;text-align:left;cursor:pointer;border-top:5px solid var(--k);transition:transform .15s}.hub-g>.hub-box:hover{transform:translateY(-3px)}
+#view-hub small{color:var(--m);display:block}
+#view-hub input,#view-hub select,#view-hub textarea{background:var(--c);color:var(--t);border:1px solid var(--l);border-radius:10px;padding:9px;max-width:100%}
+#view-hub .w{width:100%;margin:4px 0}
+.hub-b{border:1px solid var(--l);border-radius:10px;padding:8px 14px;margin:4px 4px 0 0;font-weight:600}
+#view-hub iframe{width:100%;height:70vh;border:0}#view-hub img{max-width:100%;border-radius:12px}
+</style>
+<style id="annCss">
     /* ==========================================================================
        ระบบประกาศข้อความวิ่ง (Announcement Marquee) — คลาสทั้งหมดขึ้นต้นด้วย ann-
        แยกจาก Tailwind/สไตล์เดิมของระบบ เพื่อไม่ให้เกิด CSS Conflict
@@ -1950,9 +1962,7 @@
           🔑 เปลี่ยนรหัสผ่าน
         </button>
 
-        <button onclick="openQuickModal()" class="role-edit bg-emerald-600 hover:bg-emerald-500 text-white text-xs md:text-sm font-semibold px-3.5 py-2 rounded-xl shadow transition">
-          + บันทึกด่วน
-        </button>
+        <button id="tab-hub" onclick="switchTab('hub')" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs md:text-sm font-semibold px-3.5 py-2 rounded-xl shadow transition">📣 ศูนย์รวมประกาศ<span id="hubBadge"></span></button>
 
         <button id="refreshDataBtn" onclick="refreshDataNow()" title="ดึงข้อมูลล่าสุดจากคลาวด์ (เห็นการแก้ไขของผู้ใช้คนอื่นทันที)" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold px-3 py-2 rounded-xl shadow transition">
           🔄 รีเฟรช
@@ -3027,7 +3037,8 @@
       </div>
     </section>
 
-  </main>
+  <section id="view-hub" class="view-section hidden"></section>
+</main>
 
   <!-- ==================== MODALS ==================== -->
 
@@ -16705,6 +16716,134 @@ function hmShield(ev) {
 }
 // ==================== [HAMMER-SHIELD] จบ ====================
 // ==================== [HAMMER] จบ ====================
+
+// ===== [HUB] ศูนย์รวมประกาศ =====
+const HUB_CATS = [["📢","ประกาศทั่วไป","ข่าวสารและประชาสัมพันธ์ภายในองค์กร","#0284c7"],["📌","ประกาศสำคัญ","เรื่องที่ทุกคนต้องรับทราบ","#dc2626"],["📄","คำสั่ง / หนังสือราชการ","คำสั่ง หนังสือสั่งการ แจ้งเวียน","#7c3aed"],["📅","กิจกรรม / กำหนดการ","ประชุม กิจกรรม กำหนดการ","#ea580c"],["📋","ระเบียบ / ข้อบังคับ","ระเบียบและแนวปฏิบัติ","#0f766e"],["📁","แบบฟอร์ม / ดาวน์โหลด","แบบฟอร์มสำหรับนำไปใช้","#16a34a"],["📚","คู่มือการปฏิบัติงาน","ขั้นตอนการทำงาน","#ca8a04"],["📂","คลังเอกสารอื่น ๆ","เอกสารประเภทอื่น","#64748b"]];
+const HUB_EXT = /\.(pdf|docx?|xlsx?|pptx?|csv|txt|jpe?g|png|webp|zip|rar)$/i, HUB_MAX = 25*1024*1024;
+const hub = { key:"", posts:[], reads:[], offs:[], cat:"", q:"", month:"", level:"", open:"", edit:null, busy:false };
+const hubQs = s => document.getElementById(s);
+const hubCol = n => collection(db,"artifacts",appId,"public","data",n);
+const hubMe = () => secNormId(state.currentUser && state.currentUser.id);
+let hubSt, hubFs;
+async function hubLib(){ if(!hubSt){ hubSt = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js"); hubFs = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js"); } }
+const hubLive = p => p.status==="published" && p.publishAt<=Date.now() && (!p.expireAt || p.expireAt>Date.now());
+async function hubSync(){
+  const key = (db && secMode==="secure" && state.currentUser) ? hubMe()+isAdmin() : "";
+  if(key===hub.key) return;
+  hub.key=key; hub.offs.forEach(f=>f()); Object.assign(hub,{offs:[],posts:[],reads:[],open:"",edit:null});
+  if(!key){ hubRender(); return; }
+  await hubLib(); if(hub.key!==key) return;
+  const {query,where,onSnapshot} = hubFs, a=isAdmin();
+  const fail = e => { console.warn(e); showToast("โหลดประกาศไม่สำเร็จ ตรวจสอบ Security Rules","error"); };
+  hub.offs.push(onSnapshot(a?hubCol("hub_posts"):query(hubCol("hub_posts"),where("status","==","published")), s=>{ hub.posts=s.docs.map(d=>({...d.data(),id:d.id})); hubRender(); }, fail));
+  hub.offs.push(onSnapshot(a?hubCol("hub_reads"):query(hubCol("hub_reads"),where("e","==",hubMe())), s=>{ hub.reads=s.docs.map(d=>d.data()); hubRender(); }, fail));
+}
+function hubList(){
+  const q=hub.q.toLowerCase();
+  return hub.posts.filter(p=>(isAdmin()||hubLive(p)) && (hub.cat===""||p.cat==hub.cat) && (!hub.level||p.level===hub.level)
+    && (!hub.month||new Date(p.publishAt+7*3600000).toISOString().startsWith(hub.month))
+    && (!q||[p.title,p.body,...p.files.map(f=>f.name)].join(" ").toLowerCase().includes(q)))
+    .sort((x,y)=>(y.pinned-x.pinned)||((y.level==="สำคัญ")-(x.level==="สำคัญ"))||(y.publishAt-x.publishAt));
+}
+const hubRead = id => hub.reads.some(r=>r.post===id && r.e===hubMe());
+const hubDate = t => new Date(t).toLocaleDateString("th-TH",{dateStyle:"medium"});
+function hubItems(){
+  return hubList().map(p=>`<div class="hub-box" style="cursor:pointer" onclick="hubOpen('${p.id}')"><b>${p.pinned?"📌 ":""}${p.level==="สำคัญ"?"🔴 สำคัญ: ":""}${escH(p.title)}</b>${hubLive(p)&&!hubRead(p.id)?" 🆕":""}<small>${HUB_CATS[p.cat][1]} | ${hubDate(p.publishAt)} | ไฟล์แนบ ${p.files.length}${isAdmin()&&!hubLive(p)?" | ไม่แสดงต่อบุคลากร (ร่าง/รอเผยแพร่/หมดอายุ)":""}</small></div>`).join("") || `<div class="hub-box">ยังไม่มีประกาศที่ตรงเงื่อนไข</div>`;
+}
+function hubRender(){
+  const unread=hub.posts.filter(p=>hubLive(p)&&!hubRead(p.id)), b=hubQs("hubBadge");
+  if(b){ b.textContent=unread.length?` ${unread.length}${unread.some(p=>p.level==="สำคัญ")?" ❗":""}`:""; }
+  const v=hubQs("view-hub"); if(!v||hub.edit) return;
+  if(!hub.key){ v.innerHTML=`<div class="hub-box">ศูนย์รวมประกาศใช้ได้เมื่อเชื่อมต่อคลาวด์และเปิดโหมดความปลอดภัย (Security Rules) แล้ว</div>`; return; }
+  const p=hub.posts.find(x=>x.id===hub.open);
+  if(p) return hubDetail(v,p);
+  if(hubQs("hubItems")){ hubQs("hubItems").innerHTML=hubItems(); if(v.dataset.cat===String(hub.cat)) return; }
+  v.dataset.cat=hub.cat;
+  v.innerHTML=`<div class="hub-box"><h2 style="font-size:1.5rem;font-weight:800">📣 ศูนย์รวมประกาศ</h2><small>ข่าวสาร ประกาศ และเอกสารภายในองค์กร | ${hubDate(Date.now())}</small>${isAdmin()?`<button class="hub-b" onclick="hubEdit('')">＋ สร้างประกาศใหม่</button><button class="hub-b" onclick="hubEdit('',true)">⬆ อัปโหลดเอกสาร</button>`:""}</div>
+  <div class="hub-g">${HUB_CATS.map((c,i)=>`<button class="hub-box" style="--k:${c[3]};${hub.cat===i?"outline:3px solid "+c[3]:""}" onclick="hubSet('cat',${hub.cat===i?"''":i})"><b>${c[0]} ${c[1]}</b><small>${c[2]}</small></button>`).join("")}</div>
+  <div class="hub-box"><input placeholder="ค้นหาชื่อ เนื้อหา หรือชื่อไฟล์" value="${escH(hub.q)}" oninput="hubSet('q',this.value)"> <input type="month" value="${hub.month}" onchange="hubSet('month',this.value)"> <select onchange="hubSet('level',this.value)"><option value="">ทุกระดับ</option>${["ปกติ","สำคัญ"].map(x=>`<option ${hub.level===x?"selected":""}>${x}</option>`).join("")}</select></div>
+  <div id="hubItems">${hubItems()}</div>`;
+}
+function hubSet(k,val){ hub[k]=val; hubRender(); }
+function hubBack(){ hub.open=""; hub.edit=null; const v=hubQs("view-hub"); v.innerHTML=""; hubRender(); }
+async function hubOpen(id){
+  hub.open=id; const v=hubQs("view-hub"); v.dataset.post=""; hubRender();
+  const p=hub.posts.find(x=>x.id===id);
+  if(p&&hubLive(p)&&!hubRead(id)) try{ await hubFs.setDoc(doc(hubCol("hub_reads"),id+"_"+hubMe()),{post:id,e:hubMe(),at:Date.now(),d:0}); }catch(e){ console.warn(e); }
+}
+function hubDetail(v,p){
+  const stamp=p.id+p.updatedAt, readers=hub.reads.filter(r=>r.post===p.id);
+  const stats=isAdmin()?(()=>{ const all=Object.entries(secAccounts.u||{}).filter(([k,a])=>k!=="admin"&&a.active!==false&&a.sys!==false), has=k=>readers.some(r=>r.e===k); const names=f=>all.filter(([k])=>f(k)).map(([k,a])=>escH(a.nick||k)).join(", ")||"-"; return `อ่านแล้ว ${all.filter(([k])=>has(k)).length}/${all.length} คน: ${names(has)}<br>ยังไม่อ่าน: ${names(k=>!has(k))}<br>ดาวน์โหลดรวม ${readers.reduce((s,r)=>s+(r.d||0),0)} ครั้ง`; })():"";
+  if(v.dataset.post===stamp){ if(hubQs("hubStats")) hubQs("hubStats").innerHTML=stats; return; }
+  v.dataset.post=stamp;
+  v.innerHTML=`<button class="hub-b" onclick="hubBack()">← กลับ</button>${isAdmin()?`<button class="hub-b" onclick="hubEdit('${p.id}')">แก้ไข / ยกเลิกเผยแพร่</button><button class="hub-b" onclick="hubDelete('${p.id}')">ลบ</button>`:""}
+  <div class="hub-box"><h2 style="font-size:1.4rem;font-weight:800">${escH(p.title)}</h2><small>${HUB_CATS[p.cat][1]} | ความสำคัญ: ${escH(p.level)} | เผยแพร่ ${hubDate(p.publishAt)} โดย ${escH(p.author)}</small><div id="hubImg"></div><p style="white-space:pre-wrap;margin-top:12px">${escH(p.body)}</p></div>
+  <div class="hub-box"><b>ไฟล์แนบ</b>${p.files.map((f,i)=>{ const x=f.name.split(".").pop().toLowerCase(), ic=x==="pdf"?"📕":/doc/.test(x)?"📘":/xls|csv/.test(x)?"📗":/ppt/.test(x)?"📙":/jpe?g|png|webp/.test(x)?"🖼️":/zip|rar/.test(x)?"🗜️":"📄"; return `<div style="margin-top:8px">${ic} ${escH(f.name)} <small>${x.toUpperCase()} ${(f.size/1048576).toFixed(2)} MB</small>${/^(pdf|jpe?g|png|webp)$/.test(x)?`<button class="hub-b" onclick="hubFile(${i},false)">เปิดดู</button>`:""}<button class="hub-b" onclick="hubFile(${i},true)">ดาวน์โหลด</button></div>`; }).join("")||"<small>ไม่มีไฟล์แนบ</small>"}<div id="hubPrev"></div></div>${isAdmin()?`<div class="hub-box" id="hubStats">${stats}</div>`:""}`;
+  const img=p.files.find(f=>/\.(jpe?g|png|webp)$/i.test(f.name));
+  if(img) hubSt.getDownloadURL(hubSt.ref(hubSt.getStorage(db.app),img.path)).then(u=>{ const el=hubQs("hubImg"); if(el) el.innerHTML=`<img alt="ภาพประกอบ" src="${escH(u)}">`; }).catch(console.warn);
+}
+async function hubFile(i,save){
+  const p=hub.posts.find(x=>x.id===hub.open), f=p.files[i], r=hubSt.ref(hubSt.getStorage(db.app),f.path);
+  try{
+    const url=await hubSt.getDownloadURL(r);
+    if(!save){ hubQs("hubPrev").innerHTML=/pdf$/i.test(f.name)?`<iframe title="${escH(f.name)}" src="${escH(url)}"></iframe>`:`<img alt="" src="${escH(url)}">`; return; }
+    const a=document.createElement("a");
+    try{ a.href=URL.createObjectURL(await hubSt.getBlob(r)); a.download=f.name; }catch(e){ a.href=url; a.target="_blank"; a.rel="noopener"; }
+    a.click();
+    if(hubRead(p.id)) await hubFs.updateDoc(doc(hubCol("hub_reads"),p.id+"_"+hubMe()),{d:hubFs.increment(1)});
+  }catch(e){ console.warn(e); showToast("เปิดไฟล์ไม่สำเร็จ","error"); }
+}
+const hubLocal = t => t?new Date(t-new Date(t).getTimezoneOffset()*60000).toISOString().slice(0,16):"";
+function hubEdit(id,upload){
+  if(!isAdmin()) return;
+  const p=hub.posts.find(x=>x.id===id)||{id:doc(hubCol("hub_posts")).id,title:"",body:"",cat:upload?5:0,level:"ปกติ",status:"draft",publishAt:Date.now(),expireAt:0,pinned:false,files:[]};
+  hub.edit=p; const v=hubQs("view-hub"), opt=(a,s)=>a.map(([k,n])=>`<option value="${k}" ${k==s?"selected":""}>${n}</option>`).join("");
+  v.innerHTML=`<div class="hub-box"><input id="hT" class="w" placeholder="หัวข้อประกาศ" value="${escH(p.title)}"><textarea id="hB" class="w" rows="8" placeholder="รายละเอียด">${escH(p.body)}</textarea>
+  <select id="hC">${opt(HUB_CATS.map((c,i)=>[i,c[1]]),p.cat)}</select> <select id="hL">${opt([["ปกติ","ปกติ"],["สำคัญ","สำคัญ"]],p.level)}</select> <select id="hS">${opt([["draft","ฉบับร่าง"],["published","เผยแพร่"]],p.status)}</select> <label><input type="checkbox" id="hP" ${p.pinned?"checked":""}> ปักหมุด</label>
+  <label class="w" style="display:block">วันที่เผยแพร่ <input type="datetime-local" id="hA" value="${hubLocal(p.publishAt)}"></label><label class="w" style="display:block">วันหมดอายุ (ไม่บังคับ) <input type="datetime-local" id="hX" value="${hubLocal(p.expireAt)}"></label>
+  ${p.files.map((f,i)=>`<label style="display:block"><input type="checkbox" class="hRm" value="${i}"> ลบไฟล์ ${escH(f.name)}</label>`).join("")}
+  <label class="w" style="display:block">แนบรูปภาพ/เอกสาร (ไฟล์ละไม่เกิน 25 MB)<input type="file" id="hF" class="w" multiple></label><progress id="hG" max="100" value="0" style="width:100%"></progress>
+  <button class="hub-b" onclick="hubSave()">บันทึก</button><button class="hub-b" onclick="hubBack()">ยกเลิก</button></div>`;
+}
+const hubLog = (act,p) => hubFs.addDoc(hubCol("hub_logs"),{act,post:p.id,title:p.title,by:hubMe(),at:Date.now()});
+async function hubSave(){
+  if(hub.busy) return;
+  const p=hub.edit, files=[...hubQs("hF").files], title=hubQs("hT").value.trim();
+  if(!title) return showToast("กรุณากรอกหัวข้อ","error");
+  const bad=files.find(f=>!HUB_EXT.test(f.name)||f.size>=HUB_MAX);
+  if(bad) return showToast("ไฟล์ไม่รองรับหรือใหญ่เกิน 25 MB: "+escH(bad.name),"error");
+  const rm=[...document.querySelectorAll(".hRm:checked")].map(c=>+c.value);
+  const data={title,body:hubQs("hB").value,cat:+hubQs("hC").value,level:hubQs("hL").value,status:hubQs("hS").value,pinned:hubQs("hP").checked,publishAt:Date.parse(hubQs("hA").value)||Date.now(),expireAt:Date.parse(hubQs("hX").value)||0,author:p.author||state.currentUser.nickname,files:p.files.filter((_,i)=>!rm.includes(i)),updatedAt:Date.now()};
+  const ref=doc(hubCol("hub_posts"),p.id), isNew=!hub.posts.some(x=>x.id===p.id), added=[];
+  const st=hubSt.getStorage(db.app);
+  hub.busy=true;
+  try{
+    for(const [n,f] of files.entries()){
+      const path=`hub/${appId}/${p.id}/${Date.now()}_${n}.${f.name.split(".").pop().toLowerCase()}`;
+      const task=hubSt.uploadBytesResumable(hubSt.ref(st,path),f,{contentDisposition:(/\.(pdf|jpe?g|png|webp)$/i.test(f.name)?"inline":"attachment")+`; filename*=UTF-8''${encodeURIComponent(f.name)}`});
+      task.on("state_changed",s=>{ const g=hubQs("hG"); if(g) g.value=(n+s.bytesTransferred/s.totalBytes)/files.length*100; });
+      await task; added.push({name:f.name,size:f.size,path});
+    }
+    data.files=data.files.concat(added);
+    await hubFs.setDoc(ref,data);
+    for(const i of rm) await hubSt.deleteObject(hubSt.ref(st,p.files[i].path)).catch(console.warn);
+    await hubLog(isNew?"create":"update",{...data,id:p.id}).catch(console.warn);
+    showToast("บันทึกและอัปโหลดสำเร็จ","success"); hubBack();
+  }catch(e){
+    console.warn(e); for(const f of added) await hubSt.deleteObject(hubSt.ref(st,f.path)).catch(console.warn);
+    showToast("บันทึกหรืออัปโหลดไม่สำเร็จ","error");
+  }finally{ hub.busy=false; }
+}
+function hubDelete(id){
+  const p=hub.posts.find(x=>x.id===id); if(!p||!isAdmin()) return;
+  showCustomConfirm("ลบประกาศ","ลบประกาศและไฟล์แนบถาวร?",async()=>{
+    try{ for(const f of p.files) await hubSt.deleteObject(hubSt.ref(hubSt.getStorage(db.app),f.path)).catch(console.warn);
+      await hubFs.deleteDoc(doc(hubCol("hub_posts"),id)); await hubLog("delete",p); hubBack(); showToast("ลบแล้ว","success");
+    }catch(e){ console.warn(e); showToast("ลบไม่สำเร็จ","error"); }
+  });
+}
+Object.assign(window,{hubSet,hubBack,hubOpen,hubFile,hubEdit,hubSave,hubDelete});
+setInterval(()=>hubSync().catch(e=>{console.warn(e);hub.key="";}),1500);
 </script>
 <script id="auroraStickyVars">
 /* AURORA UI v3 — คำนวณความสูงแถบหัวเว็บให้ CSS (Sticky) เท่านั้น ไม่เกี่ยวข้องกับข้อมูล/สิทธิ์/สูตรใด ๆ */
