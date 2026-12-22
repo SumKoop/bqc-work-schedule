@@ -16750,6 +16750,7 @@ const hubDate = t => new Date(t).toLocaleDateString("th-TH",{dateStyle:"medium"}
 function hubItems(){
   return hubList().map(p=>`<div class="hub-box" style="cursor:pointer" onclick="hubOpen('${p.id}')"><b>${p.pinned?"📌 ":""}${p.level==="สำคัญ"?"🔴 สำคัญ: ":""}${escH(p.title)}</b>${hubLive(p)&&!hubRead(p.id)?" 🆕":""}<small>${HUB_CATS[p.cat][1]} | ${hubDate(p.publishAt)} | ไฟล์แนบ ${p.files.length+(p.links||[]).length}${isAdmin()&&!hubLive(p)?" | ไม่แสดงต่อบุคลากร (ร่าง/รอเผยแพร่/หมดอายุ)":""}</small></div>`).join("") || `<div class="hub-box">ยังไม่มีประกาศที่ตรงเงื่อนไข</div>`;
 }
+const hubCount = i => hub.posts.filter(p=>p.cat===i && (isAdmin()||hubLive(p))).length + " ประกาศ";
 function hubRender(){
   const unread=hub.posts.filter(p=>hubLive(p)&&!hubRead(p.id)), b=hubQs("hubBadge");
   if(b){ b.textContent=unread.length?` ${unread.length}${unread.some(p=>p.level==="สำคัญ")?" ❗":""}`:""; }
@@ -16757,10 +16758,10 @@ function hubRender(){
   if(!hub.key){ v.innerHTML=`<div class="hub-box">ศูนย์รวมประกาศใช้ได้เมื่อเชื่อมต่อคลาวด์และเปิดโหมดความปลอดภัย (Security Rules) แล้ว</div>`; return; }
   const p=hub.posts.find(x=>x.id===hub.open);
   if(p) return hubDetail(v,p);
-  if(hubQs("hubItems")){ hubQs("hubItems").innerHTML=hubItems(); if(v.dataset.cat===String(hub.cat)) return; }
+  if(hubQs("hubItems")){ hubQs("hubItems").innerHTML=hubItems(); HUB_CATS.forEach((c,i)=>{ const n=hubQs("hubN"+i); if(n) n.textContent=hubCount(i); }); if(v.dataset.cat===String(hub.cat)) return; }
   v.dataset.cat=hub.cat;
   v.innerHTML=`<div class="hub-box"><h2 style="font-size:1.5rem;font-weight:800">📣 ศูนย์รวมประกาศ</h2><small>ข่าวสาร ประกาศ และเอกสารภายในองค์กร | ${hubDate(Date.now())}</small>${isAdmin()?`<button class="hub-b" onclick="hubEdit('')">＋ สร้างประกาศใหม่</button><button class="hub-b" onclick="hubEdit('',true)">🔗 แนบลิงก์เอกสาร</button>`:""}</div>
-  <div class="hub-g">${HUB_CATS.map((c,i)=>`<button class="hub-box" style="--k:${c[3]};${hub.cat===i?"outline:3px solid "+c[3]:""}" onclick="hubSet('cat',${hub.cat===i?"''":i})"><b>${c[0]} ${c[1]}</b><small>${c[2]}</small></button>`).join("")}</div>
+  <div class="hub-g">${HUB_CATS.map((c,i)=>`<button class="hub-box" style="--k:${c[3]};${hub.cat===i?"outline:3px solid "+c[3]:""}" onclick="hubSet('cat',${hub.cat===i?"''":i})"><b>${c[0]} ${c[1]}</b><small>${c[2]}</small><span id="hubN${i}" style="display:inline-block;margin-top:8px;padding:2px 10px;border-radius:99px;background:${c[3]};color:#fff;font-size:.85rem;font-weight:700">${hubCount(i)}</span></button>`).join("")}</div>
   <div class="hub-box"><input placeholder="ค้นหาชื่อ เนื้อหา หรือชื่อไฟล์" value="${escH(hub.q)}" oninput="hubSet('q',this.value)"> <input type="month" value="${hub.month}" onchange="hubSet('month',this.value)"> <select onchange="hubSet('level',this.value)"><option value="">ทุกระดับ</option>${["ปกติ","สำคัญ"].map(x=>`<option ${hub.level===x?"selected":""}>${x}</option>`).join("")}</select></div>
   <div id="hubItems">${hubItems()}</div>`;
 }
