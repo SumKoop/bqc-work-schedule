@@ -8763,6 +8763,7 @@ async function grSend() {
     if (btn) { btn.disabled = false; btn.textContent = "ยืนยันรีเฟรชทุกเครื่อง"; }
     if (e && e.code === "gr-cooldown") showToast(`เพิ่งสั่งรีเฟรชไปเมื่อสักครู่ กรุณารออีก ${e.left} วินาที`, "warning");
     else if (/permission|insufficient/i.test(String(e && (e.code || e.message)))) showToast("เซิร์ฟเวอร์ไม่อนุญาตให้ส่งคำสั่ง (ตรวจสอบสิทธิ์ Admin / Security Rules)", "error");
+    else if (e && e.code === "resource-exhausted") showToast("โควตา Firebase เต็ม กรุณาลองใหม่ภายหลัง", "error");
     else showToast("ส่งคำสั่งรีเฟรชไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อแล้วลองใหม่", "error");
     console.warn("Global refresh send:", e);
     return;
