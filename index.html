@@ -1627,13 +1627,21 @@ body.lhg-on,body.lhg-on *:not(button,a,input,select,textarea,[onclick],[onclick]
 .lhg-aim{position:absolute;left:var(--x);top:var(--y);width:30px;height:30px;margin:-15px;border:2px solid #dc2626;border-radius:50%;box-shadow:0 0 0 1px #fff;background:radial-gradient(#dc2626 2px,transparent 3px)}
 .lhg-t{z-index:1}.lhg-gun{z-index:2}.lhg-aim,.lhg-cd{z-index:3}
 .lhg-gun{position:absolute;left:var(--x);top:var(--y);width:var(--gw);translate:var(--gx) var(--gy)}.lhg-gun img{display:block;width:100%;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}.lhg-kick{position:relative;transform-origin:50% 100%}
-.lhg-kick b{position:absolute;left:54%;top:8%;width:26%;aspect-ratio:1;translate:-50% -70%;border-radius:50%;background:radial-gradient(#fff 10%,#fde047 30%,#f97316 50%,transparent 68%);opacity:0}
-.lhg-kick.fire{animation:lhgKick .34s ease-out}.lhg-kick.fire b{animation:lhgFlash .14s ease-out}
-@keyframes lhgKick{18%{transform:perspective(600px) translateY(-9%) rotateX(16deg) scale(1.05)}55%{transform:translateY(2%)}}@keyframes lhgFlash{from{opacity:1}}
+.lhg-kick b{position:absolute;left:54%;top:8%;width:40%;aspect-ratio:1;clip-path:polygon(50% 0,61% 34%,95% 18%,70% 48%,100% 66%,64% 65%,68% 100%,50% 73%,30% 98%,36% 64%,0 68%,30% 47%,6% 17%,40% 35%);translate:-50% -70%;border-radius:50%;background:radial-gradient(#fff 10%,#fde047 30%,#f97316 50%,transparent 68%);opacity:0}
+.lhg-kick.fire{animation:lhgKick .42s cubic-bezier(.2,.8,.3,1)}.lhg-kick.fire b{animation:lhgFlash .14s ease-out}
+@keyframes lhgKick{12%{transform:perspective(600px) translate(2%,-13%) rotateX(22deg) rotate(-4deg) scale(1.08)}45%{transform:translate(-1%,4%) rotate(1.5deg)}70%{transform:translate(0,-1.5%)}}@keyframes lhgFlash{from{opacity:1}}
 .lhg-cd{position:absolute;left:var(--x);top:var(--y);translate:-50% -44px;font:700 12px sans-serif;color:#fff;background:#111827;border-radius:6px;padding:2px 8px;white-space:nowrap}.lhg-cd:empty{display:none}
 #lhGunRoot.cool .lhg-aim{border-color:#6b7280;border-style:dashed}
 #lhGunRoot.view :is(.lhg-aim,.lhg-gun,.lhg-cd),#lhGunRoot.ui :is(.lhg-aim,.lhg-gun){display:none}
 .lhg-fly{position:fixed;z-index:81;pointer-events:none}
+.lhg-fx{position:fixed;z-index:82;pointer-events:none;translate:-50% -50%}
+.lhg-clip{overflow:visible;clip-path:inset(-60% -60% 0 -60%)}
+.lhg-smoke{width:22px;height:22px;border-radius:50%;background:radial-gradient(rgba(148,163,184,.85),transparent 70%)}
+.lhg-shell{width:6px;height:13px;border-radius:2px;background:linear-gradient(90deg,#92600a,#fde68a,#b7791f)}
+.lhg-ring{width:44px;height:44px;border-radius:50%;border:3px solid #fbbf24;box-shadow:0 0 10px #f97316}
+.lhg-spark{width:4px;height:12px;border-radius:2px;background:#fde047;box-shadow:0 0 6px #f97316}
+.lhg-word{font:900 22px sans-serif;color:#fff;-webkit-text-stroke:4px #b91c1c;paint-order:stroke fill;white-space:nowrap}
+.lhg-star{font-size:18px;line-height:1}
 </style>
 <style id="hammer-css">
 /* ===== [HAMMER] ระบบค้อนแกล้งเพื่อน — เพิ่มใหม่ทั้งหมด (ใช้คลาส hm-* เท่านั้น) • ย้อนกลับ: ลบบล็อก <style id="hammer-css"> และโค้ดที่มีเครื่องหมาย [HAMMER] ===== */
@@ -12253,7 +12261,7 @@ function lhGunOnDash() {
 }
 // ==================== [LH-GUN] ยิงเอโซร่า (แทนระบบแตะจับ 3 ครั้ง) ====================
 // เวลาโผล่/มุด คำนวณจาก spawnAt + seed + เวลาเซิร์ฟเวอร์ → ทุกเครื่องตรงกัน
-const LH_GUN_CD = 5000, LH_RISE = 600, LH_UP = 1000, LH_SINK = 500, LH_GAP = 500, LH_CYCLE = LH_RISE + LH_UP + LH_SINK + LH_GAP;
+const LH_GUN_CD = 5000, LH_RISE = 600, LH_UP = 600, LH_SINK = 500, LH_GAP = 500, LH_CYCLE = LH_RISE + LH_UP + LH_SINK + LH_GAP;
 const LH_GUN_UI = 'button,a,input,select,textarea,label,summary,header,nav,.hdr-logo,[onclick],.dash-crew-tile,[role="dialog"],[id$="Modal"],#hmChip,#hmModal,#bqBox';
 // ภาพปืนจากผู้ใช้ • กว้าง = รูปโปรไฟล์ × LH_GUN_SCALE • FX/FY = ตำแหน่งศูนย์หน้าในภาพ (สัดส่วน)
 const LH_GUN_SCALE = 3, LH_GUN_FX = 0.5396, LH_GUN_FY = 0.0064, LH_GUN_RATIO = 0.6161;
@@ -12324,6 +12332,41 @@ function lhGunStop() {
   if (!lhGun) return;
   cancelAnimationFrame(lhGun.raf); lhGun.root.remove(); lhGun = null;
 }
+// ---------- อนิเมชั่นยิง / โดนยิง (ชิ้นส่วนชั่วคราว ลบตัวเองเมื่อจบ) ----------
+function lhGunFx(cls, x, y, frames, ms, opt = {}) {
+  const e = document.createElement("i"); e.className = `lhg-fx ${cls}`; e.textContent = opt.text || "";
+  e.style.left = `${x}px`; e.style.top = `${y}px`; document.body.appendChild(e);
+  e.animate(frames, { duration: ms, delay: opt.delay || 0, easing: opt.ease || "ease-out", fill: "both" }).onfinish = () => e.remove();
+}
+function lhGunMuzzleFx(x, y) {
+  const gw = parseFloat(lhGun.root.style.getPropertyValue("--gw")) || 200;
+  // ปลอกกระสุนดีดออกด้านขวาแล้วตกลง
+  lhGunFx("lhg-shell", x + gw * .06, y + 18 + gw * .1, [{ transform: "none" }, { transform: `translate(${gw * .25}px,${-gw * .22}px) rotate(300deg)`, offset: .4 }, { transform: `translate(${gw * .45}px,${gw * .35}px) rotate(820deg)`, opacity: 0 }], 750, { ease: "linear" });
+  // ควันจากปากกระบอก
+  for (let i = 0; i < 4; i++) lhGunFx("lhg-smoke", x, y + 16, [{ transform: "scale(.4)", opacity: .9 }, { transform: `translate(${(i - 1.5) * 14}px,${-28 - i * 9}px) scale(${1.8 + i * .3})`, opacity: 0 }], 650 + i * 90, { delay: i * 45 });
+}
+function lhGunImpactFx(x, y, hit) {
+  lhGunFx("lhg-ring", x, y, [{ transform: "scale(.2)", opacity: 1 }, { transform: `scale(${hit ? 2 : .9})`, opacity: 0 }], hit ? 420 : 260);
+  if (!hit) { lhGunFx("lhg-smoke", x, y, [{ transform: "scale(.6)", opacity: 1 }, { transform: "translateY(-12px) scale(1.6)", opacity: 0 }], 450); return; }
+  for (let i = 0; i < 10; i++) {
+    const a = i * Math.PI / 5, d = 34 + (i % 3) * 14;
+    lhGunFx("lhg-spark", x, y, [{ transform: `rotate(${a + Math.PI / 2}rad)`, opacity: 1 }, { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d + 10}px) rotate(${a + Math.PI / 2}rad) scale(.3)`, opacity: 0 }], 480);
+  }
+  lhGunFx("lhg-word", Math.min(innerWidth - 70, Math.max(70, x)), Math.max(24, y - 66), [{ transform: "scale(.3) rotate(-14deg)", opacity: 0 }, { transform: "scale(1.25) rotate(-8deg)", opacity: 1, offset: .25 }, { transform: "scale(1) rotate(-8deg)", opacity: 1, offset: .7 }, { transform: "translateY(-22px) rotate(-8deg)", opacity: 0 }], 750, { text: "โดนแล้ว!" });
+}
+// เอโซร่าสะดุ้ง ผงะ แล้วมึน (เล่นทันทีที่กระสุนโดน)
+function lhGunHurt(g) {
+  const img = g.body.firstElementChild; if (!img) return;
+  img.style.transformOrigin = "50% 100%";
+  img.animate([{ transform: "none", filter: "none" }, { transform: "translateY(-14%) rotate(-24deg) scale(1.2,.82)", filter: "brightness(2.4) saturate(.2)", offset: .14 },
+    { transform: "translateY(-6%) rotate(18deg) scale(.9,1.12)", filter: "sepia(1) saturate(5) hue-rotate(-45deg)", offset: .34 },
+    { transform: "rotate(-13deg)", offset: .56 }, { transform: "rotate(8deg)", filter: "none", offset: .76 }, { transform: "rotate(-3deg)" }], { duration: 650, easing: "ease-out" });
+  const b = g.t.getBoundingClientRect(), cx = b.left + b.width / 2, rx = b.width * .65;
+  for (let i = 0; i < 3; i++) {
+    const at = k => { const a = i * 2.094 + k * 1.571; return `translate(${Math.cos(a) * rx}px,${Math.sin(a) * 7}px)`; };
+    lhGunFx("lhg-star", cx, b.top, [0, 1, 2, 3, 4, 5, 6].map(k => ({ transform: at(k), opacity: k < 6 ? 1 : 0 })), 900, { text: "⭐", ease: "linear" });
+  }
+}
 function lhGunSound() {
   if (hmGet(HM_MUTE)) return;
   try {
@@ -12342,12 +12385,16 @@ async function lhGunShoot(x, y) {
   try { localStorage.setItem(lhGunCdKey(), String(Date.now() + LH_GUN_CD)); } catch (e) {}
   lhGunSound();
   g.kick.classList.remove("fire"); void g.kick.offsetWidth; g.kick.classList.add("fire");
+  lhGunMuzzleFx(x, y);
   // Hitbox = เฉพาะส่วนที่โผล่พ้นดิน (หดขอบข้าง 10%)
   const b = g.t.getBoundingClientRect(), top = b.top + b.height * (1 - lhSm(g.up));
-  if (!(g.up > 0.25 && x >= b.left + b.width * .1 && x <= b.right - b.width * .1 && y >= top && y <= b.bottom)) return;
-  g.frozen = true; g.t.classList.add("hit");
+  const hit = g.up > 0.25 && x >= b.left + b.width * .1 && x <= b.right - b.width * .1 && y >= top && y <= b.bottom;
+  lhGunImpactFx(x, y, hit);
+  if (!hit) return;
+  g.frozen = true;
+  lhGunHurt(g);
   await lhTryCatch();   // Transaction เดิม: ยืนยันผู้ชนะคนเดียว + มอบรางวัลเดิม
-  if (lhGun === g) { g.frozen = false; g.t.classList.remove("hit"); }
+  if (lhGun === g) g.frozen = false;
 }
 // มีผู้ชนะแล้ว: ทุกเครื่องเห็นเอโซร่าลอยโค้งกลับเข้าโลโก้
 function lhGunWin(r) {
@@ -12358,7 +12405,11 @@ function lhGunWin(r) {
     fly.className = "lhg-fly"; Object.assign(fly.style, { left: `${from.left}px`, top: `${from.top}px`, width: `${g.w}px` });
     document.body.appendChild(fly);
     const dx = to.left + to.width / 2 - from.left - from.width / 2, dy = to.top + to.height / 2 - from.top - from.height / 2;
-    fly.animate([{ transform: "none" }, { transform: `translate(${dx * .5}px,${dy * .5 - 120}px) rotate(180deg) scale(.8)`, offset: .5 }, { transform: `translate(${dx}px,${dy}px) rotate(360deg) scale(.1)`, opacity: .3 }], { duration: (r.fx && r.fx.walk) || 1400, easing: "ease-in-out", fill: "forwards" }).onfinish = () => fly.remove();
+    fly.style.transformOrigin = "50% 50%";
+    fly.animate([{ transform: "none" }, { transform: "translateY(-22px) rotate(-28deg) scale(1.2,.85)", filter: "brightness(2.2)", offset: .08 },
+      { transform: "translateY(6px) rotate(20deg) scale(.9,1.1)", filter: "none", offset: .18 }, { transform: "rotate(-14deg)", offset: .27 }, { transform: "none", offset: .36 },
+      { transform: `translate(${dx * .5}px,${dy * .5 - 120}px) rotate(360deg) scale(.8)`, offset: .68 }, { transform: `translate(${dx}px,${dy}px) rotate(720deg) scale(.1)`, opacity: .3 }],
+      { duration: (r.fx && r.fx.walk) || 1400, easing: "ease-in-out", fill: "forwards" }).onfinish = () => fly.remove();
   }
   lhGunStop();
   const me = lhPlayer();
