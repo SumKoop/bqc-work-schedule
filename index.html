@@ -4329,7 +4329,12 @@ async function saveState() {
     setCloudStatus(true, "กำลังบันทึกขึ้นคลาวด์...");
     updateAutoSaveBadge("กำลังบันทึก...", true);
     if (secMode === "secure" && isAdmin()) await secSyncAccounts();   // สิทธิ์ / สถานะบัญชี → เอกสารที่แก้ได้เฉพาะ Admin
-    await setDoc(getSharedDocRef(), payload);
+    if (secMode === "secure" && !isAdmin()) {   // [SEC-RULES] ผู้ใช้ที่ไม่ใช่ Admin ไม่เขียนทับค่าตั้งค่าของ Admin
+      const adminOnly = ["minStaffPerDay", "otEndRule", "customLabels", "hrReminders", "secv"];
+      await setDoc(getSharedDocRef(), payload, { mergeFields: Object.keys(payload).filter(k => !adminOnly.includes(k)) });
+    } else {
+      await setDoc(getSharedDocRef(), payload);
+    }
     setCloudStatus(true, "คลาวด์เรียลไทม์ออนไลน์");
     updateAutoSaveBadge(`✓ บันทึกล่าสุด ${new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`, false);
   } catch (e) {
@@ -19100,6 +19105,13 @@ body > header #refreshDataBtn > span { position: relative; }
 })();
 </script>
 
+<style id="print-avatar-css">
+/* [PRINT-AVATAR] รูปโปรไฟล์ในกล่องผู้มาปฏิบัติงานเป็นวงกลมขนาดเท่ากันตอนพิมพ์ / บันทึก PDF (รวม Ctrl+P) */
+@media screen, print {
+  body .dash-hero .dash-crew-photo { width:min(72px,100%) !important; height:auto !important; aspect-ratio:1/1 !important; padding:0 !important; flex:none !important; }
+  body .dash-hero .dash-crew-photo > img, body .dash-hero .dash-crew-photo > .dash-crew-initial { position:absolute !important; inset:3px !important; width:calc(100% - 6px) !important; height:calc(100% - 6px) !important; max-width:none !important; border-radius:50% !important; object-fit:cover !important; }
+}
+</style>
 <script id="dashPrintAsScreen">
 // พิมพ์ภาพรวมให้หน้าตาเหมือนบนจอ: แผ่นเดียว แนวตั้ง สัดส่วน A4 (ใช้เฉพาะปุ่มพิมพ์ภาพรวม ไม่กระทบใบฟอร์ม OT / วันเสาร์)
 window.dashPrintAsScreen = function () {
@@ -19108,6 +19120,7 @@ window.dashPrintAsScreen = function () {
   // 1) ล็อกกติกา @media ให้เป็นแบบจอกว้าง W และปิด @media print เดิมชั่วคราว (ของเดิมซ่อนการ์ดด้านบน กราฟ และบีบเป็นแนวนอน)
   function fits(q) {   // คืน true/false ถ้าเป็นเงื่อนไขความกว้าง/print • null = เงื่อนไขอื่น ไม่แตะ
     if (/\bprint\b/.test(q)) return false;
+    if (/^\s*(only\s+)?screen\s*$/.test(q)) return true;   // [PRINT-AVATAR] สไตล์เฉพาะหน้าจอต้องมีผลตอนพิมพ์ภาพรวมด้วย
     var re = /\((min|max)-width:\s*([\d.]+)(px|r?em)\)/g, m, found = false, ok = true;
     while ((m = re.exec(q))) {
       var v = m[2] * (m[3] === "px" ? 1 : 16); found = true;
