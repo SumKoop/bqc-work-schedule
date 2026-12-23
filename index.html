@@ -5943,7 +5943,7 @@ let aesTune = null, aesNextAt = 0;
 function aesStopSong() { if (aesTune) aesTune.stop(); aesTune = null; aesNextAt = 0; }
 setInterval(() => {
   try {
-    const runner = document.querySelector("#lhLayer > button");
+    const runner = document.querySelector("#lhGunRoot, #lhLayer > button");   // [AESORA-SONG] ระบบยิงใช้ #lhGunRoot
     const pref = ascPref(), m = ascMapOf("lh.start");
     const gain = (pref.master / 100) * (pref.cat.F / 100) * (m.vol / 100);
     if (!state.currentUser || document.hidden || !runner || !runner.getClientRects().length
@@ -9452,7 +9452,7 @@ function ascObserve() {
       r.addedNodes.forEach(n => {
         if (n.nodeType !== 1) return;
         if (n.classList.contains("ux-toast")) ascOnToast(n);
-        else if (n.parentElement && n.parentElement.id === "lhLayer" && n.tagName === "BUTTON") { let rk = ""; try { rk = lhLastSeenRoundId || ""; } catch (e) {} ascPlay("lh.start", { key: `lhspawn|${rk}` }); }
+        else if (n.id === "lhGunRoot" || (n.parentElement && n.parentElement.id === "lhLayer" && n.tagName === "BUTTON")) { let rk = ""; try { rk = lhLastSeenRoundId || ""; } catch (e) {} ascPlay("lh.start", { key: `lhspawn|${rk}` }); }
         if (n.classList.contains("camn-card") || (n.querySelector && n.querySelector(".camn-card"))) ascPlay("notify.task");
         if (n.classList.contains("lh-win-enter") || (n.querySelector && n.querySelector(".lh-win-enter"))) ascPlay("lh.reward");
         if (n.classList.contains("gr-dlg")) scan = true;
