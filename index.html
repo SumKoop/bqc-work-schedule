@@ -6936,7 +6936,10 @@ function renderDashboard() {
     if (!isWorkingStatus(c.s)) offList.push({ emp, status: c.s, pending: isPendingApprovalStatus(c.approval) });
     else workingList.push({ emp, ot: isOtToday });
   });
-  const nextBad = understaffedDays.find(u => u.d > activeDay) || understaffedDays.find(u => u.d !== activeDay) || null;
+  // [WATCH-DAY] เตือนเฉพาะวันนี้ถึงสิ้นเดือน
+  const nowD = new Date(), nowKey = `${nowD.getFullYear()}-${String(nowD.getMonth() + 1).padStart(2, "0")}`;
+  const watchFrom = mKey > nowKey ? 1 : mKey === nowKey ? nowD.getDate() : Infinity;
+  const nextBad = understaffedDays.find(u => u.d >= watchFrom) || null;
   renderDashHero({
     activeDay, monthText, mKey, working: todayTotalWorking, total: activeEmps.length,
     minStaff: state.minStaffPerDay, offList, otToday, pendingLeaves, ackCount, nextBad, anim,
