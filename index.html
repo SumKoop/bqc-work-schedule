@@ -16707,7 +16707,7 @@ async function hmUse(tid) {
   try {
     const r = await hmStrike(tid, id, emp, me, adm);
     if (r && r.ok) hm.seen.add(id), (r.slip ? hmSlip : r.blocked ? hmShield : hmPlay)({ id, to: tid, toName: emp.nickname || emp.name, from: me.id, fromName: me.nickname, blocked: !!r.blocked });
-    if (r && r.ok && r.counted === false) setTimeout(() => showToast("ทุบคนเดิมซ้ำภายใน 1 นาที — ไม่นับเป็นยอดโดนค้อน", "info"), 900);   // [HAMMER-STREAK]   // ผู้ทุบเห็นค้อนทุบที่รูปโปรไฟล์เป้าหมายบนจอตัวเองด้วย
+    if (r && r.ok && r.counted === false) setTimeout(() => showToast("ทุบคนเดิมซ้ำภายใน 30 นาที — ไม่นับเป็นยอดโดนค้อน", "info"), 900);   // [HAMMER-STREAK]   // ผู้ทุบเห็นค้อนทุบที่รูปโปรไฟล์เป้าหมายบนจอตัวเองด้วย
     if (r && r.ok && r.slip) showToast(`💫 มึนหัว ค้อนหลุดมือ! ทุบ ${emp.nickname} ไม่สำเร็จ${adm ? "" : ` (เสียกระสุน 1 นัด เหลือ ${r.left})`}`, "info");
     else if (r && r.ok && r.blocked) showToast(`🛡️ ${emp.nickname} ใช้การ์ดป้องกัน — การโจมตีถูกป้องกัน!${adm ? "" : ` (คุณเสียกระสุน 1 นัด เหลือ ${r.left})`}`, "info");   // [HAMMER-SHIELD]
     else if (r && r.ok) showToast(adm ? `🔨 ทุบ ${emp.nickname} แล้ว (Admin ไม่จำกัด)` : `🔨 ทุบ ${emp.nickname} แล้ว — เหลือกระสุน ${r.left} นัด`, "success");
@@ -16962,12 +16962,12 @@ function hmShake(ms, k = 1) {   // จอสั่นแรงตอนกระ
 // ==================== [HAMMER-STREAK] กฎโดนค้อนสะสม 24 ชม. (ต่อยอดระบบค้อนเดิม • ไม่แตะข้อมูล/ระบบอื่น) ====================
 /*HM_PURE_START*/
 const HM_LV = [[5, 1, "มึนหัว", 600000, "😵‍💫"], [10, 2, "ติดคุก", 900000, "⛓️"]];   // [HAMMER-PUN] เหลือ 2 ระดับ: ครบ 5 ครั้ง = มึนหัว 10 นาที • ครบ 10 ครั้ง = ติดคุก 15 นาที (ยกเลิกชุดไก่/เต้นประจาน/ราชาค้อน)
-const HM_DAY = 864e5, HM_PAIR_MS = 60000, HM_DIZ_MS = HM_LV[0][3], HM_JAIL_MS = HM_LV[1][3];
+const HM_DAY = 864e5, HM_PAIR_MS = 30 * 60000, HM_DIZ_MS = HM_LV[0][3], HM_JAIL_MS = HM_LV[1][3];
 const hmSrv = () => Date.now() + (hm.off || 0);
 const hmPeriod = t => Math.floor((t + HR_TZ_OFFSET_MS) / HM_DAY);            // รอบสะสม = 1 วัน (ตัดรอบ 00:00 เวลาไทย) • ทุกคนเปลี่ยนรอบพร้อมกันจากเวลา Server
 const hmPeriodEnd = p => (p + 1) * HM_DAY - HR_TZ_OFFSET_MS;
 const hmLvOf = n => n >= 5 && n % 5 === 0 ? (n % 10 ? 1 : 2) : 0;   // [HAMMER-REPEAT] 5,15,25… = มึนหัว • 10,20,30… = ติดคุก
-function hmCountHit(S0, from, to, toName, t) {   // ฟังก์ชันบริสุทธิ์: นับยอด/จำกัดคู่เดิม 1 ครั้ง/นาที/ข้ามรอบ/หาระดับที่ข้าม
+function hmCountHit(S0, from, to, toName, t) {   // ฟังก์ชันบริสุทธิ์: นับยอด/จำกัดคู่เดิม 1 ครั้ง/30 นาที/ข้ามรอบ/หาระดับที่ข้าม
   const S = S0 && typeof S0 === "object" ? S0 : {};
   S.u = S.u || {}; S.pair = S.pair || {}; S.hist = S.hist || {};
   const p = Math.max(hmPeriod(t), Number(S.p) || 0);   // ไม่ถอยรอบแม้เครื่องใดเวลาเพี้ยน
