@@ -4350,6 +4350,7 @@ async function initCloudDatabase() {
 
 async function saveState() {
   if (isViewer()) return;   // [VIEWER] ผู้ชมไม่บันทึกข้อมูล
+  const wasLoggedIn = !!state.currentUser;   // [LOGOUT-SAVE]
   const payload = {
     adminPassword: state.adminPassword,
     minStaffPerDay: state.minStaffPerDay,
@@ -4395,6 +4396,7 @@ async function saveState() {
   } catch (e) {
     if (secMode === "secure" && secIsDenied(e) && state.currentUser) { showToast("บันทึกไม่สำเร็จ: ไม่มีสิทธิ์แก้ข้อมูลส่วนนี้ กรุณารีเฟรชหน้าเว็บ", "error"); updateAutoSaveBadge("ยังไม่ได้บันทึก", false); secCheckSessionAlive(); return; }
     console.error("Cloud save error:", e);
+    if (wasLoggedIn && !state.currentUser) return;   // [LOGOUT-SAVE] ออกจากระบบแล้ว ไม่เด้งเตือนที่หน้า Login
     setCloudStatus(false, "บันทึกคลาวด์ไม่สำเร็จ");
     updateAutoSaveBadge("⚠️ บันทึกเฉพาะในเครื่อง", false);
     showToast("บันทึกขึ้นคลาวด์ไม่สำเร็จ กรุณาตรวจสอบ Firestore Rules", "error");
@@ -5431,8 +5433,9 @@ function handleLogout() {
   closeHrReminderPopup();
   lhStop();
   addLog(`ออกจากระบบ`);
+  const saving = saveState();   // [LOGOUT-SAVE] เริ่มบันทึกขณะยังรู้ว่าเป็นผู้ใช้คนไหน
   state.currentUser = null;
-  secEndSession(saveState());   // บันทึกให้เสร็จก่อน แล้วจึงปิดเซสชันที่เซิร์ฟเวอร์
+  secEndSession(saving);   // บันทึกให้เสร็จก่อน แล้วจึงปิดเซสชันที่เซิร์ฟเวอร์
   updateAuthUI();
   loadRememberedCredentials();
   showToast("ออกจากระบบเรียบร้อยแล้ว", "info");
