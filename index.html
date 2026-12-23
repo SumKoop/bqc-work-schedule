@@ -12408,6 +12408,37 @@ function lhGunPlace(g, i) {
   }
   return fallback || { x: g.pos && g.pos.x > 8 ? 8 : 8 + spanX, y: top };
 }
+// [LH-HEAD] Hitbox รูปทรงจริงของภาพท่า hover (พิกัด % ของภาพ) • หัวรวมหมวกและผม • ส่วนอื่น = ลำตัว แขน ขา
+const LH_HITBOX = {
+  boy: {
+    head: [[48,0],[66,1],[88,10],[90,17],[100,24],[99,28],[93,29],[96,32],[90,36],[82,36],[72,39],[62,41],[50,42.5],[38,42],[28,40],[25,36],[16,37],[5,35],[3,29],[0,26],[2,20],[10,14],[20,7],[38,3]],
+    body: [[22,39],[38,42],[62,41],[78,38],[80,45],[92,50],[99,58],[95,62],[86,66],[90,75],[90,79],[80,80],[84,90],[93,97],[90,100],[57,100],[54,92],[49,80],[45,92],[42,100],[5,100],[6,95],[19,89],[20,77],[22,74],[31,62],[32,54],[20,54],[8,50],[6,43],[13,37],[22,36]]
+  },
+  girl: {
+    head: [[30,3],[45,0],[60,2],[68,8],[85,12],[95,19],[100,23],[99,29],[93,33],[90,36],[88,39],[81,40],[74,43],[62,44],[48,44],[35,42],[22,39],[12,36],[8,32],[2,29],[2,27],[7,24],[6,18],[14,12],[16,8],[22,5]],
+    body: [[13,38],[18,39],[21,46],[28,49],[35,42],[48,44],[62,44],[74,43],[76,46],[94,49],[88,57],[89,60],[85,66],[76,66],[85,75],[82,77],[76,78],[80,89],[86,92],[97,98],[90,100],[70,100],[64,90],[60,80],[48,80],[52,90],[59,97],[58,100],[36,100],[36,95],[39,88],[35,79],[8,76],[10,72],[26,59],[20,58],[12,50],[8,44]]
+  }
+};
+const LH_HIDE_MS = 2000;   // [LH-HEAD] ยิงโดนส่วนอื่นที่ไม่ใช่หัว → เวลาที่เอโซร่าหายไปใต้ดิน
+let lhHeadPen = null;      // [LH-HEAD] { id, at, until, t0, ty, sy, cyc } เฉพาะเครื่องผู้ยิง ไม่เขียนลงฐานข้อมูล
+const lhPenOf = id => lhHeadPen && lhHeadPen.id === id ? lhHeadPen : null;
+function lhInPoly(px, py, poly) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i], [xj, yj] = poly[j];
+    if ((yi > py) !== (yj > py) && px < (xj - xi) * (py - yi) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+// [LH-HEAD] คืนค่า "head" | "body" | "" • [ANTI-CHEAT] คำนวณจากค่าในโค้ด ไม่อ่านจากหน้าจอ
+function lhGunHitPart(g, x, y) {
+  if (!g.pos || y > g.pos.y + g.h) return "";   // ใต้เส้นดิน = มองไม่เห็น
+  const sp = LH_SPRITE[LH_CHARACTERS[g.kind].hover], k = Math.min(g.w / sp.w, g.h / sp.h), dw = sp.w * k, dh = sp.h * k;
+  // ย้อนการเลื่อน/ยืดของ .lhg-body (จุดหมุนกึ่งกลางด้านล่าง) กลับเป็นพิกัดบนภาพ
+  const lx = g.w / 2 + (x - g.pos.x - g.w / 2) / (2 - g.sy), ly = g.h + (y - g.pos.y - g.h - g.ty / 100 * g.h) / g.sy;
+  const px = (lx - (g.w - dw) / 2) / dw * 100, py = (ly - (g.h - dh) / 2) / dh * 100;
+  return lhInPoly(px, py, LH_HITBOX[g.kind].head) ? "head" : lhInPoly(px, py, LH_HITBOX[g.kind].body) ? "body" : "";
+}
 function lhShowCharacter(round) {
   if (lhGun && lhGun.id === round.id) return;
   lhGunStop();
@@ -12418,7 +12449,7 @@ function lhShowCharacter(round) {
   document.body.appendChild(root);
   lhGunSize(root);
   const q = c => root.querySelector(c);
-  lhGun = { id: round.id, seed: Number(round.seed) || 1, w, h, root, t: q(".lhg-t"), body: q(".lhg-body"), kick: q(".lhg-kick"), cyc: -1, pos: null, up: 0, frozen: false, raf: 0 };
+  lhGun = { kind, ty: 100, sy: 1, id: round.id, seed: Number(round.seed) || 1, w, h, root, t: q(".lhg-t"), body: q(".lhg-body"), kick: q(".lhg-kick"), cyc: -1, pos: null, up: 0, frozen: false, raf: 0 };
   lhGunLoop();
 }
 function lhGunLoop() {
@@ -12431,8 +12462,15 @@ function lhGunLoop() {
   if (on) lhGunSize(g.root);   // ตามขนาดรูปโปรไฟล์ปัจจุบัน (หมุนจอ/ย่อขยาย)
   document.body.classList.toggle("lhg-on", on && can);
   g.root.classList.toggle("view", !can);
-  if (on && !g.frozen) {
-    const el = Math.max(0, now - r.spawnAt), cyc = Math.floor(el / LH_CYCLE), m = el % LH_CYCLE;
+  const pen = lhPenOf(g.id);   // [LH-HEAD]
+  if (on && pen && now < pen.until) {   // [LH-HEAD] จมดินจากตำแหน่งเดิม แล้วซ่อนจนครบเวลา
+    const k = Math.min(1, Math.max(0, now - pen.at) / LH_SINK);
+    g.up = 0; g.ty = pen.ty + (100 - pen.ty) * k * k; g.sy = pen.sy + (1 - pen.sy) * k;
+    g.body.style.transform = `translateY(${g.ty}%) scale(${2 - g.sy},${g.sy})`;
+    g.t.classList.toggle("gone", k >= 1);
+    g.t.style.visibility = k >= 1 ? "hidden" : "";
+  } else if (on && !g.frozen) {
+    const el = Math.max(0, now - (pen ? pen.t0 : r.spawnAt)), cyc = Math.floor(el / LH_CYCLE), m = el % LH_CYCLE;
     if (cyc !== g.cyc) { g.cyc = cyc; g.t.style.visibility = "hidden"; g.pos = lhGunPlace(g, cyc); g.t.style.transform = `translate(${g.pos.x}px,${g.pos.y}px)`; g.t.style.visibility = ""; }
     g.up = m < LH_RISE ? m / LH_RISE : m < LH_RISE + LH_UP ? 1 : Math.max(0, 1 - (m - LH_RISE - LH_UP) / LH_SINK);
     // พุ่งขึ้นแบบเด้งเลยเล็กน้อย ยืดตัว แล้วยุบรับน้ำหนัก • ตอนมุดลงย่อตัวก่อนจม
@@ -12442,6 +12480,7 @@ function lhGunLoop() {
     else if (!sink && land < 180) sy = 1 - .16 * Math.sin(Math.PI * land / 180);
     else if (sink && g.up > 0) sy = 1 - .14 * Math.sin(Math.PI * g.up);
     g.body.style.transform = `translateY(${ty}%) scale(${2 - sy},${sy})`;
+    g.ty = ty; g.sy = sy;   // [LH-HEAD]
     const step = m >= LH_RISE + LH_UP + LH_SINK ? "" : rise ? (m < 140 ? "a" : "b") : sink ? "c" : "";
     if (step && g.dirt !== cyc + step) {
       g.dirt = cyc + step;
@@ -12536,10 +12575,18 @@ async function lhGunShoot(x, y) {
   lhGunSound();
   g.kick.classList.remove("fire"); void g.kick.offsetWidth; g.kick.classList.add("fire");
   lhGunMuzzleFx(x, y);
-  // Hitbox = เฉพาะส่วนที่โผล่พ้นดิน (หดขอบข้าง 10%)
-  // [ANTI-CHEAT] คำนวณจากตำแหน่ง/ขนาดในโค้ด ไม่อ่านจากหน้าจอ
-  const top = g.pos.y + g.h * (1 - lhSm(g.up)), since = Math.max(0, hrNow() - r.spawnAt) % LH_CYCLE;
-  const hit = since >= LH_MIN_REACT && g.up > 0.25 && x >= g.pos.x + g.w * .1 && x <= g.pos.x + g.w * .9 && y >= top && y <= g.pos.y + g.h;
+  // [LH-HEAD] นับเฉพาะหัว • โดนลำตัว/แขน/ขา = พลาด และเอโซร่ามุดดิน
+  const pen = lhPenOf(g.id), now = hrNow();
+  const part = pen && now < pen.until ? "" : lhGunHitPart(g, x, y);   // ระหว่างจมดินยิงไม่โดน
+  const since = Math.max(0, now - (pen ? pen.t0 : r.spawnAt)) % LH_CYCLE;
+  const hit = part === "head" && since >= LH_MIN_REACT && g.up > 0.25;
+  if (part === "body" && g.up > 0) {
+    const until = now + LH_SINK + LH_HIDE_MS;
+    // t0 ใหม่ = เมื่อครบเวลาจะเริ่มรอบโผล่ถัดไปพอดี (จุดใหม่)
+    lhHeadPen = { id: g.id, at: now, until, t0: until - (g.cyc + 1) * LH_CYCLE, ty: g.ty, sy: g.sy, cyc: g.cyc };
+    g.up = 0;
+    lhGunDirt(g, 10, .5);
+  }
   lhGunImpactFx(x, y, hit);
   if (!hit) return;
   g.frozen = true;
