@@ -2816,6 +2816,7 @@ body.lhg-on,body.lhg-on *:not(button,a,input,select,textarea,[onclick],[onclick]
             <div class="text-[11px] font-black tracking-[.14em] text-orange-700">WEEKLY LUCKY HUNT</div>
             <h2 class="text-xl md:text-2xl font-extrabold text-orange-950">ตามล่าตัวละครลับ “เอโซร่า (Aesora)” 🏆</h2>
             <p class="text-xs text-orange-900/80 mt-0.5">เอโซร่าจะมุดขึ้นจากดินในเวลาสุ่ม ใครยิงโดนก่อนได้คะแนน (ยิงได้ทุก 3 วินาที) • ผู้จับได้: สิทธิ์ User • Admin / Monitoring Manager มองเห็นได้แต่จับไม่ได้ • สัปดาห์นี้: <b id="lhTabWeek"></b> (จันทร์ 00:00 – อาทิตย์ 23:59:59 เวลาไทย)</p>
+            <p class="text-[11px] text-orange-900/70 mt-1">ℹ️ ขณะยิง ผู้ดูแลระบบ (Admin) จะเห็นชื่อ จุดที่ยิง และผลการยิงของคุณแบบเรียลไทม์</p>
           </div>
           <div class="flex flex-col items-end gap-1"><div id="lhStatus"></div><div id="lhMode" class="text-[10px] text-orange-900/70"></div></div>
         </div>
@@ -2855,6 +2856,10 @@ body.lhg-on,body.lhg-on *:not(button,a,input,select,textarea,[onclick],[onclick]
           </div>
           <div class="overflow-x-auto"><table class="w-full text-xs min-w-[760px]"><thead class="bg-slate-900 text-white"><tr><th class="p-2 text-left">วัน-เวลา</th><th class="p-2 text-left">ผู้จับ</th><th class="p-2 text-left">สาขา/ทีม</th><th class="p-2">คะแนน</th><th class="p-2">เวลาตอบสนอง</th><th class="p-2">ที่มา</th><th class="p-2">จัดการ</th></tr></thead><tbody id="lhLog" class="divide-y"></tbody></table></div>
         </div>
+      </div>
+      <div class="role-admin bg-white rounded-2xl border shadow-sm overflow-hidden">
+        <div class="px-4 py-3 border-b font-bold text-slate-800">🎯 กำลังยิงเอโซร่าตอนนี้ (Admin) <span id="lhShootCount" class="text-xs font-normal text-slate-500"></span></div>
+        <div id="lhShooters" class="p-3 space-y-2 text-xs max-h-[320px] overflow-y-auto"></div>
       </div>
       <div class="role-admin bg-white rounded-2xl border shadow-sm p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
@@ -11779,6 +11784,12 @@ function lhOnDoc(name, data) {
   if (name === LH_DOC.config) lhCache.config = data;
   else if (name === LH_DOC.live) { lhCache.live = data; lhOnLive(); }
   else if (name === LH_DOC.winners) lhCache.winners = data;
+  else if (name === LH_SHOOT_DOC) {
+    lhShooters = data; lhRenderShooters();
+    const old = Object.entries((data && data.u) || {}).filter(([, p]) => !p || hrNow() - p.at > 60000).map(([id]) => id);
+    if (old.length && isAdmin()) lhDropShots(old);
+    return;
+  }   // [LH-WATCH]
   else if (name === LH_DOC.periods) { lhCache.periods = data; if (lhStarted) lhCheckWeekRoll(hrNow()); }   // [LH-RESET] มีการรีเซ็ตรอบ → ทุกเครื่องย้ายไปรอบใหม่ทันที
   else if (name === lhWeekDocName(lhCache.weekKey)) lhCache.week = data;
   else return;
@@ -11987,6 +11998,7 @@ function lhStart() {
   lhInitLocalSync();
   lhCache.weekKey = lhCurPeriodKey(hrNow());
   [LH_DOC.periods, LH_DOC.config, LH_DOC.live, LH_DOC.winners, lhWeekDocName(lhCache.weekKey)].forEach(lhSubscribe);
+  if (isAdmin()) { lhSubscribe(LH_SHOOT_DOC); clearInterval(lhShootTimer); lhShootTimer = setInterval(lhRenderShooters, 1000); }   // [LH-WATCH]
   clearInterval(lhTimer);
   lhTimer = setInterval(lhTick, LH_TICK_MS);
   setTimeout(lhTick, 2500 + Math.random() * 4000);
@@ -11998,6 +12010,7 @@ function lhStop() {
   lhUnsubs.forEach(u => { try { u(); } catch (e) { } });
   lhUnsubs = [];
   clearInterval(lhTimer);
+  clearInterval(lhShootTimer); lhShooters = null; document.getElementById("lhWatchLayer")?.remove();   // [LH-WATCH]
   lhHideCharacter("gone", true);
 }
 // สัปดาห์เปลี่ยน (เที่ยงคืนวันจันทร์) → ย้ายไปฟังเอกสารสัปดาห์ใหม่ คะแนนเริ่มที่ 0 และสรุปผู้ชนะสัปดาห์ก่อน
@@ -12431,6 +12444,61 @@ function lhInPoly(px, py, poly) {
   return inside;
 }
 // [LH-HEAD] คืนค่า "head" | "body" | "" • [ANTI-CHEAT] คำนวณจากค่าในโค้ด ไม่อ่านจากหน้าจอ
+// [LH-WATCH] รายชื่อผู้ที่กำลังยิง (ให้ Admin ดู) • เก็บคนละ 1 รายการ เขียนทับของเดิม
+const LH_SHOOT_DOC = "luckyhunt_shooters", LH_SHOOT_LIVE_MS = 10000;
+let lhShooters = null, lhShootTimer = 0;
+// [LH-PRIVACY] ไม่เก็บชื่อ/สาขาในเอกสารนี้ (Admin อ่านจากทะเบียนพนักงานเดิม) • ลบรายการเมื่อไม่ได้ยิงครบเวลา
+let lhShotClearTimer = 0;
+function lhDropShots(ids) {
+  const fail = e => console.warn("Lucky Hunt shooters:", e && e.message);
+  try {
+    if (lhIsCloud()) setDoc(lhRef(LH_SHOOT_DOC), { u: Object.fromEntries(ids.map(id => [id, deleteField()])) }, { merge: true }).catch(fail);
+    else { const u = { ...((lhLocalGet(LH_SHOOT_DOC) || {}).u || {}) }; ids.forEach(id => delete u[id]); lhLocalPut(LH_SHOOT_DOC, { u }); }
+  } catch (e) { fail(e); }
+}
+function lhReportShot(result, x, y) {
+  const me = lhPlayer(); if (!me) return;
+  const data = { u: { [me.id]: { at: hrNow(), result, x: x / innerWidth, y: y / innerHeight } } };
+  const fail = e => console.warn("Lucky Hunt shooters:", e && e.message);
+  try {
+    if (lhIsCloud()) setDoc(lhRef(LH_SHOOT_DOC), data, { merge: true }).catch(fail);
+    else lhLocalPut(LH_SHOOT_DOC, { u: { ...((lhLocalGet(LH_SHOOT_DOC) || {}).u || {}), ...data.u } });
+  } catch (e) { fail(e); }
+  clearTimeout(lhShotClearTimer);
+  lhShotClearTimer = setTimeout(() => lhDropShots([me.id]), LH_SHOOT_LIVE_MS);
+}
+const lhWho = id => { const e = state.employees.find(v => v.id === id) || {}; return { name: e.name || "", nickname: e.nickname || e.name || id, branch: e.branch || "" }; };
+// [LH-WATCH] ปืนของผู้เล่นแต่ละคนบน Dashboard ของ Admin (ตำแหน่ง = จุดยิงนัดล่าสุด เทียบสัดส่วนจอ)
+function lhRenderGuns() {
+  let layer = document.getElementById("lhWatchLayer");
+  const now = hrNow(), list = Object.entries((lhShooters && lhShooters.u) || {}).filter(([, p]) => p && now - p.at < LH_SHOOT_LIVE_MS && Number.isFinite(p.x) && Number.isFinite(p.y)).map(([id, p]) => [id, { ...p, ...lhWho(id) }]);
+  if (!isAdmin() || !list.length || !lhGunOnDash()) { if (layer) layer.remove(); return; }
+  if (!layer) { layer = document.createElement("div"); layer.id = "lhWatchLayer"; layer.style.cssText = "position:fixed;inset:0;z-index:65;pointer-events:none;overflow:hidden"; document.body.appendChild(layer); }
+  const ph = [...document.querySelectorAll(".dash-crew-photo")].find(e => e.offsetWidth), w = (ph ? ph.offsetWidth : 72) * 1.5;
+  const ids = new Set(list.map(([id]) => id));
+  [...layer.children].forEach(el => { if (!ids.has(el.dataset.id)) el.remove(); });
+  list.forEach(([id, p]) => {
+    let el = [...layer.children].find(c => c.dataset.id === id);
+    if (!el) {
+      el = document.createElement("div"); el.dataset.id = id; el.style.cssText = "position:absolute;transition:left .25s,top .25s";
+      el.innerHTML = `<div style="translate:${-LH_GUN_FX * 100}% 0">${LH_GUN_ART}<div style="display:flex;justify-content:center;align-items:center;gap:4px">${lhAvatar(id, p.nickname || p.name, "w-6 h-6 text-[10px]")}<span style="font:700 11px sans-serif;color:#fff;background:#111827;border-radius:6px;padding:1px 6px;white-space:nowrap">${lhEsc(p.nickname || p.name)}</span></div></div>`;
+      const img = el.querySelector("img"); img.style.cssText = "display:block;width:100%;transform-origin:50% 100%";
+      layer.appendChild(el);
+    }
+    el.firstElementChild.style.width = `${w}px`;
+    el.style.left = `${Math.min(1, Math.max(0, p.x)) * innerWidth}px`; el.style.top = `${Math.min(1, Math.max(0, p.y)) * innerHeight}px`;
+    if (el.dataset.at !== String(p.at)) { el.dataset.at = p.at; el.querySelector("img").animate([{ transform: "none" }, { transform: "translateY(10px) rotate(-6deg)", offset: .2 }, { transform: "none" }], 420); }
+  });
+}
+function lhRenderShooters() {
+  lhRenderGuns();
+  const box = document.getElementById("lhShooters"); if (!box || !isAdmin()) return;
+  const now = hrNow(), list = Object.entries((lhShooters && lhShooters.u) || {}).filter(([, p]) => p && now - p.at < LH_SHOOT_LIVE_MS).map(([id, p]) => ({ ...p, ...lhWho(id) })).sort((a, b) => b.at - a.at);
+  const label = { head: "โดนหัว", body: "โดนตัว", miss: "พลาด" };
+  document.getElementById("lhShootCount").textContent = list.length ? `${list.length} คน` : "";
+  box.innerHTML = list.length ? list.map(p => `<div class="flex items-center justify-between gap-2 border rounded-xl px-3 py-2"><span><b>${lhEsc(p.nickname || p.name)}</b> ${lhEsc(p.name)} • ${lhEsc(p.branch)}</span><span class="whitespace-nowrap text-slate-500">${label[p.result] || ""} • ${Math.max(0, Math.round((now - p.at) / 1000))} วิที่แล้ว</span></div>`).join("")
+    : `<div class="text-center text-slate-400 py-3">ยังไม่มีใครกำลังยิง</div>`;
+}
 function lhGunHitPart(g, x, y) {
   if (!g.pos || y > g.pos.y + g.h) return "";   // ใต้เส้นดิน = มองไม่เห็น
   const sp = LH_SPRITE[LH_CHARACTERS[g.kind].hover], k = Math.min(g.w / sp.w, g.h / sp.h), dw = sp.w * k, dh = sp.h * k;
@@ -12587,6 +12655,7 @@ async function lhGunShoot(x, y) {
     g.up = 0;
     lhGunDirt(g, 10, .5);
   }
+  lhReportShot(hit ? "head" : lhHeadPen && lhHeadPen.at === now ? "body" : "miss", x, y);   // [LH-WATCH]
   lhGunImpactFx(x, y, hit);
   if (!hit) return;
   g.frozen = true;
