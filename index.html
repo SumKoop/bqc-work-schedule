@@ -1619,6 +1619,22 @@ html[data-theme="dark"] #view-hub{--c:#1c2530;--t:#e8eef5;--m:#9fb0c3;--l:#33404
     @media print { .fest-layer { display: none !important; } }
   </style>
 <style id="bail-css">#bqBox{margin:0 0 8px;padding:8px 10px;border:1px solid #fcd34d;border-radius:10px;background:#fffbeb;color:#422006;font-size:13px;line-height:1.9}#bqBox button,#bqBox select{border:1px solid #b45309;border-radius:8px;padding:2px 10px;background:#fff;color:#422006;max-width:100%}#bqBox button:disabled{opacity:.45;cursor:not-allowed}</style>
+<style id="lh-gun-css">
+body.lhg-on,body.lhg-on *:not(button,a,input,select,textarea,[onclick],[onclick] *,button *,a *){cursor:none!important}
+#lhGunRoot{position:fixed;inset:0;pointer-events:none;z-index:80;overflow:hidden}
+.lhg-t{position:absolute;left:0;top:0}.lhg-clip{position:absolute;inset:0;overflow:hidden}.lhg-body{width:100%;height:100%}.lhg-body img{width:100%;height:100%;object-fit:contain}
+.lhg-dirt{position:absolute;left:-8%;right:-8%;bottom:-8px;height:18px;border-radius:50%;background:radial-gradient(#8a5a32,#4a2c17 70%)}.lhg-t.gone .lhg-dirt{opacity:0}.lhg-t.hit{filter:brightness(1.8)}
+.lhg-aim{position:absolute;left:var(--x);top:var(--y);width:30px;height:30px;margin:-15px;border:2px solid #dc2626;border-radius:50%;box-shadow:0 0 0 1px #fff;background:radial-gradient(#dc2626 2px,transparent 3px)}
+.lhg-t{z-index:1}.lhg-aim,.lhg-cd{z-index:2}
+.lhg-gun{position:absolute;left:var(--x);top:var(--y);width:var(--gw);translate:var(--gx) var(--gy)}.lhg-gun img{display:block;width:100%;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}.lhg-kick{position:relative;transform-origin:50% 100%}
+.lhg-kick b{position:absolute;left:54%;top:8%;width:26%;aspect-ratio:1;translate:-50% -70%;border-radius:50%;background:radial-gradient(#fff 10%,#fde047 30%,#f97316 50%,transparent 68%);opacity:0}
+.lhg-kick.fire{animation:lhgKick .34s ease-out}.lhg-kick.fire b{animation:lhgFlash .14s ease-out}
+@keyframes lhgKick{18%{transform:perspective(600px) translateY(-9%) rotateX(16deg) scale(1.05)}55%{transform:translateY(2%)}}@keyframes lhgFlash{from{opacity:1}}
+.lhg-cd{position:absolute;left:var(--x);top:var(--y);translate:-50% -44px;font:700 12px sans-serif;color:#fff;background:#111827;border-radius:6px;padding:2px 8px;white-space:nowrap}.lhg-cd:empty{display:none}
+#lhGunRoot.cool .lhg-aim{border-color:#6b7280;border-style:dashed}
+#lhGunRoot.view :is(.lhg-aim,.lhg-gun,.lhg-cd),#lhGunRoot.ui :is(.lhg-aim,.lhg-gun){display:none}
+.lhg-fly{position:fixed;z-index:81;pointer-events:none}
+</style>
 <style id="hammer-css">
 /* ===== [HAMMER] ระบบค้อนแกล้งเพื่อน — เพิ่มใหม่ทั้งหมด (ใช้คลาส hm-* เท่านั้น) • ย้อนกลับ: ลบบล็อก <style id="hammer-css"> และโค้ดที่มีเครื่องหมาย [HAMMER] ===== */
 .hm-chip{position:absolute;top:10px;right:14px;z-index:21;display:flex;align-items:center;gap:6px;padding:5px 8px 5px 10px;border-radius:999px;font-size:13px;font-weight:800}
@@ -2787,7 +2803,7 @@ html[data-theme="dark"] #view-hub{--c:#1c2530;--t:#e8eef5;--m:#9fb0c3;--l:#33404
           <div>
             <div class="text-[11px] font-black tracking-[.14em] text-orange-700">WEEKLY LUCKY HUNT</div>
             <h2 class="text-xl md:text-2xl font-extrabold text-orange-950">ตามล่าตัวละครลับ “เอโซร่า (Aesora)” 🏆</h2>
-            <p class="text-xs text-orange-900/80 mt-0.5">เอโซร่าจะวิ่งผ่านหน้า Dashboard ในเวลาสุ่ม ใครแตะจับได้ก่อนได้คะแนน • ผู้จับได้: สิทธิ์ User • Admin / Monitoring Manager มองเห็นได้แต่จับไม่ได้ • สัปดาห์นี้: <b id="lhTabWeek"></b> (จันทร์ 00:00 – อาทิตย์ 23:59:59 เวลาไทย)</p>
+            <p class="text-xs text-orange-900/80 mt-0.5">เอโซร่าจะมุดขึ้นจากดินในเวลาสุ่ม ใครยิงโดนก่อนได้คะแนน (ยิงได้ทุก 5 วินาที) • ผู้จับได้: สิทธิ์ User • Admin / Monitoring Manager มองเห็นได้แต่จับไม่ได้ • สัปดาห์นี้: <b id="lhTabWeek"></b> (จันทร์ 00:00 – อาทิตย์ 23:59:59 เวลาไทย)</p>
           </div>
           <div class="flex flex-col items-end gap-1"><div id="lhStatus"></div><div id="lhMode" class="text-[10px] text-orange-900/70"></div></div>
         </div>
@@ -11813,6 +11829,7 @@ function lhOnLive() {
   if (!r) { lhHideCharacter("gone"); return; }
   const now = hrNow();
   if (r.caughtBy) {
+    lhGunWin(r);
     const me = lhPlayer();
     if (r.fx && !lhFxPlayed.has(r.id)) {
       lhFxPlayed.add(r.id);
@@ -11829,7 +11846,6 @@ function lhOnLive() {
   }
   if (r.endedAt || now > r.expireAt) { lhHideCharacter("escape"); return; }
   lhShowCharacter(r);
-  lhApplyHits(r);
 }
 
 let lhToastedRound = "";
@@ -11959,7 +11975,7 @@ async function lhTryCatch() {
     const px = cs ? cs.x + cs.size / 2 : vw / 2, py = cs ? cs.y + (cs.h || cs.size) : vh / 2;
     const dist = lr ? Math.hypot(lr.left + lr.width / 2 - px, lr.bottom - py) : 600;
     return { at: hrNow(), seed: (Math.random() * 4294967295) >>> 0 || 1, nx: cs ? cs.x / vw : 0.5, ny: cs ? cs.y / vh : 0.5, dir: cs ? cs.dir : 1,
-      wait: 2180, walk: Math.round(Math.max(1300, Math.min(3400, dist / 0.3))) };
+      wait: 0, walk: 1400 };
   })();
   const roll = { p: lhRollReward(), h: lhRollReward(), s: lhRollReward() };   // [LH-ROLL] สุ่มครั้งเดียว (Transaction ลองใหม่ก็ได้ค่าเดิม)
   let wk = lhCurPeriodKey(hrNow());
@@ -11988,7 +12004,7 @@ async function lhTryCatch() {
       const hs = R.hits || [], lastH = hs[hs.length - 1];   // [AESORA-SYNC] ทุกคนแย่งกันจับ: ใครบันทึกครั้งที่ 3 ได้ก่อน = ผู้ชนะ
       if (hs.length >= 3) return { result: { ok: false, reason: "taken" } };
       if (lastH && t < lastH.at + (lastH.lock || 0)) return { result: { ok: false, reason: "locked" } };   // กำลังเล่นท่าทางของครั้งก่อน
-      const nh = { n: hs.length + 1, empId: me.id, name: me.name, nickname: me.nickname, at: t, lock: LH_HIT_LOCK[hs.length + 1] };
+      const nh = { n: 3, empId: me.id, name: me.name, nickname: me.nickname, at: t, lock: 0 };
       if (nh.n < 3) return { writes: { [LH_DOC.live]: { ...L, round: { ...R, hits: [...hs, nh] } } }, result: { ok: true, hit: nh.n } };
       const pts = roll.p;   // [LH-ROLL]
       const s = W.scores[me.id] || { empId: me.id, points: 0, count: 0, lastAt: 0 };
@@ -12017,7 +12033,7 @@ async function lhTryCatch() {
     if (res && (res.ok || res.reason === "locked")) {
       /* ทุกเครื่อง (รวมผู้จับ) เล่นจาก snapshot กลางเหมือนกัน */
     } else if (res && res.reason === "taken") {
-      lhHideCharacter("taken");
+      
       lhToastTaken({ id: r.id, caughtBy: res.by });
     } else if (res && res.reason === "cap") {
       showToast("วันนี้คุณจับครบจำนวนสูงสุดแล้ว ให้โอกาสเพื่อน ๆ บ้างนะ 😊", "info");
@@ -12230,74 +12246,123 @@ function lhCharVisibleNow() {
   const login = document.getElementById("loginScreen");
   return !(login && !login.classList.contains("hidden") && login.offsetParent !== null);
 }
-function lhShowCharacter(round) {
-  if (lhCharState && lhCharState.roundId === round.id) return;
-  lhHideCharacter("gone", true);
-  const layer = document.getElementById("lhLayer");
-  if (!layer) return;
-  lhLastSeenRoundId = round.id;
-  const size = lhCharSize();
-  const kind = lhCharKind(round.character);
-  const runSp = LH_SPRITE[LH_CHARACTERS[kind].run];
-  const h = Math.round(size * runSp.h / runSp.w);          // รักษาสัดส่วนภาพจริง ไม่บีบ/ไม่ยืด
-  const canCatch = lhCanCatch();
-  const el = document.createElement("button");
-  el.type = "button";
-  el.className = `lh-char lh-run${canCatch ? "" : " lh-viewonly"}`;
-  el.setAttribute("aria-label", canCatch ? "เอโซร่า (Aesora)! แตะเพื่อจับ" : "เอโซร่า (Aesora) — สิทธิ์ของคุณดูได้อย่างเดียว");
-  el.style.width = `${size}px`; el.style.height = `${h}px`;
-  el.innerHTML = `<span class="lh-foot" aria-hidden="true"></span><span class="lh-char-inner">${lhCharImg(kind, "run", "lh-pose lh-pose-run")}${lhCharImg(kind, "hover", "lh-pose lh-pose-hover")}</span><span class="lh-bubble">${canCatch ? "!" : "👀"}</span>`;
-  el.addEventListener("pointerenter", () => { if (lhCharState) { lhCharState.hover = true; el.classList.add("lh-hover"); } });
-  el.addEventListener("pointerleave", () => { if (lhCharState) { lhCharState.hover = false; el.classList.remove("lh-hover"); } });
-  el.addEventListener("pointerdown", ev => { ev.preventDefault(); el.classList.add("lh-hover"); lhOnCharHit(); });
-  layer.appendChild(el);
-  const vw = window.innerWidth;
-  const rnd = (round.seed % 1000) / 1000;
-  const dir = rnd < 0.5 ? 1 : -1;
-  lhCharState = {
-    el, roundId: round.id, size, h, dir, speed: Math.max(70, Math.min(170, vw * 0.11)) * (0.85 + rnd * 0.4),
-    x: dir === 1 ? -size : vw, y: 0, lane: 0, hover: false, last: performance.now(), hopT: 0, leaving: false,
-    hits: 0, mul: 1, stopped: false, hitLockUntil: 0, escapeUntil: 0, finalUntil: 0,   // ระบบคลิก 3 ครั้ง (เริ่มใหม่ทุกรอบ)
-    sync: true, fxHit: 0, offX: 0,
-    sk: null, riding: false, rest: null, skTotal: 0, skEls: null   // [AESORA-FLEE] ลำดับท่าทางสเก็ตบอร์ดชุดเดียว (sk) ต่อตัวละคร • เริ่มรอบใหม่ = สถานะใหม่ทั้งหมด (ตัวนับ 0, ไม่มีบอร์ด)
-  };
-  lhPickLane();
-  lhCharState.y = lhCharState.lane;
-  lhCharState.raf = requestAnimationFrame(lhCharLoop);
+// ==================== [LH-GUN] ยิงเอโซร่า (แทนระบบแตะจับ 3 ครั้ง) ====================
+// เวลาโผล่/มุด คำนวณจาก spawnAt + seed + เวลาเซิร์ฟเวอร์ → ทุกเครื่องตรงกัน
+const LH_GUN_CD = 5000, LH_RISE = 600, LH_UP = 2000, LH_SINK = 500, LH_GAP = 500, LH_CYCLE = LH_RISE + LH_UP + LH_SINK + LH_GAP;
+const LH_GUN_UI = 'button,a,input,select,textarea,label,summary,header,nav,.hdr-logo,[onclick],.dash-crew-tile,[role="dialog"],[id$="Modal"],#hmChip,#hmModal,#bqBox';
+// ภาพปืนจากผู้ใช้ • กว้าง = รูปโปรไฟล์ × LH_GUN_SCALE • FX/FY = ตำแหน่งศูนย์หน้าในภาพ (สัดส่วน)
+const LH_GUN_SCALE = 3, LH_GUN_FX = 0.5396, LH_GUN_FY = 0.0064, LH_GUN_RATIO = 0.6161;
+const LH_GUN_ART = `<img alt="" draggable="false" src="data:image/webp;base64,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">`;
+function lhGunSize(root) {
+  const ph = [...document.querySelectorAll(".dash-crew-photo")].find(e => e.offsetWidth), w = (ph ? ph.offsetWidth : 72) * LH_GUN_SCALE;
+  root.style.setProperty("--gw", `${w}px`);
+  root.style.setProperty("--gx", `${-w * LH_GUN_FX}px`); root.style.setProperty("--gy", `${18 - w * LH_GUN_RATIO * LH_GUN_FY}px`);
 }
-function lhPickLane() {
-  const s = lhCharState; if (!s) return;
-  const vh = window.innerHeight;
-  s.lane = Math.round(Math.max(vh * 0.2, vh * (0.3 + Math.random() * 0.62) - (s.h || s.size)));
-}
-function lhCharLoop(t) {
-  const s = lhCharState;
-  if (!s) return;
-  const dt = Math.min(0.05, (t - s.last) / 1000); s.last = t;
-  const vw = window.innerWidth;
-  const visible = lhCharVisibleNow();
-  s.el.style.display = visible ? "" : "none";
-  const r = lhCache.live && lhCache.live.round;
-  if (!s.leaving && r && r.id === s.roundId && hrNow() > r.expireAt) s.leaving = true;   // หมดเวลา → วิ่งออกนอกจอ
-  if (s.leaving && s.sk) lhSkFinish(s);   // [AESORA-FLEE] หมดเวลารอบกลางลำ → จบลำดับท่าทางทันทีแล้ววิ่งออกนอกจอตามระบบเดิม
-  const slowOnHover = s.hover && performance.now() > s.escapeUntil;   // หลังโดนคลิก ไม่ชะลอช่วงหนี เพื่อให้เห็นความเร็วที่เพิ่มขึ้น
-  const sp = s.speed * (slowOnHover ? 0.3 : 1) * (s.leaving ? 1.8 : 1) * (s.mul || 1) * (s.stopped && !s.leaving ? 0 : 1) * (s.sk && !s.leaving ? 0 : 1);   // อยู่กับที่ตลอดลำดับตก/นั่ง/กระโดดขึ้น (บอร์ดไม่เคลื่อนที่)
-  // [AESORA-AI] เดิม: วิ่งแนวนอนตามเลน + ชนขอบแล้วกลับตัว → ใหม่: บังคับทิศแบบ steering 2 มิติ (ขึ้น/ลง/ซ้าย/ขวา) ใช้ความเร็วฐาน sp ชุดเดิมทุกตัวคูณ
-  if (s.sync && !s.leaving) lhSyncMove(s, dt); else lhAiMove(s, sp, dt, t);   // [AESORA-SYNC]
-  if (s.leaving && (s.x > vw + s.size || s.x < -s.size * 2)) { lhHideCharacter("gone", true); return; }
-  if (s.sk) { if (s.hover) { s.hover = false; s.el.classList.remove("lh-hover"); } lhSkStep(s); } else if (s.rest) lhSkApply(s, s.rest);   // [AESORA-FLEE] ท่าทาง+ตำแหน่งบอร์ดซิงก์กันทุกเฟรม
-  const hop = ((s.stopped || s.sk) && !s.leaving) || s.riding ? 0 : Math.abs(Math.sin(s.hopT * (s.hover ? 9 : 5.5) * (s.mul || 1))) * (s.h || s.size) * (s.hover ? 0.12 : 0.06) * s.ai.hopAmp;   // [AESORA-AI] ความสูงการก้าวตามความเร็วจริง (หยุด = ไม่เด้ง)
-  s.el.style.transform = `translate3d(${s.x.toFixed(1)}px, ${(s.y - hop).toFixed(1)}px, 0)`;
-  lhOccUpdate(s, s.x, s.y - hop, dt, t);   // [AESORA-AI] บดบังด้วยการ์ด/แผงในหน้า Dashboard ตามระยะลึก
-  if (s.skTr) { s.skTr = false; const e_ = s.el; requestAnimationFrame(() => { e_.style.transition = ""; }); }   // [AESORA-FLEE] คืน transition หลังเฟรมที่ย้ายตำแหน่ง
-  lhAiPose(s, dt);   // [AESORA-AI] หันตัวแบบนุ่มนวล + เอนตัวตามทิศ/ความเร็ว + จังหวะก้าวตามความเร็ว (แทน scaleX(dir) ที่สลับทันที)
-  if (s.sayEl && s.sayEl.classList.contains("lh-say-show")) {             // กล่องข้อความไม่ล้นขอบจอ
-    const er = s.el.getBoundingClientRect(), half = s.sayEl.offsetWidth / 2, cx = er.left + er.width / 2;
-    const dx = Math.max(8 + half - cx, Math.min(0, vw - 8 - half - cx));
-    s.sayEl.style.setProperty("--lh-say-dx", `${dx.toFixed(1)}px`);
+let lhGun = null, lhGunAudio = null;
+const lhGunPt = { x: innerWidth / 2, y: innerHeight / 2 };
+const lhGunCdKey = () => `BQC_LH_CD_${(lhPlayer() || {}).id}`;
+const lhGunCdLeft = () => { try { return Math.max(0, Math.min(LH_GUN_CD, Number(localStorage.getItem(lhGunCdKey()) || 0) - Date.now())); } catch (e) { return 0; } };
+function lhGunRand(seed, i) { let t = (seed + i * 0x6D2B79F5) >>> 0; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+// สุ่มจุดใหม่: ไม่ทับปุ่ม/เมนู/โลโก้ และห่างจุดเดิม
+function lhGunPlace(g, i) {
+  const hd = document.querySelector("body > header"), top = Math.max(8, hd ? hd.getBoundingClientRect().bottom + 8 : 8);
+  const w = g.w, h = g.h, spanX = Math.max(0, innerWidth - w - 16), spanY = Math.max(0, innerHeight - h - 24 - top);
+  let fallback = null;
+  for (let k = 0; k < 40; k++) {
+    const x = 8 + lhGunRand(g.seed, i * 97 + k * 2) * spanX, y = top + lhGunRand(g.seed, i * 97 + k * 2 + 1) * spanY;
+    if (g.pos && Math.hypot(x - g.pos.x, y - g.pos.y) < w * 1.5) continue;
+    fallback = fallback || { x, y };
+    const hit = [[.5, .5], [.1, .1], [.9, .1], [.1, .9], [.9, .9]].some(([a, b]) => { const e = document.elementFromPoint(x + w * a, y + h * b); return e && e.closest(LH_GUN_UI); });
+    if (!hit) return { x, y };
   }
-  s.raf = requestAnimationFrame(lhCharLoop);
+  return fallback || { x: g.pos && g.pos.x > 8 ? 8 : 8 + spanX, y: top };
 }
+function lhShowCharacter(round) {
+  if (lhGun && lhGun.id === round.id) return;
+  lhGunStop();
+  lhLastSeenRoundId = round.id;
+  const kind = lhCharKind(round.character), sp = LH_SPRITE[LH_CHARACTERS[kind].run], w = lhCharSize(), h = Math.round(w * sp.h / sp.w);
+  const root = document.createElement("div"); root.id = "lhGunRoot";
+  root.innerHTML = `<div class="lhg-t" style="width:${w}px;height:${h}px"><div class="lhg-clip"><div class="lhg-body">${lhCharImg(kind, "hover")}</div></div><i class="lhg-dirt"></i></div><div class="lhg-aim"></div><div class="lhg-gun"><div class="lhg-kick">${LH_GUN_ART}<b></b></div></div><div class="lhg-cd"></div>`;
+  document.body.appendChild(root);
+  lhGunSize(root);
+  const q = c => root.querySelector(c);
+  lhGun = { id: round.id, seed: Number(round.seed) || 1, w, h, root, t: q(".lhg-t"), body: q(".lhg-body"), kick: q(".lhg-kick"), cyc: -1, pos: null, up: 0, frozen: false, raf: 0 };
+  lhGunLoop();
+}
+function lhGunLoop() {
+  const g = lhGun; if (!g) return;
+  const r = lhCache.live && lhCache.live.round, now = hrNow();
+  if (!r || r.id !== g.id || r.endedAt || now > r.expireAt) { if (!(r && r.caughtBy)) lhGunStop(); return; }
+  const on = lhCharVisibleNow(), can = lhCanCatch();
+  g.root.style.display = on ? "" : "none";
+  if (on) lhGunSize(g.root);   // ตามขนาดรูปโปรไฟล์ปัจจุบัน (หมุนจอ/ย่อขยาย)
+  document.body.classList.toggle("lhg-on", on && can);
+  g.root.classList.toggle("view", !can);
+  if (on && !g.frozen) {
+    const el = Math.max(0, now - r.spawnAt), cyc = Math.floor(el / LH_CYCLE), m = el % LH_CYCLE;
+    if (cyc !== g.cyc) { g.cyc = cyc; g.t.style.visibility = "hidden"; g.pos = lhGunPlace(g, cyc); g.t.style.transform = `translate(${g.pos.x}px,${g.pos.y}px)`; g.t.style.visibility = ""; }
+    g.up = m < LH_RISE ? m / LH_RISE : m < LH_RISE + LH_UP ? 1 : Math.max(0, 1 - (m - LH_RISE - LH_UP) / LH_SINK);
+    g.body.style.transform = `translateY(${(1 - lhSm(g.up)) * 100}%)`;
+    g.t.classList.toggle("gone", g.up <= 0);
+  }
+  const { x, y } = lhGunPt;
+  g.root.style.setProperty("--x", `${x}px`); g.root.style.setProperty("--y", `${y}px`);
+  const cd = lhGunCdLeft(), c = g.root.querySelector(".lhg-cd");
+  c.textContent = cd ? `รีโหลด ${(cd / 1000).toFixed(1)} วิ` : "";
+  g.root.classList.toggle("cool", cd > 0);
+  g.raf = requestAnimationFrame(lhGunLoop);
+}
+function lhGunStop() {
+  document.body.classList.remove("lhg-on");
+  if (!lhGun) return;
+  cancelAnimationFrame(lhGun.raf); lhGun.root.remove(); lhGun = null;
+}
+function lhGunSound() {
+  if (hmGet(HM_MUTE)) return;
+  try {
+    const a = lhGunAudio || (lhGunAudio = new AudioContext()); a.resume();
+    const n = a.createBuffer(1, a.sampleRate * 0.18, a.sampleRate), d = n.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 4);
+    const src = a.createBufferSource(), f = a.createBiquadFilter(), v = a.createGain();
+    src.buffer = n; f.type = "lowpass"; f.frequency.value = 1800; v.gain.value = 0.18;
+    src.connect(f).connect(v).connect(a.destination); src.start();
+  } catch (e) {}
+}
+async function lhGunShoot(x, y) {
+  const g = lhGun; if (!g || g.frozen || lhCatching || lhGunCdLeft()) return;
+  const r = lhCache.live && lhCache.live.round;
+  if (!r || r.id !== g.id || r.caughtBy || r.endedAt || hrNow() > r.expireAt) return;
+  try { localStorage.setItem(lhGunCdKey(), String(Date.now() + LH_GUN_CD)); } catch (e) {}
+  lhGunSound();
+  g.kick.classList.remove("fire"); void g.kick.offsetWidth; g.kick.classList.add("fire");
+  // Hitbox = เฉพาะส่วนที่โผล่พ้นดิน (หดขอบข้าง 10%)
+  const b = g.t.getBoundingClientRect(), top = b.top + b.height * (1 - lhSm(g.up));
+  if (!(g.up > 0.25 && x >= b.left + b.width * .1 && x <= b.right - b.width * .1 && y >= top && y <= b.bottom)) return;
+  g.frozen = true; g.t.classList.add("hit");
+  await lhTryCatch();   // Transaction เดิม: ยืนยันผู้ชนะคนเดียว + มอบรางวัลเดิม
+  if (lhGun === g) { g.frozen = false; g.t.classList.remove("hit"); }
+}
+// มีผู้ชนะแล้ว: ทุกเครื่องเห็นเอโซร่าลอยโค้งกลับเข้าโลโก้
+function lhGunWin(r) {
+  const g = lhGun; if (!g || g.id !== r.id) return;
+  const from = g.t.getBoundingClientRect(), lg = document.querySelector(".hdr-logo"), to = lg && lg.getBoundingClientRect();
+  const fly = g.body.firstElementChild;
+  if (fly && to && to.width && from.width) {
+    fly.className = "lhg-fly"; Object.assign(fly.style, { left: `${from.left}px`, top: `${from.top}px`, width: `${g.w}px` });
+    document.body.appendChild(fly);
+    const dx = to.left + to.width / 2 - from.left - from.width / 2, dy = to.top + to.height / 2 - from.top - from.height / 2;
+    fly.animate([{ transform: "none" }, { transform: `translate(${dx * .5}px,${dy * .5 - 120}px) rotate(180deg) scale(.8)`, offset: .5 }, { transform: `translate(${dx}px,${dy}px) rotate(360deg) scale(.1)`, opacity: .3 }], { duration: (r.fx && r.fx.walk) || 1400, easing: "ease-in-out", fill: "forwards" }).onfinish = () => fly.remove();
+  }
+  lhGunStop();
+  const me = lhPlayer();
+  if (!me || r.caughtBy.empId !== me.id) lhToastTaken(r);
+}
+addEventListener("pointermove", e => { lhGunPt.x = e.clientX; lhGunPt.y = e.clientY; if (lhGun) lhGun.root.classList.toggle("ui", !!(e.target.closest && e.target.closest(LH_GUN_UI))); }, { passive: true });
+addEventListener("click", e => {
+  if (!lhGun || !lhCanCatch() || !lhCharVisibleNow() || e.button !== 0 || (e.target.closest && e.target.closest(LH_GUN_UI))) return;   // ปุ่ม/เมนูใช้งานตามปกติ
+  lhGunPt.x = e.clientX; lhGunPt.y = e.clientY; lhGunShoot(e.clientX, e.clientY);
+}, true);
 // =====================================================================================================
 // [AESORA-AI] ระบบเคลื่อนไหวอิสระ • พฤติกรรม AI • การบดบังจากสิ่งแวดล้อม
 //  - ไม่แตะระบบจับ/คะแนน/รางวัล: ใช้ค่า sp (s.speed × hover 0.3 × leaving 1.8 × mul × stopped × sk) ชุดเดิม
@@ -12584,6 +12649,7 @@ function lhOccUpdate(s, ox, oy, dt, now) {
 }
 // mode: caught (ฉันจับได้) / taken (คนอื่นจับได้) / escape (หมดเวลา) / gone
 function lhHideCharacter(mode, instant) {
+  lhGunStop();
   const s = lhCharState;
   if (!s) return;
   if (mode === "escape" && !instant) { s.leaving = true; return; }
@@ -12731,16 +12797,6 @@ function lhSkFinish(s) {   // จบลำดับ (ปกติ/ถูกบ�
   s.el.classList.remove("lh-sk-busy");
 }
 function lhFleeClear(s) { s.sk = null; }   // รอบจบ/ถูกยกเลิก: ทิ้งลำดับท่าทาง (ไม่มี Timer ค้าง)
-function lhOnCharHit() {
-  const s = lhCharState;
-  if (!s) return;
-  if (!lhPlayer() || !lhCanCatch()) { lhTryCatch(); return; }          // ไม่ใช่ผู้เล่น / ดูอย่างเดียว → ทำงานแบบเดิม
-  const r = lhCache.live && lhCache.live.round;
-  if (!r || r.id !== s.roundId || r.caughtBy || s.leaving || lhCatching) return;
-  const now = performance.now();
-  if (s.sk || s.hits >= 3 || now < s.hitLockUntil) return;   // [AESORA-SYNC] การนับครั้งที่ 1–3 ทำใน Transaction กลาง ไม่นับในเครื่อง
-  lhTryCatch();
-}
 
 // ---------- หลังจับสำเร็จ: เอโซร่าเดินเข้าประตูโลโก้มุมขวาบน ----------
 // โลโก้ต้นฉบับไม่ถูกแก้: ใช้ชั้นซ้อนชั่วคราว (สำเนาโลโก้แบ่งเป็นบานประตูซ้าย/ขวา) แล้วลบทิ้งเมื่อจบ
@@ -13243,7 +13299,7 @@ function lhWheelRewards(rid, c) {
   };
   return [
     { icon: "🏅", name: "คะแนน", amount: `+${Number(c.points) || 1}`, note: "" },
-    item("🔨", "ค้อน", g.h, HM_REWARD, HM_CAP, hmCount(c.empId)),
+    item('<svg viewBox="0 0 10 20" width="0.7em" height="1.1em" style="display:inline-block;vertical-align:-0.15em" aria-hidden="true"><path d="M2 8Q2 2 5 0Q8 2 8 8Z" fill="#c2703d"/><path d="M2 8h6v10H2zM1.5 18h7v2h-7z" fill="#d4a53a"/></svg>', "กระสุน", g.h, HM_REWARD, HM_CAP, hmCount(c.empId)),
     item("🛡️", "การ์ดป้องกัน", g.s, 1, HM_SMAX, hmShN(c.empId)),
   ];
 }
@@ -13340,7 +13396,7 @@ function lhRenderDash() {
       <div class="lh-strip-title">
         <div class="lh-strip-kicker">WEEKLY LUCKY HUNT</div>
         <div class="lh-strip-h">ตามล่าเอโซร่า (Aesora)</div>
-        <div class="lh-strip-sub">เอโซร่าจะวิ่งผ่าน Dashboard แบบสุ่ม — แตะจับให้ไวที่สุด! • สัปดาห์ ${lhEsc(lhWeekLabel(lhCache.weekKey))}</div>
+        <div class="lh-strip-sub">เอโซร่าจะมุดขึ้นจากดินแบบสุ่ม ยิงให้โดนเป็นคนแรก! • สัปดาห์ ${lhEsc(lhWeekLabel(lhCache.weekKey))}</div>
       </div>
       <div class="lh-strip-me">
         ${me && !lhCanCatch() ? `<div class="lh-strip-note">👀 สิทธิ์ของคุณมองเห็นเอโซร่าได้ แต่สงวนการจับให้ผู้ใช้ทั่วไป (User)</div>`
@@ -16320,7 +16376,7 @@ function hmOnDoc(key, data) {
   if (key === "stat") { hm.first.stat = false; hmRenderChip(false); hmBadges(); hmRenderHist(); return; }   // [HAMMER-STREAK]
   if (key === "inv") {
     const n = hmCount(me.id);
-    if (hm.prevN !== null && n - hm.prevN >= 1 && !hm.first.inv) showToast(`🔨 ได้รับค้อน ${n - hm.prevN} อัน! (มี ${n} อัน)`, "success");
+    if (hm.prevN !== null && n - hm.prevN >= 1 && !hm.first.inv) showToast(`ได้รับกระสุน ${n - hm.prevN} นัด! (มี ${n} นัด)`, "success");
     hm.prevN = n; hm.first.inv = false; hmRenderChip(true); hmRenderHist();
     return;
   }
@@ -16329,7 +16385,7 @@ function hmOnDoc(key, data) {
   list.slice(0, 12).reverse().forEach(e => {
     if (hm.seen.has(e.id)) return; hm.seen.add(e.id);
     if ((e.type === "hit" || e.type === "slip") && Math.abs(hmSrv() - Number(e.at || 0)) < 20000) { hm.queue.push(e); if (hm.queue.length > 3) hm.queue.shift(); hmNext(); }
-    if (e.type === "hit" && e.counted && (e.toLeft != null || hmPriv()) && hmMe() && e.to === hmMe().id && Math.abs(hmSrv() - Number(e.at || 0)) < 20000) setTimeout(() => showToast(`😡 ${e.fromName || "?"} ทุบคุณ! ค้อนของคุณลด 1 อัน (เหลือ ${hmPriv() ? hmCount(hmMe().id) : e.toLeft})`, "info"), 1800);   // [HAMMER-STREAK]
+    if (e.type === "hit" && e.counted && (e.toLeft != null || hmPriv()) && hmMe() && e.to === hmMe().id && Math.abs(hmSrv() - Number(e.at || 0)) < 20000) setTimeout(() => showToast(`😡 ${e.fromName || "?"} ทุบคุณ! กระสุนของคุณลด 1 นัด (เหลือ ${hmPriv() ? hmCount(hmMe().id) : e.toLeft})`, "info"), 1800);   // [HAMMER-STREAK]
     if (e.type === "hit" && e.blocked && hmMe() && e.to === hmMe().id && Math.abs(hmSrv() - Number(e.at || 0)) < 20000) setTimeout(() => showToast(`🛡️ การ์ดป้องกันของคุณกันการโจมตีจาก ${e.fromName || "?"} ได้! (เหลือ ${hmPriv() ? hmShN(hmMe().id) : (Number(e.sLeft) || 0)} ใบ)`, "success"), 1800);   // [HAMMER-SHIELD]
     // [HAMMER-PUN] อีเวนต์ level (ของ Backend เดิม) ไม่ใช้เล่น Animation อีกต่อไป — สถานะคำนวณจากอีเวนต์ hit (cnt 5/10) + เวลา Server ใน hmPunOf
   });
@@ -16342,7 +16398,7 @@ function hmRenderChip(pop) {
   let c = document.getElementById("hmChip");
   if (!c) {
     c = document.createElement("div"); c.id = "hmChip"; c.className = "hm-chip dash-glass";
-    c.innerHTML = `<span>🔨</span><b class="hm-n"></b><span class="hm-cd" title="เวลาก่อนเริ่มรอบสะสมยอดโดนค้อนใหม่"></span><span class="hm-sh" title="การ์ดป้องกันค้อน (สูงสุด 99 ใบ)">${hmShieldSvg("c", 16)}<b></b></span><button data-hm="mode" title="เปิด/ปิดโหมดทุบ">🎯</button><button data-hm="mute" title="เปิด/ปิดเสียง">🔊</button><button data-hm="hist" title="ประวัติการใช้ค้อน">📜</button><button data-hm="admin" title="จัดการค้อน (Admin)">⚙️</button>`;
+    c.innerHTML = `<span><svg viewBox="0 0 10 20" width="0.7em" height="1.1em" style="display:inline-block;vertical-align:-0.15em" aria-hidden="true"><path d="M2 8Q2 2 5 0Q8 2 8 8Z" fill="#c2703d"/><path d="M2 8h6v10H2zM1.5 18h7v2h-7z" fill="#d4a53a"/></svg></span><b class="hm-n"></b><span class="hm-cd" title="เวลาก่อนเริ่มรอบสะสมยอดโดนค้อนใหม่"></span><span class="hm-sh" title="การ์ดป้องกันค้อน (สูงสุด 99 ใบ)">${hmShieldSvg("c", 16)}<b></b></span><button data-hm="mode" title="เปิด/ปิดโหมดทุบ">🎯</button><button data-hm="mute" title="เปิด/ปิดเสียง">🔊</button><button data-hm="hist" title="ประวัติการใช้ค้อน">📜</button><button data-hm="admin" title="จัดการกระสุน (Admin)">⚙️</button>`;
     hero.appendChild(c);
   }
   const adm = isAdmin(), n = hmCount(me.id), nEl = c.querySelector(".hm-n"), txt = adm ? "∞" : `×${n}`;
@@ -16352,7 +16408,7 @@ function hmRenderChip(pop) {
   c.querySelector('[data-hm="mute"]').textContent = hmGet(HM_MUTE) ? "🔇" : "🔊";
   c.querySelector('[data-hm="mode"]').classList.toggle("off", hmGet(HM_OFF));
   const jail = hmJailed(me.id), mb = c.querySelector('[data-hm="mode"]');
-  mb.disabled = jail; mb.title = jail ? "ติดคุกอยู่ ใช้ค้อนไม่ได้" : "เปิด/ปิดโหมดทุบ"; hm.jail = jail;
+  mb.disabled = jail; mb.title = jail ? "ติดคุกอยู่ ยิง/ทุบไม่ได้" : "เปิด/ปิดโหมดทุบ"; hm.jail = jail;
   hm.armed = !jail && !hmGet(HM_OFF) && (adm || n > 0);
   document.body.classList.toggle("hm-armed", hm.armed);
 }
@@ -16435,22 +16491,22 @@ async function hmUse(tid) {
   const me = hmMe(); if (!me || hm.busy) return;
   if (tid === me.id) { showToast("ทุบตัวเองไม่ได้นะ 😅", "info"); return; }
   const adm = isAdmin();
-  if (hmJailed(me.id)) { showToast("⛓️ คุณติดคุกอยู่ ใช้ค้อนไม่ได้", "info"); return; }
-  if (!adm && hmCount(me.id) < 1) { showToast("คุณไม่มีค้อนเหลือแล้ว — จับเอโซร่าเพื่อรับค้อนเพิ่ม", "info"); return; }
+  if (hmJailed(me.id)) { showToast("⛓️ คุณติดคุกอยู่ ยิง/ทุบไม่ได้", "info"); return; }
+  if (!adm && hmCount(me.id) < 1) { showToast("คุณไม่มีกระสุนเหลือแล้ว — จับเอโซร่าเพื่อรับกระสุนเพิ่ม", "info"); return; }
   const emp = (state.employees || []).find(e => e.id === tid); if (!emp) return;
   hm.busy = true; const id = `H${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
   try {
     const r = await hmStrike(tid, id, emp, me, adm);
     if (r && r.ok) hm.seen.add(id), (r.slip ? hmSlip : r.blocked ? hmShield : hmPlay)({ id, to: tid, toName: emp.nickname || emp.name, from: me.id, fromName: me.nickname, blocked: !!r.blocked });
     if (r && r.ok && r.counted === false) setTimeout(() => showToast("ทุบคนเดิมซ้ำภายใน 1 นาที — ไม่นับเป็นยอดโดนค้อน", "info"), 900);   // [HAMMER-STREAK]   // ผู้ทุบเห็นค้อนทุบที่รูปโปรไฟล์เป้าหมายบนจอตัวเองด้วย
-    if (r && r.ok && r.slip) showToast(`💫 มึนหัว ค้อนหลุดมือ! ทุบ ${emp.nickname} ไม่สำเร็จ${adm ? "" : ` (เสียค้อน 1 อัน เหลือ ${r.left})`}`, "info");
-    else if (r && r.ok && r.blocked) showToast(`🛡️ ${emp.nickname} ใช้การ์ดป้องกัน — การโจมตีถูกป้องกัน!${adm ? "" : ` (คุณเสียค้อน 1 อัน เหลือ ${r.left})`}`, "info");   // [HAMMER-SHIELD]
-    else if (r && r.ok) showToast(adm ? `🔨 ทุบ ${emp.nickname} แล้ว (Admin ไม่จำกัด)` : `🔨 ทุบ ${emp.nickname} แล้ว — เหลือค้อน ${r.left} อัน`, "success");
-    else showToast({ cool: "ใจเย็น ๆ รอสักครู่แล้วค่อยทุบอีกครั้ง", empty: "ค้อนหมดแล้ว", dup: "รายการซ้ำ", jail: "⛓️ คุณติดคุกอยู่ ใช้ค้อนไม่ได้" }[r && r.reason] || "ใช้ค้อนไม่สำเร็จ", "info");
+    if (r && r.ok && r.slip) showToast(`💫 มึนหัว ค้อนหลุดมือ! ทุบ ${emp.nickname} ไม่สำเร็จ${adm ? "" : ` (เสียกระสุน 1 นัด เหลือ ${r.left})`}`, "info");
+    else if (r && r.ok && r.blocked) showToast(`🛡️ ${emp.nickname} ใช้การ์ดป้องกัน — การโจมตีถูกป้องกัน!${adm ? "" : ` (คุณเสียกระสุน 1 นัด เหลือ ${r.left})`}`, "info");   // [HAMMER-SHIELD]
+    else if (r && r.ok) showToast(adm ? `🔨 ทุบ ${emp.nickname} แล้ว (Admin ไม่จำกัด)` : `🔨 ทุบ ${emp.nickname} แล้ว — เหลือกระสุน ${r.left} นัด`, "success");
+    else showToast({ cool: "ใจเย็น ๆ รอสักครู่แล้วค่อยทุบอีกครั้ง", empty: "กระสุนหมดแล้ว", dup: "รายการซ้ำ", jail: "⛓️ คุณติดคุกอยู่ ยิง/ทุบไม่ได้" }[r && r.reason] || "ใช้กระสุนไม่สำเร็จ", "info");
   } catch (e) {
     console.warn("Hammer use:", e);
     if (!hmPriv() && !hm.noHist && lhIsCloud() && secIsDenied(e)) { hm.noHist = true; hm.busy = false; setTimeout(() => hmUse(tid), 60); return; }   // ถูก Rules ปฏิเสธ (มักเป็นเอกสารประวัติ wfm_hammer_hist) → ลองใหม่โดยไม่เขียนเอกสารประวัติแยก
-    showToast(hmFnErr(e) || (secIsDenied(e) ? "ฐานข้อมูลไม่อนุญาตให้ใช้ค้อน (ตรวจสิทธิ์ที่ Security Rules)" : "เชื่อมต่อไม่สำเร็จ ลองใหม่อีกครั้ง"), "error");
+    showToast(hmFnErr(e) || (secIsDenied(e) ? "ฐานข้อมูลไม่อนุญาตให้ใช้กระสุน (ตรวจสิทธิ์ที่ Security Rules)" : "เชื่อมต่อไม่สำเร็จ ลองใหม่อีกครั้ง"), "error");
   } finally { setTimeout(() => { hm.busy = false; }, 600); }
 }
 document.addEventListener("click", ev => {   // คลิกรูปโปรไฟล์พนักงานในกล่อง "ผู้มาปฏิบัติงาน" ขณะมีค้อน
@@ -16489,13 +16545,13 @@ async function hmAdjust(empId, mode, val) {
       hm.noHist = true;
       try { r = await run(); } catch (e2) { hm.noHist = false; throw e2; }
     }
-    showToast(`ปรับค้อนของ ${emp.nickname}: ${r.before} → ${r.after}`, "success"); addLog(`Admin ปรับค้อนของ ${emp.nickname}: ${r.before} → ${r.after}`);
-  } catch (e) { showToast(secIsDenied(e) ? "ปรับค้อนไม่สำเร็จ: ฐานข้อมูลไม่อนุญาต (ตรวจ Security Rules ของ hammer_inv / hammer_events)" : "ปรับค้อนไม่สำเร็จ", "error"); }
+    showToast(`ปรับกระสุนของ ${emp.nickname}: ${r.before} → ${r.after}`, "success"); addLog(`Admin ปรับกระสุนของ ${emp.nickname}: ${r.before} → ${r.after}`);
+  } catch (e) { showToast(secIsDenied(e) ? "ปรับกระสุนไม่สำเร็จ: ฐานข้อมูลไม่อนุญาต (ตรวจ Security Rules ของ hammer_inv / hammer_events)" : "ปรับกระสุนไม่สำเร็จ", "error"); }
 }
 function hmOpenModal(admin) {
   let m = document.getElementById("hmModal"); if (m) m.remove();
   m = document.createElement("div"); m.id = "hmModal"; m.className = "hm-modal"; m.dataset.admin = admin ? "1" : "";
-  m.innerHTML = `<div class="hm-box"><div style="display:flex;justify-content:space-between"><h3>🔨 ${admin ? "จัดการค้อน & ประวัติ" : "ประวัติการใช้ค้อน"}</h3><button data-x="1">✕</button></div>${admin ? '<div id="bqAdmin"></div>' : ""}<div id="hmBoard"></div><div id="hmShBox"></div><div id="hmAdm"></div><div id="hmHist"></div></div>`;
+  m.innerHTML = `<div class="hm-box"><div style="display:flex;justify-content:space-between"><h3>🔨 ${admin ? "จัดการกระสุน & ประวัติ" : "ประวัติการใช้ค้อน"}</h3><button data-x="1">✕</button></div>${admin ? '<div id="bqAdmin"></div>' : ""}<div id="hmBoard"></div><div id="hmShBox"></div><div id="hmAdm"></div><div id="hmHist"></div></div>`;
   m.addEventListener("click", ev => {
     const t = ev.target; if (t === m || t.dataset.x) return m.remove();
     if (t.dataset && t.dataset.hr) return hmHistRetry();   // [HAMMER-HISTVIEW]
@@ -16525,7 +16581,7 @@ function hmRenderHist() {
     const rows = (state.employees || []).filter(e => e && e.id && e.id !== "admin").map(e => {   // [ADMIN-ROW] ชื่อ | ค้อน n/max [ช่องเพิ่ม] | การ์ด n/max [ช่องเพิ่ม] | ยืนยัน
       const id = crewEsc(e.id), nm = crewEsc(e.nickname || e.name), key = crewEsc(`${e.nickname || ""} ${e.name || ""} ${e.id}`.toLowerCase());
       return `<div class="hm-arow" data-q="${key}"${q0 && !key.includes(q0) ? ' style="display:none"' : ""}><span class="nm">${nm}</span>` +
-        `<span class="g">🔨 ค้อน <b>${hmCount(e.id)}/${HM_CAP}</b><input type="number" data-k="h" min="-${HM_CAP}" max="${HM_CAP}" placeholder="เพิ่ม" aria-label="เพิ่มค้อนให้ ${nm}"></span>` +
+        `<span class="g"><svg viewBox="0 0 10 20" width="0.7em" height="1.1em" style="display:inline-block;vertical-align:-0.15em" aria-hidden="true"><path d="M2 8Q2 2 5 0Q8 2 8 8Z" fill="#c2703d"/><path d="M2 8h6v10H2zM1.5 18h7v2h-7z" fill="#d4a53a"/></svg> กระสุน <b>${hmCount(e.id)}/${HM_CAP}</b><input type="number" data-k="h" min="-${HM_CAP}" max="${HM_CAP}" placeholder="เพิ่ม" aria-label="เพิ่มกระสุนให้ ${nm}"></span>` +
         `<span class="g">🛡️ การ์ดป้องกัน <b>${hmShN(e.id)}/${HM_SMAX}</b><input type="number" data-k="s" min="-${HM_SMAX}" max="${HM_SMAX}" placeholder="เพิ่ม" aria-label="เพิ่มการ์ดให้ ${nm}"></span>` +
         `<button data-ok="${id}">ยืนยัน</button></div>`;
     }).join("");
@@ -16541,7 +16597,7 @@ function hmRenderHist() {
     : e.type === "level"
     ? (hmLvOf(Number(e.cnt)) ? `<tr><td>${lhFmtTime(e.at)}</td><td>⭐ <b>${crewEsc(e.toName)}</b> ถึงระดับ ${hmLvOf(Number(e.cnt))} (${hmLvOf(Number(e.cnt)) === 2 ? "ติดคุก" : "มึนหัว"}) ยอดสะสม ${Number(e.cnt)}</td></tr>` : "")
     : e.type === "adjust"
-    ? `<tr><td>${lhFmtTime(e.at)}</td><td>⚙️ Admin <b>${crewEsc(e.byName)}</b> ปรับค้อนของ <b>${crewEsc(e.toName)}</b>${e.before != null && e.after != null && isAdmin() ? ` ${Number(e.before) || 0} → ${Number(e.after) || 0}` : ""}</td></tr>`
+    ? `<tr><td>${lhFmtTime(e.at)}</td><td>⚙️ Admin <b>${crewEsc(e.byName)}</b> ปรับกระสุนของ <b>${crewEsc(e.toName)}</b>${e.before != null && e.after != null && isAdmin() ? ` ${Number(e.before) || 0} → ${Number(e.after) || 0}` : ""}</td></tr>`
     : `<tr><td>${lhFmtTime(e.at)}</td><td>🔨 <b>${crewEsc(e.fromName)}</b>${e.admin ? " (Admin)" : ""} ทุบ <b>${crewEsc(e.toName)}</b>${e.cnt != null ? ` • ยอดสะสม ${Number(e.cnt) || 0}${e.counted ? "" : " (ไม่นับ)"}` : ""}</td></tr>`).join("");
   m.querySelector("#hmHist").innerHTML = hv.banner + (hv.show ? `<table>${li || "<tr><td>ยังไม่มีประวัติ</td></tr>"}</table>` : "");
   const shh = m.querySelector("#hmShH"); if (shh) shh.style.display = hv.show ? "" : "none";   // [HAMMER-HISTVIEW] ประวัติการ์ดป้องกันอยู่ในหน้าประวัติเดียวกัน → ซ่อนเมื่อยังไม่มีสิทธิ์ดู (แสดงผลเท่านั้น)
@@ -17082,7 +17138,7 @@ const ask = { key:"", list:[], off:null, busy:false };
 const askLive = a => a.status==="wait" && hmSrv()-a.at < ASK_TTL;
 const askDay = t => new Date(t+7*36e5).toISOString().slice(0,10);
 const askBtn = document.createElement("button");
-askBtn.type="button"; askBtn.title="ขอค้อน"; askBtn.style.display="none";
+askBtn.type="button"; askBtn.title="ขอกระสุน"; askBtn.style.display="none";
 const askDlg = document.createElement("dialog");
 askDlg.style.cssText="border:0;border-radius:16px;padding:16px;width:min(420px,92vw);max-height:80vh;color:#1e293b;background:#fff";
 document.body.append(askDlg);
@@ -17101,8 +17157,8 @@ function askDraw(){
   const friends=(state.employees||[]).filter(e=>e.id!==id&&e.id!=="admin"&&e.active==="ปฏิบัติงาน");
   const mine=ask.list.filter(a=>a.from===id&&hmSrv()-a.at<ASK_TTL);
   const b=(t,f)=>`<button type="button" onclick="${f}" style="border:1px solid #cbd5e1;border-radius:8px;padding:4px 12px;margin-left:6px;font-weight:600">${t}</button>`;
-  askDlg.innerHTML=`<b>🙏 ขอค้อน</b> (คุณมี ${hmCount(id)} อัน)${b("ปิด","this.closest('dialog').close()")}
-  ${inbox.map(a=>`<p style="margin-top:10px">${escH(a.fromName)} ขอค้อน 1 อัน ${b("ให้",`askAnswer('${escH(a.id)}',true)`)}${b("ไม่ให้",`askAnswer('${escH(a.id)}',false)`)}</p>`).join("")}
+  askDlg.innerHTML=`<b>🙏 ขอกระสุน</b> (คุณมี ${hmCount(id)} นัด)${b("ปิด","this.closest('dialog').close()")}
+  ${inbox.map(a=>`<p style="margin-top:10px">${escH(a.fromName)} ขอกระสุน 1 นัด ${b("ให้",`askAnswer('${escH(a.id)}',true)`)}${b("ไม่ให้",`askAnswer('${escH(a.id)}',false)`)}</p>`).join("")}
   <p style="margin-top:12px"><select id="askTo" style="border:1px solid #cbd5e1;border-radius:8px;padding:6px">${friends.map(e=>`<option value="${escH(e.id)}">${escH(e.nickname||e.name)}</option>`).join("")}</select>${b("ส่งคำขอ","askSend()")}</p>
   ${mine.map(a=>`<small style="display:block">ขอ ${escH(a.toName)}: ${a.status==="wait"?"รอคำตอบ":a.status==="yes"?"ให้แล้ว ✅":"ไม่ให้"}</small>`).join("")}
   <small style="display:block;color:#64748b;margin-top:8px">ขอได้วันละ ${ASK_MAX} ครั้ง คำขอหมดอายุใน 24 ชั่วโมง</small>`;
@@ -17135,13 +17191,13 @@ function askAnswer(id, yes){
     if(yes){
       const I=d[HM_INV]||{u:{}}; I.u=I.u||{};
       const have=Math.max(0,Number(I.u[me.id]&&I.u[me.id].n)||0), got=Math.max(0,Number(I.u[a.from]&&I.u[a.from].n)||0);
-      if(have<1) return { result:"คุณไม่มีค้อนเหลือให้" };
-      if(got>=HM_CAP) return { result:"ค้อนของเพื่อนเต็มแล้ว" };
+      if(have<1) return { result:"คุณไม่มีกระสุนเหลือให้" };
+      if(got>=HM_CAP) return { result:"กระสุนของเพื่อนเต็มแล้ว" };
       I.u[me.id]={...I.u[me.id],n:have-1,name:me.nickname}; I.u[a.from]={...I.u[a.from],n:got+1,name:a.fromName};
       writes[HM_INV]=I;
     }
     return { writes };
-  }, yes?"ให้ค้อนแล้ว 1 อัน":"ปฏิเสธคำขอแล้ว");
+  }, yes?"ให้กระสุนแล้ว 1 นัด":"ปฏิเสธคำขอแล้ว");
 }
 Object.assign(window,{askSend,askAnswer});
 setInterval(askSync,1500);
@@ -17286,7 +17342,7 @@ setInterval(async () => {
     bqBusy = false; if (r.d) bqMe = day;
     if (r.ok && r.got) showToast("🎫 ล็อกอินต่อเนื่องครบ 3 วัน ได้บัตรประกันตัว 1 ใบ", "success");
   }
-  Object.entries(bq.req).forEach(([id, r]) => { if (id !== uid && bqPending(r) && !bqSeen.has(r.id)) { bqSeen.add(r.id); showToast(`🙏 ${r.name} ขออนุมัติพูด (ดูที่${isAdmin() ? "หน้าจัดการค้อน" : "หน้า Dashboard"})`, "info"); } });
+  Object.entries(bq.req).forEach(([id, r]) => { if (id !== uid && bqPending(r) && !bqSeen.has(r.id)) { bqSeen.add(r.id); showToast(`🙏 ${r.name} ขออนุมัติพูด (ดูที่${isAdmin() ? "หน้าจัดการกระสุน" : "หน้า Dashboard"})`, "info"); } });
   if (bqBlocked() && document.getElementById("crewNotePop")) crewNoteClose();
   bqRender();
 }, 1000);
