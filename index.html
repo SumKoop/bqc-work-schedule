@@ -19106,6 +19106,9 @@ body > header #refreshDataBtn > span { position: relative; }
 </script>
 
 <style id="print-avatar-css">
+/* [PRINT-HIDE] ซ่อนแถบค้อน/ปุ่มด้านขวาของการ์ดสถานะกำลังพลตอนพิมพ์ (บนหน้าจอใช้ได้ตามเดิม) */
+html.dash-wys #hmChip { display:none !important; }
+@media print { #hmChip { display:none !important; } }
 /* [PRINT-AVATAR] รูปโปรไฟล์ในกล่องผู้มาปฏิบัติงานเป็นวงกลมขนาดเท่ากันตอนพิมพ์ / บันทึก PDF (รวม Ctrl+P) */
 @media screen, print {
   body .dash-hero .dash-crew-photo { width:min(72px,100%) !important; height:auto !important; aspect-ratio:1/1 !important; padding:0 !important; flex:none !important; }
