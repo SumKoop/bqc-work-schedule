@@ -16166,8 +16166,8 @@ function secCheckSessionAlive() {
   }).catch(() => {});
 }
 setInterval(() => { if (!document.hidden) secCheckSessionAlive(); }, 5 * 60 * 1000);
-document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - secAliveAt > 5 * 60 * 1000) secCheckSessionAlive(); });
-document.addEventListener("visibilitychange", () => { if (!document.hidden) secCheckSessionAlive(); });
+// ตรวจสอบเซสชันเพียงครั้งเดียวเมื่อกลับมาเปิดแท็บ ป้องกัน getDoc ซ้ำจาก visibilitychange listener ที่ซ้อนกัน
+ document.addEventListener("visibilitychange", () => { if (!document.hidden) secCheckSessionAlive(); });
 // [AUTH-GATE] กด Back/Forward แล้วเบราว์เซอร์กู้หน้าเก่าจากแคช (bfcache) → โหลดใหม่เพื่อให้ผ่านการตรวจสอบสถานะทุกครั้ง
 window.addEventListener("pageshow", ev => { if (ev.persisted) location.reload(); });
 // [AUTH-GATE] อินเทอร์เน็ตกลับมาหลังถูกล็อกเพราะตรวจสอบไม่ได้ → โหลดใหม่เพื่อตรวจสอบสถานะใหม่
