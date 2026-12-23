@@ -4332,7 +4332,7 @@ async function saveState() {
     updateAutoSaveBadge("กำลังบันทึก...", true);
     if (secMode === "secure" && isAdmin()) await secSyncAccounts();   // สิทธิ์ / สถานะบัญชี → เอกสารที่แก้ได้เฉพาะ Admin
     if (secMode === "secure" && !isAdmin()) {   // [SEC-RULES] ผู้ใช้ที่ไม่ใช่ Admin ไม่เขียนทับค่าตั้งค่าของ Admin
-      const adminOnly = ["minStaffPerDay", "otEndRule", "customLabels", "hrReminders", "secv"];
+      const adminOnly = ["minStaffPerDay", "otEndRule", "customLabels", "hrReminders", "secv", "employees"];
       await setDoc(getSharedDocRef(), payload, { mergeFields: Object.keys(payload).filter(k => !adminOnly.includes(k)) });
     } else {
       await setDoc(getSharedDocRef(), payload);
@@ -4340,7 +4340,7 @@ async function saveState() {
     setCloudStatus(true, "คลาวด์เรียลไทม์ออนไลน์");
     updateAutoSaveBadge(`✓ บันทึกล่าสุด ${new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`, false);
   } catch (e) {
-    if (secMode === "secure" && secIsDenied(e) && state.currentUser) { secSessionLost(); return; }
+    if (secMode === "secure" && secIsDenied(e) && state.currentUser) { showToast("บันทึกไม่สำเร็จ: ไม่มีสิทธิ์แก้ข้อมูลส่วนนี้ กรุณารีเฟรชหน้าเว็บ", "error"); updateAutoSaveBadge("ยังไม่ได้บันทึก", false); secCheckSessionAlive(); return; }
     console.error("Cloud save error:", e);
     setCloudStatus(false, "บันทึกคลาวด์ไม่สำเร็จ");
     updateAutoSaveBadge("⚠️ บันทึกเฉพาะในเครื่อง", false);
@@ -5669,9 +5669,7 @@ function getDefaultCell(monthKey, day) {
 }
 
 function getCellData(monthKey, empId, day) {
-  if (!state.schedules[monthKey]) state.schedules[monthKey] = {};
-  if (!state.schedules[monthKey][empId]) state.schedules[monthKey][empId] = {};
-  return state.schedules[monthKey][empId][day] || getDefaultCell(monthKey, day);
+  return state.schedules[monthKey]?.[empId]?.[day] || getDefaultCell(monthKey, day);
 }
 
 // เก็บสถานะ "ก่อนขอ" ไว้ในรายการที่รออนุมัติ เพื่อย้อนกลับเมื่อ Admin ไม่อนุมัติ
