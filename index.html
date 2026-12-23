@@ -3411,7 +3411,7 @@ html[data-theme="dark"] #view-hub{--c:#1c2530;--t:#e8eef5;--m:#9fb0c3;--l:#33404
             <option value="User">User (พนักงานทั่วไป)</option>
             <option value="Monitoring Manager">Monitoring Manager (ดูอย่างเดียว)</option>
             <option value="Admin">Admin (ผู้ดูแลระบบ)</option>
-            <option value="Viewer">ผู้ชม (ดูอย่างเดียว ห้ามกด/เลือก)</option>
+            <option value="Viewer" hidden disabled>ผู้ชม (ดูอย่างเดียว ห้ามกด/เลือก)</option>
             </select>
         </div>
       </div>
@@ -13886,6 +13886,9 @@ function renderSystemUsersTable() {
 function openUserModal(idx = -1, focusPassword = false) {
   if (!isAdmin()) return showToast("เฉพาะ Admin เท่านั้นที่จัดการ User เข้าระบบได้", "error");
   document.getElementById("userEditIdx").value = idx;
+  // ไม่ให้เพิ่มผู้ชมใหม่ • แสดงตัวเลือกเฉพาะตอนแก้ไขบัญชีที่เป็นผู้ชมอยู่แล้ว (กันสิทธิ์ถูกเปลี่ยนโดยไม่ตั้งใจ)
+  const viewerOpt = document.querySelector('#sysUserRoleInput option[value="Viewer"]');
+  viewerOpt.hidden = viewerOpt.disabled = !(idx >= 0 && state.employees[idx]?.sysRole === "Viewer");
 
   const linkSel = document.getElementById("sysUserLinkedEmp");
   linkSel.innerHTML = `<option value="">-- เลือกพนักงานเพื่อดึงรหัส/ชื่อ --</option>` +
