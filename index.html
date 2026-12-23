@@ -4409,7 +4409,27 @@ async function saveState() {
     setCloudStatus(true, "คลาวด์เรียลไทม์ออนไลน์");
     updateAutoSaveBadge(`✓ บันทึกล่าสุด ${new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`, false);
   } catch (e) {
-    if (secMode === "secure" && secIsDenied(e) && state.currentUser) { showToast("บันทึกไม่สำเร็จ: ไม่มีสิทธิ์แก้ข้อมูลส่วนนี้ กรุณารีเฟรชหน้าเว็บ", "error"); updateAutoSaveBadge("ยังไม่ได้บันทึก", false); secCheckSessionAlive(); return; }
+    if (secMode === "secure" && secIsDenied(e) && state.currentUser) {
+      // [SEC-PARTIAL] Rules ปฏิเสธทั้งชุด → ผู้ใช้ที่ไม่ใช่ Admin บันทึกทีละช่อง ช่องที่มีสิทธิ์จะได้ไม่ตกไปด้วย
+      let denied = [];
+      if (!isAdmin()) {
+        const adminOnly = ["minStaffPerDay", "otEndRule", "customLabels", "hrReminders", "secv", "employees"];
+        for (const f of secUserFields(payload, adminOnly).filter(k => k !== "updatedAt")) {
+          try { await setDoc(getSharedDocRef(), payload, { mergeFields: [f, "updatedAt"] }); }
+          catch (x) { denied.push(f); console.warn("บันทึกช่องนี้ไม่ได้:", f, x.code || x.message); }
+        }
+        if (!denied.length) {
+          setCloudStatus(true, "คลาวด์เรียลไทม์ออนไลน์");
+          updateAutoSaveBadge(`✓ บันทึกล่าสุด ${new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`, false);
+          return;
+        }
+      }
+      showToast("บันทึกไม่สำเร็จ: ไม่มีสิทธิ์แก้ข้อมูลส่วนนี้" + (denied.length ? ` (${denied.join(", ")})` : " กรุณารีเฟรชหน้าเว็บ"), "error");
+      updateAutoSaveBadge("ยังไม่ได้บันทึก", false);
+      setCloudStatus(true, "คลาวด์เรียลไทม์ออนไลน์");
+      secCheckSessionAlive();
+      return;
+    }
     console.error("Cloud save error:", e);
     if (wasLoggedIn && !state.currentUser) return;   // [LOGOUT-SAVE] ออกจากระบบแล้ว ไม่เด้งเตือนที่หน้า Login
     setCloudStatus(false, "บันทึกคลาวด์ไม่สำเร็จ");
