@@ -8173,7 +8173,7 @@ function renderEmployeesView() {
 // แต่ละหน้าต่างที่ล็อกอินอยู่ = 1 session ส่งสัญญาณ (heartbeat) ทุก 60 วินาที ลงเอกสารแยก "presence" (ไม่แตะข้อมูลหลัก)
 // ออนไลน์ = มี session ที่ส่งสัญญาณล่าสุดไม่เกิน 150 วินาที • Logout / ปิดหน้า = ลบ session ทันที
 // ปิดเบราว์เซอร์ผิดปกติ / เน็ตหลุด = ไม่มีสัญญาณ → กลายเป็นออฟไลน์เองเมื่อครบเวลา (ไม่ค้าง)
-const PRES_BEAT_MS = 60000, PRES_STALE_MS = 150000, PRES_PRUNE_MS = 30 * 60000;
+const PRES_BEAT_MS = 180000, PRES_STALE_MS = 420000, PRES_PRUNE_MS = 30 * 60000;
 const presSid = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-5);   // 1 หน้าต่าง = 1 session
 const presMine = { uid: null, since: 0, lastBeat: 0, sentAt: 0, lastOwnAt: 0, prune: false, n: 0 };
 let presData = {}, presOffset = 0, presUnsub = null, presLastUi = 0, presLastPoll = 0, presPolling = false;
@@ -8261,7 +8261,7 @@ function presRenderPanel() {
         <h3 class="text-sm font-bold text-slate-800">ผู้ใช้งานที่ออนไลน์อยู่ตอนนี้</h3>
         <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">${people.length} คน</span>
       </div>
-      <span class="text-[11px] text-slate-400">อัปเดตอัตโนมัติ • ขาดการเชื่อมต่อเกิน 2 นาทีครึ่ง จะแสดงเป็นออฟไลน์</span>
+      <span class="text-[11px] text-slate-400">อัปเดตอัตโนมัติ • ขาดการเชื่อมต่อเกิน 7 นาที จะแสดงเป็นออฟไลน์</span>
     </div>
     <div class="flex flex-wrap gap-2">${list}</div>`;
 }
@@ -8347,7 +8347,7 @@ function presOnSnap(snap) {
   }
   presRefreshUI();
 }
-// ผู้ใช้ทั่วไป: อ่านสถานะเป็นช่วง ๆ (ทุก 30 วินาที) เฉพาะตอนเปิดหน้า Dashboard อยู่ — ประหยัดการอ่านข้อมูลกว่าการฟังแบบเรียลไทม์
+// ผู้ใช้ทั่วไป: อ่านสถานะเป็นช่วง ๆ (ทุก 3 นาที) เฉพาะตอนเปิดหน้า Dashboard อยู่ — ประหยัดการอ่านข้อมูลกว่าการฟังแบบเรียลไทม์
 async function presPoll() {
   if (presPolling) return;
   presPolling = true; presLastPoll = Date.now();
@@ -8355,8 +8355,10 @@ async function presPoll() {
   finally { presPolling = false; }
 }
 function presOnStorage(ev) { if (ev.key === presLocalKey()) { presData = presLocalGet(); presRefreshUI(); } }
+let presHiddenAt = 0;   // แท็บถูกซ่อนตั้งแต่เมื่อไร
+document.addEventListener("visibilitychange", () => { presHiddenAt = document.hidden ? Date.now() : 0; if (!document.hidden) presWatch(); });
 function presWatch() {
-  const want = presIsViewer();   // ฟังสถานะเฉพาะผู้ดูแล (Admin / Monitoring Manager) — ผู้ใช้ทั่วไปส่งสัญญาณอย่างเดียว ไม่อ่าน (ประหยัดการอ่านข้อมูล)
+  const want = presIsViewer() && !(presHiddenAt && Date.now() - presHiddenAt > 5 * 60 * 1000);   // ซ่อนแท็บเกิน 5 นาที → หยุดฟังชั่วคราว   // ฟังสถานะเฉพาะผู้ดูแล (Admin / Monitoring Manager) — ผู้ใช้ทั่วไปส่งสัญญาณอย่างเดียว ไม่อ่าน (ประหยัดการอ่านข้อมูล)
   if (want && !presUnsub) {
     if (db) {
       const un = onSnapshot(presRef(), presOnSnap, err => console.warn("Presence listen:", err && err.message));
@@ -8384,7 +8386,7 @@ function presTick() {
   if (uid && !presIsViewer()) {
     const dash = document.getElementById("view-dashboard");
     if (dash && !dash.classList.contains("hidden") && document.visibilityState === "visible") {
-      if (db) { if (Date.now() - presLastPoll >= 30000) presPoll(); }
+      if (db) { if (Date.now() - presLastPoll >= 180000) presPoll(); }
       else if (Date.now() - presLastPoll >= 2000) { presLastPoll = Date.now(); presData = presLocalGet(); presRefreshUI(); }
     }
   }
@@ -16151,14 +16153,17 @@ window.addEventListener("DOMContentLoaded", () => {
   Promise.resolve().then(() => initCloudDatabase()).catch(e => console.warn("Auth gate init:", e && e.message)).finally(() => { clearTimeout(gateTimer); clearTimeout(gateMax); authGateDone(); });
 });
 // [AUTH-GATE] ตรวจว่าเซสชันยังใช้ได้อยู่ (ไม่หมดอายุ / ไม่ถูกปิดจากที่อื่น) ทุก 5 นาที และเมื่อกลับมาที่แท็บ
+let secAliveAt = Date.now();
 function secCheckSessionAlive() {
   if (secMode !== "secure" || !state.currentUser || !db) return;
+  secAliveAt = Date.now();
   getDoc(secSessRef()).then(snap => {
     const d = snap.exists() ? snap.data() : null;
     if (!d || secNormId(d.e) !== secNormId(state.currentUser && state.currentUser.id) || !(secMs(d.exp) > Date.now())) secSessionLost("เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่");
   }).catch(() => {});
 }
-setInterval(secCheckSessionAlive, 5 * 60 * 1000);
+setInterval(() => { if (!document.hidden) secCheckSessionAlive(); }, 5 * 60 * 1000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - secAliveAt > 5 * 60 * 1000) secCheckSessionAlive(); });
 document.addEventListener("visibilitychange", () => { if (!document.hidden) secCheckSessionAlive(); });
 // [AUTH-GATE] กด Back/Forward แล้วเบราว์เซอร์กู้หน้าเก่าจากแคช (bfcache) → โหลดใหม่เพื่อให้ผ่านการตรวจสอบสถานะทุกครั้ง
 window.addEventListener("pageshow", ev => { if (ev.persisted) location.reload(); });
