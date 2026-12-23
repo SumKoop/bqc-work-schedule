@@ -16495,7 +16495,7 @@ async function hmAdjust(empId, mode, val) {
 function hmOpenModal(admin) {
   let m = document.getElementById("hmModal"); if (m) m.remove();
   m = document.createElement("div"); m.id = "hmModal"; m.className = "hm-modal"; m.dataset.admin = admin ? "1" : "";
-  m.innerHTML = `<div class="hm-box"><div style="display:flex;justify-content:space-between"><h3>🔨 ${admin ? "จัดการค้อน & ประวัติ" : "ประวัติการใช้ค้อน"}</h3><button data-x="1">✕</button></div><div id="hmBoard"></div><div id="hmShBox"></div><div id="hmAdm"></div><div id="hmHist"></div></div>`;
+  m.innerHTML = `<div class="hm-box"><div style="display:flex;justify-content:space-between"><h3>🔨 ${admin ? "จัดการค้อน & ประวัติ" : "ประวัติการใช้ค้อน"}</h3><button data-x="1">✕</button></div>${admin ? '<div id="bqAdmin"></div>' : ""}<div id="hmBoard"></div><div id="hmShBox"></div><div id="hmAdm"></div><div id="hmHist"></div></div>`;
   m.addEventListener("click", ev => {
     const t = ev.target; if (t === m || t.dataset.x) return m.remove();
     if (t.dataset && t.dataset.hr) return hmHistRetry();   // [HAMMER-HISTVIEW]
@@ -16513,6 +16513,7 @@ function hmOpenModal(admin) {
     if (b.dataset.a === "set") hmAdjust(b.dataset.e, "set", inp.value); else hmAdjust(b.dataset.e, "delta", Number(b.dataset.a));
   });
   document.body.appendChild(m);
+  bqRender();
   if (lhIsCloud()) { hmHistLoad(); hmHistMigrate(); } else hmRenderHist();   // [HAMMER-HISTVIEW] ขอสิทธิ์ดูประวัติ (User นับ 1 ครั้ง • Admin ไม่นับ)
 }
 let hmAdQ = "";
@@ -17151,6 +17152,7 @@ setInterval(askSync,1500);
 /*BQ_PURE_START*/
 const BQ_DOC = "bail_system", BQ_EVERY = 3, BQ_WAIT_MS = 300000, BQ_RETRY_MS = 60000;
 const BQ_DIZZY = { rate: 0.45, symbols: ["$$"] };   // rate 0–1 = ระดับความมึน • symbols = ตัวที่ใช้แทน
+const bqProgress = n => n ? (n - 1) % BQ_EVERY + 1 : 0;   // รอบละ 3 วัน: 1, 2, 3 แล้วเริ่ม 1 ใหม่
 function bqDay(ms) { return Math.floor((ms + 7 * 3600000) / 86400000); }   // เลขวันตามเวลาไทย
 function bqLogin(user, day) {   // เรียกซ้ำวันเดียวกันได้ ไม่แจกซ้ำ
   const u = { cards: 0, streak: 0, lastDay: 0, ...user };
@@ -17231,10 +17233,11 @@ function bqAdjust(id, n) {
   bqTx(d => { const u = d.u[id] = { cards: 0, ...d.u[id] }; u.cards = Math.max(0, u.cards + n); return { ok: true }; });
 }
 function bqRender() {
-  const me = state.currentUser, row = document.querySelector(".dash-crew-row");
+  const me = state.currentUser, adm = !!me && isAdmin();
+  const host = adm ? document.getElementById("bqAdmin") : null, row = adm ? null : document.querySelector(".dash-crew-row");
   let box = document.getElementById("bqBox");
-  if (!me || !row) { if (box) box.remove(); return; }
-  if (!box || box.nextElementSibling !== row) {
+  if (!me || !(host || row)) { if (box) box.remove(); return; }
+  if (!box || (host ? box.parentNode !== host : box.nextElementSibling !== row)) {
     if (box) box.remove();
     box = document.createElement("div"); box.id = "bqBox"; bqSig = "";
     box.addEventListener("click", e => {
@@ -17242,12 +17245,13 @@ function bqRender() {
       const a = b.dataset.a, sel = box.querySelector("select");
       if (a === "ask") bqRequest(); else if (a === "add" || a === "sub") bqAdjust(sel && sel.value, a === "add" ? 1 : -1); else bqDecide(b.dataset.to, b.dataset.req, a === "yes");
     });
-    row.parentNode.insertBefore(box, row);
+    if (host) host.appendChild(box); else row.parentNode.insertBefore(box, row);
   }
-  const adm = isAdmin(), mine = bq.u[me.id] || {}, jail = bqJail(me.id), q = bq.req[me.id];
+  const mine = bq.u[me.id] || {}, jail = bqJail(me.id), q = bq.req[me.id];
   const canJudge = !isViewer() && (adm || !jail);
   const open = Object.entries(bq.req).filter(([id, r]) => bqLive(r, bqJail(id)) && (bqPending(r) || adm) && (adm || id !== me.id));
-  let h = `<b>🎫 บัตรประกันตัว ${adm ? "ไม่จำกัด" : (mine.cards || 0) + " ใบ"}</b> <small>ล็อกอินต่อเนื่อง ${mine.streak || 0} วัน</small>`;
+  let h = adm ? `<b>🎫 บัตรประกันตัว</b> <small>ล็อกอินต่อเนื่อง ${BQ_EVERY} วัน ได้ 1 ใบ</small>`
+    : `<b>🎫 บัตรประกันตัว ${mine.cards || 0} ใบ</b> <small>ล็อกอินต่อเนื่อง ${bqProgress(mine.streak)}/${BQ_EVERY} วัน</small>`;
   if (jail && !adm) {
     const st = !bqLive(q, jail) ? "" : q.status === "approved" ? `✅ อนุมัติให้พูด โดย ${crewEsc(q.byName)}` : q.status === "denied" ? `❌ ไม่อนุมัติให้พูด โดย ${crewEsc(q.byName)}` : bqPending(q) ? "⏳ รอผลอนุมัติ" : "⌛ ไม่มีผู้ตอบ ขอใหม่ได้";
     const off = bqLive(q, jail) && (bqPending(q) || q.status === "approved");
@@ -17258,7 +17262,7 @@ function bqRender() {
     h += `<div>🙏 ${crewEsc(r.name)} ขอพูด${r.byName ? ` (${r.status === "approved" ? "อนุมัติ" : "ไม่อนุมัติ"}โดย ${crewEsc(r.byName)})` : ""} <button data-a="yes" ${who}>อนุมัติให้พูด</button> <button data-a="no" ${who}>ไม่อนุมัติให้พูด</button></div>`;
   });
   if (bq.log.length) h += `<details><summary>ประวัติการอนุมัติ</summary>${bq.log.slice(0, 10).map(l => `<div>${l.status === "approved" ? "✅" : "❌"} ${crewEsc(l.byName)} ${l.status === "approved" ? "อนุมัติ" : "ไม่อนุมัติ"}ให้ ${crewEsc(l.name)} พูด • ${new Date(l.at).toLocaleString("th-TH")}</div>`).join("")}</details>`;
-  if (adm) h += `<div>จัดการบัตร <select aria-label="เลือกพนักงาน">${(state.employees || []).map(e => `<option value="${crewEsc(e.id)}">${crewEsc(e.nickname || e.name || e.id)} (${(bq.u[e.id] || {}).cards || 0})</option>`).join("")}</select> <button data-a="add">+1 ใบ</button> <button data-a="sub">−1 ใบ</button></div>`;
+  if (adm) h += `<div>จัดการบัตร <select aria-label="เลือกพนักงาน">${(state.employees || []).map(e => `<option value="${crewEsc(e.id)}">${crewEsc(e.nickname || e.name || e.id)} — ${(bq.u[e.id] || {}).cards || 0} ใบ, ล็อกอิน ${bqProgress((bq.u[e.id] || {}).streak)}/${BQ_EVERY} วัน</option>`).join("")}</select> <button data-a="add">+1 ใบ</button> <button data-a="sub">−1 ใบ</button></div>`;
   if (h !== bqSig) {
     const sel = box.querySelector("select"), v = sel && sel.value, det = box.querySelector("details"), o = det && det.open;
     box.innerHTML = h; bqSig = h;
@@ -17282,7 +17286,7 @@ setInterval(async () => {
     bqBusy = false; if (r.d) bqMe = day;
     if (r.ok && r.got) showToast("🎫 ล็อกอินต่อเนื่องครบ 3 วัน ได้บัตรประกันตัว 1 ใบ", "success");
   }
-  Object.entries(bq.req).forEach(([id, r]) => { if (id !== uid && bqPending(r) && !bqSeen.has(r.id)) { bqSeen.add(r.id); showToast(`🙏 ${r.name} ขออนุมัติพูด (ดูที่หน้า Dashboard)`, "info"); } });
+  Object.entries(bq.req).forEach(([id, r]) => { if (id !== uid && bqPending(r) && !bqSeen.has(r.id)) { bqSeen.add(r.id); showToast(`🙏 ${r.name} ขออนุมัติพูด (ดูที่${isAdmin() ? "หน้าจัดการค้อน" : "หน้า Dashboard"})`, "info"); } });
   if (bqBlocked() && document.getElementById("crewNotePop")) crewNoteClose();
   bqRender();
 }, 1000);
