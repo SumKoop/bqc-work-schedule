@@ -11867,10 +11867,120 @@ function lhToastTaken(r) {   // แจ้งครั้งเดียวต่
   showToast(`มีผู้เล่นจับเอโซร่า (Aesora) ได้แล้ว! (${r.caughtBy.nickname || r.caughtBy.name})`, "info");
 }
 
+// ==================== [EMOJI] คลิกขวา/กดค้างที่รูปโปรไฟล์ → ส่งอิโมจิ ลอยจากคนส่งไปค้างที่คนรับ 3 วินาที ====================
+// ใช้ var ทั้งหมด เพื่อให้เรียกจาก lhStart ได้โดยไม่ติดลำดับการประกาศ • ฐานข้อมูล: wfm_shared/crew_emoji = { u:{ รหัสคนส่ง:{to,k,n,at} } }
+var EMO_STAY = 3000, EMO_FLY = 900, EMO_CD = 2000, emoUnsub = null, emoSeen = null, emoLast = -1e9, emoHold = 0, emoHeld = 0;
+var emoSvg = body => `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" aria-hidden="true">${body}</svg>`;
+var emoFace = (fill, edge, more) => emoSvg(`<circle cx="32" cy="32" r="28" fill="${fill}" stroke="${edge}" stroke-width="3"/><ellipse cx="23" cy="15" rx="10" ry="5" fill="#fff" opacity=".45" transform="rotate(-25 23 15)"/>${more}`);
+var emoBlush = '<g fill="#fb7185" opacity=".65"><ellipse cx="14" cy="38" rx="6" ry="4"/><ellipse cx="50" cy="38" rx="6" ry="4"/></g>';
+var emoHeart = (x, y, s) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 8C-14-2-9-14 0-6 9-14 14-2 0 8Z" fill="#e11d48"/>`;
+var emoLine = (d, c = "#5b3410") => `<path d="${d}" fill="none" stroke="${c}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+var EMO = {
+  hi: { name: "สวัสดี", svg: emoFace("#fcd34d", "#d97706", emoBlush + '<circle cx="22" cy="27" r="4" fill="#5b3410"/>' + emoLine("M37 27q5-5 10 0") + emoLine("M20 40q12 12 24 0")) },
+  lol: { name: "ฮามาก", svg: emoFace("#fcd34d", "#d97706", emoLine("M16 22l10 5-10 5M48 22l-10 5 10 5") + '<path d="M17 38h30q-3 17-15 17T17 38Z" fill="#7f1d1d"/><path d="M24 50q8-7 16 0-8 7-16 0Z" fill="#fb7185"/><path d="M8 28q-7 10 0 12t0-12M56 28q7 10 0 12t0-12" fill="#38bdf8"/>') },
+  love: { name: "รักเลย", svg: emoFace("#fcd34d", "#d97706", emoHeart(21, 28, .85) + emoHeart(43, 28, .85) + '<path d="M19 40h26q-3 13-13 13T19 40Z" fill="#7f1d1d"/>') },
+  heart: { name: "ส่งใจ", svg: emoSvg('<path d="M32 57C-12 30 8-4 32 16 56-4 76 30 32 57Z" fill="#f43f5e" stroke="#9f1239" stroke-width="3" stroke-linejoin="round"/><ellipse cx="18" cy="20" rx="7" ry="4" fill="#fff" opacity=".6" transform="rotate(-35 18 20)"/>' + emoLine("M21 29q4-4 8 0M35 29q4-4 8 0M25 37q7 7 14 0", "#4c0519")) },
+  star: { name: "เก่งมาก", svg: emoSvg('<path d="M32 4l8.5 17 19 3-14 13.500 3.500 19L32 48 15 56.500l3.500-19L4.500 24l19-3Z" fill="#fbbf24" stroke="#b45309" stroke-width="3" stroke-linejoin="round"/>' + emoLine("M23 30q3-4 6 0M35 30q3-4 6 0M25 37q7 7 14 0")) },
+  fire: { name: "สู้ ๆ", svg: emoSvg('<path d="M33 3c3 13 22 18 22 36 0 13-10 22-23 22S9 52 9 39c0-10 6-15 9-21 2 5 4 7 8 8-2-11 1-17 7-23Z" fill="#f97316" stroke="#c2410c" stroke-width="3" stroke-linejoin="round"/><path d="M32 30c12 9 14 14 14 19 0 7-6 11-14 11s-14-4-14-11c0-8 9-11 14-19Z" fill="#fde047"/>' + emoLine("M22 41l7 3M42 41l-7 3M26 52q6 4 12 0")) },
+  coffee: { name: "พักกาแฟ", svg: emoSvg(emoLine("M22 5q-6 6 0 13M34 3q-6 7 0 15", "#94a3b8") + '<path d="M46 30h4a9 9 0 0 1 0 18h-6" fill="none" stroke="#0369a1" stroke-width="5"/><path d="M9 24h39v20q0 16-19.500 16T9 44Z" fill="#38bdf8" stroke="#0369a1" stroke-width="3"/>' + emoLine("M18 38q3-3 6 0M33 38q3-3 6 0M24 46q5 5 10 0", "#0c4a6e")) },
+  sorry: { name: "ขอโทษน้า", svg: emoFace("#fde68a", "#d97706", emoBlush + emoLine("M15 22l11-4M49 22l-11-4") + '<g fill="#3b1d06"><circle cx="22" cy="31" r="6.500"/><circle cx="42" cy="31" r="6.500"/></g><g fill="#fff"><circle cx="24" cy="29" r="2.500"/><circle cx="44" cy="29" r="2.500"/></g>' + emoLine("M25 48q7-6 14 0") + '<path d="M48 38q-8 12 0 13t0-13" fill="#38bdf8"/>') }
+};
+(function () {
+  const st = document.createElement("style");
+  st.textContent = `#emoPop{position:fixed;z-index:97;display:grid;grid-template-columns:repeat(4,58px);gap:4px;padding:8px;border-radius:18px;background:#fff;color:#334155;box-shadow:0 12px 32px rgba(15,23,42,.35);border:1px solid #e2e8f0}
+#emoPop b{grid-column:1/-1;font-size:12px;text-align:center}#emoPop button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;border:0;border-radius:12px;background:none;color:inherit;font-size:10px;cursor:pointer}
+#emoPop button span{width:38px;height:38px;transition:transform .15s}#emoPop button:hover,#emoPop button:focus-visible{background:#fef3c7}#emoPop button:hover span{transform:scale(1.2) rotate(-6deg)}
+.emo-fx{position:fixed;left:0;top:0;z-index:85;width:46px;height:46px;margin:-23px;pointer-events:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
+.emo-fx.land svg{animation:emoLand .9s ease-in-out infinite}@keyframes emoLand{50%{transform:scale(1.18) rotate(-9deg)}}
+.dash-crew-tile{-webkit-touch-callout:none}@media (pointer:coarse){.dash-crew-tile{user-select:none;-webkit-user-select:none}}`;
+  document.head.appendChild(st);
+})();
+function emoPhoto(id) { const p = document.querySelector(`.dash-crew-tile[data-crew-id="${CSS.escape(String(id))}"] .dash-crew-photo`); return p && p.getBoundingClientRect().width ? p : null; }
+function emoName(id) { const e = state.employees.find(x => x.id === id); return (e && (e.nickname || e.name)) || String(id); }
+function emoClose() { const p = document.getElementById("emoPop"); if (p) p.remove(); }
+function emoOpen(tile) {
+  const me = state.currentUser, to = tile.dataset.crewId;
+  if (!me || me.role === "Viewer") return;
+  emoClose();
+  if (to === me.id) { showToast("ส่งอิโมจิให้ตัวเองไม่ได้ ลองเลือกเพื่อนคนอื่น", "info"); return; }
+  const pop = document.createElement("div"); pop.id = "emoPop"; pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", "เลือกอิโมจิ");
+  pop.innerHTML = `<b></b>${Object.entries(EMO).map(([k, v]) => `<button type="button" data-emo="${k}"><span>${v.svg}</span>${v.name}</button>`).join("")}`;
+  pop.querySelector("b").textContent = `ส่งให้ ${emoName(to)}`;
+  pop.addEventListener("click", e => { const b = e.target.closest("[data-emo]"); if (b) { emoClose(); emoSend(to, b.dataset.emo); } });
+  document.body.appendChild(pop);
+  const r = tile.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
+  pop.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2))}px`;
+  pop.style.top = `${Math.max(8, r.bottom + h + 8 < innerHeight ? r.bottom + 4 : r.top - h - 4)}px`;
+}
+async function emoSend(to, k) {
+  const me = state.currentUser; if (!me || !EMO[k]) return;
+  if (performance.now() - emoLast < EMO_CD) { showToast("รอสักครู่ก่อนส่งอีกครั้ง", "info"); return; }
+  emoLast = performance.now();
+  if (!db) { emoPlay(me.id, to, k); return; }
+  try { await setDoc(lhRef("crew_emoji"), { u: { [me.id]: { to, k, n: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, at: serverTimestamp() } } }, { merge: true }); }
+  catch (e) { console.warn("Emoji send:", e && e.message); showToast("ส่งอิโมจิไม่สำเร็จ ลองใหม่อีกครั้ง", "error"); }
+}
+function emoStart() {
+  emoStop(); if (!db) return;
+  emoUnsub = onSnapshot(lhRef("crew_emoji"), s => {
+    const u = (s.exists() && s.data().u) || {}, first = !emoSeen; emoSeen = emoSeen || {};
+    for (const [from, v] of Object.entries(u)) {
+      if (!v || emoSeen[from] === v.n) continue;
+      emoSeen[from] = v.n;
+      const age = v.at && v.at.toMillis ? hrNow() - v.at.toMillis() : 0;   // at ว่าง = เครื่องคนส่งเอง (กำลังบันทึก)
+      if (!first && age < 15000 && EMO[v.k]) emoPlay(from, v.to, v.k);
+    }
+  }, e => console.warn("Emoji listen:", e && e.message));
+}
+function emoStop() { if (emoUnsub) emoUnsub(); emoUnsub = null; emoSeen = null; emoClose(); document.querySelectorAll(".emo-fx").forEach(e => e.remove()); }
+function emoPlay(from, to, k) {
+  const me = state.currentUser; if (!me || document.hidden) return;
+  if (to === me.id) showToast(`${emoName(from)} ส่ง “${EMO[k].name}” ให้คุณ`, "info");
+  if (!emoPhoto(to)) return;
+  const el = document.createElement("div"); el.className = "emo-fx"; el.innerHTML = EMO[k].svg; el.dataset.to = to; document.body.appendChild(el);
+  const slot = [...document.querySelectorAll(".emo-fx")].filter(x => x !== el && x.dataset.to === to).length % 5;
+  const t0 = performance.now(), start = emoPhoto(from);
+  const sr = start && start.getBoundingClientRect();
+  const sx = sr ? sr.left + sr.width / 2 : innerWidth / 2, sy = sr ? sr.top + sr.height / 2 : innerHeight + 30, sy0 = scrollY;
+  const step = now => {
+    if (!el.isConnected) return;
+    const t = now - t0, p = emoPhoto(to);
+    if (t >= EMO_FLY + EMO_STAY || !p) { el.remove(); return; }
+    const r = p.getBoundingClientRect(), u = Math.min(1, Math.max(0, t / EMO_FLY)), q = u * u * (3 - 2 * u);
+    const tx = r.left + r.width / 2 + [0, 18, -18, 9, -9][slot], ty = r.top + r.height * .25;
+    const x = sx + (tx - sx) * q, y = (sy - (scrollY - sy0)) * (1 - q) + ty * q - Math.sin(Math.PI * q) * 90;
+    el.style.transform = `translate(${x}px,${y}px) scale(${u < 1 ? .7 + Math.sin(Math.PI * u) * .6 + .3 * u : 1}) rotate(${u < 1 ? Math.sin(u * 12) * 18 : 0}deg)`;
+    el.classList.toggle("land", u >= 1);
+    el.style.visibility = lhGunOnDash() ? "" : "hidden";
+    requestAnimationFrame(step);
+  };
+  step(t0);
+}
+document.addEventListener("contextmenu", ev => {
+  const tile = ev.target.closest && ev.target.closest(".dash-crew-tile[data-crew-id]");
+  if (!tile) return;
+  ev.preventDefault(); clearTimeout(emoHold); emoOpen(tile);
+});
+// มือถือ (รวม iPhone ที่ไม่มีคลิกขวา): กดค้างครึ่งวินาที
+document.addEventListener("pointerdown", ev => {
+  const pop = document.getElementById("emoPop"); if (pop && !pop.contains(ev.target)) emoClose();
+  emoHeld = 0; clearTimeout(emoHold);
+  const tile = ev.pointerType === "touch" && ev.target.closest && ev.target.closest(".dash-crew-tile[data-crew-id]");
+  if (!tile) return;
+  const x = ev.clientX, y = ev.clientY;
+  const cancel = e => { if (e.type === "pointermove" && Math.hypot(e.clientX - x, e.clientY - y) < 12) return; clearTimeout(emoHold); ["pointermove", "pointerup", "pointercancel"].forEach(n => removeEventListener(n, cancel, true)); };
+  ["pointermove", "pointerup", "pointercancel"].forEach(n => addEventListener(n, cancel, true));
+  emoHold = setTimeout(() => { emoHeld = performance.now(); emoOpen(tile); }, 500);
+}, true);
+addEventListener("click", ev => { if (emoHeld && ev.target.closest && ev.target.closest(".dash-crew-tile")) { emoHeld = 0; ev.preventDefault(); ev.stopImmediatePropagation(); } }, true);   // กดค้างแล้วปล่อย ไม่นับเป็นคลิก (กันทุบโดยไม่ตั้งใจ)
+document.addEventListener("keydown", ev => { if (ev.key === "Escape") emoClose(); });
+addEventListener("scroll", emoClose, { passive: true });
+
 // ---------- เริ่ม / หยุด (ผูกกับการเข้า-ออกจากระบบ) ----------
 function lhStart() {
   if (lhStarted || !state.currentUser) return;
   lhStarted = true;
+  emoStart();   // [EMOJI]
   lhFxReady = false; lhFxObs = "";
   lhMode = db ? "cloud" : "local";
   lhCache.error = "";
@@ -11884,6 +11994,7 @@ function lhStart() {
 }
 function lhStop() {
   lhStarted = false;
+  emoStop();   // [EMOJI]
   lhUnsubs.forEach(u => { try { u(); } catch (e) { } });
   lhUnsubs = [];
   clearInterval(lhTimer);
