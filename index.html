@@ -2815,7 +2815,7 @@ body.lhg-on,body.lhg-on *:not(button,a,input,select,textarea,[onclick],[onclick]
           <div>
             <div class="text-[11px] font-black tracking-[.14em] text-orange-700">WEEKLY LUCKY HUNT</div>
             <h2 class="text-xl md:text-2xl font-extrabold text-orange-950">ตามล่าตัวละครลับ “เอโซร่า (Aesora)” 🏆</h2>
-            <p class="text-xs text-orange-900/80 mt-0.5">เอโซร่าจะมุดขึ้นจากดินในเวลาสุ่ม ใครยิงโดนก่อนได้คะแนน (ยิงได้ทุก 5 วินาที) • ผู้จับได้: สิทธิ์ User • Admin / Monitoring Manager มองเห็นได้แต่จับไม่ได้ • สัปดาห์นี้: <b id="lhTabWeek"></b> (จันทร์ 00:00 – อาทิตย์ 23:59:59 เวลาไทย)</p>
+            <p class="text-xs text-orange-900/80 mt-0.5">เอโซร่าจะมุดขึ้นจากดินในเวลาสุ่ม ใครยิงโดนก่อนได้คะแนน (ยิงได้ทุก 3 วินาที) • ผู้จับได้: สิทธิ์ User • Admin / Monitoring Manager มองเห็นได้แต่จับไม่ได้ • สัปดาห์นี้: <b id="lhTabWeek"></b> (จันทร์ 00:00 – อาทิตย์ 23:59:59 เวลาไทย)</p>
           </div>
           <div class="flex flex-col items-end gap-1"><div id="lhStatus"></div><div id="lhMode" class="text-[10px] text-orange-900/70"></div></div>
         </div>
@@ -12265,7 +12265,7 @@ function lhGunOnDash() {
 }
 // ==================== [LH-GUN] ยิงเอโซร่า (แทนระบบแตะจับ 3 ครั้ง) ====================
 // เวลาโผล่/มุด คำนวณจาก spawnAt + seed + เวลาเซิร์ฟเวอร์ → ทุกเครื่องตรงกัน
-const LH_GUN_CD = 5000, LH_RISE = 300, LH_UP = 500, LH_SINK = 300, LH_GAP = 500, LH_CYCLE = LH_RISE + LH_UP + LH_SINK + LH_GAP;
+const LH_GUN_CD = 3000, LH_RISE = 300, LH_UP = 500, LH_SINK = 300, LH_GAP = 500, LH_CYCLE = LH_RISE + LH_UP + LH_SINK + LH_GAP;
 const LH_GUN_UI = 'button,a,input,select,textarea,label,summary,header,nav,.hdr-logo,[onclick],.dash-crew-tile,[role="dialog"],[id$="Modal"],#hmChip,#hmModal,#bqBox';
 // ภาพปืนจากผู้ใช้ • กว้าง = รูปโปรไฟล์ × LH_GUN_SCALE • FX/FY = ตำแหน่งศูนย์หน้าในภาพ (สัดส่วน)
 const LH_GUN_SCALE = 3, LH_GUN_FX = 0.5396, LH_GUN_FY = 0.0064, LH_GUN_RATIO = 0.6161;
