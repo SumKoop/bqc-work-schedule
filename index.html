@@ -13356,7 +13356,7 @@ function lhWheelRewards(rid, c) {
   };
   return [
     { icon: "🏅", name: "คะแนน", amount: `+${Number(c.points) || 1}`, note: "" },
-    item('<svg viewBox="0 0 10 20" width="0.7em" height="1.1em" style="display:inline-block;vertical-align:-0.15em" aria-hidden="true"><path d="M2 8Q2 2 5 0Q8 2 8 8Z" fill="#c2703d"/><path d="M2 8h6v10H2zM1.5 18h7v2h-7z" fill="#d4a53a"/></svg>', "กระสุน", g.h, HM_REWARD, HM_CAP, hmCount(c.empId)),
+    item('🔨', "กระสุน", g.h, HM_REWARD, HM_CAP, hmCount(c.empId)),
     item("🛡️", "การ์ดป้องกัน", g.s, 1, HM_SMAX, hmShN(c.empId)),
   ];
 }
@@ -16455,7 +16455,7 @@ function hmRenderChip(pop) {
   let c = document.getElementById("hmChip");
   if (!c) {
     c = document.createElement("div"); c.id = "hmChip"; c.className = "hm-chip dash-glass";
-    c.innerHTML = `<span><svg viewBox="0 0 10 20" width="0.7em" height="1.1em" style="display:inline-block;vertical-align:-0.15em" aria-hidden="true"><path d="M2 8Q2 2 5 0Q8 2 8 8Z" fill="#c2703d"/><path d="M2 8h6v10H2zM1.5 18h7v2h-7z" fill="#d4a53a"/></svg></span><b class="hm-n"></b><span class="hm-cd" title="เวลาก่อนเริ่มรอบสะสมยอดโดนค้อนใหม่"></span><span class="hm-sh" title="การ์ดป้องกันค้อน (สูงสุด 99 ใบ)">${hmShieldSvg("c", 16)}<b></b></span><button data-hm="mode" title="เปิด/ปิดโหมดทุบ">🎯</button><button data-hm="mute" title="เปิด/ปิดเสียง">🔊</button><button data-hm="hist" title="ประวัติการใช้ค้อน">📜</button><button data-hm="admin" title="จัดการกระสุน (Admin)">⚙️</button>`;
+    c.innerHTML = `<span>🔨</span><b class="hm-n"></b><span class="hm-cd" title="เวลาก่อนเริ่มรอบสะสมยอดโดนค้อนใหม่"></span><span class="hm-sh" title="การ์ดป้องกันค้อน (สูงสุด 99 ใบ)">${hmShieldSvg("c", 16)}<b></b></span><button data-hm="mode" title="เปิด/ปิดโหมดทุบ">🎯</button><button data-hm="mute" title="เปิด/ปิดเสียง">🔊</button><button data-hm="hist" title="ประวัติการใช้ค้อน">📜</button><button data-hm="admin" title="จัดการกระสุน (Admin)">⚙️</button>`;
     hero.appendChild(c);
   }
   const adm = isAdmin(), n = hmCount(me.id), nEl = c.querySelector(".hm-n"), txt = adm ? "∞" : `×${n}`;
@@ -16638,7 +16638,7 @@ function hmRenderHist() {
     const rows = (state.employees || []).filter(e => e && e.id && e.id !== "admin").map(e => {   // [ADMIN-ROW] ชื่อ | ค้อน n/max [ช่องเพิ่ม] | การ์ด n/max [ช่องเพิ่ม] | ยืนยัน
       const id = crewEsc(e.id), nm = crewEsc(e.nickname || e.name), key = crewEsc(`${e.nickname || ""} ${e.name || ""} ${e.id}`.toLowerCase());
       return `<div class="hm-arow" data-q="${key}"${q0 && !key.includes(q0) ? ' style="display:none"' : ""}><span class="nm">${nm}</span>` +
-        `<span class="g"><svg viewBox="0 0 10 20" width="0.7em" height="1.1em" style="display:inline-block;vertical-align:-0.15em" aria-hidden="true"><path d="M2 8Q2 2 5 0Q8 2 8 8Z" fill="#c2703d"/><path d="M2 8h6v10H2zM1.5 18h7v2h-7z" fill="#d4a53a"/></svg> กระสุน <b>${hmCount(e.id)}/${HM_CAP}</b><input type="number" data-k="h" min="-${HM_CAP}" max="${HM_CAP}" placeholder="เพิ่ม" aria-label="เพิ่มกระสุนให้ ${nm}"></span>` +
+        `<span class="g">🔨 กระสุน <b>${hmCount(e.id)}/${HM_CAP}</b><input type="number" data-k="h" min="-${HM_CAP}" max="${HM_CAP}" placeholder="เพิ่ม" aria-label="เพิ่มกระสุนให้ ${nm}"></span>` +
         `<span class="g">🛡️ การ์ดป้องกัน <b>${hmShN(e.id)}/${HM_SMAX}</b><input type="number" data-k="s" min="-${HM_SMAX}" max="${HM_SMAX}" placeholder="เพิ่ม" aria-label="เพิ่มการ์ดให้ ${nm}"></span>` +
         `<button data-ok="${id}">ยืนยัน</button></div>`;
     }).join("");
