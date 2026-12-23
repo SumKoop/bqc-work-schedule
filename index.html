@@ -19216,5 +19216,20 @@ body.viewer-only main :is(select,input,textarea) { pointer-events:none !importan
     .forEach(function (n) { window.addEventListener(n, guard, true); });
 })();
 </script>
+<style id="dash-equal-gap">
+/* Dashboard: ระยะห่างเท่ากันทุกช่อง (ปรับที่ --dash-gap ค่าเดียว) */
+@media screen {
+  :root { --dash-gap: 12px; }
+  body > main:has(> #view-dashboard:not(.hidden)) { padding-top: var(--dash-gap) !important; }
+  body > main > #globalNoticeArea { margin-bottom: var(--dash-gap) !important; }
+  #view-dashboard > * { margin-top: 0 !important; margin-bottom: 0 !important; }
+  #view-dashboard > :not(.hidden) ~ :not(.hidden) { margin-top: var(--dash-gap) !important; }
+}
+@media screen and (min-width: 1400px) {
+  /* การ์ดงานประจำวันต้องไม่สูงกว่าหัวข้อ+ตัวกรอง ไม่งั้นช่องว่างด้านล่างจะเกิน */
+  #view-dashboard .dt-hslot .dt-card { padding-top: 3px; padding-bottom: 4px; }
+  #view-dashboard .dt-hslot .dt-head { margin-bottom: 4px; }
+}
+</style>
 </body>
 </html>
