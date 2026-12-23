@@ -12278,7 +12278,10 @@ function lhGunSize(root) {
 let lhGun = null, lhGunAudio = null;
 const lhGunPt = { x: innerWidth / 2, y: innerHeight / 2 };
 const lhGunCdKey = () => `BQC_LH_CD_${(lhPlayer() || {}).id}`;
-const lhGunCdLeft = () => { try { return Math.max(0, Math.min(LH_GUN_CD, Number(localStorage.getItem(lhGunCdKey()) || 0) - Date.now())); } catch (e) { return 0; } };
+// [ANTI-CHEAT] จำคูลดาวน์ในหน่วยความจำด้วย (ใช้นาฬิกา performance) → ล้าง localStorage หรือปรับเวลาเครื่องไม่ช่วย • localStorage กันรีเฟรชหน้า
+let lhGunCdUntil = 0;
+const lhGunCdLeft = () => { let saved = 0; try { saved = Number(localStorage.getItem(lhGunCdKey()) || 0) - Date.now(); } catch (e) {} return Math.max(0, Math.min(LH_GUN_CD, Math.max(saved, lhGunCdUntil - performance.now()))); };
+const LH_MIN_REACT = 150;   // [ANTI-CHEAT] ยิงโดนภายในเวลานี้หลังเริ่มโผล่ = เร็วเกินคนจริง ไม่นับ
 function lhGunRand(seed, i) { let t = (seed + i * 0x6D2B79F5) >>> 0; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }
 // สุ่มจุดใหม่: ไม่ทับปุ่ม/เมนู/โลโก้ และห่างจุดเดิม
 function lhGunPlace(g, i) {
@@ -12418,12 +12421,14 @@ async function lhGunShoot(x, y) {
   const r = lhCache.live && lhCache.live.round;
   if (!r || r.id !== g.id || r.caughtBy || r.endedAt || hrNow() > r.expireAt) return;
   try { localStorage.setItem(lhGunCdKey(), String(Date.now() + LH_GUN_CD)); } catch (e) {}
+  lhGunCdUntil = performance.now() + LH_GUN_CD;
   lhGunSound();
   g.kick.classList.remove("fire"); void g.kick.offsetWidth; g.kick.classList.add("fire");
   lhGunMuzzleFx(x, y);
   // Hitbox = เฉพาะส่วนที่โผล่พ้นดิน (หดขอบข้าง 10%)
-  const b = g.t.getBoundingClientRect(), top = b.top + b.height * (1 - lhSm(g.up));
-  const hit = g.up > 0.25 && x >= b.left + b.width * .1 && x <= b.right - b.width * .1 && y >= top && y <= b.bottom;
+  // [ANTI-CHEAT] คำนวณจากตำแหน่ง/ขนาดในโค้ด ไม่อ่านจากหน้าจอ
+  const top = g.pos.y + g.h * (1 - lhSm(g.up)), since = Math.max(0, hrNow() - r.spawnAt) % LH_CYCLE;
+  const hit = since >= LH_MIN_REACT && g.up > 0.25 && x >= g.pos.x + g.w * .1 && x <= g.pos.x + g.w * .9 && y >= top && y <= g.pos.y + g.h;
   lhGunImpactFx(x, y, hit);
   if (!hit) return;
   g.frozen = true;
@@ -12450,9 +12455,10 @@ function lhGunWin(r) {
   const me = lhPlayer();
   if (!me || r.caughtBy.empId !== me.id) lhToastTaken(r);
 }
-addEventListener("pointermove", e => { lhGunPt.x = e.clientX; lhGunPt.y = e.clientY; if (lhGun) lhGun.root.classList.toggle("ui", !!(e.target.closest && e.target.closest(LH_GUN_UI))); }, { passive: true });
+addEventListener("pointermove", e => { if (!e.isTrusted) return; lhGunPt.x = e.clientX; lhGunPt.y = e.clientY; if (lhGun) lhGun.root.classList.toggle("ui", !!(e.target.closest && e.target.closest(LH_GUN_UI))); }, { passive: true });
 addEventListener("click", e => {
-  if (!lhGun || !lhCanCatch() || !lhGunOnDash() || e.button !== 0 || (e.target.closest && e.target.closest(LH_GUN_UI))) return;   // ปุ่ม/เมนูใช้งานตามปกติ
+  if (!e.isTrusted || !lhGun ||   // [ANTI-CHEAT] สคริปต์จำลองการคลิกยิงไม่ได้
+     !lhCanCatch() || !lhGunOnDash() || e.button !== 0 || (e.target.closest && e.target.closest(LH_GUN_UI))) return;   // ปุ่ม/เมนูใช้งานตามปกติ
   lhGunPt.x = e.clientX; lhGunPt.y = e.clientY; lhGunShoot(e.clientX, e.clientY);
 }, true);
 // =====================================================================================================
