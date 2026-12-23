@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
+  <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
+  <style id="sec-export-css">body:not(.sec-admin) :is(button[onclick^="exportExcel("],button[onclick^="exportOtFormExcel("],button[onclick^="printDashboardPdf("],button[onclick^="printOtSummaryFormOnly("],button[onclick^="printSatFormOnly("]){display:none!important}</style>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="BQC AURORA — ระบบภายในสำหรับบริหารตารางการทำงาน วันหยุด การลา และ OT ของทีม Branch Quality Control">
@@ -4486,7 +4488,7 @@ async function secDetect() {
     if (!(m.exists() && m.data() && m.data().migrated)) return false;
   } catch (e) {
     // [AUTH-GATE] เคยเป็นโหมดปลอดภัยแต่ตอนนี้ตรวจสอบไม่ได้ (ออฟไลน์/เครือข่ายขัดข้อง) → ล็อกไว้ ห้ามถอยไปโหมดเดิม (โหมดเดิมใช้รหัสพนักงานเป็นรหัสผ่านได้)
-    if (secWasSecure() && !secIsDenied(e)) {
+    if (!secIsDenied(e)) {   // [SEC-FAILCLOSED] ตรวจโหมดไม่ได้ = ไม่ถอยไปโหมดเดิม ไม่ว่าเครื่องใหม่หรือเก่า
       secMode = "secure"; secOfflineLock = true;
       setCloudStatus(false, "ออฟไลน์ — ต้องเชื่อมต่ออินเทอร์เน็ตเพื่อเข้าสู่ระบบ");
       return true;
@@ -5373,6 +5375,7 @@ function handleLogout() {
 }
 
 function updateAuthUI() {
+  document.body.classList.toggle("sec-admin", isAdmin());   // [SEC-EXPORT]
   const loginOverlay = document.getElementById("loginScreen");
   if (!state.currentUser) {
     loginOverlay.classList.remove("hidden");
@@ -5929,6 +5932,7 @@ function switchTab(tabName) {
 }
 
 function printDashboardPdf() {
+  if (!isAdmin()) return showToast("เฉพาะ Admin เท่านั้นที่ส่งออกหรือพิมพ์รายงานได้", "error");   // [SEC-EXPORT]
   document.body.classList.remove("print-ot-form-only");
   setOtPrintPage(false);
   switchTab("dashboard");
@@ -5949,6 +5953,7 @@ function setOtPrintPage(on) {
 }
 
 function printOtSummaryFormOnly() {
+  if (!isAdmin()) return showToast("เฉพาะ Admin เท่านั้นที่ส่งออกหรือพิมพ์รายงานได้", "error");   // [SEC-EXPORT]
   switchTab("dashboard");
   renderDashboard();
   setOtPrintPage(true);
@@ -7222,6 +7227,7 @@ function renderSatExtraForm() {
 }
 
 function printSatFormOnly() {
+  if (!isAdmin()) return showToast("เฉพาะ Admin เท่านั้นที่ส่งออกหรือพิมพ์รายงานได้", "error");   // [SEC-EXPORT]
   switchTab("dashboard");
   renderDashboard();
   let st = document.getElementById("satPrintPageStyle");
@@ -7240,6 +7246,7 @@ function printSatFormOnly() {
 }
 
 function exportOtFormExcel() {
+  if (!isAdmin()) return showToast("เฉพาะ Admin เท่านั้นที่ส่งออกหรือพิมพ์รายงานได้", "error");   // [SEC-EXPORT]
   if (!window.XLSX) { ensureXLSX().then(() => exportOtFormExcel()).catch(e => showToast(e.message + " กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่", "error")); return; }   // โหลด Excel เมื่อใช้ครั้งแรก
   const mKey = state.currentMonth;
   const rows = buildMonthlyOtFormRows(mKey);
@@ -14947,6 +14954,7 @@ function copyFromPrevMonth() {
 
 // ==================== 11. EXCEL IMPORT / EXPORT & BACKUP ====================
 function exportExcel() {
+  if (!isAdmin()) return showToast("เฉพาะ Admin เท่านั้นที่ส่งออกหรือพิมพ์รายงานได้", "error");   // [SEC-EXPORT]
   if (!window.XLSX) { ensureXLSX().then(() => exportExcel()).catch(e => showToast(e.message + " กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่", "error")); return; }   // โหลด Excel เมื่อใช้ครั้งแรก
   const mKey = state.currentMonth;
   const daysCount = getDaysInMonth(mKey);
@@ -16970,7 +16978,7 @@ function hubDetail(v,p){
 }
 function hubLink(i){
   const l=hub.posts.find(x=>x.id===hub.open).links[i], m=l.url.match(/^https:\/\/drive\.google\.com\/file\/d\/([\w-]+)/);
-  if(!m) return window.open(l.url,"_blank","noopener");
+  if(!m) return /^https:\/\//i.test(l.url) ? window.open(l.url,"_blank","noopener") : showToast("ลิงก์ไม่ปลอดภัย (รองรับเฉพาะ https)","error");
   hubQs("hubPrev").innerHTML=`<iframe title="${escH(l.name)}" src="https://drive.google.com/file/d/${m[1]}/preview"></iframe>`;
 }
 async function hubFile(i,save){
