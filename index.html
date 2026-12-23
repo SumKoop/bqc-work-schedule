@@ -4348,6 +4348,21 @@ async function initCloudDatabase() {
   }
 }
 
+// [SEC-OWN] ตาม firestore.rules: User แก้ตาราง/การลงนามได้เฉพาะของตัวเอง (เดือนก่อน เดือนนี้ เดือนหน้า • เวลาไทย) → เขียนเฉพาะช่องของตัวเอง
+function secUserFields(payload, adminOnly) {
+  let fields = Object.keys(payload).filter(k => !adminOnly.includes(k));
+  if (isMonitoringManager()) return fields;   // Rules อนุญาตให้แก้ของคนอื่นได้
+  fields = fields.filter(k => k !== "schedules" && k !== "acknowledgements");
+  const me = secNormId(state.currentUser && state.currentUser.id), t = new Date(Date.now() + 7 * 3600000);
+  if (!me) return fields;
+  [-1, 0, 1].forEach(d => {
+    const ym = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + d, 1)).toISOString().slice(0, 7);
+    ["schedules", "acknowledgements"].forEach(f => {
+      if (((payload[f] || {})[ym] || {})[me] !== undefined) fields.push(`${f}.${ym}.${me}`);
+    });
+  });
+  return fields;
+}
 async function saveState() {
   if (isViewer()) return;   // [VIEWER] ผู้ชมไม่บันทึกข้อมูล
   const wasLoggedIn = !!state.currentUser;   // [LOGOUT-SAVE]
@@ -4387,7 +4402,7 @@ async function saveState() {
     if (secMode === "secure" && isAdmin()) await secSyncAccounts();   // สิทธิ์ / สถานะบัญชี → เอกสารที่แก้ได้เฉพาะ Admin
     if (secMode === "secure" && !isAdmin()) {   // [SEC-RULES] ผู้ใช้ที่ไม่ใช่ Admin ไม่เขียนทับค่าตั้งค่าของ Admin
       const adminOnly = ["minStaffPerDay", "otEndRule", "customLabels", "hrReminders", "secv", "employees"];
-      await setDoc(getSharedDocRef(), payload, { mergeFields: Object.keys(payload).filter(k => !adminOnly.includes(k)) });
+      await setDoc(getSharedDocRef(), payload, { mergeFields: secUserFields(payload, adminOnly) });
     } else {
       await setDoc(getSharedDocRef(), payload);
     }
