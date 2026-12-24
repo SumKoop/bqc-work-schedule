@@ -17991,6 +17991,24 @@ setInterval(() => {
     if (at && (Number((court.u[me.id] || {}).released) || 0) >= at) { localStorage.removeItem(key); releaseFx(); }
   } catch (e) {}
 }, 1000);
+// [JAIL-MQ] ข้อหาวิ่งจากขวาไปซ้ายใต้ชื่อผู้ติดคุก (ทุกผู้ใช้เห็น)
+document.head.insertAdjacentHTML("beforeend", `<style>.jail-mq{width:100%;overflow:hidden;white-space:nowrap;text-align:left;font:700 11px/16px sans-serif;color:#fff;background:#b91c1c;border-radius:6px;margin-top:2px}.jail-mq span{display:inline-block;padding-left:100%;animation:jailMq linear infinite}.jail-mq span b{display:inline-block;padding-right:6px}@keyframes jailMq{to{transform:translateX(-100%)}}@media (prefers-reduced-motion:reduce){.jail-mq{white-space:normal;text-align:center}.jail-mq span{padding-left:0;animation:none}}</style>`);
+setInterval(() => {
+  document.querySelectorAll(".dash-crew-tile[data-crew-id]").forEach(t => {
+    const id = t.dataset.crewId, c = bqJail(id) && courtActive(id, hmSrv());
+    const text = c && c.lv === 2 && (c.charges || []).length ? `⛓️ ข้อหา: ${c.charges.join(", ")}` : "";
+    let box = t.querySelector(".jail-mq");
+    if (!text) { if (box) box.remove(); return; }
+    if (box && box.dataset.text === text) return;
+    if (!box) { box = document.createElement("div"); box.className = "jail-mq"; t.appendChild(box); }
+    box.dataset.text = text;
+    const span = document.createElement("span"), b = document.createElement("b");
+    b.textContent = text; span.appendChild(b); box.replaceChildren(span);
+    const sec = Math.max(5, text.length * .25);
+    span.style.animationDuration = `${sec}s`;
+    span.style.animationDelay = `-${(Date.now() / 1000) % sec}s`;   // การ์ดถูกวาดใหม่ก็วิ่งต่อจากเดิม
+  });
+}, 500);
 function courtListHtml() {   // รายชื่อผู้ต้องหาและข้อหา (ทุกคนเห็น)
   return Object.entries(court.u).map(([id, c]) => {
     const p = c.lv === 2 && courtActive(id, hmSrv()) && hmPunOf(id, hmSrv());
