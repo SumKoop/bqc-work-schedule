@@ -18010,6 +18010,65 @@ setInterval(() => {
     span.style.animationDelay = `-${(Date.now() / 1000) % sec}s`;   // การ์ดถูกวาดใหม่ก็วิ่งต่อจากเดิม
   });
 }, 500);
+// [MM-EYE] Monitoring Manager ออนไลน์ → โลโก้มุมขวาบนเปิดบานประตู มีรูปโปรไฟล์ชะโงกมองทุกคน
+document.head.insertAdjacentHTML("beforeend", `<style>
+.hdr-logo.mm-on>img{visibility:hidden}
+.mm-eye{position:absolute;inset:0;border-radius:inherit;overflow:hidden;perspective:320px;pointer-events:none;--lx:0;--ly:0}
+.mm-face{position:absolute;inset:8%;border-radius:50%;overflow:hidden;background:#0f172a;box-shadow:0 0 0 2px #fbbf24,0 0 14px #fbbf24;display:flex;align-items:center;justify-content:center;color:#fff;font:800 26px sans-serif;opacity:0;transform:scale(.55);transition:opacity .5s .35s,transform .8s .35s cubic-bezier(.2,1.5,.4,1)}
+.mm-look{width:100%;height:100%;transform:translate(calc(var(--lx)*7%),calc(var(--ly)*5%)) rotate(calc(var(--lx)*7deg));transition:transform .35s ease-out}
+.mm-look>*{width:100%;height:100%;object-fit:cover;display:flex;align-items:center;justify-content:center;animation:mmPeek 6s ease-in-out infinite}
+.mm-door{position:absolute;top:0;bottom:0;width:50%;overflow:hidden;transition:transform 1s cubic-bezier(.6,0,.25,1),filter 1s;backface-visibility:hidden}
+.mm-door img{position:absolute;top:50%;height:65%;max-width:none;transform:translate(-50%,-50%)}
+.mm-l{left:0;transform-origin:left center}.mm-l img{left:100%}
+.mm-r{right:0;transform-origin:right center}.mm-r img{left:0}
+.mm-open .mm-l{transform:rotateY(-80deg);filter:brightness(.65)}
+.mm-open .mm-r{transform:rotateY(80deg);filter:brightness(.65)}
+.mm-open .mm-face{opacity:1;transform:scale(1)}
+.mm-tag{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);font:700 10px/14px sans-serif;background:#b91c1c;color:#fff;border-radius:7px;padding:0 6px;white-space:nowrap;opacity:0;transition:opacity .4s 1s}
+.mm-open .mm-tag{opacity:1}
+@keyframes mmPeek{0%,12%{transform:scale(1.12) translateX(0)}22%,38%{transform:scale(1.18) translateX(-7%) rotate(-5deg)}50%,58%{transform:scale(1.12) translateX(0)}68%,84%{transform:scale(1.18) translateX(7%) rotate(5deg)}100%{transform:scale(1.12) translateX(0)}}
+@media (prefers-reduced-motion:reduce){.mm-eye *{animation:none!important;transition:none!important}.mm-look{transform:none}}
+</style>`);
+let mmShown = "";
+function mmEyeSync() {
+  const logo = document.querySelector(".hdr-logo"); if (!logo) return;
+  const ids = state.currentUser ? [...new Set(Object.values(presData).filter(v => v && v.role === "Monitoring Manager").map(v => v.id))].filter(id => presSessions(id).length) : [];
+  if (state.currentUser && isMonitoringManager() && !ids.includes(state.currentUser.id)) ids.push(state.currentUser.id);
+  const id = ids[0] || "";
+  let eye = logo.querySelector(".mm-eye");
+  const e = id && state.employees.find(x => x.id === id);
+  const s = id && Object.values(presData).find(v => v && v.id === id);
+  const nick = (e && e.nickname) || (s && s.nick) || (id && state.currentUser.nickname) || "MM";
+  const photo = (e && e.photo) || (id && lhEmpPhoto(id)) || "";
+  const sig = id ? `${id}|${photo.length}|${ids.length}` : "";
+  if (sig === mmShown) return;
+  mmShown = sig;
+  if (!id) {
+    logo.title = "BQC AURORA";
+    if (eye) { eye.classList.remove("mm-open"); setTimeout(() => { if (!mmShown) { eye.remove(); logo.classList.remove("mm-on"); } }, 1100); }
+    return;
+  }
+  if (!eye) {
+    const src = logo.querySelector("img").src, bg = getComputedStyle(logo);
+    eye = document.createElement("div"); eye.className = "mm-eye";
+    eye.innerHTML = `<div class="mm-face"><div class="mm-look"></div></div><div class="mm-door mm-l"><img alt=""></div><div class="mm-door mm-r"><img alt=""></div><span class="mm-tag"></span>`;
+    eye.querySelectorAll(".mm-door").forEach(d => { d.style.background = bg.backgroundImage !== "none" ? bg.backgroundImage : bg.backgroundColor; d.querySelector("img").src = src; });
+    logo.appendChild(eye); logo.classList.add("mm-on");
+  }
+  const face = /^(data:image\/|https?:\/\/)/i.test(photo) ? document.createElement("img") : document.createElement("span");
+  if (face.tagName === "IMG") { face.src = photo; face.alt = nick; } else face.textContent = nick.charAt(0);
+  eye.querySelector(".mm-look").replaceChildren(face);
+  eye.querySelector(".mm-tag").textContent = `👀 ${nick}${ids.length > 1 ? ` +${ids.length - 1}` : ""}`;
+  logo.title = `${nick} (Monitoring Manager) กำลังดูอยู่`;
+  requestAnimationFrame(() => requestAnimationFrame(() => eye.classList.add("mm-open")));
+}
+setInterval(mmEyeSync, 1000);
+addEventListener("pointermove", ev => {   // ดวงตามองตามเมาส์ / นิ้ว
+  const eye = document.querySelector(".mm-eye"); if (!eye) return;
+  const r = eye.getBoundingClientRect(), clamp = v => Math.max(-1, Math.min(1, v));
+  eye.style.setProperty("--lx", clamp((ev.clientX - r.left - r.width / 2) / 400).toFixed(2));
+  eye.style.setProperty("--ly", clamp((ev.clientY - r.top - r.height / 2) / 400).toFixed(2));
+}, { passive: true });
 function courtListHtml() {   // รายชื่อผู้ต้องหาและข้อหา (ทุกคนเห็น)
   const me = state.currentUser;   // นอกจาก Admin เห็นเฉพาะข้อหาและเวลาของตัวเอง
   return Object.entries(court.u).filter(([id]) => isAdmin() || (me && id === me.id)).map(([id, c]) => {
