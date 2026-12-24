@@ -950,7 +950,7 @@
   <style id="hub-css">
 @media (min-width:1024px){ body .dash-hero .hm-chip{flex-direction:column;top:8px;right:6px;width:60px;gap:4px;padding:8px 2px;border-radius:22px} body .dash-hero .hm-chip .hm-cd{font-size:9px} body .dash-hero .dash-hero-photo{right:70px;top:0}
  body .dash-hero .dash-glass:has(.dash-crew-row){position:relative;left:-35px}
- body .dash-hero .hm-chip{display:grid;grid-template-columns:auto auto;justify-content:center;justify-items:center;align-content:center;gap:3px;top:auto;bottom:44px} body .dash-hero .hm-chip>*{grid-column:1/-1} body .dash-hero .hm-chip>:nth-child(-n+2){grid-column:auto} }
+ body .dash-hero .hm-chip{display:grid;grid-template-columns:auto auto;justify-content:center;justify-items:center;align-content:center;gap:3px;top:auto;bottom:44px} body .dash-hero .hm-chip>*{grid-column:1/-1} body .dash-hero .hm-chip>.hm-ic,body .dash-hero .hm-chip>.hm-n{grid-column:auto} }
 @media (min-width:1024px){ body .dash-hero .dash-crew-tile{max-width:96px !important} body .dash-hero .dash-crew-photo{width:min(69px,100%) !important;height:auto !important} }
 @media (min-width:1024px){ body .dash-hero{min-height:0 !important;padding-top:12px !important;padding-bottom:12px !important} body .dash-hero .dash-glass:has(.dash-crew-row){zoom:.8} }
 .hdr-stack{display:flex;flex-direction:column;gap:4px}.hdr-stack>button{padding-top:4px!important;padding-bottom:4px!important}
@@ -1789,6 +1789,8 @@ body.lhg-on,body.lhg-on *:not(button,a,input,select,textarea,[onclick],[onclick]
 .hm-chip .hm-sh{display:inline-flex;align-items:center;gap:2px;font-weight:800;font-size:13px}
 .hm-chip .hm-sh svg{filter:drop-shadow(0 0 3px rgba(56,189,248,.8))}
 .hm-chip .hm-sh b.pop{animation:hmPop .5s cubic-bezier(.2,1.6,.4,1)}
+.hm-chip .hm-bq{display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;column-gap:2px;font-weight:800;font-size:13px;line-height:1.2}
+.hm-chip .hm-bq small{font-size:9px;font-weight:700;opacity:.7;width:100%;text-align:center}
 .hm-shd{font-size:9px;line-height:1.15;font-weight:800;color:#bae6fd;text-align:center;text-shadow:0 1px 2px rgba(0,0,0,.6);pointer-events:none}
 .hs-glow{position:absolute;left:var(--x);top:var(--y);width:240px;height:240px;margin:-120px;border-radius:50%;background:radial-gradient(circle,rgba(125,211,252,.75),rgba(56,189,248,.25) 45%,transparent 70%);opacity:0}
 .hs-at{position:absolute;left:var(--x);top:var(--y);width:0;height:0;perspective:520px}
@@ -16783,12 +16785,13 @@ function hmRenderChip(pop) {
   let c = document.getElementById("hmChip");
   if (!c) {
     c = document.createElement("div"); c.id = "hmChip"; c.className = "hm-chip dash-glass";
-    c.innerHTML = `<span>🔨</span><b class="hm-n"></b><span class="hm-cd" title="เวลาก่อนเริ่มรอบสะสมยอดโดนค้อนใหม่"></span><span class="hm-sh" title="การ์ดป้องกันค้อน (สูงสุด 99 ใบ)">${hmShieldSvg("c", 16)}<b></b></span><button data-hm="mode" title="เปิด/ปิดโหมดทุบ">🎯</button><button data-hm="mute" title="เปิด/ปิดเสียง">🔊</button><button data-hm="hist" title="ประวัติการใช้ค้อน">📜</button><button data-hm="admin" title="จัดการค้อน (Admin)">⚙️</button>`;
+    c.innerHTML = `<span class="hm-cd" title="เวลาก่อนเริ่มรอบสะสมยอดโดนค้อนใหม่"></span><span class="hm-bq"><span>🎫</span><b></b><small></small></span><span class="hm-ic">🔨</span><b class="hm-n"></b><span class="hm-sh" title="การ์ดป้องกันค้อน (สูงสุด 99 ใบ)">${hmShieldSvg("c", 16)}<b></b></span><button data-hm="mode" title="เปิด/ปิดโหมดทุบ">🎯</button><button data-hm="mute" title="เปิด/ปิดเสียง">🔊</button><button data-hm="hist" title="ประวัติการใช้ค้อน">📜</button><button data-hm="admin" title="จัดการค้อน (Admin)">⚙️</button>`;
     hero.appendChild(c);
   }
   const adm = isAdmin(), n = hmCount(me.id), nEl = c.querySelector(".hm-n"), txt = adm ? "∞" : `×${n}`;
   if (nEl.textContent !== txt) { nEl.textContent = txt; if (pop) { nEl.classList.remove("pop"); void nEl.offsetWidth; nEl.classList.add("pop"); } }
   { const se = c.querySelector(".hm-sh b"), st = `×${hmShN(me.id)}`; if (se && se.textContent !== st) { se.textContent = st; if (pop) { se.classList.remove("pop"); void se.offsetWidth; se.classList.add("pop"); } } }   // [HAMMER-SHIELD]
+  bqChip();
   c.querySelector('[data-hm="admin"]').style.display = adm ? "" : "none";
   c.querySelector('[data-hm="mute"]').textContent = hmGet(HM_MUTE) ? "🔇" : "🔊";
   c.querySelector('[data-hm="mode"]').classList.toggle("off", hmGet(HM_OFF));
@@ -17723,7 +17726,18 @@ function bqAdjust(id, n) {
   if (!isAdmin() || !id) return;
   return bqTx(d => { const u = d.u[id] = { cards: 0, ...d.u[id] }; u.cards = Math.max(0, u.cards + n); return { ok: true }; });
 }
+function bqChip() {   // จำนวนบัตรประกันตัวในแถบด้านข้าง (Admin ไม่แสดง)
+  const el = document.querySelector("#hmChip .hm-bq"), me = state.currentUser;
+  if (!el || !me) return;
+  el.style.display = isAdmin() ? "none" : "";
+  const mine = bq.u[me.id] || {}, n = `×${Number(mine.cards) || 0}`, days = `${bqProgress(mine.streak)}/${BQ_EVERY}`;
+  const b = el.querySelector("b"), d = el.querySelector("small");
+  if (b.textContent !== n) b.textContent = n;
+  if (d.textContent !== days) d.textContent = days;
+  el.title = `บัตรประกันตัว ${n.slice(1)} ใบ • ล็อกอินต่อเนื่อง ${days} วัน`;
+}
 function bqRender() {
+  bqChip();
   const me = state.currentUser, adm = !!me && isAdmin();
   const host = adm ? document.getElementById("bqAdmin") : null, row = adm ? null : document.querySelector(".dash-crew-row");
   let box = document.getElementById("bqBox");
@@ -17742,7 +17756,7 @@ function bqRender() {
   const canJudge = !isViewer() && (adm || !jail);
   const open = Object.entries(bq.req).filter(([id, r]) => bqLive(r, bqJail(id)) && (bqPending(r) || adm) && (adm || id !== me.id));
   let h = adm ? `<b>🎫 คำขอพูดจากคนติดคุก</b>${Object.keys(bq.req).length ? "" : " <small>ยังไม่มีคำขอ</small>"}`
-    : `<b>🎫 บัตรประกันตัว ${mine.cards || 0} ใบ</b> <small>ล็อกอินต่อเนื่อง ${bqProgress(mine.streak)}/${BQ_EVERY} วัน</small>`;
+    : "";
   if (jail && !adm) {
     const st = !bqLive(q, jail) ? "" : q.status === "approved" ? `✅ อนุมัติให้พูด โดย ${crewEsc(q.byName)}` : q.status === "denied" ? `❌ ไม่อนุมัติให้พูด โดย ${crewEsc(q.byName)}` : bqPending(q) ? "⏳ รอผลอนุมัติ" : "⌛ ไม่มีผู้ตอบ ขอใหม่ได้";
     const off = bqLive(q, jail) && (bqPending(q) || q.status === "approved");
@@ -17753,6 +17767,7 @@ function bqRender() {
     h += `<div>🙏 ${crewEsc(r.name)} ขอพูด${r.byName ? ` (${r.status === "approved" ? "อนุมัติ" : "ไม่อนุมัติ"}โดย ${crewEsc(r.byName)})` : ""} <button data-a="yes" ${who}>อนุมัติให้พูด</button> <button data-a="no" ${who}>ไม่อนุมัติให้พูด</button></div>`;
   });
   if (bq.log.length) h += `<details><summary>ประวัติการอนุมัติ</summary>${bq.log.slice(0, 10).map(l => `<div>${l.status === "approved" ? "✅" : "❌"} ${crewEsc(l.byName)} ${l.status === "approved" ? "อนุมัติ" : "ไม่อนุมัติ"}ให้ ${crewEsc(l.name)} พูด • ${new Date(l.at).toLocaleString("th-TH")}</div>`).join("")}</details>`;
+  box.style.display = h ? "" : "none";   // ไม่มีคำขอ/ประวัติ ให้ซ่อนกล่องบนการ์ดรายชื่อ
   if (h !== bqSig) {
     const sel = box.querySelector("select"), v = sel && sel.value, det = box.querySelector("details"), o = det && det.open;
     box.innerHTML = h; bqSig = h;
