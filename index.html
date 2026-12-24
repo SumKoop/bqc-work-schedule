@@ -4073,7 +4073,19 @@ body.lhg-on,body.lhg-on *:not(button,a,input,select,textarea,[onclick],[onclick]
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
 import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, onSnapshot, runTransaction, serverTimestamp, deleteField, deleteDoc, collection, waitForPendingWrites, enableNetwork, disableNetwork } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, getDoc, setDoc, onSnapshot as fsOnSnapshot, runTransaction, serverTimestamp, deleteField, deleteDoc, collection, waitForPendingWrites, enableNetwork, disableNetwork } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+// [CACHE] เก็บแคชไว้ในเครื่องเพื่อลดการอ่านซ้ำ • ตัวฟังจะส่งต่อเฉพาะข้อมูลที่เซิร์ฟเวอร์ยืนยันแล้ว (หรือที่เครื่องนี้เพิ่งเขียน) เพื่อไม่ให้ข้อมูลเก่าในแคชขึ้นจอ
+function onSnapshot(ref, next, error) {
+  let last;
+  return fsOnSnapshot(ref, { includeMetadataChanges: true }, snap => {
+    if (snap.metadata.fromCache && !snap.metadata.hasPendingWrites) return;
+    const key = JSON.stringify(snap.docs ? snap.docs.map(d => [d.id, d.data()]) : [snap.exists(), snap.data()]);
+    if (key === last) return;   // เปลี่ยนแค่สถานะการซิงก์ ข้อมูลเท่าเดิม
+    last = key;
+    next(snap);
+  }, error);
+}
 
 // [IDLE-PAUSE] ประหยัดโควตา: แท็บของ User ที่ถูกพับเกิน 5 นาที หยุดรับ-ส่งข้อมูล แล้วเชื่อมใหม่เมื่อเปิดดู (Admin / Monitoring Manager เชื่อมต่อตลอด)
 const NET_IDLE_MS = 5 * 60000;
@@ -4356,7 +4368,7 @@ async function initCloudDatabase() {
       } catch (acErr) { console.warn("App Check init:", acErr && acErr.message); }
     }
     auth = getAuth(app);
-    db = getFirestore(app);
+    db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });   // [CACHE]
 
     if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
       await signInWithCustomToken(auth, __initial_auth_token);
@@ -17526,7 +17538,7 @@ async function hubSync(){
   hub.key=key; hub.offs.forEach(f=>f()); Object.assign(hub,{offs:[],posts:[],reads:[],open:"",edit:null});
   if(!key){ hubRender(); return; }
   await hubLib(); if(hub.key!==key) return;
-  const {query,where,onSnapshot} = hubFs, a=isAdmin();
+  const {query,where} = hubFs, a=isAdmin();
   const fail = e => { console.warn("Hub listen:", e); setTimeout(()=>{ if(hub.key!==key || !state.currentUser) return; showToast(e.code==="permission-denied"?"โหลดประกาศไม่สำเร็จ ตรวจสอบ Security Rules":"โหลดประกาศไม่สำเร็จ ลองรีเฟรชหน้าอีกครั้งภายหลัง","error"); }, 2500); };
   hub.offs.push(onSnapshot(a?hubCol("hub_posts"):query(hubCol("hub_posts"),where("status","==","published")), s=>{ hub.posts=s.docs.map(d=>({...d.data(),id:d.id})); hubRender(); }, fail));
   hub.offs.push(onSnapshot(a?hubCol("hub_reads"):query(hubCol("hub_reads"),where("e","==",hubMe())), s=>{ hub.reads=s.docs.map(d=>d.data()); hubRender(); }, fail));
