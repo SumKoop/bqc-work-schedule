@@ -12705,6 +12705,7 @@ function lhGunLoop() {
     g.t.classList.toggle("gone", g.up <= 0);
   }
   const { x, y } = lhAimPt(lhGunPt.x, lhGunPt.y);   // [LH-DIZZY]
+  if (lhGun) lhGun.root.style.filter = state.currentUser && bqJail(state.currentUser.id) ? "grayscale(1) opacity(.45)" : "";   // [LH-JAIL] ปืนถูกล็อก
   g.root.style.setProperty("--x", `${x}px`); g.root.style.setProperty("--y", `${y}px`);
   const cd = lhGunCdLeft(), c = g.root.querySelector(".lhg-cd");
   c.textContent = cd ? `รีโหลด ${(cd / 1000).toFixed(1)} วิ` : "";
@@ -12782,7 +12783,7 @@ function lhGunSound() {
   } catch (e) {}
 }
 async function lhGunShoot(x, y) {
-  if (lhGun && state.currentUser && !isAdmin() && bqJail(state.currentUser.id)) return showToast("⛓️ คุณอยู่ในคุกไม่สามารถใช้อาวุธได้", "info");   // [LH-JAIL]
+  if (lhGun && state.currentUser && bqJail(state.currentUser.id)) return showToast("⛓️ คุณอยู่ในคุกไม่สามารถใช้อาวุธได้", "info");   // [LH-JAIL]
   ({ x, y } = lhAimPt(x, y));   // [LH-DIZZY]
   const g = lhGun; if (!g || g.frozen || lhCatching || lhGunCdLeft()) return;
   const r = lhCache.live && lhCache.live.round;
