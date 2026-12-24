@@ -8330,10 +8330,10 @@ function renderEmployeesView() {
 }
 
 // ==================== สถานะออนไลน์ (ONLINE STATUS / Presence) ====================
-// แต่ละหน้าต่างที่ล็อกอินอยู่ = 1 session ส่งสัญญาณ (heartbeat) ทุก 60 วินาที ลงเอกสารแยก "presence" (ไม่แตะข้อมูลหลัก)
+// แต่ละหน้าต่างที่ล็อกอินอยู่ = 1 session ส่งสัญญาณ (heartbeat) ทุก 5 นาที ลงเอกสารแยก "presence" (ไม่แตะข้อมูลหลัก)
 // ออนไลน์ = มี session ที่ส่งสัญญาณล่าสุดไม่เกิน 150 วินาที • Logout / ปิดหน้า = ลบ session ทันที
 // ปิดเบราว์เซอร์ผิดปกติ / เน็ตหลุด = ไม่มีสัญญาณ → กลายเป็นออฟไลน์เองเมื่อครบเวลา (ไม่ค้าง)
-const PRES_BEAT_MS = 180000, PRES_STALE_MS = 420000, PRES_PRUNE_MS = 30 * 60000;
+const PRES_BEAT_MS = 300000, PRES_STALE_MS = 660000, PRES_PRUNE_MS = 30 * 60000;
 const presSid = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-5);   // 1 หน้าต่าง = 1 session
 const presMine = { uid: null, since: 0, lastBeat: 0, sentAt: 0, lastOwnAt: 0, prune: false, n: 0 };
 let presData = {}, presOffset = 0, presUnsub = null, presLastUi = 0, presLastPoll = 0, presPolling = false;
@@ -8421,7 +8421,7 @@ function presRenderPanel() {
         <h3 class="text-sm font-bold text-slate-800">ผู้ใช้งานที่ออนไลน์อยู่ตอนนี้</h3>
         <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">${people.length} คน</span>
       </div>
-      <span class="text-[11px] text-slate-400">อัปเดตอัตโนมัติ • ขาดการเชื่อมต่อเกิน 7 นาที จะแสดงเป็นออฟไลน์</span>
+      <span class="text-[11px] text-slate-400">อัปเดตอัตโนมัติ • ขาดการเชื่อมต่อเกิน 11 นาที จะแสดงเป็นออฟไลน์</span>
     </div>
     <div class="flex flex-wrap gap-2">${list}</div>`;
 }
@@ -8507,7 +8507,7 @@ function presOnSnap(snap) {
   }
   presRefreshUI();
 }
-// ผู้ใช้ทั่วไป: อ่านสถานะเป็นช่วง ๆ (ทุก 3 นาที) เฉพาะตอนเปิดหน้า Dashboard อยู่ — ประหยัดการอ่านข้อมูลกว่าการฟังแบบเรียลไทม์
+// ผู้ใช้ทั่วไป: อ่านสถานะเป็นช่วง ๆ (ทุก 5 นาที) เฉพาะตอนเปิดหน้า Dashboard อยู่ — ประหยัดการอ่านข้อมูลกว่าการฟังแบบเรียลไทม์
 async function presPoll() {
   if (presPolling) return;
   presPolling = true; presLastPoll = Date.now();
@@ -8546,7 +8546,7 @@ function presTick() {
   if (uid && !presIsViewer()) {
     const dash = document.getElementById("view-dashboard");
     if (dash && !dash.classList.contains("hidden") && document.visibilityState === "visible") {
-      if (db) { if (Date.now() - presLastPoll >= 180000) presPoll(); }
+      if (db) { if (Date.now() - presLastPoll >= 300000) presPoll(); }
       else if (Date.now() - presLastPoll >= 2000) { presLastPoll = Date.now(); presData = presLocalGet(); presRefreshUI(); }
     }
   }
