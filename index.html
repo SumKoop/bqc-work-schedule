@@ -17951,12 +17951,13 @@ function courtWatch() {   // แจ้งทุกเครื่องเมื
   });
 }
 // [RELEASE-FX] Admin ปล่อยตัวจากคุก → อนิเมชั่นเปิดลูกกรง + แจ้งเตือน (เห็นเฉพาะผู้ที่ถูกปล่อย • ออฟไลน์อยู่จะเห็นเมื่อเปิดเว็บครั้งถัดไป)
-function releaseFx() {
+function releaseFx(who) {   // who = ชื่อผู้ถูกปล่อย (ฝั่ง Admin)
+  const title = who ? `${crewEsc(who)} ได้รับการปล่อยตัว` : "คุณได้รับการปล่อยตัว";
   if (document.getElementById("releaseFx")) return;
   const el = document.createElement("div"); el.id = "releaseFx";
   el.style.cssText = "position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(15,23,42,.75);overflow:hidden;cursor:pointer";
   const bars = "repeating-linear-gradient(90deg,transparent 0 48px,#64748b 48px 56px,#cbd5e1 56px 60px,#475569 60px 66px)";
-  el.innerHTML = `<div class="rf-card" style="text-align:center;background:#fff;color:#065f46;padding:28px 36px;border-radius:24px;box-shadow:0 20px 60px rgba(0,0,0,.4);max-width:85vw"><div style="font-size:64px">🔓</div><div style="font:800 22px sans-serif">คุณได้รับการปล่อยตัว</div><div style="font:500 14px sans-serif;margin-top:6px">ยินดีต้อนรับสู่อิสรภาพ 🎉</div></div><div class="rf-bars" style="position:absolute;inset:0;background:${bars}"></div>`;
+  el.innerHTML = `<div class="rf-card" style="text-align:center;background:#fff;color:#065f46;padding:28px 36px;border-radius:24px;box-shadow:0 20px 60px rgba(0,0,0,.4);max-width:85vw"><div style="font-size:64px">🔓</div><div style="font:800 22px sans-serif">${title}</div><div style="font:500 14px sans-serif;margin-top:6px">ยินดีต้อนรับสู่อิสรภาพ 🎉</div></div><div class="rf-bars" style="position:absolute;inset:0;background:${bars}"></div>`;
   document.body.appendChild(el);
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const gate = el.querySelector(".rf-bars");
@@ -17966,11 +17967,23 @@ function releaseFx() {
     el.querySelector(".rf-card").animate([{ transform: "scale(.5)", opacity: 0 }, { transform: "scale(1.1)", opacity: 1, offset: .7 }, { transform: "scale(1)", opacity: 1 }], { duration: 700, delay: 900, fill: "backwards" });
   }
   const close = () => el.remove();
-  el.onclick = close; setTimeout(close, 6000);
-  showToast("🔓 คุณได้รับการปล่อยตัว", "success");
+  el.onclick = close; setTimeout(close, 3000);
+  showToast(`🔓 ${who ? who + " " : "คุณ"}ได้รับการปล่อยตัว`, "success");
 }
+const rfHeld = new Map();   // ฝั่ง Admin: ผู้ที่ติดคุกอยู่ → เวลาเริ่มติดคุก
 setInterval(() => {
-  const me = state.currentUser; if (!me || isAdmin() || document.hidden) return;
+  const me = state.currentUser; if (!me) return rfHeld.clear();
+  if (document.hidden) return;
+  if (isAdmin()) {
+    const freed = [];
+    state.employees.forEach(e => {
+      const jail = bqJail(e.id), at = rfHeld.get(e.id);
+      if (jail) return rfHeld.set(e.id, jail.at);
+      if (at && (Number((court.u[e.id] || {}).released) || 0) >= at) { rfHeld.delete(e.id); freed.push(e.nickname || e.name || e.id); }
+    });
+    if (freed.length) releaseFx(freed.join(", "));
+    return;
+  }
   const key = "BQC_JAIL_AT_" + me.id, jail = bqJail(me.id);
   try {
     if (jail) return localStorage.setItem(key, String(jail.at));
