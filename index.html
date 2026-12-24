@@ -18011,7 +18011,8 @@ setInterval(() => {
   });
 }, 500);
 function courtListHtml() {   // รายชื่อผู้ต้องหาและข้อหา (ทุกคนเห็น)
-  return Object.entries(court.u).map(([id, c]) => {
+  const me = state.currentUser;   // นอกจาก Admin เห็นเฉพาะข้อหาและเวลาของตัวเอง
+  return Object.entries(court.u).filter(([id]) => isAdmin() || (me && id === me.id)).map(([id, c]) => {
     const p = c.lv === 2 && courtActive(id, hmSrv()) && hmPunOf(id, hmSrv());
     return p ? `<div>🚔 <b>${crewEsc(c.name)}</b> ข้อหา: ${crewEsc((c.charges || []).join(", "))} • เหลือ ${courtLeft(c.end - hmSrv())}</div>` : "";
   }).join("");
