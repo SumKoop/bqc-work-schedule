@@ -4073,7 +4073,24 @@ body.lhg-on,body.lhg-on *:not(button,a,input,select,textarea,[onclick],[onclick]
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
 import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, onSnapshot, runTransaction, serverTimestamp, deleteField, deleteDoc, collection, waitForPendingWrites } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, onSnapshot, runTransaction, serverTimestamp, deleteField, deleteDoc, collection, waitForPendingWrites, enableNetwork, disableNetwork } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+// [IDLE-PAUSE] ประหยัดโควตา: แท็บของ User ที่ถูกพับเกิน 5 นาที หยุดรับ-ส่งข้อมูล แล้วเชื่อมใหม่เมื่อเปิดดู (Admin / Monitoring Manager เชื่อมต่อตลอด)
+const NET_IDLE_MS = 5 * 60000;
+let netPaused = false, netTimer = 0;
+document.addEventListener("visibilitychange", () => {
+  clearTimeout(netTimer);
+  if (document.hidden) {
+    netTimer = setTimeout(() => {
+      if (!db || !document.hidden || !state.currentUser || presIsViewer()) return;
+      netPaused = true;
+      disableNetwork(db).catch(e => console.warn("Idle pause:", e && e.message));
+    }, NET_IDLE_MS);
+  } else if (netPaused) {
+    netPaused = false;
+    enableNetwork(db).catch(e => console.warn("Idle resume:", e && e.message));
+  }
+});
 
 // ==================== 0. EMBEDDED FIREBASE CONFIG ====================
 // Firebase App Check (reCAPTCHA Enterprise / Fraud Defense): ใส่ Site Key ของ reCAPTCHA Enterprise แล้วระบบจะเปิดใช้เอง (ปล่อยว่าง = ไม่เปิด)
@@ -8445,7 +8462,7 @@ function presRefreshUI() {
 }
 async function presBeat() {
   const u = state.currentUser;
-  if (!u || presMine.uid !== u.id) return;
+  if (!u || presMine.uid !== u.id || netPaused) return;
   presMine.lastBeat = Date.now();
   presMine.n += 1;
   const entry = { id: u.id, nick: u.nickname || "", role: u.role || "", dev: presDevice(), since: presMine.since, n: presMine.n };
@@ -12557,7 +12574,7 @@ function lhInPoly(px, py, poly) {
 const LH_SHOOT_DOC = "luckyhunt_shooters", LH_SHOOT_LIVE_MS = 10000;
 let lhShooters = null, lhShootTimer = 0;
 // [LH-PRIVACY] ไม่เก็บชื่อ/สาขาในเอกสารนี้ (Admin อ่านจากทะเบียนพนักงานเดิม) • ลบรายการเมื่อไม่ได้ยิงครบเวลา
-let lhShotClearTimer = 0;
+let lhShotClearTimer = 0, lhShotSent = 0;
 function lhDropShots(ids) {
   const fail = e => console.warn("Lucky Hunt shooters:", e && e.message);
   try {
@@ -12567,6 +12584,8 @@ function lhDropShots(ids) {
 }
 function lhReportShot(result, x, y) {
   const me = lhPlayer(); if (!me) return;
+  if (Date.now() - lhShotSent < 3000) return;
+  lhShotSent = Date.now();
   const data = { u: { [me.id]: { at: hrNow(), result, x: x / innerWidth, y: y / innerHeight } } };
   const fail = e => console.warn("Lucky Hunt shooters:", e && e.message);
   try {
@@ -17625,7 +17644,8 @@ function hubDelete(id){
   });
 }
 Object.assign(window,{hubSet,hubBack,hubOpen,hubFile,hubLink,hubEdit,hubSave,hubDelete});
-setInterval(()=>hubSync().catch(e=>{console.warn(e);hub.key="";}),1500);
+let hubRetryAt=0;
+setInterval(()=>{ if(Date.now()<hubRetryAt) return; hubSync().catch(e=>{console.warn(e);hub.key="";hubRetryAt=Date.now()+300000;}); },1500);
 
 // ===== [ASK] ขอค้อนจากเพื่อน =====
 const ASK_DOC = "hammer_asks", ASK_TTL = 864e5, ASK_MAX = 3;
@@ -17986,10 +18006,10 @@ setInterval(async () => {
   courtWatch();
   // นับวันล็อกอิน (รวมเซสชันที่จำไว้ และหน้าที่เปิดค้างข้ามวัน)
   const day = bqDay(hmSrv());
-  if (bqMe !== day && !bqBusy && !isViewer()) {
+  if (bqMe !== day && !bqBusy && !isViewer() && !netPaused && Date.now() >= bqRetryAt) {
     bqBusy = true;
     const r = await bqTx(d => { const x = bqLogin(d.u[uid], day); d.u[uid] = x.u; return { ok: x.changed, got: x.got }; });
-    bqBusy = false; if (r.d) bqMe = day;
+    bqBusy = false; if (r.d) bqMe = day; else bqRetryAt = Date.now() + 600000;
     if (r.ok && r.got) showToast("🎫 ล็อกอินต่อเนื่องครบ 3 วัน ได้บัตรประกันตัว 1 ใบ", "success");
   }
   Object.entries(bq.req).forEach(([id, r]) => { if (id !== uid && bqPending(r) && !bqSeen.has(r.id)) { bqSeen.add(r.id); showToast(`🙏 ${r.name} ขออนุมัติพูด (ดูที่${isAdmin() ? "หน้าจัดการค้อน" : "หน้า Dashboard"})`, "info"); } });
@@ -17999,7 +18019,7 @@ setInterval(async () => {
   bqFreeWatch();
   bqRender();
 }, 1000);
-var bqMe = 0, courtUnsub = null;   // วันล่าสุดที่บันทึกล็อกอินแล้วในหน้านี้
+var bqMe = 0, courtUnsub = null, bqRetryAt = 0;   // วันล่าสุดที่บันทึกล็อกอินแล้วในหน้านี้
 </script>
 <script id="auroraStickyVars">
 /* AURORA UI v3 — คำนวณความสูงแถบหัวเว็บให้ CSS (Sticky) เท่านั้น ไม่เกี่ยวข้องกับข้อมูล/สิทธิ์/สูตรใด ๆ */
