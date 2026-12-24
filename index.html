@@ -1618,7 +1618,54 @@ html[data-theme="dark"] #view-hub{--c:#1c2530;--t:#e8eef5;--m:#9fb0c3;--l:#33404
     @media (prefers-reduced-motion: reduce) { .fest-layer .fp, .fest-layer .fest-wave, .fest-layer .fest-strip { display: none !important; } .fest-layer::before { animation: none; opacity: 1; } }
     @media print { .fest-layer { display: none !important; } }
   </style>
-<style id="bail-css">#bqBox{margin:0 0 8px;padding:8px 10px;border:1px solid #fcd34d;border-radius:10px;background:#fffbeb;color:#422006;font-size:13px;line-height:1.9}#bqBox button,#bqBox select{border:1px solid #b45309;border-radius:8px;padding:2px 10px;background:#fff;color:#422006;max-width:100%}#bqBox button:disabled{opacity:.45;cursor:not-allowed}</style>
+<style id="bail-css">#bqBox{margin:0 0 8px;padding:8px 10px;border:1px solid #fcd34d;border-radius:10px;background:#fffbeb;color:#422006;font-size:13px;line-height:1.9}#bqBox button,#bqBox select{border:1px solid #b45309;border-radius:8px;padding:2px 10px;background:#fff;color:#422006;max-width:100%}#bqBox button:disabled{opacity:.45;cursor:not-allowed}
+#bqMenuModal{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(15,23,42,.6)}
+.bqm-box{width:min(340px,100%);display:flex;flex-direction:column;gap:10px;padding:18px;border-radius:18px;background:#fff;color:#1e293b;text-align:center}
+.bqm-box h3{margin:0;font-size:17px;font-weight:800}
+.bqm-box button{display:grid;grid-template-columns:40px 1fr;align-items:center;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid #cbd5e1;background:#f8fafc;color:#1e293b;cursor:pointer}
+.bqm-box button span{grid-row:span 2;font-size:24px}.bqm-box button small{font-size:12px;opacity:.7}
+.bqm-box .bqm-bail{border-color:#f59e0b;background:#fffbeb}
+.bqm-box button:disabled{opacity:.45;cursor:not-allowed}
+.bqm-box .bqm-x{display:block;text-align:center;background:none;border:0}
+#bqFree{position:fixed;inset:0;z-index:100001;pointer-events:none;overflow:hidden;background:radial-gradient(circle at 50% 42%,rgba(253,230,138,.55),rgba(14,116,144,.78) 55%,rgba(15,23,42,.85));animation:bqfFade 4.6s both}
+.bqf-rays{position:absolute;left:50%;top:42%;width:200vmax;height:200vmax;margin:-100vmax 0 0 -100vmax;background:repeating-conic-gradient(rgba(255,251,235,.28) 0 7deg,transparent 7deg 20deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 55%);mask:radial-gradient(circle,#000 0,transparent 55%);animation:bqfSpin 14s linear infinite,bqfIn 1s .9s both}
+.bqf-glow{position:absolute;left:50%;top:42%;width:240px;height:240px;margin:-120px 0 0 -120px;border-radius:50%;background:radial-gradient(#fff,rgba(253,224,71,.6) 40%,transparent 70%);animation:bqfBurst 1.1s .95s both}
+.bqf-stage{position:absolute;left:50%;top:42%;width:150px;height:170px;margin:-85px 0 0 -75px}
+.bqf-av{position:absolute;left:19px;top:29px;width:112px;height:112px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:56px;background:#fff;border:5px solid #fde047;box-shadow:0 0 30px #fde047;animation:bqfHero .9s 1s cubic-bezier(.3,1.8,.5,1) both}
+.bqf-av img{width:100%;height:100%;object-fit:cover}
+.bqf-gate{position:absolute;top:0;bottom:0;width:75px;display:flex;justify-content:space-evenly;border-top:9px solid #94a3b8;border-bottom:9px solid #94a3b8}
+.bqf-gate i{width:8px;background:linear-gradient(90deg,#334155,#e2e8f0 45%,#475569)}
+.bqf-l{left:0;transform-origin:left bottom;animation:bqfL 1s .85s cubic-bezier(.5,0,.8,.4) forwards}
+.bqf-r{right:0;transform-origin:right bottom;animation:bqfR 1s .85s cubic-bezier(.5,0,.8,.4) forwards}
+.bqf-lock{position:absolute;left:0;right:0;top:58px;text-align:center;font-size:46px;animation:bqfLock 1.1s both}
+.bqf-dove{position:absolute;left:50%;top:44%;font-size:40px;opacity:0;animation:bqfFly 2.6s ease-out forwards}
+#bqFree em{position:absolute;top:-14px;width:8px;height:13px;border-radius:2px;opacity:0;animation:bqfFall 2.6s linear forwards}
+.bqf-text{position:absolute;left:0;right:0;top:calc(42% + 112px);padding:0 16px;text-align:center;color:#fff;text-shadow:0 3px 12px rgba(0,0,0,.55);animation:bqfText .7s 1.2s cubic-bezier(.2,1.7,.4,1) both}
+.bqf-text b{display:block;font-size:clamp(40px,9vw,76px);font-weight:900;color:#fef08a;line-height:1.25}
+.bqf-text span{font-size:18px;font-weight:700}
+@keyframes bqfFade{0%{opacity:0}6%,85%{opacity:1}100%{opacity:0}}
+@keyframes bqfSpin{to{transform:rotate(360deg)}}
+@keyframes bqfIn{from{opacity:0}}
+@keyframes bqfBurst{0%{opacity:0;transform:scale(.2)}40%{opacity:1}100%{opacity:.35;transform:scale(2.4)}}
+@keyframes bqfLock{0%,15%{transform:none}25%,45%,65%{transform:rotate(-16deg)}35%,55%{transform:rotate(16deg)}75%{transform:scale(1.5);opacity:1}100%{transform:translateY(160px) rotate(80deg);opacity:0}}
+@keyframes bqfL{to{transform:translateX(-90px) rotate(-55deg);opacity:0}}
+@keyframes bqfR{to{transform:translateX(90px) rotate(55deg);opacity:0}}
+@keyframes bqfHero{0%{transform:scale(.85)}100%{transform:scale(1.18)}}
+@keyframes bqfFly{0%{opacity:0;transform:translate(-50%,0) scaleX(var(--f)) scale(.4)}15%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--x)),var(--y)) scaleX(var(--f)) scale(1.3)}}
+@keyframes bqfFall{0%{opacity:1;transform:none}100%{opacity:.9;transform:translate(var(--dx),105vh) rotate(720deg)}}
+@keyframes bqfText{from{opacity:0;transform:translateY(24px) scale(.6)}}
+#courtModal{position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(15,23,42,.6)}
+.ct-box{width:min(520px,100%);max-height:92vh;display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:18px;background:#fff;color:#1e293b;font-size:13px}
+.ct-box h3{margin:0;font-size:17px;font-weight:800}
+.ct-box select{padding:8px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#1e293b}
+.ct-list{overflow:auto;flex:1;min-height:120px}
+.ct-box fieldset{margin:0 0 8px;padding:6px 10px;border:1px solid #cbd5e1;border-radius:10px}.ct-box legend{font-weight:800;padding:0 4px}
+.ct-box label{display:flex;gap:8px;align-items:flex-start;padding:3px 0;cursor:pointer}.ct-box label input{margin-top:3px}
+.ct-now{max-height:110px;overflow:auto}.ct-now div{display:flex;justify-content:space-between;gap:8px;padding:2px 0}
+.ct-box button{border:1px solid #cbd5e1;border-radius:10px;padding:5px 12px;background:#f8fafc;color:#1e293b;cursor:pointer}
+.ct-bar{display:flex;flex-wrap:wrap;gap:8px}.ct-box .ct-jail{flex:1;background:#b91c1c;border-color:#b91c1c;color:#fff;font-weight:800}
+.ct-box button:disabled{opacity:.45;cursor:not-allowed}
+@media (prefers-reduced-motion:reduce){#bqFree .bqf-rays,#bqFree .bqf-glow,#bqFree em,#bqFree .bqf-dove,#bqFree .bqf-gate,#bqFree .bqf-lock{display:none}#bqFree .bqf-av,#bqFree .bqf-text{animation:none}}</style>
 <style id="lh-gun-css">
 body.lhg-on,body.lhg-on *:not(button,a,input,select,textarea,[onclick],[onclick] *,button *,a *){cursor:none!important}
 #lhGunRoot{position:fixed;inset:0;pointer-events:none;z-index:80;overflow:hidden}
@@ -10049,7 +10096,7 @@ function crewNoteOpen(ev) {
   if (ev) { ev.stopPropagation(); ev.preventDefault(); }
   const u = state.currentUser;
   if (!u || !presDashOn(u.id)) { showToast("ต้องออนไลน์ (จุดสีเขียว) ก่อนจึงจะพิมพ์ข้อความได้", "info"); return; }
-  if (bqBlocked()) { showToast(bqBlocked(), "info"); return; }   // [HAMMER]
+  if (bqBlocked()) { if (bqJail(u.id)) bqMenu(); else showToast(bqBlocked(), "info"); return; }   // [HAMMER]
   const wasOpen = !!document.getElementById("crewNotePop");
   crewNoteClose();
   if (wasOpen) return;
@@ -16785,7 +16832,7 @@ function hmRenderChip(pop) {
   let c = document.getElementById("hmChip");
   if (!c) {
     c = document.createElement("div"); c.id = "hmChip"; c.className = "hm-chip dash-glass";
-    c.innerHTML = `<span class="hm-cd" title="เวลาก่อนเริ่มรอบสะสมยอดโดนค้อนใหม่"></span><span class="hm-bq"><span>🎫</span><b></b><small></small></span><span class="hm-ic">🔨</span><b class="hm-n"></b><span class="hm-sh" title="การ์ดป้องกันค้อน (สูงสุด 99 ใบ)">${hmShieldSvg("c", 16)}<b></b></span><button data-hm="mode" title="เปิด/ปิดโหมดทุบ">🎯</button><button data-hm="mute" title="เปิด/ปิดเสียง">🔊</button><button data-hm="hist" title="ประวัติการใช้ค้อน">📜</button><button data-hm="admin" title="จัดการค้อน (Admin)">⚙️</button>`;
+    c.innerHTML = `<span class="hm-cd" title="เวลาก่อนเริ่มรอบสะสมยอดโดนค้อนใหม่"></span><span class="hm-bq"><span>🎫</span><b></b><small></small></span><span class="hm-ic">🔨</span><b class="hm-n"></b><span class="hm-sh" title="การ์ดป้องกันค้อน (สูงสุด 99 ใบ)">${hmShieldSvg("c", 16)}<b></b></span><button data-hm="mode" title="เปิด/ปิดโหมดทุบ">🎯</button><button data-hm="mute" title="เปิด/ปิดเสียง">🔊</button><button data-hm="hist" title="ประวัติการใช้ค้อน">📜</button><button data-hm="admin" title="จัดการค้อน (Admin)">⚙️</button><button data-hm="court" title="ส่งติดคุก / มึนหัว (Admin)">⚖️</button>`;
     hero.appendChild(c);
   }
   const adm = isAdmin(), n = hmCount(me.id), nEl = c.querySelector(".hm-n"), txt = adm ? "∞" : `×${n}`;
@@ -16793,6 +16840,7 @@ function hmRenderChip(pop) {
   { const se = c.querySelector(".hm-sh b"), st = `×${hmShN(me.id)}`; if (se && se.textContent !== st) { se.textContent = st; if (pop) { se.classList.remove("pop"); void se.offsetWidth; se.classList.add("pop"); } } }   // [HAMMER-SHIELD]
   bqChip();
   c.querySelector('[data-hm="admin"]').style.display = adm ? "" : "none";
+  c.querySelector('[data-hm="court"]').style.display = adm ? "" : "none";
   c.querySelector('[data-hm="mute"]').textContent = hmGet(HM_MUTE) ? "🔇" : "🔊";
   c.querySelector('[data-hm="mode"]').classList.toggle("off", hmGet(HM_OFF));
   const jail = hmJailed(me.id), mb = c.querySelector('[data-hm="mode"]');
@@ -16816,8 +16864,8 @@ function hmStrikeCore(d, c) {
   if (E.list.some(x => x.id === c.id)) return fail("dup");
   const last = E.list.find(x => (x.type === "hit" || x.type === "slip") && x.from === c.me.id);
   if (last && c.t - last.at < c.cooldown) return fail("cool");
-  const pun = hmPunCalc(E.list, d.stat, c.me.id, c.t);
-  if (pun && pun.lv === 2) return fail("jail");   // ติดคุก: ปฏิเสธก่อนหักค้อน
+  const pun = c.court || hmPunCalc(E.list, d.stat, c.me.id, c.t);
+  if (pun && pun.lv === 2 && !(Number(c.freed) >= pun.at)) return fail("jail");   // ติดคุก: ปฏิเสธก่อนหักค้อน
   const out = { events: [] };
   let left = null;
   if (!c.admin) {
@@ -16864,7 +16912,7 @@ async function hmStrike(tid, id, emp, me, adm) {
   const slip = crypto.getRandomValues(new Uint32Array(1))[0] < 0x80000000;   // สุ่มครั้งเดียว (Transaction ลองใหม่ก็ได้ผลเดิม)
   return lhTransact([HM_INV, HM_EVT, HM_STAT, HM_SHD], d => {
     const o = hmStrikeCore({ inv: d[HM_INV], evt: d[HM_EVT], stat: d[HM_STAT], shd: d[HM_SHD] },
-      { id, t: hmSrv(), me, tid, tn: emp.nickname || emp.name || "", admin: adm, slip, keep: hmKeep(), cooldown: HM_COOLDOWN });
+      { id, t: hmSrv(), me, tid, tn: emp.nickname || emp.name || "", admin: adm, slip, keep: hmKeep(), cooldown: HM_COOLDOWN, freed: courtFreed(me.id), court: courtActive(me.id, hmSrv()) });
     const writes = {}, stamp = x => Object.assign(x, lhIsCloud() ? { srvAt: serverTimestamp() } : {});
     if (o.inv) writes[HM_INV] = o.inv;
     if (o.evt) writes[HM_EVT] = o.evt;
@@ -16907,6 +16955,7 @@ document.addEventListener("click", ev => {
   const b = ev.target.closest && ev.target.closest("#hmChip [data-hm]"); if (!b) return;
   const a = b.dataset.hm;
   if (a === "mute") hmSet(HM_MUTE, !hmGet(HM_MUTE)); else if (a === "mode") hmSet(HM_OFF, !hmGet(HM_OFF));
+  else if (a === "court") return courtOpen();
   else if (a === "hist" || a === "admin") return hmOpenModal(a === "admin" && isAdmin());
   hmRenderChip(false);
 });
@@ -17261,7 +17310,15 @@ function hmAv(tile) {
 // ---------- [HAMMER-PUN] สถานะบทลงโทษ 2 ระดับ (มึนหัว 10 นาที / ติดคุก 15 นาที) ----------
 // • ไม่ใช้ตัวจับเวลาในเครื่อง: คำนวณสถานะจากเวลาเริ่ม (at ของอีเวนต์ hit ที่ยอดสะสมเท่ากับ 5 หรือ 10 — เวลา Server) + ระยะเวลาคงที่ → ทุกหน้าจอ/รีเฟรช/ออก-เข้าใหม่ เห็นตรงกัน และหายเองเมื่อครบเวลา (ไม่ต้องมีใครเปิดเว็บ)
 // • รีเซ็ตยอด 24 ชม. ไม่กระทบ: สถานะผูกกับเวลาสิ้นสุดของตัวเองเท่านั้น • ครบ 10 ครั้ง = ติดคุกเต็ม 15 นาทีทันที (ยกเลิกมึนหัว ไม่ต่อเวลา) • ระดับเดิมเกิดซ้ำในรอบเดียวกันไม่ได้ (ยอดสะสมไม่ลด) จึงไม่เริ่มจับเวลาใหม่
-const hmPunOf = (id, now) => hmPunCalc(hm.evt && hm.evt.list, hm.stat, id, now);
+let court = { u: {} };   // [COURT] คำสั่ง Admin: { u:{ id:{lv,at,end,charges,name,byName} | {released} } }
+const courtActive = (id, now) => { const c = court.u[id]; return c && c.lv && now < c.end ? c : null; };
+const courtFreed = id => Math.max(Number((bq.free || {})[id]) || 0, Number((court.u[id] || {}).released) || 0);   // เวลาประกันตัว / Admin ปล่อยตัว ล่าสุด
+const hmPunOf = (id, now) => {
+  const a = courtActive(id, now), p = a ? { lv: a.lv, at: a.at, end: a.end } : hmPunCalc(hm.evt && hm.evt.list, hm.stat, id, now);
+  if (!p) return null;
+  if (p.lv === 2 && courtFreed(id) >= p.at) return null;
+  return p.lv === 1 && (Number((court.u[id] || {}).released) || 0) >= p.at ? null : p;
+};
 const hmJailed = id => { const p = hmPunOf(id, hmSrv()); return !!p && p.lv === 2; };
 function hmPunHtml(lv, hh, still) {   // ใช้รูปแบบเดิม: ดาวโคจรวงรีรอบหัว / ลูกกรงตกลงมาครอบ + หน้าตกใจ (วางทับบนรูปโปรไฟล์โดยตรง จุดศูนย์กลางเดียวกับรูป)
   if (lv === 1) return `<div class="hm-pun" data-lv="1"><div class="hm-orbw" style="top:${-(hh / 2 + 2)}px"><div class="hm-orb" style="animation:none">${[0, 1, 2].map(i => `<b style="animation-delay:${(-i * 1.1 / 3).toFixed(3)}s">⭐</b>`).join("")}</div></div></div>`;
@@ -17644,7 +17701,7 @@ setInterval(askSync,1500);
 // wfm_shared/bail_system = { u:{id:{cards,streak,lastDay}}, req:{ผู้ขอ:{id,name,jailAt,at,exp,status,free,charged,by,byName,byAt}}, log:[] }
 // สถานะคุก/มึนหัว ไม่เก็บซ้ำ: คำนวณจากระบบค้อนเดิม (hmPunOf: lv 1 = มึนหัว, lv 2 = ติดคุก)
 /*BQ_PURE_START*/
-const BQ_DOC = "bail_system", BQ_EVERY = 3, BQ_WAIT_MS = 300000, BQ_RETRY_MS = 60000;
+const BQ_DOC = "bail_system", BQ_EVERY = 3, BQ_WAIT_MS = 300000, BQ_RETRY_MS = 60000, BQ_TALK_MS = 15000;
 const BQ_DIZZY = { rate: 0.45, symbols: ["$$"] };   // rate 0–1 = ระดับความมึน • symbols = ตัวที่ใช้แทน
 const bqProgress = n => n ? (n - 1) % BQ_EVERY + 1 : 0;   // รอบละ 3 วัน: 1, 2, 3 แล้วเริ่ม 1 ใหม่
 function bqDay(ms) { return Math.floor((ms + 7 * 3600000) / 86400000); }   // เลขวันตามเวลาไทย
@@ -17671,16 +17728,19 @@ function bqGarble(text, opt = BQ_DIZZY, rnd = Math.random) {
 }
 /*BQ_PURE_END*/
 let bq = { u: {}, req: {}, log: [] }, bqUid = null, bqUnsub = null, bqMine = null, bqSig = "", bqSeen = new Set(), bqBusy = false;
-const bqNorm = d => ({ u: {}, req: {}, log: [], ...(d || {}) });
+const bqNorm = d => ({ u: {}, req: {}, log: [], free: {}, ...(d || {}) });
 const bqJail = id => { const p = hmPunOf(id, hmSrv()); return p && p.lv === 2 ? p : null; };
 const bqDizzy = id => !isAdmin() && (hmPunOf(id, hmSrv()) || {}).lv === 1;
 const bqLive = (r, jail) => !!(r && jail && r.jailAt === jail.at);   // คำขอผูกกับการติดคุกรอบนั้นเท่านั้น
 const bqPending = r => r && r.status === "pending" && hmSrv() < r.exp;
+const bqTalkLeft = r => r && r.status === "approved" ? Math.max(0, Number(r.byAt) + BQ_TALK_MS - hmSrv()) : 0;   // อนุมัติแล้วพูดได้ 15 วินาที
+// ประกันตัวแล้ว: บทลงโทษติดคุกที่เริ่มก่อนเวลาประกัน ถือว่าพ้นแล้ว (ติดคุกรอบใหม่ยังมีผลตามปกติ)
+const bqFreed = (id, p) => !!(p && p.lv === 2 && Number((bq.free || {})[id]) >= p.at);
 // คืนข้อความเหตุผลถ้าพิมพ์ไม่ได้ / คืน "" ถ้าพิมพ์ได้
 function bqBlocked() {
   const me = state.currentUser; if (!me || isAdmin()) return "";
   const jail = bqJail(me.id);
-  if (jail) { const r = bq.req[me.id]; return bqLive(r, jail) && r.status === "approved" ? "" : "⛓️ ติดคุกอยู่ ต้องกด “ขอพิมพ์ / ขออนุมัติพูด” และได้รับอนุมัติก่อน"; }
+  if (jail) { const r = bq.req[me.id]; return bqLive(r, jail) && bqTalkLeft(r) ? "" : "⛓️ ติดคุกอยู่ ต้องกด “ขอพูด / ขอประกันตัว” ก่อน"; }
   if (bqDizzy(me.id)) return "";   // มึนหัว: พิมพ์ได้ แต่ข้อความจะเพี้ยน
   const ms = hmChatLock(); return ms > 0 ? `😡 โดนค้อนทุบ! พิมพ์ข้อความไม่ได้อีก ${Math.ceil(ms / 1000)} วินาที` : "";
 }
@@ -17696,12 +17756,11 @@ async function bqRequest() {
   const me = state.currentUser, jail = me && bqJail(me.id);
   if (!jail || isViewer()) return;
   const r = await bqTx(d => {
-    const now = hmSrv(), old = d.req[me.id], u = d.u[me.id] || {};
-    if (bqLive(old, jail) && (bqPending(old) || old.status === "approved")) return { msg: "มีคำขอนี้อยู่แล้ว" };
+    const now = hmSrv(), old = d.req[me.id];
+    if (bqLive(old, jail) && (bqPending(old) || bqTalkLeft(old))) return { msg: "มีคำขอนี้อยู่แล้ว" };
     if (bqLive(old, jail) && old.status === "denied" && now - old.byAt < BQ_RETRY_MS) return { msg: "เพิ่งถูกปฏิเสธ รอ 1 นาทีแล้วขอใหม่" };
-    if (!isAdmin() && !(u.cards > 0)) return { msg: "ไม่มีบัตรประกันตัว" };
-    d.req[me.id] = { id: `${me.id}_${now}`, name: me.nickname || me.name || me.id, jailAt: jail.at, at: now, exp: Math.min(now + BQ_WAIT_MS, jail.end), status: "pending", free: isAdmin(), charged: false };
-    return { ok: true, msg: "ส่งคำขอแล้ว รอผู้อื่นอนุมัติ (บัตรจะถูกหักเมื่ออนุมัติ)" };
+    d.req[me.id] = { id: `${me.id}_${now}`, name: me.nickname || me.name || me.id, jailAt: jail.at, at: now, exp: Math.min(now + BQ_WAIT_MS, jail.end), status: "pending" };
+    return { ok: true, msg: "ส่งคำขอแล้ว รอเพื่อนอนุมัติ (อนุมัติแล้วต้องพูดภายใน 15 วินาที)" };
   });
   if (r.msg) showToast(r.msg, "info");
 }
@@ -17713,14 +17772,148 @@ async function bqDecide(target, reqId, approve) {
     const q = d.req[target];
     if (!q || q.id !== reqId || !bqLive(q, jail)) return { msg: "คำขอนี้หมดอายุแล้ว" };
     if (!adm && !bqPending(q)) return { msg: q.byName ? `${q.byName} ตัดสินไปแล้ว` : "คำขอหมดเวลา" };
-    const u = d.u[target] = { cards: 0, ...d.u[target] };
-    if (approve && !q.free && !q.charged) { if (u.cards < 1) return { msg: "ผู้ขอไม่มีบัตรเหลือ" }; u.cards--; q.charged = true; }
-    if (!approve && q.charged) { u.cards++; q.charged = false; }   // Admin กลับคำ → คืนบัตร
     Object.assign(q, { status: approve ? "approved" : "denied", by: me.id, byName: me.nickname || me.name || me.id, byAt: hmSrv() });
     d.log = [{ to: target, name: q.name, status: q.status, byName: q.byName, at: q.byAt }, ...d.log].slice(0, 50);
     return { ok: true };
   });
   if (r.msg) showToast(r.msg, "info");
+}
+async function bqBail() {
+  const me = state.currentUser, jail = me && bqJail(me.id);
+  if (!jail || isViewer()) return;
+  const r = await bqTx(d => {
+    const u = d.u[me.id] = { cards: 0, ...d.u[me.id] }, now = hmSrv();
+    if (Number(d.free[me.id]) >= jail.at) return { msg: "ประกันตัวไปแล้ว" };
+    if (!isAdmin()) { if (!(u.cards > 0)) return { msg: "ไม่มีบัตรประกันตัว" }; u.cards--; }
+    d.free = { ...d.free, [me.id]: now }; delete d.req[me.id];
+    d.log = [{ to: me.id, name: me.nickname || me.name || me.id, status: "bail", byName: me.nickname || me.name || me.id, at: now }, ...d.log].slice(0, 50);
+    return { ok: true };
+  });
+  if (r.msg) showToast(r.msg, "info");
+  if (r.ok) bqFreeWatch();
+}
+function bqMenu() {
+  const me = state.currentUser, jail = me && bqJail(me.id);
+  if (!jail || isViewer()) return;
+  const old = document.getElementById("bqMenuModal"); if (old) old.remove();
+  const cards = Number((bq.u[me.id] || {}).cards) || 0, q = bq.req[me.id], wait = bqLive(q, jail) && (bqPending(q) || bqTalkLeft(q));
+  const m = document.createElement("div"); m.id = "bqMenuModal";
+  m.innerHTML = `<div class="bqm-box" role="dialog" aria-modal="true" aria-label="ขอพูด หรือ ประกันตัว"><h3>⛓️ คุณติดคุกอยู่</h3>
+    <button data-m="ask" ${wait ? "disabled" : ""}><span>🙏</span><b>ขอพูด</b><small>${wait ? "มีคำขออยู่แล้ว" : "เพื่อนอนุมัติแล้วพูดได้ 15 วินาที"}</small></button>
+    <button data-m="bail" class="bqm-bail" ${cards > 0 || isAdmin() ? "" : "disabled"}><span>🎫</span><b>ประกันตัว</b><small>${isAdmin() ? "ออกจากคุกทันที" : cards > 0 ? `ใช้บัตร 1 ใบ (มี ${cards} ใบ) • ออกจากคุกทันที` : "ไม่มีบัตรประกันตัว"}</small></button>
+    <button data-m="x" class="bqm-x">ยกเลิก</button></div>`;
+  m.addEventListener("click", e => {
+    const b = e.target.closest("button[data-m]");
+    if (!b && e.target !== m) return;
+    m.remove();
+    if (b && b.dataset.m === "ask") bqRequest(); else if (b && b.dataset.m === "bail") bqBail();
+  });
+  document.body.appendChild(m);
+}
+const bqFreeSeen = new Set();
+function bqFreeWatch() {   // ทุกเครื่องเห็นฉากอิสรภาพเมื่อมีคนประกันตัว (เฉพาะเหตุการณ์ใน 15 วินาทีล่าสุด)
+  Object.entries(bq.free || {}).forEach(([id, at]) => {
+    const key = id + "@" + at;
+    if (bqFreeSeen.has(key) || Math.abs(hmSrv() - at) > 15000) return;
+    bqFreeSeen.add(key);
+    const l = (bq.log || []).find(x => x.status === "bail" && x.to === id);
+    bqFreeShow(id, (l && l.name) || id);
+    hmBadges(); hmRenderChip(false);
+  });
+}
+function bqFreeShow(id, name) {
+  const old = document.getElementById("bqFree"); if (old) old.remove();
+  const tile = document.querySelector(`.dash-crew-tile[data-crew-id="${CSS.escape(id)}"]`);
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const fx = document.createElement("div"); fx.id = "bqFree"; fx.setAttribute("role", "status");
+  fx.innerHTML = `<div class="bqf-rays"></div><div class="bqf-glow"></div>
+    <div class="bqf-stage"><div class="bqf-av">${tile ? hmAv(tile) : "😄"}</div>
+      <div class="bqf-gate bqf-l"><i></i><i></i><i></i></div><div class="bqf-gate bqf-r"><i></i><i></i><i></i></div><div class="bqf-lock">🔒</div></div>
+    ${[[-1, 0], [1, .15], [-1, .35], [1, .5], [-1, .65]].map(([d, t], i) => `<span class="bqf-dove" style="--x:${d * rnd(18, 44)}vw;--y:${-rnd(30, 55)}vh;--f:${d > 0 ? -1 : 1};animation-delay:${1 + t}s">🕊️</span>`).join("")}
+    ${Array.from({ length: 36 }, (_, i) => `<em style="left:${rnd(0, 100)}%;background:hsl(${i * 47 % 360} 90% 60%);animation-delay:${rnd(.9, 1.8)}s;--dx:${rnd(-60, 60)}px"></em>`).join("")}
+    <div class="bqf-text"><b>อิสรภาพ!</b><span>${crewEsc(name)} ประกันตัวออกจากคุกแล้ว</span></div>`;
+  document.body.appendChild(fx);
+  setTimeout(() => fx.remove(), 4600);
+}
+const COURT_DOC = "admin_jail", COURT_DIZZY_MIN = 10;
+const COURT_CHARGES = [
+  { t: "ข้อหาอาชญากรรม", min: 15, list: ["ยึดสถานที่ราชการหรือใช้กำลังแย่งชิงอำนาจ", "จับตัวประกันหรือลักพาตัว", "ฆาตกรรมพลเรือนหรือเจ้าหน้าที่ตำรวจ", "ขับรถชนคนเดินเท้า หรือขับชนจนเสียชีวิต", "พยายามลักทรัพย์ หรือปล้นเจ้าหน้าที่ตำรวจ", "บุกเข้าไปในพื้นที่หวงห้าม/เขตคุ้มครองโดยไม่ได้รับอนุญาต", "ยิงปืนในที่สาธารณะ", "ติดสินบนเจ้าหน้าที่ตำรวจ", "ทำร้ายร่างกายตำรวจ (เช่น ชกต่อย)"] },
+  { t: "ข้อหาแพ่ง", min: 10, list: ["ทำลายทรัพย์สินของรัฐ หรือทำให้ทรัพย์สินส่วนบุคคลเสียหาย", "โทรแจ้งเหตุฉุกเฉินหรือตำรวจเท็จ", "ก่อความวุ่นวายหรือพฤติกรรมไม่เหมาะสม (เช่น เปิดเพลงดังหลังถูกเตือน หรือถ่มน้ำลายใส่หน้า)", "ข่มขู่เอาชีวิต", "ดูถูกหรือด่าทอเจ้าหน้าที่รัฐ", "กรรโชกทรัพย์"] },
+  { t: "ข้อหาทางปกครอง / จราจร", min: 5, list: ["ขัดขืนการจับกุม หรือช่วยเหลือผู้ขัดขืนการจับกุม", "ไม่ปฏิบัติตามคำสั่งของเจ้าหน้าที่ตำรวจ", "ปฏิเสธการแสดงเอกสาร (บัตรประชาชน, เอกสารรถ, ใบอนุญาตพกอาวุธ)", "ทำร้ายร่างกายพลเรือน (เช่น ชกต่อย)", "ทำผิดกฎจราจร เช่น ขับย้อนศร ชนเสา หรือฝ่าไฟแดง"] },
+];
+const courtMins = picked => Math.max(0, ...COURT_CHARGES.filter(g => g.list.some(x => picked.includes(x))).map(g => g.min));   // หลายข้อหา = ใช้โทษหนักสุด
+const courtLeft = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${s / 60 | 0}:${String(s % 60).padStart(2, "0")}`; };
+async function courtSet(id, entry) {
+  if (!isAdmin() || !id) return false;
+  try {
+    court = await lhTransact([COURT_DOC], data => {
+      const d = { u: {}, ...data[COURT_DOC] }; d.u = { ...d.u, [id]: entry };
+      return { writes: { [COURT_DOC]: d }, result: d };
+    });
+    hmBadges(); bqRender(); courtWatch();
+    return true;
+  } catch (e) { console.warn("Court:", e && e.message); showToast("ส่งคำสั่งไม่สำเร็จ ตรวจสอบเครือข่ายหรือ Firestore Rules", "error"); return false; }
+}
+async function courtSentence(id, name, lv, charges) {
+  const mins = lv === 2 ? courtMins(charges) : COURT_DIZZY_MIN, at = hmSrv();
+  if (!mins) { showToast("เลือกข้อหาอย่างน้อย 1 ข้อ", "info"); return false; }
+  const ok = await courtSet(id, { lv, at, end: at + mins * 60000, charges: lv === 2 ? charges : [], name, byName: state.currentUser.nickname || "Admin" });
+  if (ok) addLog(`Admin ส่ง ${name} ${lv === 2 ? `ติดคุก ${mins} นาที ข้อหา: ${charges.join(", ")}` : `มึนหัว ${mins} นาที`}`);
+  return ok;
+}
+function courtOpen() {
+  if (!isAdmin()) return;
+  const old = document.getElementById("courtModal"); if (old) old.remove();
+  const emps = (state.employees || []).filter(e => e && e.id && e.id !== "admin");
+  const nameOf = id => { const e = emps.find(x => x.id === id); return e ? e.nickname || e.name : id; };
+  const m = document.createElement("div"); m.id = "courtModal";
+  m.innerHTML = `<div class="ct-box" role="dialog" aria-modal="true" aria-label="ส่งติดคุกหรือมึนหัว"><h3>⚖️ ส่งติดคุก / มึนหัว</h3>
+    <select id="ctWho"><option value="">— เลือกพนักงาน —</option>${emps.map(e => `<option value="${crewEsc(e.id)}">${crewEsc(e.nickname || e.name)}</option>`).join("")}</select>
+    <div class="ct-list">${COURT_CHARGES.map(g => `<fieldset><legend>${g.t} • ${g.min} นาที</legend>${g.list.map(c => `<label><input type="checkbox" value="${crewEsc(c)}"><span>${crewEsc(c)}</span></label>`).join("")}</fieldset>`).join("")}</div>
+    <div class="ct-now"></div>
+    <div class="ct-bar"><button data-c="jail" class="ct-jail">⛓️ ส่งติดคุก</button><button data-c="dizzy">😵‍💫 ส่งมึนหัว ${COURT_DIZZY_MIN} นาที</button><button data-c="x">ปิด</button></div></div>`;
+  const picked = () => [...m.querySelectorAll("input:checked")].map(i => i.value);
+  const paint = () => {
+    const n = courtMins(picked()), j = m.querySelector('[data-c="jail"]');
+    j.textContent = n ? `⛓️ ส่งติดคุก ${n} นาที` : "⛓️ ส่งติดคุก (เลือกข้อหาก่อน)"; j.disabled = !n;
+    const held = emps.map(e => ({ id: e.id, p: hmPunOf(e.id, hmSrv()) })).filter(x => x.p);
+    const h = held.map(x => `<div><span>${x.p.lv === 2 ? "⛓️" : "😵‍💫"} ${crewEsc(nameOf(x.id))} • เหลือ ${courtLeft(x.p.end - hmSrv())}</span><button data-c="free" data-id="${crewEsc(x.id)}">ปล่อยตัว</button></div>`).join("");
+    const box = m.querySelector(".ct-now"); if (box.dataset.h !== h) { box.dataset.h = h; box.innerHTML = h; }
+  };
+  let busy = false;
+  m.addEventListener("change", paint);
+  m.addEventListener("click", async e => {
+    const b = e.target.closest("button[data-c]");
+    if (e.target === m || (b && b.dataset.c === "x")) return m.remove();
+    if (!b || busy) return;
+    busy = true;
+    try {
+      if (b.dataset.c === "free") { await courtSet(b.dataset.id, { released: hmSrv() }); addLog(`Admin ปล่อยตัว ${nameOf(b.dataset.id)}`); }
+      else {
+        const id = m.querySelector("#ctWho").value;
+        if (!id) return showToast("เลือกพนักงานก่อน", "info");
+        if (await courtSentence(id, nameOf(id), b.dataset.c === "jail" ? 2 : 1, picked())) m.remove();
+      }
+    } finally { busy = false; if (m.isConnected) paint(); }
+  });
+  document.body.appendChild(m); paint();
+  const t = setInterval(() => { if (!m.isConnected || !isAdmin()) { m.remove(); return clearInterval(t); } paint(); }, 1000);
+}
+const courtSeen = new Set();
+function courtWatch() {   // แจ้งทุกเครื่องเมื่อ Admin สั่งลงโทษ (เฉพาะคำสั่งใน 15 วินาทีล่าสุด)
+  Object.entries(court.u).forEach(([id, c]) => {
+    const key = id + "@" + c.at;
+    if (!c.lv || courtSeen.has(key) || Math.abs(hmSrv() - c.at) > 15000) return;
+    courtSeen.add(key);
+    showToast(c.lv === 2 ? `🚔 ${c.name} ถูกจับ! ติดคุก ${Math.round((c.end - c.at) / 60000)} นาที ข้อหา: ${(c.charges || []).join(", ")}` : `😵‍💫 ${c.name} ถูกสั่งให้มึนหัว ${Math.round((c.end - c.at) / 60000)} นาที`, "warning");
+    hmBadges();
+  });
+}
+function courtListHtml() {   // รายชื่อผู้ต้องหาและข้อหา (ทุกคนเห็น)
+  return Object.entries(court.u).map(([id, c]) => {
+    const p = c.lv === 2 && courtActive(id, hmSrv()) && hmPunOf(id, hmSrv());
+    return p ? `<div>🚔 <b>${crewEsc(c.name)}</b> ข้อหา: ${crewEsc((c.charges || []).join(", "))} • เหลือ ${courtLeft(c.end - hmSrv())}</div>` : "";
+  }).join("");
 }
 function bqAdjust(id, n) {
   if (!isAdmin() || !id) return;
@@ -17748,7 +17941,9 @@ function bqRender() {
     box.addEventListener("click", e => {
       const b = e.target.closest("button[data-a]"); if (!b) return;
       const a = b.dataset.a, sel = box.querySelector("select");
-      if (a === "ask") bqRequest(); else if (a === "add" || a === "sub") bqAdjust(sel && sel.value, a === "add" ? 1 : -1); else bqDecide(b.dataset.to, b.dataset.req, a === "yes");
+      if (a === "menu") bqMenu();
+      else if (a === "talk") { const c = document.querySelector(`.dash-crew-tile[data-crew-id="${CSS.escape(state.currentUser.id)}"] .crew-chat-btn`); if (c) c.click(); else showToast("ต้องออนไลน์ (จุดสีเขียว) ก่อนจึงจะพิมพ์ข้อความได้", "info"); }
+      else if (a === "add" || a === "sub") bqAdjust(sel && sel.value, a === "add" ? 1 : -1); else bqDecide(b.dataset.to, b.dataset.req, a === "yes");
     });
     if (host) host.appendChild(box); else row.parentNode.insertBefore(box, row);
   }
@@ -17758,15 +17953,17 @@ function bqRender() {
   let h = adm ? `<b>🎫 คำขอพูดจากคนติดคุก</b>${Object.keys(bq.req).length ? "" : " <small>ยังไม่มีคำขอ</small>"}`
     : "";
   if (jail && !adm) {
-    const st = !bqLive(q, jail) ? "" : q.status === "approved" ? `✅ อนุมัติให้พูด โดย ${crewEsc(q.byName)}` : q.status === "denied" ? `❌ ไม่อนุมัติให้พูด โดย ${crewEsc(q.byName)}` : bqPending(q) ? "⏳ รอผลอนุมัติ" : "⌛ ไม่มีผู้ตอบ ขอใหม่ได้";
-    const off = bqLive(q, jail) && (bqPending(q) || q.status === "approved");
-    h += `<div>⛓️ คุณติดคุกอยู่ <button data-a="ask" ${off || !(mine.cards > 0) ? "disabled" : ""}>ขอพิมพ์ / ขออนุมัติพูด</button> ${st}</div>`;
+    const live = bqLive(q, jail), left = live ? Math.ceil(bqTalkLeft(q) / 1000) : 0;
+    const st = !live ? "" : left ? `✅ ${crewEsc(q.byName)} อนุมัติ • <b>พูดได้อีก ${left} วินาที</b> <button data-a="talk">💬 พิมพ์เลย</button>`
+      : q.status === "approved" ? "⌛ หมดเวลาพูดแล้ว ต้องขอใหม่" : q.status === "denied" ? `❌ ไม่อนุมัติให้พูด โดย ${crewEsc(q.byName)}` : bqPending(q) ? "⏳ รอผลอนุมัติ" : "⌛ ไม่มีผู้ตอบ ขอใหม่ได้";
+    h += `<div>⛓️ คุณติดคุกอยู่ <button data-a="menu">ขอพูด / ขอประกันตัว</button> ${st}</div>`;
   }
+  if (!adm) h += courtListHtml();
   if (canJudge) open.forEach(([id, r]) => {
     const who = `data-to="${crewEsc(id)}" data-req="${crewEsc(r.id)}"`;
     h += `<div>🙏 ${crewEsc(r.name)} ขอพูด${r.byName ? ` (${r.status === "approved" ? "อนุมัติ" : "ไม่อนุมัติ"}โดย ${crewEsc(r.byName)})` : ""} <button data-a="yes" ${who}>อนุมัติให้พูด</button> <button data-a="no" ${who}>ไม่อนุมัติให้พูด</button></div>`;
   });
-  if (bq.log.length) h += `<details><summary>ประวัติการอนุมัติ</summary>${bq.log.slice(0, 10).map(l => `<div>${l.status === "approved" ? "✅" : "❌"} ${crewEsc(l.byName)} ${l.status === "approved" ? "อนุมัติ" : "ไม่อนุมัติ"}ให้ ${crewEsc(l.name)} พูด • ${new Date(l.at).toLocaleString("th-TH")}</div>`).join("")}</details>`;
+  if (bq.log.length) h += `<details><summary>ประวัติการอนุมัติ</summary>${bq.log.slice(0, 10).map(l => `<div>${l.status === "bail" ? `🕊️ ${crewEsc(l.name)} ใช้บัตรประกันตัว` : `${l.status === "approved" ? "✅" : "❌"} ${crewEsc(l.byName)} ${l.status === "approved" ? "อนุมัติ" : "ไม่อนุมัติ"}ให้ ${crewEsc(l.name)} พูด`} • ${new Date(l.at).toLocaleString("th-TH")}</div>`).join("")}</details>`;
   box.style.display = h ? "" : "none";   // ไม่มีคำขอ/ประวัติ ให้ซ่อนกล่องบนการ์ดรายชื่อ
   if (h !== bqSig) {
     const sel = box.querySelector("select"), v = sel && sel.value, det = box.querySelector("details"), o = det && det.open;
@@ -17780,10 +17977,13 @@ setInterval(async () => {
   const me = state.currentUser, uid = me && lhPlayer() ? me.id : null;
   if (uid !== bqUid) {
     if (bqUnsub) bqUnsub(); bqUnsub = null; bqUid = uid; bq = bqNorm(); bqMine = null; bqSeen = new Set(); bqMe = 0;
+    if (courtUnsub) courtUnsub(); courtUnsub = null; court = { u: {} };
+    if (uid && lhIsCloud()) courtUnsub = onSnapshot(lhRef(COURT_DOC), s => { court = { u: {}, ...(s.exists() ? secClean(s.data()) : null) }; courtWatch(); hmBadges(); }, e => console.warn("Court listen:", e.message));
     if (uid && lhIsCloud()) bqUnsub = onSnapshot(lhRef(BQ_DOC), s => { bq = bqNorm(s.exists() ? secClean(s.data()) : null); }, e => console.warn("Bail listen:", e.message));
   }
   if (!uid) return bqRender();
-  if (!lhIsCloud()) bq = bqNorm(lhLocalGet(BQ_DOC));
+  if (!lhIsCloud()) { bq = bqNorm(lhLocalGet(BQ_DOC)); court = { u: {}, ...lhLocalGet(COURT_DOC) }; }
+  courtWatch();
   // นับวันล็อกอิน (รวมเซสชันที่จำไว้ และหน้าที่เปิดค้างข้ามวัน)
   const day = bqDay(hmSrv());
   if (bqMe !== day && !bqBusy && !isViewer()) {
@@ -17793,10 +17993,13 @@ setInterval(async () => {
     if (r.ok && r.got) showToast("🎫 ล็อกอินต่อเนื่องครบ 3 วัน ได้บัตรประกันตัว 1 ใบ", "success");
   }
   Object.entries(bq.req).forEach(([id, r]) => { if (id !== uid && bqPending(r) && !bqSeen.has(r.id)) { bqSeen.add(r.id); showToast(`🙏 ${r.name} ขออนุมัติพูด (ดูที่${isAdmin() ? "หน้าจัดการค้อน" : "หน้า Dashboard"})`, "info"); } });
+  const mq = bq.req[uid];
+  if (bqLive(mq, bqJail(uid)) && bqTalkLeft(mq) && !bqSeen.has("ok" + mq.id + mq.byAt)) { bqSeen.add("ok" + mq.id + mq.byAt); showToast(`✅ ${mq.byName} อนุมัติแล้ว! พูดได้ภายใน 15 วินาที`, "success"); }
   if (bqBlocked() && document.getElementById("crewNotePop")) crewNoteClose();
+  bqFreeWatch();
   bqRender();
 }, 1000);
-var bqMe = 0;   // วันล่าสุดที่บันทึกล็อกอินแล้วในหน้านี้
+var bqMe = 0, courtUnsub = null;   // วันล่าสุดที่บันทึกล็อกอินแล้วในหน้านี้
 </script>
 <script id="auroraStickyVars">
 /* AURORA UI v3 — คำนวณความสูงแถบหัวเว็บให้ CSS (Sticky) เท่านั้น ไม่เกี่ยวข้องกับข้อมูล/สิทธิ์/สูตรใด ๆ */
