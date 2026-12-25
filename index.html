@@ -17265,7 +17265,7 @@ function robHistText(e) {
   const to = `<b>${crewEsc(e.toName)}</b>`, who = `<b>${crewEsc(e.byName || Object.values(e.tried || {}).join(", "))}</b>`;
   if (e.result === "robbed") return `${who} ปล้น ${to} 🔓 สำเร็จ`;
   if (e.result === "empty") return `${who} ปล้น ${to} 🕸️ ตู้เซฟว่างเปล่า`;
-  if (e.result === "defended") return `${who} ปล้น ${to} 🔒 เจ้าของป้องกันได้`;
+  if (e.result === "defended") return Object.keys(e.tried || {}).length ? `${who} ปล้น ${to} 🔒 เจ้าของป้องกันได้` : `${to} 🔒 ล็อกตู้เซฟได้ก่อนมีคนปล้น`;
   return `${who} ปล้น ${to} ⏱️ ไม่สำเร็จ (หมดเวลา)`;
 }
 function hmHistView() {   // [HAMMER-HISTVIEW] ตัดสินใจว่าจะแสดงประวัติอะไร + แถบจำนวนสิทธิ์
@@ -18324,6 +18324,7 @@ document.head.insertAdjacentHTML("beforeend", `<style>
 .dash-crew-tile.robbable::after{content:"ปล้นได้";position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);background:#0284c7;color:#fff;font:700 10px/16px sans-serif;border-radius:8px;padding:0 8px;white-space:nowrap;z-index:5}
 @keyframes robGlow{from{box-shadow:0 0 4px #38bdf8;background:rgba(56,189,248,.08)}to{box-shadow:0 0 22px 6px #38bdf8;background:rgba(56,189,248,.3)}}
 @keyframes robRing{from{outline-color:#0284c7;outline-offset:0}to{outline-color:#7dd3fc;outline-offset:3px}}
+.dash-crew-tile.robbable.rob-mine::after{content:"กดป้องกัน!";background:#dc2626}
 @keyframes robKey{from{transform:rotate(-14deg) scale(1)}to{transform:rotate(14deg) scale(1.2)}}
 #robBox{position:fixed;inset:0;z-index:9800;background:radial-gradient(circle,rgba(15,23,42,.86),rgba(2,6,23,.96));display:flex;align-items:center;justify-content:center;padding:12px;overflow:auto}
 #robBox>section{position:relative;overflow:hidden;width:min(360px,100%);margin:auto;background:linear-gradient(160deg,#1e293b,#0b1120 70%);color:#e2e8f0;border:2px solid #38bdf8;border-radius:24px;padding:16px;text-align:center;font:700 14px sans-serif;box-shadow:0 0 40px rgba(56,189,248,.45),inset 0 1px 0 rgba(255,255,255,.12);animation:robIn .35s ease-out}
@@ -18354,10 +18355,20 @@ document.head.insertAdjacentHTML("beforeend", `<style>
 .fail>section{animation:robShake .3s 3!important}
 .alarm>section{animation:robAlarm .5s infinite alternate!important}
 .rob-coin{position:absolute;left:var(--x);top:-30px;font-size:20px;pointer-events:none;opacity:0;animation:robFall 1.6s ease-in calc(1.2s + var(--d)) forwards}
-.rob-key{position:relative;width:170px;height:170px;margin:14px auto;border-radius:50%;overflow:hidden;border:8px solid #94a3b8;font-size:76px;line-height:150px;cursor:pointer;touch-action:manipulation;user-select:none;display:block;background:radial-gradient(circle,#334155,#0f172a);box-shadow:0 0 0 4px #1e293b,0 0 28px rgba(239,68,68,.6)}
-.rob-key:active{transform:scale(.95)}.rob-key span{position:relative}
-.rob-key u{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(rgba(74,222,128,.9),rgba(21,128,61,.9));transition:height .12s}
-#robBox progress{width:100%;accent-color:#22c55e}
+.rob-key{position:relative;display:block;background:none;border:0;padding:0;width:210px;height:250px;margin:6px auto 0;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.rob-lock{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 12px 14px rgba(0,0,0,.6))}
+.rl-shackle,.rl-fill{transition:transform .12s ease-out}
+.rl-wave{animation:robWave 1s linear infinite}
+.rob-key.hit .rob-lock{animation:robTap .16s}
+.rob-ripple{position:absolute;width:20px;height:20px;margin:-10px;border-radius:50%;border:3px solid #86efac;pointer-events:none;animation:robRipple .5s ease-out forwards}
+.rob-key.shut .rl-shackle{transition:transform .22s cubic-bezier(.6,-.6,.8,1.6)}
+.rob-key.shut .rob-lock{animation:robSnap .6s .2s;filter:drop-shadow(0 0 18px #4ade80)}
+.rob-pct{font-size:30px;font-weight:900;color:#4ade80;text-shadow:0 0 12px rgba(74,222,128,.6)}
+.safe>section{border-color:#4ade80!important;box-shadow:0 0 50px rgba(74,222,128,.65)!important}
+@keyframes robWave{to{transform:translateX(-30px)}}
+@keyframes robTap{50%{transform:scale(.94) rotate(-3deg)}}
+@keyframes robRipple{to{transform:scale(6);opacity:0}}
+@keyframes robSnap{30%{transform:scale(1.12)}55%{transform:scale(.96)}}
 @keyframes robIn{from{transform:scale(.8);opacity:0}}
 @keyframes robShake{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
 @keyframes robDrill{25%{transform:translate(1px,-1px)}75%{transform:translate(-1px,1px)}}
@@ -18401,7 +18412,8 @@ async function robTx(fn, names) {
 }
 async function robStart(to) {
   const w = robWindow(to), me = state.currentUser;
-  if (!w || !me || me.id === to || robBusy) return;
+  if (!w || !me || robBusy) return;
+  const mine = me.id === to;
   if (hmPriv()) return showToast("โหมดคลังแบบส่วนตัวยังไม่รองรับการปล้น", "info");
   robBusy = true;
   const emp = state.employees.find(x => x.id === to), myName = me.nickname || me.name || me.id;
@@ -18409,15 +18421,19 @@ async function robStart(to) {
   const res = await robTx(d => {
     const all = (d[ROB_DOC] && d[ROB_DOC].ev) || {}, cur = all[base.id];
     if (cur && cur.result) return { result: "taken" };
-    if (cur && (cur.tried || {})[me.id]) return { result: "tried" };
-    const ev = { ...(cur || base), tried: { ...(cur && cur.tried), [me.id]: myName } };
+    if (mine && cur) return { result: cur };
+    if (!mine && cur && (cur.tried || {})[me.id]) return { result: "tried" };
+    const ev = mine ? base : { ...(cur || base), tried: { ...(cur && cur.tried), [me.id]: myName } };
     const keep = Object.entries(all).filter(([k]) => k !== base.id).sort((a, b) => (a[1].end || 0) - (b[1].end || 0)).slice(-99);
     return { writes: { [ROB_DOC]: { ...d[ROB_DOC], ev: Object.fromEntries([...keep, [base.id, ev]]) } }, result: ev };
   }, [ROB_DOC]);
   robBusy = false;
   if (res === "taken") return showToast("ตู้เซฟนี้ถูกจัดการไปแล้ว", "info");
   if (res === "tried") return showToast("คุณลองตู้เซฟนี้ไปแล้ว", "info");
-  if (res && res.id) robGame(res);
+  if (!res || !res.id) return;
+  if (!mine) return robGame(res);
+  robSeen.add(res.id);
+  if (document.getElementById("robBox")?.dataset.ev !== res.id) robDefend(res);
 }
 const robVault = (dial, inside) => `<div class="rob-vault"><div class="rob-in">${inside || "💰"}</div><div class="rob-door">${"<em></em>".repeat(8)}${dial}</div></div>`;
 function robGame(ev) {
@@ -18437,20 +18453,47 @@ function robGame(ev) {
     clearInterval(m.tick); setTimeout(() => { if (m.isConnected && !m.dataset.done) robClose(); }, 1800);
   };
 }
+const robLockSvg = () => `<svg class="rob-lock" viewBox="0 0 200 240" aria-hidden="true"><defs>
+<linearGradient id="rlSteel" x1="0" x2="1"><stop offset="0" stop-color="#475569"/><stop offset=".35" stop-color="#f8fafc"/><stop offset=".6" stop-color="#94a3b8"/><stop offset="1" stop-color="#334155"/></linearGradient>
+<linearGradient id="rlBrass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset=".45" stop-color="#d97706"/><stop offset=".7" stop-color="#fbbf24"/><stop offset="1" stop-color="#78350f"/></linearGradient>
+<linearGradient id="rlGreen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86efac"/><stop offset="1" stop-color="#15803d"/></linearGradient>
+<clipPath id="rlClip"><rect x="42" y="116" width="116" height="102" rx="14"/></clipPath></defs>
+<g class="rl-shackle"><path d="M58 130V72a42 42 0 0 1 84 0v58" fill="none" stroke="url(#rlSteel)" stroke-width="22" stroke-linecap="round"/></g>
+<rect x="30" y="104" width="140" height="126" rx="24" fill="url(#rlBrass)" stroke="#451a03" stroke-width="3"/>
+<rect x="42" y="116" width="116" height="102" rx="14" fill="#1c1917"/>
+<g clip-path="url(#rlClip)"><g class="rl-fill"><path class="rl-wave" d="M-20 222q15-9 30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0V340H-20z" fill="url(#rlGreen)"/></g></g>
+<circle cx="100" cy="158" r="17" fill="#020617" stroke="#fde68a" stroke-width="3"/><path d="M92 168h16l6 32H86z" fill="#020617" stroke="#fde68a" stroke-width="3"/>
+<g fill="#78350f"><circle cx="45" cy="119" r="4"/><circle cx="155" cy="119" r="4"/><circle cx="45" cy="215" r="4"/><circle cx="155" cy="215" r="4"/></g>
+<path d="M44 108h60L60 228h-6a24 24 0 0 1-22-22v-70z" fill="#fff" opacity=".12"/></svg>`;
+function robLockPaint(m, p) {   // p = 0..1 : สีเขียวเต็มกุญแจ + ห่วงค่อย ๆ กดลง
+  m.querySelector(".rl-fill").style.transform = `translateY(${-112 * p}px)`;
+  m.querySelector(".rl-shackle").style.transform = `translateY(${p >= 1 ? 0 : -30 + 18 * p}px)`;
+  m.querySelector(".rob-pct").textContent = Math.round(p * 100) + "%";
+}
 function robDefend(ev) {
   let n = 0, last = 0;
-  const m = robModal(ev, `<h4>🚨 มีคนกำลังพยายามปล้นตู้เซฟของคุณ!</h4><button class="rob-key" aria-label="กดรัวเพื่อล็อก"><u></u><span>🔐</span></button><progress max="${ROB_TAPS}" value="0"></progress><div class="rob-msg">กดรัว ๆ ให้เต็มเพื่อล็อกตู้เซฟ!</div>`);
-  m.classList.add("alarm");
-  m.querySelector(".rob-key").onpointerdown = e => {
-    if (!e.isTrusted || e.timeStamp - last < 60 || n >= ROB_TAPS) return;
+  const m = robModal(ev, `<h4>🚨 ตู้เซฟของคุณกำลังถูกปล้น!</h4><button class="rob-key" aria-label="กดรัวเพื่อล็อก">${robLockSvg()}</button><div class="rob-pct">0%</div><div class="rob-msg">👆 กดกุญแจรัว ๆ ให้สีเขียวเต็ม!</div>`);
+  m.classList.add("alarm"); robLockPaint(m, 0);
+  const key = m.querySelector(".rob-key");
+  key.onpointerdown = e => {
+    if (!e.isTrusted || e.timeStamp - last < 60 || n >= ROB_TAPS || m.dataset.done) return;
     last = e.timeStamp; n++;
-    m.querySelector("u").style.height = `${n / ROB_TAPS * 100}%`; m.querySelector("progress").value = n;
-    if (n === ROB_TAPS) robFinish(ev.id, "defended");
+    robLockPaint(m, n / ROB_TAPS);
+    key.classList.remove("hit"); void key.offsetWidth; key.classList.add("hit");
+    const r = key.getBoundingClientRect(), fx = document.createElement("i");
+    fx.className = "rob-ripple"; fx.style.left = `${e.clientX - r.left}px`; fx.style.top = `${e.clientY - r.top}px`; key.appendChild(fx); setTimeout(() => fx.remove(), 500);
+    navigator.vibrate?.(20);
+    if (n === ROB_TAPS) { key.classList.add("shut"); m.querySelector(".rob-msg").textContent = "🔒 คลิก! กำลังล็อกตู้เซฟ…"; robFinish(ev.id, "defended"); }
   };
 }
 function robScene(m, ev, me) {   // ฉากสรุปผลในหน้าต่างที่เปิดอยู่
   if (m.dataset.done) return;
   m.dataset.done = "1"; clearInterval(m.tick); cancelAnimationFrame(m.raf);
+  if (ev.result === "defended" && m.querySelector(".rob-lock")) {
+    robLockPaint(m, 1); m.querySelector(".rob-key").classList.add("shut"); m.className = "safe";
+    m.querySelector("h4").textContent = "🛡️ ป้องกันสำเร็จ!"; m.querySelector(".rob-msg").textContent = "ตู้เซฟของคุณล็อกแน่นหนาแล้ว";
+    return void setTimeout(() => { if (m.isConnected) robClose(); }, 2600);
+  }
   const win = ev.result === "robbed" && ev.by === me.id, lost = ev.result === "robbed" && ev.to === me.id;
   const icon = ev.item === "h" ? "🔨" : "🛡️", name = ev.item === "h" ? "ค้อน" : "การ์ด";
   const open = ev.result === "robbed" || ev.result === "empty";
@@ -18532,7 +18575,8 @@ setInterval(() => {
   if (!me || !db) { if (robUnsub) { robUnsub(); robUnsub = null; robEv = {}; robOpen = null; } return robClose(); }
   if (!robUnsub && lhIsCloud()) robUnsub = onSnapshot(lhRef(ROB_DOC), s => { robEv = secClean((s.exists() && s.data().ev) || {}); robOpen = secClean((s.exists() && s.data().open) || null); robOnData(); }, e => console.warn("Rob listen:", e && e.message));
   document.querySelectorAll(".dash-crew-tile[data-crew-id]").forEach(t => {
-    const id = t.dataset.crewId, w = id !== me.id && robWindow(id);
+    const id = t.dataset.crewId, w = robWindow(id);
+    t.classList.toggle("rob-mine", id === me.id);
     const x = w && robEv[w.id];
     t.classList.toggle("robbable", !!w && (!x || (!x.result && !(x.tried || {})[me.id])));
   });
