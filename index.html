@@ -2934,6 +2934,7 @@ body.lhg-on,body.lhg-on *:not(button,a,input,select,textarea,[onclick],[onclick]
         <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
           <h3 class="font-bold text-slate-800">⚙️ ตั้งค่าเกม (Admin)</h3>
           <button onclick="lhSpawnNow()" class="bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl">🐾 ปล่อยเอโซร่าตอนนี้</button>
+          <button onclick="robSpawnNow()" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl">🚨 เริ่มการปล้นตอนนี้</button>
         </div>
         <div class="grid md:grid-cols-3 gap-4 text-xs">
           <div class="space-y-2.5">
@@ -18307,7 +18308,7 @@ setInterval(() => {
 }, 1000);
 // [ROB] ระบบปล้นตู้เซฟ + ป้องกัน • 09:30–18:30 คนละ 3 ครั้ง/วัน • เอกสาร safe_rob
 const ROB_DOC = "safe_rob", ROB_MS = 30000, ROB_TAPS = 30, ROB_ARM = 4000;
-let robEv = {}, robUnsub = null, robBusy = false; const robSeen = new Set();
+let robOpen = null, robEv = {}, robUnsub = null, robBusy = false; const robSeen = new Set();
 document.head.insertAdjacentHTML("beforeend", `<style>
 .dash-crew-tile.robbable{outline:3px solid #38bdf8;outline-offset:2px;border-radius:14px;cursor:pointer;animation:robGlow .8s infinite alternate}
 .dash-crew-tile.robbable::after{content:"🔓 ปล้นได้";position:absolute;top:-8px;left:50%;transform:translateX(-50%);background:#0284c7;color:#fff;font:700 10px/16px sans-serif;border-radius:8px;padding:0 6px;white-space:nowrap;z-index:5}
@@ -18319,10 +18320,13 @@ document.head.insertAdjacentHTML("beforeend", `<style>
 .rob-dial i{position:absolute;left:50%;bottom:50%;width:4px;margin-left:-2px;height:48%;background:#f87171;transform-origin:bottom center}
 .rob-key{position:relative;width:150px;height:150px;margin:10px auto;border-radius:50%;overflow:hidden;border:5px solid #94a3b8;font-size:80px;line-height:140px;cursor:pointer;touch-action:manipulation;user-select:none;display:block;background:#1e293b}
 .rob-key u{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(34,197,94,.75);transition:height .12s}
+#robBanner{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:9700;width:max-content;max-width:calc(100% - 24px);display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;background:#0f172a;color:#e2e8f0;border:2px solid #38bdf8;border-radius:16px;padding:10px 14px;font:700 14px sans-serif;animation:robGlow .8s infinite alternate}
+#robBanner button{background:#0284c7;color:#fff;border-radius:10px;padding:7px 14px}
 .rob-go{background:#0284c7;color:#fff;border-radius:12px;padding:12px 40px}.rob-go:disabled{opacity:.4}
 </style>`);
 const robHash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
 function robWindow(uid) {   // เวลาสุ่มจากวันที่+รหัสผู้เล่น ทุกเครื่องได้ตรงกัน (เวลาไทย จากเวลาเซิร์ฟเวอร์)
+  if (robOpen && robOpen.to === uid && hmSrv() < robOpen.end) return { id: robOpen.id, end: robOpen.end };   // รอบที่ Admin กดเปิด
   const th = hmSrv() + 25200000, day = new Date(th).toISOString().slice(0, 10), now = th % 86400000;
   for (let k = 0; k < 3; k++) {
     const start = 34200000 + k * 10800000 + robHash(`${day}|${uid}|${k}`) % (10800000 - ROB_MS);
@@ -18356,7 +18360,7 @@ async function robStart(to) {
   const res = await robTx(d => {
     const all = (d[ROB_DOC] && d[ROB_DOC].ev) || {};
     if (all[ev.id]) return { result: "taken" };
-    return { writes: { [ROB_DOC]: { ev: Object.fromEntries([...Object.entries(all).slice(-99), [ev.id, ev]]) } }, result: "ok" };
+    return { writes: { [ROB_DOC]: { ...d[ROB_DOC], ev: Object.fromEntries([...Object.entries(all).slice(-99), [ev.id, ev]]) } }, result: "ok" };
   }, [ROB_DOC]);
   robBusy = false;
   if (res === "taken") return showToast("ตู้เซฟนี้มีคนลงมือไปแล้ว", "info");
@@ -18408,9 +18412,42 @@ async function robFinish(id, want) {   // ผลมีได้อย่าง�
         else writes[HM_SHD] = Object.assign(S, lhIsCloud() ? { srvAt: serverTimestamp() } : {});
       }
     }
-    writes[ROB_DOC] = { ev: { ...all, [id]: out } };
+    writes[ROB_DOC] = { ...d[ROB_DOC], ev: { ...all, [id]: out } };
     return { writes, result: out.result };
   }, [ROB_DOC, HM_INV, HM_SHD]);
+}
+function robSpawnNow() {   // Admin เปิดการปล้น: สุ่มเป้าหมายจากพนักงานทุกคน ทั้งออนไลน์และออฟไลน์
+  if (!isAdmin()) return;
+  if (!lhIsCloud() || hmPriv()) return showToast("โหมดนี้ยังไม่รองรับการปล้น", "info");
+  showCustomConfirm("เริ่มการปล้นตอนนี้", "ระบบจะสุ่มเป้าหมาย 1 คน (ทั้งออนไลน์และออฟไลน์) และเปิดให้ปล้นได้ 30 วินาที", async () => {
+    const list = srRoster().filter(e => e.sysRole !== "Admin");
+    if (!list.length) return showToast("ไม่พบพนักงานให้สุ่ม", "info");
+    const emp = list[Math.floor(Math.random() * list.length)], t = hmSrv();
+    const open = { id: `adm_${t}_${emp.id}`, to: emp.id, toName: emp.nickname || emp.name || emp.id, end: t + ROB_MS };
+    const res = await robTx(d => {
+      const cur = d[ROB_DOC] || {}, o = cur.open;
+      if (o && hmSrv() < o.end && !(cur.ev || {})[o.id]) return { result: "busy" };
+      return { writes: { [ROB_DOC]: { ...cur, ev: cur.ev || {}, open } }, result: "ok" };
+    }, [ROB_DOC]);
+    if (res === "busy") return showToast("มีการปล้นที่เปิดอยู่แล้ว รอให้จบก่อน", "info");
+    if (res !== "ok") return;
+    addLog(`เปิดการปล้นตู้เซฟด้วยตนเอง • เป้าหมาย: ${open.toName}`); saveState();
+    showToast(`สุ่มได้ ${open.toName} • เปิดให้ปล้น 30 วินาที`, "success");
+  });
+}
+function robBanner() {   // แถบแจ้งรอบที่ Admin เปิด: ปล้นได้แม้เป้าหมายไม่มีรูปอยู่บน Dashboard วันนี้
+  const me = state.currentUser, o = robOpen;
+  let b = document.getElementById("robBanner");
+  const left = o ? Math.ceil((o.end - hmSrv()) / 1000) : 0;
+  if (!me || !o || o.to === me.id || robEv[o.id] || left <= 0) { if (b) b.remove(); return; }
+  if (!b || b.dataset.ev !== o.id) {
+    if (b) b.remove();
+    b = document.createElement("div"); b.id = "robBanner"; b.dataset.ev = o.id;
+    b.innerHTML = `<span></span>${isAdmin() ? "" : `<button type="button">🔓 ลงมือปล้น</button>`}`;
+    const btn = b.querySelector("button"); if (btn) btn.onclick = e => { if (e.isTrusted) robStart(o.to); };
+    document.body.appendChild(b);
+  }
+  b.querySelector("span").textContent = `🚨 ตู้เซฟของ ${o.toName} เปิดให้ปล้น! ⏱️ ${left} วินาที`;
 }
 function robOnData() {
   const me = state.currentUser; if (!me) return;
@@ -18434,12 +18471,13 @@ function robOnData() {
 }
 setInterval(() => {
   const me = state.currentUser;
-  if (!me || !db) { if (robUnsub) { robUnsub(); robUnsub = null; robEv = {}; } return robClose(); }
-  if (!robUnsub && lhIsCloud()) robUnsub = onSnapshot(lhRef(ROB_DOC), s => { robEv = secClean((s.exists() && s.data().ev) || {}); robOnData(); }, e => console.warn("Rob listen:", e && e.message));
+  if (!me || !db) { if (robUnsub) { robUnsub(); robUnsub = null; robEv = {}; robOpen = null; robBanner(); } return robClose(); }
+  if (!robUnsub && lhIsCloud()) robUnsub = onSnapshot(lhRef(ROB_DOC), s => { robEv = secClean((s.exists() && s.data().ev) || {}); robOpen = secClean((s.exists() && s.data().open) || null); robOnData(); robBanner(); }, e => console.warn("Rob listen:", e && e.message));
   document.querySelectorAll(".dash-crew-tile[data-crew-id]").forEach(t => {
     const id = t.dataset.crewId, w = id !== me.id && robWindow(id);
     t.classList.toggle("robbable", !!w && !robEv[w.id]);
   });
+  robBanner();
 }, 1000);
 addEventListener("click", e => {   // กดโปรไฟล์กรอบฟ้า = เริ่มปล้น
   const t = e.target.closest && e.target.closest(".dash-crew-tile.robbable"); if (!t) return;
