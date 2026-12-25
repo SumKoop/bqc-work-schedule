@@ -18341,7 +18341,8 @@ setInterval(() => {
   }
   caseBarPaint();
 }, 1000);
-// [ROB] ระบบปล้นตู้เซฟ + ป้องกัน • 09:30–18:30 คนละ 3 ครั้ง/วัน • เอกสาร safe_rob
+// [ROB] ระบบปล้นตู้เซฟ + ป้องกัน • 09:30–19:00 คนละ 3 รอบ/วัน ไม่ชนกัน • เอกสาร safe_rob
+const ROB_FROM = 34200000, ROB_TO = 68400000, ROB_GRID = 60000;   // 09:30–19:00 (เวลาไทย) • เวลาเริ่มของแต่ละรอบห่างกันอย่างน้อย 1 นาที
 const ROB_DOC = "safe_rob", ROB_MS = 30000, ROB_TAPS = 30, ROB_ARM = 4000;
 let robOpen = null, robEv = {}, robUnsub = null, robBusy = false; const robSeen = new Set();
 document.head.insertAdjacentHTML("beforeend", `<style>
@@ -18415,11 +18416,29 @@ function robWindow(uid) {   // เวลาสุ่มจากวันที�
   if (!robAtWork(uid)) return null;
   if (robOpen && robOpen.to === uid && hmSrv() < robOpen.end) return { id: robOpen.id, end: robOpen.end };   // รอบที่ Admin กดเปิด
   const th = hmSrv() + 25200000, day = new Date(th).toISOString().slice(0, 10), now = th % 86400000;
-  for (let k = 0; k < 3; k++) {
-    const start = 34200000 + k * 10800000 + robHash(`${day}|${uid}|${k}`) % (10800000 - ROB_MS);
-    if (now >= start && now < start + ROB_MS) return { id: `${day}_${uid}_${k}`, end: hmSrv() + start + ROB_MS - now };
-  }
+  const mine = robPlan(day)[uid] || [];
+  for (let k = 0; k < mine.length; k++)
+    if (now >= mine[k] && now < mine[k] + ROB_MS) return { id: `${day}_${uid}_r${k}`, end: hmSrv() + mine[k] + ROB_MS - now };
   return null;
+}
+let robPlanKey = "", robPlanMap = {};
+function robPlan(day) {   // ตารางประจำวัน: คนละ 3 รอบ (รอบละช่วง) ระหว่าง 09:30–19:00 ไม่ชนกัน ทุกเครื่องคำนวณได้ตรงกัน
+  const ids = srRoster().filter(e => e.sysRole !== "Admin").map(e => String(e.id)).sort(), key = `${day}|${ids.join()}`;
+  if (key === robPlanKey) return robPlanMap;
+  const SEG = (ROB_TO - ROB_FROM) / 3, N = Math.floor(SEG / ROB_GRID), plan = {};
+  for (let k = 0; k < 3; k++) {
+    const used = new Set();
+    ids.slice(0, N).forEach(id => {
+      let i = robHash(`${day}|${k}|${id}|slot`) % N;
+      while (used.has(i)) i = (i + 1) % N;
+      used.add(i); (plan[id] = plan[id] || []).push(ROB_FROM + k * SEG + i * ROB_GRID);
+    });
+  }
+  robPlanKey = key; return (robPlanMap = plan);
+}
+function robPlanBusy() {   // มีรอบอัตโนมัติกำลังเปิด หรือจะเริ่มภายในเวลาของรอบ Admin
+  const th = hmSrv() + 25200000, now = th % 86400000;
+  return Object.entries(robPlan(new Date(th).toISOString().slice(0, 10))).some(([id, list]) => robAtWork(id) && list.some(t => now + ROB_MS > t && now < t + ROB_MS));
 }
 const robClose = () => { const m = document.getElementById("robBox"); if (m) { clearInterval(m.tick); cancelAnimationFrame(m.raf); m.remove(); } };
 function robModal(ev, html) {
@@ -18561,6 +18580,7 @@ function robSpawnNow() {   // Admin เปิดการปล้น: สุ่
   if (!isAdmin()) return;
   if (!lhIsCloud() || hmPriv()) return showToast("โหมดนี้ยังไม่รองรับการปล้น", "info");
   showCustomConfirm("เริ่มการปล้นตอนนี้", "ระบบจะสุ่มเป้าหมาย 1 คนจากผู้มาปฏิบัติงานวันนี้ (ทั้งออนไลน์และออฟไลน์) และเปิดให้ปล้นได้ 30 วินาที", async () => {
+    if (robPlanBusy()) return showToast("มีรอบปล้นอัตโนมัติอยู่ รอสักครู่แล้วกดใหม่", "info");
     const list = srRoster().filter(e => e.sysRole !== "Admin" && robAtWork(e.id));
     if (!list.length) return showToast("วันนี้ไม่มีผู้มาปฏิบัติงานให้สุ่ม", "info");
     const emp = list[Math.floor(Math.random() * list.length)], t = hmSrv();
