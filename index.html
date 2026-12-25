@@ -12532,7 +12532,7 @@ function lhGunOnDash() {
 }
 // ==================== [LH-GUN] ยิงเอโซร่า (แทนระบบแตะจับ 3 ครั้ง) ====================
 // เวลาโผล่/มุด คำนวณจาก spawnAt + seed + เวลาเซิร์ฟเวอร์ → ทุกเครื่องตรงกัน
-const LH_GUN_CD = 3000, LH_RISE = 300, LH_UP = 500, LH_SINK = 300, LH_GAP = 500, LH_CYCLE = LH_RISE + LH_UP + LH_SINK + LH_GAP;
+const LH_GUN_CD = 2000, LH_RISE = 300, LH_UP = 500, LH_SINK = 300, LH_GAP = 500, LH_CYCLE = LH_RISE + LH_UP + LH_SINK + LH_GAP;
 const LH_GUN_UI = 'button,a,input,select,textarea,label,summary,header,nav,.hdr-logo,[onclick],.dash-crew-tile,[role="dialog"],[id$="Modal"],#hmChip,#hmModal,#bqBox';
 // ภาพปืนจากผู้ใช้ • กว้าง = รูปโปรไฟล์ × LH_GUN_SCALE • FX/FY = ตำแหน่งศูนย์หน้าในภาพ (สัดส่วน)
 const LH_GUN_SCALE = 3, LH_GUN_FX = 0.5396, LH_GUN_FY = 0.0064, LH_GUN_RATIO = 0.6161;
@@ -12842,15 +12842,25 @@ function lhGunDirt(g, count, power) {
     add("lhg-dust", 20 * u, "", [{ transform: `translate(${dx * .3}px,0) scale(.4)`, opacity: .95 }, { transform: `translate(${dx}px,${-(6 + Math.random() * 16) * u}px) scale(1.7)`, opacity: 0 }], 480);
   }
 }
-function lhGunSound() {
+function lhGunSound() {   // เสียงปืน: เสียงแตก + แรงกระแทกต่ำ + หางเสียงก้อง
   if (hmGet(HM_MUTE)) return;
   try {
     const a = lhGunAudio || (lhGunAudio = new AudioContext()); a.resume();
-    const n = a.createBuffer(1, a.sampleRate * 0.18, a.sampleRate), d = n.getChannelData(0);
-    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 4);
-    const src = a.createBufferSource(), f = a.createBiquadFilter(), v = a.createGain();
-    src.buffer = n; f.type = "lowpass"; f.frequency.value = 1800; v.gain.value = 0.18;
-    src.connect(f).connect(v).connect(a.destination); src.start();
+    const t = a.currentTime, out = a.createDynamicsCompressor(); out.connect(a.destination);
+    const noise = (sec, pow, type, freq, gain, at) => {
+      const n = a.createBuffer(1, Math.ceil(a.sampleRate * sec), a.sampleRate), d = n.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, pow);
+      const src = a.createBufferSource(), f = a.createBiquadFilter(), v = a.createGain();
+      src.buffer = n; f.type = type; f.frequency.value = freq; v.gain.value = gain;
+      src.connect(f).connect(v).connect(out); src.start(at);
+    };
+    noise(.07, 3, "highpass", 1200, .5, t);      // เสียงแตกตอนลั่นไก
+    noise(.25, 4, "lowpass", 2200, .6, t);       // ตัวเสียงระเบิด
+    noise(.7, 3, "lowpass", 700, .22, t + .06);  // เสียงก้อง
+    const o = a.createOscillator(), g = a.createGain();
+    o.frequency.setValueAtTime(160, t); o.frequency.exponentialRampToValueAtTime(40, t + .15);
+    g.gain.setValueAtTime(.55, t); g.gain.exponentialRampToValueAtTime(.001, t + .18);
+    o.connect(g).connect(out); o.start(t); o.stop(t + .2);
   } catch (e) {}
 }
 async function lhGunShoot(x, y) {
@@ -18157,11 +18167,20 @@ addEventListener("pointermove", ev => {   // ดวงตามองตาม�
 }, { passive: true });
 // [CASE] ระบบแจ้งความและตัดสินคดี • เอกสารแยก court_cases • บทลงโทษใช้ระบบติดคุกเดิม (COURT_DOC)
 const CASE_DOC = "court_cases", CASE_FALSE = "โทรแจ้งเหตุฉุกเฉินหรือแจ้งความเท็จ";
+const CASE_CHARGES = [   // [ชื่อข้อหา, รายละเอียด, นาทีติดคุก]
+  ["ลักทรัพย์", "ขโมยทรัพย์สินของผู้อื่น", 6], ["ปล้นทรัพย์", "ใช้กำลังหรือข่มขู่เพื่อชิงทรัพย์", 10], ["ทำร้ายร่างกาย", "ทำร้ายผู้อื่นจนได้รับบาดเจ็บ", 6],
+  ["พยายามฆ่า", "พยายามทำให้ผู้อื่นเสียชีวิต", 10], ["ฆาตกรรม", "จงใจฆ่าผู้อื่น", 10], ["ข่มขู่คุกคาม", "ข่มขู่ให้ผู้อื่นเกิดความหวาดกลัว", 6],
+  ["บุกรุกสถานที่", "เข้าไปในพื้นที่ส่วนบุคคลโดยไม่ได้รับอนุญาต", 6], ["ทำลายทรัพย์สิน", "ทำให้ทรัพย์สินของผู้อื่นเสียหาย", 6], ["ฉ้อโกง", "หลอกลวงผู้อื่นเพื่อเอาทรัพย์สิน", 6],
+  ["ลักพาตัว", "จับตัวหรือกักขังผู้อื่นโดยไม่สมัครใจ", 10], ["ก่อความวุ่นวายในที่สาธารณะ", "สร้างความเดือดร้อนแก่ประชาชน", 3], ["ขับรถประมาท", "ขับรถโดยไม่ระมัดระวังจนเกิดความเสียหาย", 3],
+  ["ชนแล้วหนี", "ก่ออุบัติเหตุแล้วหลบหนี", 6], ["พกพาอาวุธในที่สาธารณะ", "พกอาวุธโดยไม่มีเหตุอันสมควรตามกฎเกม", 3], ["ขัดขวางการปฏิบัติหน้าที่เจ้าหน้าที่", "ขัดขวางหรือไม่ให้ความร่วมมือกับตำรวจ", 3]
+];
+const caseMins = t => (CASE_CHARGES.find(x => x[0] === t) || [])[2] || courtMins([t]) || 5;
 let caseList = [], caseUnsub = null, caseBusy = false; const caseHidden = new Set();
 document.head.insertAdjacentHTML("beforeend", `<style>
-#caseBar{position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:9000;width:min(720px,94vw);display:flex;flex-direction:column;gap:4px;pointer-events:none;font:600 12px/1.5 sans-serif}
-#caseBar div{display:flex;gap:8px;align-items:center;background:#0f2a4a;color:#fff;border:1px solid #fbbf24;border-radius:10px;padding:6px 10px;box-shadow:0 6px 16px rgba(0,0,0,.3)}
-#caseBar span{flex:1}#caseBar button{pointer-events:auto;color:#fde68a}
+#caseBar{display:flex;flex-direction:column;gap:4px;width:100%;margin-top:6px;max-height:120px;overflow:auto;font:600 11px/1.5 sans-serif;text-align:left}
+#caseBar:empty{display:none}
+#caseBar div{display:flex;gap:6px;align-items:center;background:#0f2a4a;color:#fff;border:1px solid #fbbf24;border-radius:9px;padding:5px 8px}
+#caseBar span{flex:1}#caseBar button{color:#fde68a}
 #caseModal{position:fixed;inset:0;z-index:9500;background:rgba(15,23,42,.65);display:flex;align-items:center;justify-content:center;padding:12px}
 #caseModal>section{background:#fff;color:#0f172a;border-top:6px solid #1e3a8a;border-radius:16px;width:min(520px,100%);max-height:88vh;overflow:auto;padding:16px;font:500 13px sans-serif}
 #caseModal select,#caseModal textarea{width:100%;margin:4px 0;padding:8px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#0f172a}
@@ -18175,9 +18194,11 @@ const caseText = c => `🚔 <b>${crewEsc(c.byName)}</b> แจ้งความ
 const caseMyName = () => state.currentUser.nickname || state.currentUser.name || state.currentUser.id;
 function caseBarPaint() {
   let bar = document.getElementById("caseBar");
-  if (!bar) { bar = document.createElement("div"); bar.id = "caseBar"; bar.className = "no-print"; document.body.appendChild(bar); bar.onclick = e => { const k = e.target.dataset.k; if (k) { caseHidden.add(k); caseBarPaint(); } }; }
+  const host = document.querySelector(".dash-crew-row")?.parentElement; if (!host) return;
+  if (!bar) { bar = document.createElement("div"); bar.id = "caseBar"; bar.className = "no-print"; bar.onclick = e => { const k = e.target.dataset.k; if (k) { caseHidden.add(k); caseBarPaint(); } }; }
+  if (bar.parentElement !== host) host.appendChild(bar);   // การ์ดถูกวาดใหม่ก็ย้ายกลับเข้าไป
   const now = hmSrv();
-  const html = !state.currentUser ? "" : caseList.filter(c => !caseHidden.has(c.id + c.status) && now - (c.doneAt || c.at) < (c.doneAt ? 60000 : 600000)).slice(-2)
+  const html = !state.currentUser ? "" : caseList.filter(c => !caseHidden.has(c.id + c.status) && now - (c.doneAt || c.at) < (c.doneAt ? 60000 : 600000)).slice(-3)
     .map(c => `<div><span>${caseText(c)}</span><button data-k="${crewEsc(c.id + c.status)}" aria-label="ปิด">✕</button></div>`).join("");
   if (bar.dataset.h !== html) { bar.dataset.h = html; bar.innerHTML = html; }
 }
@@ -18191,9 +18212,11 @@ function caseOpen() {
   const people = state.employees.filter(e => e && e.id && e.id !== "admin" && e.id !== state.currentUser.id);
   m.innerHTML = `<section role="dialog" aria-modal="true" aria-label="แจ้งความ"><h3><b>🚔 สถานีตำรวจ BQC • แจ้งความ</b></h3>
   <select class="cs-who"><option value="">— เลือกผู้ถูกแจ้งความ —</option>${people.map(e => `<option value="${crewEsc(e.id)}">${crewEsc(e.nickname || e.name)}</option>`).join("")}</select>
-  <select class="cs-charge"><option value="">— เลือกข้อหา —</option>${COURT_CHARGES.map(g => `<optgroup label="${g.t} • ${g.min} นาที">${g.list.map(x => `<option>${crewEsc(x)}</option>`).join("")}</optgroup>`).join("")}</select>
+  <select class="cs-charge"><option value="">— เลือกข้อหา —</option>${CASE_CHARGES.map(([t, d, n], i) => `<option value="${t}">${i + 1}. ${t} — ${d} (${n} นาที)</option>`).join("")}</select>
+  <div class="cs-desc"></div>
   <textarea class="cs-note" rows="2" maxlength="200" placeholder="รายละเอียดเพิ่มเติม"></textarea>
   <button class="p" data-a="send">ยืนยันแจ้งความ</button><button data-a="x">ยกเลิก</button><div class="cs-list"></div></section>`;
+  m.querySelector(".cs-charge").onchange = e => { const c = CASE_CHARGES.find(x => x[0] === e.target.value); m.querySelector(".cs-desc").textContent = c ? `รายละเอียด: ${c[1]} • โทษ ${c[2]} นาที` : ""; };
   m.onclick = e => {
     const d = e.target.dataset;
     if (e.target === m || d.a === "x") return m.remove();
@@ -18228,7 +18251,7 @@ async function caseJudge(id, verdict) {
     if (!c || c.status !== "wait") return { result: "done" };
     const jail = verdict === "jail", who = jail ? c.to : c.by, charges = [jail ? c.charge : CASE_FALSE], now = hmSrv();
     const J = { u: {}, ...d[COURT_DOC] }, old = J.u[who] || {};
-    const end = Math.max(now + (jail ? courtMins(charges) : 5) * 60000, old.lv === 2 ? old.end || 0 : 0);
+    const end = Math.max(now + (jail ? caseMins(c.charge) : 5) * 60000, old.lv === 2 ? old.end || 0 : 0);
     J.u = { ...J.u, [who]: { lv: 2, at: now, end, charges, name: jail ? c.toName : c.byName, byName: caseMyName() } };
     const next = list.map(x => x.id === id ? { ...x, status: verdict, judge: caseMyName(), doneAt: now } : x);
     return { writes: { [CASE_DOC]: { list: next }, [COURT_DOC]: J }, result: J };
