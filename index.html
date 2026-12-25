@@ -5351,7 +5351,7 @@ function renderAdminResetRequestsList() {
             <span class="ml-1.5 px-2 py-0.5 rounded bg-slate-200 font-mono text-[11px]">${escH(req.userId)}</span>
           </div>
           <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isPending ? 'bg-amber-500 text-slate-950' : 'bg-emerald-100 text-emerald-800'}">
-            ${isPending ? 'รอดำเนินการ' : 'ตั้งรหัสใหม่แล้ว'}
+            ${isPending ? 'รอดำเนินการ' : req.status === 'blocked' ? 'บล็อกแล้ว' : req.status === 'cancelled' ? 'ยกเลิกแล้ว' : 'ตั้งรหัสใหม่แล้ว'}
           </span>
         </div>
         <div class="text-[11px] text-slate-500">เวลาที่แจ้ง: ${escH(req.requestedAt)}</div>
@@ -5361,11 +5361,41 @@ function renderAdminResetRequestsList() {
             <button onclick="processPasswordReset(${idx})" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-3 py-1.5 rounded-lg text-xs">บันทึกรหัสใหม่</button>
           </div>
         ` : ''}
+${isPending ? `<div class="flex justify-end gap-2">
+<button onclick="cancelResetRequest(${idx})" class="border border-slate-300 bg-white text-slate-700 font-semibold px-3 py-1.5 rounded-lg text-xs">ยกเลิกคำขอ</button>
+<button onclick="blockResetRequest(${idx})" class="border border-rose-300 bg-rose-50 text-rose-700 font-semibold px-3 py-1.5 rounded-lg text-xs">บล็อกคำขอจากรหัสนี้</button>
+</div>` : ''}
+${req.status === 'blocked' ? `<div class="flex justify-end"><button onclick="unblockResetRequest(${idx})" class="border border-slate-300 bg-white text-slate-700 font-semibold px-3 py-1.5 rounded-lg text-xs">ปลดบล็อก</button></div>` : ''}
       </div>
     `;
   }).join("");
 }
 
+// [RESET-BLOCK] ยกเลิก / บล็อกคำขอรีเซ็ตรหัส (Admin)
+function finishResetAction(req, status, message) {
+req.status = status;
+req.resolvedAt = new Date().toLocaleString("th-TH");
+addLog(`${message} (${req.userId} ${req.fullName})`);
+saveState();
+renderAdminResetRequestsList();
+updateAdminBellBadge();
+showToast(message, "success");
+}
+function cancelResetRequest(idx) {
+const req = isAdmin() && state.passwordResetRequests[idx];
+if (req) finishResetAction(req, "cancelled", "ยกเลิกคำขอรีเซ็ตรหัสแล้ว");
+}
+async function setResetBlock(idx, blocked) {
+const req = isAdmin() && state.passwordResetRequests[idx];
+if (!req) return;
+if (secMode !== "secure") return showToast("ใช้ได้เฉพาะโหมดปลอดภัย", "warning");
+try { await setDoc(secPath("wfm_auth", "reset_block"), { ids: { [secNormId(req.userId)]: blocked } }, { merge: true }); }
+catch (e) { console.warn(e); return showToast("ไม่สำเร็จ กรุณาตรวจว่า Publish Rules ตัวใหม่แล้ว", "error"); }
+finishResetAction(req, blocked ? "blocked" : "cancelled", blocked ? "บล็อกคำขอจากรหัสนี้แล้ว" : "ปลดบล็อกแล้ว");
+}
+function blockResetRequest(idx) { setResetBlock(idx, true); }
+function unblockResetRequest(idx) { setResetBlock(idx, false); }
+Object.assign(window, { cancelResetRequest, blockResetRequest, unblockResetRequest });
 function processPasswordReset(idx) {
   if (!isAdmin()) return;
   const req = state.passwordResetRequests[idx];
