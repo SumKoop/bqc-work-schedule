@@ -17263,7 +17263,7 @@ function hmRenderHist() {
 }
 function robHistText(e) {
   const to = `<b>${crewEsc(e.toName)}</b>`, who = `<b>${crewEsc(e.byName || Object.values(e.tried || {}).join(", "))}</b>`;
-  if (e.result === "robbed") return `${who} ปล้น ${to} 🔓 สำเร็จ ได้${e.item === "h" ? " 🔨 ค้อน" : " 🛡️ การ์ด"} ${Number(e.qty) || 0} ชิ้น`;
+  if (e.result === "robbed") return `${who} ปล้น ${to} 🔓 สำเร็จ`;
   if (e.result === "empty") return `${who} ปล้น ${to} 🕸️ ตู้เซฟว่างเปล่า`;
   if (e.result === "defended") return `${who} ปล้น ${to} 🔒 เจ้าของป้องกันได้`;
   return `${who} ปล้น ${to} ⏱️ ไม่สำเร็จ (หมดเวลา)`;
