@@ -17973,6 +17973,33 @@ async function bqBail() {
   if (r.msg) showToast(r.msg, "info");
   if (r.ok) bqFreeWatch();
 }
+function bqTiles() {   // [BQ-TILE] คำขอพูดของคนติดคุก ค้างไว้ใต้โปรไฟล์ ทุกคนเห็น (รวม Admin)
+  const me = state.currentUser;
+  document.querySelectorAll(".dash-crew-tile[data-crew-id]").forEach(t => {
+    const id = t.dataset.crewId, r = me && bq.req[id], jail = r && bqJail(id);
+    let el = t.querySelector(":scope > .bq-ask");
+    if (!(bqLive(r, jail) && bqPending(r))) { if (el) el.remove(); return; }
+    const judge = id !== me.id && !isViewer() && (isAdmin() || !bqJail(me.id)), key = `${r.id}|${judge}`;
+    if (el && el.dataset.key === key) return;
+    if (el) el.remove();
+    el = document.createElement("div"); el.className = "bq-ask"; el.dataset.key = key;
+    el.innerHTML = `<b>🙏 ขออนุมัติพูด</b>${judge ? `<span><button type="button" data-ok="1" aria-label="อนุมัติให้พูด" title="อนุมัติให้พูด">✓</button><button type="button" data-ok="" aria-label="ไม่อนุมัติให้พูด" title="ไม่อนุมัติให้พูด">✕</button></span>` : ""}`;
+    el.addEventListener("click", e => {
+      e.stopPropagation();
+      const b = e.target.closest("button[data-ok]"); if (b) bqDecide(id, r.id, !!b.dataset.ok);
+    });
+    t.appendChild(el);
+  });
+}
+setInterval(bqTiles, 500);
+document.head.insertAdjacentHTML("beforeend", `<style>
+.bq-ask{margin-top:4px;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative;z-index:7}
+.bq-ask b{background:#f59e0b;color:#1c1917;border:2px solid #fff;border-radius:10px;font:800 10px/14px sans-serif;padding:2px 6px;white-space:nowrap;animation:bqAsk .7s infinite alternate}
+.bq-ask span{display:flex;gap:6px}
+.bq-ask button{width:26px;height:22px;border-radius:7px;background:#dc2626;color:#fff;font:800 13px/22px sans-serif;cursor:pointer}
+.bq-ask button[data-ok="1"]{background:#16a34a}
+@keyframes bqAsk{to{box-shadow:0 0 12px 3px #fbbf24;transform:scale(1.06)}}
+</style>`);
 function bqMenu() {
   const me = state.currentUser, jail = me && bqJail(me.id);
   if (!jail || isViewer()) return;
@@ -18582,7 +18609,7 @@ setInterval(() => {
   });
 }, 1000);
 addEventListener("click", e => {   // กดโปรไฟล์กรอบฟ้า = เริ่มปล้น
-  const t = e.target.closest && e.target.closest(".dash-crew-tile.robbable"); if (!t) return;
+  const t = e.target.closest && e.target.closest(".dash-crew-tile.robbable"); if (!t || e.target.closest(".bq-ask")) return;
   e.preventDefault(); e.stopPropagation(); robStart(t.dataset.crewId);
 }, true);
 function courtListHtml() {   // รายชื่อผู้ต้องหาและข้อหา (ทุกคนเห็น)
