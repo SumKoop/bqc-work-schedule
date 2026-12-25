@@ -18310,9 +18310,13 @@ setInterval(() => {
 const ROB_DOC = "safe_rob", ROB_MS = 30000, ROB_TAPS = 30, ROB_ARM = 4000;
 let robOpen = null, robEv = {}, robUnsub = null, robBusy = false; const robSeen = new Set();
 document.head.insertAdjacentHTML("beforeend", `<style>
-.dash-crew-tile.robbable{outline:3px solid #38bdf8;outline-offset:2px;border-radius:14px;cursor:pointer;animation:robGlow .8s infinite alternate}
-.dash-crew-tile.robbable::after{content:"🔓 ปล้นได้";position:absolute;top:-8px;left:50%;transform:translateX(-50%);background:#0284c7;color:#fff;font:700 10px/16px sans-serif;border-radius:8px;padding:0 6px;white-space:nowrap;z-index:5}
-@keyframes robGlow{to{box-shadow:0 0 18px #38bdf8}}
+.dash-crew-tile.robbable{position:relative;outline:3px solid #38bdf8;outline-offset:3px;border-radius:14px;cursor:pointer;animation:robGlow .6s infinite alternate}
+.dash-crew-tile.robbable .dash-crew-photo{outline:4px solid #0ea5e9;animation:robRing .6s infinite alternate}
+.dash-crew-tile.robbable::before{content:"🔓";position:absolute;top:-12px;right:-10px;width:32px;height:32px;border-radius:50%;background:#0284c7;border:2px solid #fff;font:18px/28px sans-serif;text-align:center;box-shadow:0 0 12px #38bdf8;z-index:6;pointer-events:none;animation:robKey .5s infinite alternate}
+.dash-crew-tile.robbable::after{content:"ปล้นได้";position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);background:#0284c7;color:#fff;font:700 10px/16px sans-serif;border-radius:8px;padding:0 8px;white-space:nowrap;z-index:5}
+@keyframes robGlow{from{box-shadow:0 0 4px #38bdf8;background:rgba(56,189,248,.08)}to{box-shadow:0 0 22px 6px #38bdf8;background:rgba(56,189,248,.3)}}
+@keyframes robRing{from{outline-color:#0284c7;outline-offset:0}to{outline-color:#7dd3fc;outline-offset:3px}}
+@keyframes robKey{from{transform:rotate(-14deg) scale(1)}to{transform:rotate(14deg) scale(1.2)}}
 #robBox{position:fixed;inset:0;z-index:9800;background:rgba(2,6,23,.82);display:flex;align-items:center;justify-content:center;padding:12px}
 #robBox>section{width:min(340px,100%);background:#0f172a;color:#e2e8f0;border:3px solid #38bdf8;border-radius:22px;padding:18px;text-align:center;font:700 14px sans-serif;animation:robShake .4s 3}
 @keyframes robShake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
@@ -18325,7 +18329,12 @@ document.head.insertAdjacentHTML("beforeend", `<style>
 .rob-go{background:#0284c7;color:#fff;border-radius:12px;padding:12px 40px}.rob-go:disabled{opacity:.4}
 </style>`);
 const robHash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
+function robAtWork(uid) {   // มาปฏิบัติงาน "วันนี้" ตามตารางงาน (เวลาไทย)
+  const d = new Date(hmSrv() + 25200000).toISOString().slice(0, 10);
+  return isWorkingStatus(getCellData(d.slice(0, 7), uid, Number(d.slice(8))).s);
+}
 function robWindow(uid) {   // เวลาสุ่มจากวันที่+รหัสผู้เล่น ทุกเครื่องได้ตรงกัน (เวลาไทย จากเวลาเซิร์ฟเวอร์)
+  if (!robAtWork(uid)) return null;
   if (robOpen && robOpen.to === uid && hmSrv() < robOpen.end) return { id: robOpen.id, end: robOpen.end };   // รอบที่ Admin กดเปิด
   const th = hmSrv() + 25200000, day = new Date(th).toISOString().slice(0, 10), now = th % 86400000;
   for (let k = 0; k < 3; k++) {
@@ -18416,12 +18425,12 @@ async function robFinish(id, want) {   // ผลมีได้อย่าง�
     return { writes, result: out.result };
   }, [ROB_DOC, HM_INV, HM_SHD]);
 }
-function robSpawnNow() {   // Admin เปิดการปล้น: สุ่มเป้าหมายจากพนักงานทุกคน ทั้งออนไลน์และออฟไลน์
+function robSpawnNow() {   // Admin เปิดการปล้น: สุ่มเป้าหมายจากผู้มาปฏิบัติงานวันนี้ ทั้งออนไลน์และออฟไลน์
   if (!isAdmin()) return;
   if (!lhIsCloud() || hmPriv()) return showToast("โหมดนี้ยังไม่รองรับการปล้น", "info");
-  showCustomConfirm("เริ่มการปล้นตอนนี้", "ระบบจะสุ่มเป้าหมาย 1 คน (ทั้งออนไลน์และออฟไลน์) และเปิดให้ปล้นได้ 30 วินาที", async () => {
-    const list = srRoster().filter(e => e.sysRole !== "Admin");
-    if (!list.length) return showToast("ไม่พบพนักงานให้สุ่ม", "info");
+  showCustomConfirm("เริ่มการปล้นตอนนี้", "ระบบจะสุ่มเป้าหมาย 1 คนจากผู้มาปฏิบัติงานวันนี้ (ทั้งออนไลน์และออฟไลน์) และเปิดให้ปล้นได้ 30 วินาที", async () => {
+    const list = srRoster().filter(e => e.sysRole !== "Admin" && robAtWork(e.id));
+    if (!list.length) return showToast("วันนี้ไม่มีผู้มาปฏิบัติงานให้สุ่ม", "info");
     const emp = list[Math.floor(Math.random() * list.length)], t = hmSrv();
     const open = { id: `adm_${t}_${emp.id}`, to: emp.id, toName: emp.nickname || emp.name || emp.id, end: t + ROB_MS };
     const res = await robTx(d => {
