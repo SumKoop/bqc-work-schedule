@@ -18154,6 +18154,99 @@ addEventListener("pointermove", ev => {   // ดวงตามองตาม�
   eye.style.setProperty("--lx", clamp((ev.clientX - r.left - r.width / 2) / 400).toFixed(2));
   eye.style.setProperty("--ly", clamp((ev.clientY - r.top - r.height / 2) / 400).toFixed(2));
 }, { passive: true });
+// [CASE] ระบบแจ้งความและตัดสินคดี • เอกสารแยก court_cases • บทลงโทษใช้ระบบติดคุกเดิม (COURT_DOC)
+const CASE_DOC = "court_cases", CASE_FALSE = "โทรแจ้งเหตุฉุกเฉินหรือแจ้งความเท็จ";
+let caseList = [], caseUnsub = null, caseBusy = false; const caseHidden = new Set();
+document.head.insertAdjacentHTML("beforeend", `<style>
+#caseBar{position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:9000;width:min(720px,94vw);display:flex;flex-direction:column;gap:4px;pointer-events:none;font:600 12px/1.5 sans-serif}
+#caseBar div{display:flex;gap:8px;align-items:center;background:#0f2a4a;color:#fff;border:1px solid #fbbf24;border-radius:10px;padding:6px 10px;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+#caseBar span{flex:1}#caseBar button{pointer-events:auto;color:#fde68a}
+#caseModal{position:fixed;inset:0;z-index:9500;background:rgba(15,23,42,.65);display:flex;align-items:center;justify-content:center;padding:12px}
+#caseModal>section{background:#fff;color:#0f172a;border-top:6px solid #1e3a8a;border-radius:16px;width:min(520px,100%);max-height:88vh;overflow:auto;padding:16px;font:500 13px sans-serif}
+#caseModal select,#caseModal textarea{width:100%;margin:4px 0;padding:8px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#0f172a}
+#caseModal button{padding:8px 12px;border-radius:8px;background:#e2e8f0;font-weight:700;margin:4px 4px 0 0}
+#caseModal button.p{background:#1e3a8a;color:#fff}#caseModal button.j{background:#b91c1c;color:#fff}
+#caseModal article{border:1px solid #e2e8f0;border-radius:10px;padding:8px;margin-top:8px}
+</style>`);
+const caseStatus = c => ({ wait: "⏳ รอตัดสิน", jail: "⛓️ ตัดสินแล้ว - ติดคุก", drop: "⚖️ ตัดสินแล้ว - ยกฟ้อง" })[c.status] || "";
+const caseTime = t => new Date(t).toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" });
+const caseText = c => `🚔 <b>${crewEsc(c.byName)}</b> แจ้งความ <b>${crewEsc(c.toName)}</b> เมื่อเวลา ${caseTime(c.at)} น. ข้อหา: ${crewEsc(c.charge)} • ${caseStatus(c)}${c.judge ? ` (โดย ${crewEsc(c.judge)})` : ""}`;
+const caseMyName = () => state.currentUser.nickname || state.currentUser.name || state.currentUser.id;
+function caseBarPaint() {
+  let bar = document.getElementById("caseBar");
+  if (!bar) { bar = document.createElement("div"); bar.id = "caseBar"; bar.className = "no-print"; document.body.appendChild(bar); bar.onclick = e => { const k = e.target.dataset.k; if (k) { caseHidden.add(k); caseBarPaint(); } }; }
+  const now = hmSrv();
+  const html = !state.currentUser ? "" : caseList.filter(c => !caseHidden.has(c.id + c.status) && now - (c.doneAt || c.at) < (c.doneAt ? 60000 : 600000)).slice(-2)
+    .map(c => `<div><span>${caseText(c)}</span><button data-k="${crewEsc(c.id + c.status)}" aria-label="ปิด">✕</button></div>`).join("");
+  if (bar.dataset.h !== html) { bar.dataset.h = html; bar.innerHTML = html; }
+}
+function caseModalPaint() {
+  const box = document.querySelector("#caseModal .cs-list"); if (!box) return;
+  box.innerHTML = [...caseList].reverse().map(c => `<article>${caseText(c)}${c.note ? `<div>รายละเอียด: ${crewEsc(c.note)}</div>` : ""}${isAdmin() && c.status === "wait" ? `<div><button class="j" data-j="jail" data-id="${crewEsc(c.id)}">⛓️ ติดคุก</button><button data-j="drop" data-id="${crewEsc(c.id)}">ยกฟ้อง</button></div>` : ""}</article>`).join("") || "<article>ยังไม่มีคดี</article>";
+}
+function caseOpen() {
+  if (!state.currentUser || document.getElementById("caseModal")) return;
+  const m = document.createElement("div"); m.id = "caseModal";
+  const people = state.employees.filter(e => e && e.id && e.id !== "admin" && e.id !== state.currentUser.id);
+  m.innerHTML = `<section role="dialog" aria-modal="true" aria-label="แจ้งความ"><h3><b>🚔 สถานีตำรวจ BQC • แจ้งความ</b></h3>
+  <select class="cs-who"><option value="">— เลือกผู้ถูกแจ้งความ —</option>${people.map(e => `<option value="${crewEsc(e.id)}">${crewEsc(e.nickname || e.name)}</option>`).join("")}</select>
+  <select class="cs-charge"><option value="">— เลือกข้อหา —</option>${COURT_CHARGES.map(g => `<optgroup label="${g.t} • ${g.min} นาที">${g.list.map(x => `<option>${crewEsc(x)}</option>`).join("")}</optgroup>`).join("")}</select>
+  <textarea class="cs-note" rows="2" maxlength="200" placeholder="รายละเอียดเพิ่มเติม"></textarea>
+  <button class="p" data-a="send">ยืนยันแจ้งความ</button><button data-a="x">ยกเลิก</button><div class="cs-list"></div></section>`;
+  m.onclick = e => {
+    const d = e.target.dataset;
+    if (e.target === m || d.a === "x") return m.remove();
+    if (d.a === "send") caseFile(m);
+    if (d.j) caseJudge(d.id, d.j);
+  };
+  document.body.appendChild(m); caseModalPaint();
+}
+async function caseRun(fn, names) {
+  if (caseBusy) return; caseBusy = true;
+  try { return await lhTransact(names, fn); }
+  catch (e) { console.warn("Case:", e); showToast("บันทึกคดีไม่สำเร็จ: " + ((e && e.code) || "ลองใหม่"), "error"); }
+  finally { caseBusy = false; }
+}
+async function caseFile(m) {
+  const to = m.querySelector(".cs-who").value, charge = m.querySelector(".cs-charge").value, me = state.currentUser.id;
+  if (!to || !charge || to === me) return showToast("กรุณาเลือกผู้ถูกแจ้งความและข้อหา", "info");
+  const e = state.employees.find(x => x.id === to), now = hmSrv();
+  const item = { id: `C${now.toString(36)}${Math.random().toString(36).slice(2, 6)}`, by: me, byName: caseMyName(), to, toName: (e && (e.nickname || e.name)) || to, charge, note: m.querySelector(".cs-note").value.trim(), at: now, status: "wait" };
+  const res = await caseRun(d => {
+    const list = (d[CASE_DOC] && d[CASE_DOC].list) || [];
+    if (list.some(c => c.status === "wait" && c.by === me && c.to === to)) return { result: "dup" };
+    return { writes: { [CASE_DOC]: { list: [...list, item].slice(-50) } }, result: "ok" };
+  }, [CASE_DOC]);
+  if (res === "dup") showToast("มีคดีที่รอตัดสินกับคนนี้อยู่แล้ว", "info");
+  if (res === "ok") { m.remove(); showToast("แจ้งความเรียบร้อย", "success"); }
+}
+async function caseJudge(id, verdict) {
+  if (!isAdmin()) return;
+  const res = await caseRun(d => {   // Transaction เดียว: ตัดสินได้ครั้งเดียว + ส่งเข้าคุก
+    const list = (d[CASE_DOC] && d[CASE_DOC].list) || [], c = list.find(x => x.id === id);
+    if (!c || c.status !== "wait") return { result: "done" };
+    const jail = verdict === "jail", who = jail ? c.to : c.by, charges = [jail ? c.charge : CASE_FALSE], now = hmSrv();
+    const J = { u: {}, ...d[COURT_DOC] }, old = J.u[who] || {};
+    const end = Math.max(now + (jail ? courtMins(charges) : 5) * 60000, old.lv === 2 ? old.end || 0 : 0);
+    J.u = { ...J.u, [who]: { lv: 2, at: now, end, charges, name: jail ? c.toName : c.byName, byName: caseMyName() } };
+    const next = list.map(x => x.id === id ? { ...x, status: verdict, judge: caseMyName(), doneAt: now } : x);
+    return { writes: { [CASE_DOC]: { list: next }, [COURT_DOC]: J }, result: J };
+  }, [CASE_DOC, COURT_DOC]);
+  if (res === "done") showToast("คดีนี้ตัดสินไปแล้ว", "info");
+  else if (res) { court = res; hmBadges(); bqRender(); courtWatch(); }
+}
+setInterval(() => {
+  if (!state.currentUser || !db) { if (caseUnsub) { caseUnsub(); caseUnsub = null; caseList = []; } const m = document.getElementById("caseModal"); if (m && !state.currentUser) m.remove(); return caseBarPaint(); }
+  if (!caseUnsub && lhIsCloud()) caseUnsub = onSnapshot(lhRef(CASE_DOC), s => { caseList = secClean((s.exists() && s.data().list) || []); caseBarPaint(); caseModalPaint(); }, err => console.warn("Case listen:", err && err.message));
+  const chip = document.getElementById("hmChip");
+  if (chip && !chip.querySelector(".case-btn")) {
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "case-btn"; btn.textContent = "🚔"; btn.title = "แจ้งความ";
+    btn.onclick = ev => { ev.stopPropagation(); caseOpen(); };
+    chip.appendChild(btn);
+  }
+  caseBarPaint();
+}, 1000);
 function courtListHtml() {   // รายชื่อผู้ต้องหาและข้อหา (ทุกคนเห็น)
   const me = state.currentUser;   // นอกจาก Admin เห็นเฉพาะข้อหาและเวลาของตัวเอง
   return Object.entries(court.u).filter(([id]) => isAdmin() || (me && id === me.id)).map(([id, c]) => {
